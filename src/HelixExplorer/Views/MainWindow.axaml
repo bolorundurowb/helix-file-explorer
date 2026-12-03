@@ -148,13 +148,14 @@
                             <Border Grid.Column="2"
                                     IsVisible="{x:Static infrastructure:AppVersion.IsPreview}"
                                     VerticalAlignment="Center"
-                                    Background="#BDF2AA"
+                                    Background="{StaticResource HelixPreviewPillBackgroundBrush}"
                                     BorderBrush="#0F8573"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="5,1">
                                 <TextBlock
                                     Text="{x:Static loc:UiStrings.PreviewBuildLabel}"
+                                    Foreground="{StaticResource HelixPreviewPillForegroundBrush}"
                                     FontSize="10"
                                     FontWeight="SemiBold" />
                             </Border>

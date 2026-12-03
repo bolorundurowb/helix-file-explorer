@@ -8,7 +8,7 @@
        drifted to a version the other four packages had never even shipped). -->
   <PropertyGroup>
     <AvaloniaVersion>12.1.2</AvaloniaVersion>
-    <MicrosoftExtensions>10.0.12</MicrosoftExtensions>
+    <MicrosoftExtensions>11.0.0</MicrosoftExtensions>
     <VanaraVersion>5.0.8</VanaraVersion>
   </PropertyGroup>
   <ItemGroup>

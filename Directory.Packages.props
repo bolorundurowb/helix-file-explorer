@@ -9,6 +9,7 @@
   <PropertyGroup>
     <AvaloniaVersion>12.1.2</AvaloniaVersion>
     <MicrosoftExtensions>10.0.12</MicrosoftExtensions>
+    <VanaraVersion>5.0.8</VanaraVersion>
   </PropertyGroup>
   <ItemGroup>
     <!--Avalonia Deps-->
@@ -28,10 +29,10 @@
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="$(MicrosoftExtensions)" />
     <!--Vanara Deps-->
-    <PackageVersion Include="Vanara.PInvoke.User32" Version="5.0.7" />
-    <PackageVersion Include="Vanara.PInvoke.CredUI" Version="5.0.7" />
-    <PackageVersion Include="Vanara.PInvoke.Mpr" Version="5.0.7" />
-    <PackageVersion Include="Vanara.Windows.Shell" Version="5.0.7" />
+    <PackageVersion Include="Vanara.PInvoke.User32" Version="$(VanaraVersion)" />
+    <PackageVersion Include="Vanara.PInvoke.CredUI" Version="$(VanaraVersion)" />
+    <PackageVersion Include="Vanara.PInvoke.Mpr" Version="$(VanaraVersion)" />
+    <PackageVersion Include="Vanara.Windows.Shell" Version="$(VanaraVersion)" />
     <!--Other packages-->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="moment.net" Version="2.1.1" />

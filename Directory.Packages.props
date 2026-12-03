@@ -21,10 +21,8 @@
     <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
     <!--Microsoft Deps-->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensions)" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensions)" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(MicrosoftExtensions)" />
     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="$(MicrosoftExtensions)" />

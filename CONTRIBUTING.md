@@ -13,7 +13,7 @@ Thanks for your interest in contributing. This guide covers how to report issues
 Requirements:
 
 - Windows 10 or 11
-- [.NET 10 SDK](https://dot.net)
+- [.NET 11 SDK](https://dot.net)
 
 Clone the repository, then from the repo root:
 

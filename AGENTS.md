@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for coding agents working in **Helix Explorer** — a fast, modern file manager built with Avalonia + .NET 10 (Windows-only today, designed to be portable across desktop OSes). Prefer this file over inventing project conventions. Humans should still use `README.md` and `CONTRIBUTING.md`.
+Instructions for coding agents working in **Helix Explorer** — a fast, modern file manager built with Avalonia + .NET 11 (Windows-only today, designed to be portable across desktop OSes). Prefer this file over inventing project conventions. Humans should still use `README.md` and `CONTRIBUTING.md`.
 
 **Speed and performance are the priority.** Prefer efficient enumeration, allocation-conscious code, and UI that stays responsive under large folders and heavy file ops. Do not trade away responsiveness for convenience abstractions.
 
@@ -8,7 +8,7 @@ Instructions for coding agents working in **Helix Explorer** — a fast, modern 
 
 ## Setup and commands
 
-Requires Windows 10/11 and the .NET 10 SDK. The solution is `HelixExplorer.slnx` (the XML solution format — there is no `.sln`).
+Requires Windows 10/11 and the .NET 11 SDK. The solution is `HelixExplorer.slnx` (the XML solution format — there is no `.sln`).
 
 ```powershell
 dotnet restore HelixExplorer.slnx
@@ -31,10 +31,10 @@ Bump the product version only in `Directory.Build.props`. A push to `master` doe
 | Project | Role |
 |---------|------|
 | `src/HelixExplorer.Core` | Domain, models, interfaces, and **cross-platform** concrete implementations (settings/session JSON, SQLite app DB, SharpCompress archives, `git` CLI, rolling file logging, undo history, formatting/sorting/filtering/search). **No** Avalonia/WinForms/COM. |
-| `src/HelixExplorer.Windows` | `Win*` implementations of Core contracts; shell, filesystem, COM, P/Invoke, STA threading. `net10.0-windows`, `UseWindowsForms=true`. |
+| `src/HelixExplorer.Windows` | `Win*` implementations of Core contracts; shell, filesystem, COM, P/Invoke, STA threading. `net11.0-windows`, `UseWindowsForms=true`. |
 | `src/HelixExplorer` | Avalonia UI, ViewModels, UI adapters (`Avalonia*`), DI composition root. |
-| `tests/HelixExplorer.Core.Tests` | Core logic tests (`net10.0`). |
-| `tests/HelixExplorer.ViewModels.Tests` | DI/ViewModel/UI regression tests (`net10.0-windows`, Avalonia.Headless); also exercises Windows internals via `InternalsVisibleTo`. |
+| `tests/HelixExplorer.Core.Tests` | Core logic tests (`net11.0`). |
+| `tests/HelixExplorer.ViewModels.Tests` | DI/ViewModel/UI regression tests (`net11.0-windows`, Avalonia.Headless); also exercises Windows internals via `InternalsVisibleTo`. |
 
 - **Composition root:** `AddHelixApplicationServices()` (`Services/HelixServiceRegistration.cs`) wires *everything*, including a call to `AddHelixWindowsServices()` at the top. Call only `AddHelixApplicationServices()`; do not register Windows services separately. Tests share this exact method.
 - **Lifetimes matter.** Singletons for process-wide services (`ISettingsStore`, `IAppDatabase`, `CliGitProvider`, `IArchiveProvider`, `FileVisualService`, `IFileOperationHistory`, `IWindowHostService`). Scoped per window for the window graph (`MainWindowViewModel`, `HomePageViewModel`, `IMessenger`, `IWindowOwnerContext`, `IUiHost`, `IUserDialogService`, `FileOperationReporter`, window/app coordinators). Transient for per-pane coordinators. Pass a scoped dependency into a factory record rather than resolving it from the root.
@@ -107,7 +107,7 @@ Use `AppPaths` / `AppVersion` instead of hard-coding paths. Do not write anythin
 
 ## Testing
 
-- Core logic: `tests/HelixExplorer.Core.Tests` (`net10.0`). DI/ViewModel/UI regressions: `tests/HelixExplorer.ViewModels.Tests` (`net10.0-windows`, Avalonia.Headless). CI is Windows-only.
+- Core logic: `tests/HelixExplorer.Core.Tests` (`net11.0`). DI/ViewModel/UI regressions: `tests/HelixExplorer.ViewModels.Tests` (`net11.0-windows`, Avalonia.Headless). CI is Windows-only.
 - Stack is xUnit + **OmniAssert** (both projects have `global using OmniAssert;`). Prefer `.Must()…` assertions; use `Ensure.ThrowsAsync<T>` for async throws. Avoid introducing other assertion libraries, and never write a no-op assertion (`true.Must().BeTrue()` — see `SqliteAppDatabaseTests`).
 - Structure a test the way idiomatic C# and xUnit expect:
   - One `public sealed` class per production type, named `{Type}Tests`, in a file of the same name. Mirror a production subfolder when the type already has one (`Persistence/SqliteAppDatabaseTests`).

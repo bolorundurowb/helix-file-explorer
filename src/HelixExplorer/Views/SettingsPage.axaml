@@ -212,13 +212,7 @@
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
-                        <WrapPanel>
-                            <Border Background="{DynamicResource HelixFileAreaBrush}" CornerRadius="4"
-                                    MinHeight="{DynamicResource HelixRowHeight}" Padding="10,0" Margin="0,0,8,0">
-                                <TextBlock Text="Preview.txt" VerticalAlignment="Center" FontSize="{DynamicResource HelixEntryFontSize}" />
-                            </Border>
-                            <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
-                        </WrapPanel>
+                        <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">

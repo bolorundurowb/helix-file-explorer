@@ -41,6 +41,31 @@ public sealed partial class EntryItemViewModel : ObservableObject
 
     public string Name => _entry.Name;
     public string DisplayName => EntryDisplayName.Format(_entry, _showFileExtensions);
+
+    public string DisplayStem
+    {
+        get
+        {
+            var display = DisplayName;
+            var ext = DisplayExtension;
+            return ext.Length > 0 ? display[..^ext.Length] : display;
+        }
+    }
+
+    public string DisplayExtension
+    {
+        get
+        {
+            if (_entry.IsDirectory || !_showFileExtensions || string.IsNullOrEmpty(_entry.Extension))
+                return string.Empty;
+
+            var display = DisplayName;
+            return display.Length > _entry.Extension.Length &&
+                   display.EndsWith(_entry.Extension, StringComparison.OrdinalIgnoreCase)
+                ? display[^_entry.Extension.Length..]
+                : string.Empty;
+        }
+    }
     public string HoverText
     {
         get
@@ -82,6 +107,8 @@ public sealed partial class EntryItemViewModel : ObservableObject
 
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(DisplayStem));
+        OnPropertyChanged(nameof(DisplayExtension));
         OnPropertyChanged(nameof(HoverText));
         OnPropertyChanged(nameof(IsDirectory));
         OnPropertyChanged(nameof(SizeBytes));
@@ -101,6 +128,8 @@ public sealed partial class EntryItemViewModel : ObservableObject
 
         _showFileExtensions = showFileExtensions;
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(DisplayStem));
+        OnPropertyChanged(nameof(DisplayExtension));
         OnPropertyChanged(nameof(HoverText));
     }
 

@@ -103,6 +103,12 @@ public sealed class AppearanceTests(ITestOutputHelper output)
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"Settings-{width}"));
             var reset = page.FindControl<Button>("ResetAppearance")!;
             reset.Focus(NavigationMethod.Tab).Must().BeTrue();
+            await Task.Yield();
+            window.UpdateLayout();
+            var lastAccent = page.GetVisualDescendants().OfType<Button>().Last(b => b.Classes.Contains("accentSwatch"));
+            var accentBottom = lastAccent.TranslatePoint(new Point(0, lastAccent.Bounds.Height), reset)!.Value.Y;
+            accentBottom.Must().BeLessThanOrEqualTo(0);
+            output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"Reset-{width}"));
             window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             vm.CloseSettingsCommand.Execute(null);

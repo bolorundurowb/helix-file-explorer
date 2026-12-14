@@ -212,9 +212,6 @@
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
-                        <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
-                    </Border>
-                    <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Text="Font" FontSize="14" />
@@ -379,6 +376,9 @@
                                 </Button>
                             </WrapPanel>
                         </StackPanel>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
                     </Border>
                 </StackPanel>
 

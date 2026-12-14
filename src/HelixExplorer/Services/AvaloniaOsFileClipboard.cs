@@ -67,6 +67,12 @@ public sealed class AvaloniaOsFileClipboard : IOsFileClipboard
             return null;
         }
 
+        return await ReadFilesAsync(data, clipboard, ct);
+    }
+
+    private async Task<ClipboardContent.Files> ReadFilesAsync(IAsyncDataTransfer data,
+        Avalonia.Input.Platform.IClipboard clipboard, CancellationToken ct)
+    {
         var files = await data.TryGetFilesAsync().ConfigureAwait(true);
         if (files is null || files.Length == 0)
             throw new InvalidDataException();

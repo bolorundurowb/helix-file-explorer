@@ -85,54 +85,7 @@ public sealed class PaneFileOperationCoordinator(
             operationReporter.Begin(kind, payload.Paths.Count, title);
             reporting = true;
 
-            var progress = new Progress<FileOperationProgress>(p => operationReporter.Report(p));
-            var conflicts = FileOperationUiHelper.CreateConflictResolver(dialogs);
-            FileOperationResult result;
-            if (payload.Operation == ClipboardOperation.Cut)
-            {
-                result = await fileOps.MoveAsync(
-                    payload.Paths,
-                    currentPath,
-                    progress,
-                    conflicts,
-                    operationReporter.CancellationToken,
-                    operationReporter).ConfigureAwait(true);
-                if (result.Succeeded > 0)
-                    clipboard.Clear();
-            }
-            else
-            {
-                result = await fileOps.CopyAsync(
-                    payload.Paths,
-                    currentPath,
-                    progress,
-                    conflicts,
-                    operationReporter.CancellationToken,
-                    operationReporter).ConfigureAwait(true);
-            }
-
-            PushHistory(
-                result,
-                kind == FileOperationKind.Move ? UndoableOperationKind.Move : UndoableOperationKind.Copy,
-                kind == FileOperationKind.Move
-                    ? UiStrings.UndoMoveDescription(result.Changes.Count)
-                    : UiStrings.UndoCopyDescription(result.Changes.Count));
-
-            await refreshAsync().ConfigureAwait(true);
-            operationReporter.Complete(
-                kind,
-                result.Succeeded,
-                result.Succeeded > 0
-                    ? (kind == FileOperationKind.Move
-                        ? UiStrings.MovedItems(result.Succeeded)
-                        : UiStrings.CopiedItems(result.Succeeded))
-                    : UiStrings.NoItemsCopied);
-
-            await FileOperationUiHelper.ReportResultAsync(
-                dialogs,
-                result,
-                kind == FileOperationKind.Move ? "Move" : "Copy",
-                setStatusText).ConfigureAwait(true);
+            await PasteFilesAsync(payload, currentPath, kind, refreshAsync, setStatusText);
         }
         catch (Exception ex)
         {
@@ -150,6 +103,59 @@ public sealed class PaneFileOperationCoordinator(
             if (reporting)
                 operationReporter.Fail(UiStrings.PasteFailed);
         }
+    }
+
+    private async Task PasteFilesAsync(ClipboardContent.Files payload, string currentPath,
+        FileOperationKind kind, Func<Task> refreshAsync, Action<string> setStatusText)
+    {
+        var progress = new Progress<FileOperationProgress>(p => operationReporter.Report(p));
+        var conflicts = FileOperationUiHelper.CreateConflictResolver(dialogs);
+        FileOperationResult result;
+        if (payload.Operation == ClipboardOperation.Cut)
+        {
+            result = await fileOps.MoveAsync(
+                payload.Paths,
+                currentPath,
+                progress,
+                conflicts,
+                operationReporter.CancellationToken,
+                operationReporter).ConfigureAwait(true);
+            if (result.Succeeded > 0)
+                clipboard.Clear();
+        }
+        else
+        {
+            result = await fileOps.CopyAsync(
+                payload.Paths,
+                currentPath,
+                progress,
+                conflicts,
+                operationReporter.CancellationToken,
+                operationReporter).ConfigureAwait(true);
+        }
+
+        PushHistory(
+            result,
+            kind == FileOperationKind.Move ? UndoableOperationKind.Move : UndoableOperationKind.Copy,
+            kind == FileOperationKind.Move
+                ? UiStrings.UndoMoveDescription(result.Changes.Count)
+                : UiStrings.UndoCopyDescription(result.Changes.Count));
+
+        await refreshAsync().ConfigureAwait(true);
+        operationReporter.Complete(
+            kind,
+            result.Succeeded,
+            result.Succeeded > 0
+                ? (kind == FileOperationKind.Move
+                    ? UiStrings.MovedItems(result.Succeeded)
+                    : UiStrings.CopiedItems(result.Succeeded))
+                : UiStrings.NoItemsCopied);
+
+        await FileOperationUiHelper.ReportResultAsync(
+            dialogs,
+            result,
+            kind == FileOperationKind.Move ? "Move" : "Copy",
+            setStatusText).ConfigureAwait(true);
     }
 
     public async Task HandleDropAsync(

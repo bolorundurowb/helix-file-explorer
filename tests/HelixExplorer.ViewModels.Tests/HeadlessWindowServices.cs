@@ -58,8 +58,8 @@ internal static class HeadlessWindowServices
         public Task SetFilesAsync(IReadOnlyList<string> paths, ClipboardOperation operation, CancellationToken ct = default)
             => Task.CompletedTask;
 
-        public Task<(IReadOnlyList<string> Paths, ClipboardOperation Operation)?> TryGetFilesAsync(CancellationToken ct = default)
-            => Task.FromResult<(IReadOnlyList<string> Paths, ClipboardOperation Operation)?>(null);
+        public Task<ClipboardContent?> ReadAsync(bool formatsOnly, CancellationToken ct = default)
+            => Task.FromResult<ClipboardContent?>(null);
     }
 
     private sealed class QuietVolumeWatcher : IVolumeChangeWatcher

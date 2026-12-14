@@ -105,6 +105,9 @@ public sealed record FileOperationResult(
 /// </summary>
 public interface IUserDialogService
 {
+    /// <returns>True for the suggested format, false for plain text, null to cancel.</returns>
+    Task<bool?> ChoosePasteFormatAsync(string extension);
+
     /// <param name="confirmLabel">Verb shown on the confirm button. Null uses "OK".</param>
     /// <param name="cancelLabel">Label for the cancel button. Null uses "Cancel".</param>
     /// <param name="destructive">

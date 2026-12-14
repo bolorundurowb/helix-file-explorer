@@ -5,7 +5,7 @@ public static class UiStrings
 {
     public static string PreviewBuildLabel => "Preview";
 
-    public static string ClipboardHasNoFiles => "Clipboard has no files";
+    public static string ClipboardHasNoFiles => "No files, images or text to paste";
 
     public static string PasteFailed => "Paste failed";
 

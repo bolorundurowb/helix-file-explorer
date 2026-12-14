@@ -129,6 +129,11 @@ public sealed class FileOperationUndoService(
                 ? await RestoreAsync(batch, ct).ConfigureAwait(true)
                 : await RecycleOriginalsAsync(batch, ct).ConfigureAwait(true),
 
+            // Redo restores the exact bytes without retaining clipboard contents in memory.
+            UndoableOperationKind.CreateFile => isUndo
+                ? await RecycleOriginalsAsync(batch, ct).ConfigureAwait(true)
+                : await RestoreAsync(batch, ct).ConfigureAwait(true),
+
             UndoableOperationKind.CreateFolder => isUndo
                 ? await RecycleCreatedAsync(batch, ct).ConfigureAwait(true)
                 : await RecreateFoldersAsync(batch, ct).ConfigureAwait(true),

@@ -635,6 +635,27 @@ public class PaneFileOperationPasteAvailabilityTests
         (await coordinator.HasPastePayloadAsync()).Must().BeFalse();
     }
 
+    [Fact]
+    public async Task PasteAsync_shouldPreserveThePreviousCutSelection_whenTheClipboardReadFails()
+    {
+        using var temp = TempClipboardPaths.CreateFile();
+        var clipboard = new InternalClipboardService();
+        clipboard.SetCut([temp.Path], temp.Directory);
+        var history = new FileOperationHistory();
+        var coordinator = new PaneFileOperationCoordinator(
+            new UnusedFileOps(), clipboard, new FakeOsClipboard(null, failRead: true),
+            new RecordingDialogs(), new UnusedReporter(), history,
+            NullLogger<PaneFileOperationCoordinator>.Instance);
+        var status = string.Empty;
+
+        await coordinator.PasteAsync(temp.Directory, () => Task.CompletedTask, message => status = message);
+
+        status.Must().Be(HelixExplorer.Localization.UiStrings.PasteFailed);
+        File.ReadAllText(temp.Path).Must().Be("x");
+        clipboard.Current!.Paths.Single().Must().Be(temp.Path);
+        history.CanUndo.Must().BeFalse();
+    }
+
     private static PaneFileOperationCoordinator CreateCoordinator(
         IClipboardService clipboard,
         (IReadOnlyList<string> Paths, ClipboardOperation Operation)? osPayload)
@@ -643,20 +664,23 @@ public class PaneFileOperationPasteAvailabilityTests
             new UnusedFileOps(),
             clipboard,
             new FakeOsClipboard(osPayload),
-            new UnusedDialogs(),
+            new RecordingDialogs(),
             new UnusedReporter(),
             new FileOperationHistory(),
             NullLogger<PaneFileOperationCoordinator>.Instance);
     }
 
     private sealed class FakeOsClipboard(
-        (IReadOnlyList<string> Paths, ClipboardOperation Operation)? payload) : IOsFileClipboard
+        (IReadOnlyList<string> Paths, ClipboardOperation Operation)? payload, bool failRead = false) : IOsFileClipboard
     {
         public Task SetFilesAsync(IReadOnlyList<string> paths, ClipboardOperation operation, CancellationToken ct = default)
             => Task.CompletedTask;
 
-        public Task<(IReadOnlyList<string> Paths, ClipboardOperation Operation)?> TryGetFilesAsync(CancellationToken ct = default)
-            => Task.FromResult(payload);
+        public Task<ClipboardContent?> ReadAsync(bool formatsOnly, CancellationToken ct = default)
+            => failRead
+                ? Task.FromException<ClipboardContent?>(new IOException())
+                : Task.FromResult<ClipboardContent?>(payload is { } files
+                    ? new ClipboardContent.Files(files.Paths, files.Operation) : null);
     }
 
     private sealed class UnusedFileOps : IFileOperationService
@@ -673,6 +697,9 @@ public class PaneFileOperationPasteAvailabilityTests
         public ValueTask<FileOperationResult> RenameAsync(string path, string newName, CancellationToken ct = default)
             => throw new NotSupportedException();
 
+        public ValueTask<string> CreateFileAsync(string parentPath, ClipboardContent content,
+            Func<string, Task<bool?>> chooseFormat, CancellationToken ct = default) => throw new NotSupportedException();
+
         public ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default)
             => throw new NotSupportedException();
 
@@ -680,8 +707,10 @@ public class PaneFileOperationPasteAvailabilityTests
             => throw new NotSupportedException();
     }
 
-    private sealed class UnusedDialogs : IUserDialogService
+    private sealed class RecordingDialogs : IUserDialogService
     {
+        public Task<bool?> ChoosePasteFormatAsync(string extension) => throw new NotSupportedException();
+
         public Task<bool> ConfirmAsync(
             string title,
             string message,
@@ -689,7 +718,7 @@ public class PaneFileOperationPasteAvailabilityTests
             string? cancelLabel = null,
             bool destructive = false)
             => throw new NotSupportedException();
-        public Task ShowErrorAsync(string title, string message) => throw new NotSupportedException();
+        public Task ShowErrorAsync(string title, string message) => Task.CompletedTask;
         public Task ShowOperationSummaryAsync(FileOperationResult result, string operationName) => throw new NotSupportedException();
         public Task<FileConflictResolution?> ResolveConflictAsync(FileConflictInfo conflict, bool canApplyToAll) => throw new NotSupportedException();
 

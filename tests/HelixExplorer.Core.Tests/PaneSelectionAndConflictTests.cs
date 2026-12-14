@@ -9,6 +9,8 @@ public class FileConflictResolverTests
     {
         public FileConflictResolution? Next { get; set; }
 
+        public Task<bool?> ChoosePasteFormatAsync(string extension) => throw new NotSupportedException();
+
         public Task<bool> ConfirmAsync(
             string title,
             string message,

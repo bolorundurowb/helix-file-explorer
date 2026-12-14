@@ -7,12 +7,12 @@ using HelixExplorer.Core.FileSystem;
 namespace HelixExplorer.Services;
 
 /// <summary>
-/// Avalonia 12 OS clipboard for file paths. Keeps an in-process operation tag so Helix cut
-/// vs copy is preserved; external Explorer payloads default to copy.
+/// Only the exact transfer published by Helix can request a move. External lists always copy.
 /// </summary>
 public sealed class AvaloniaOsFileClipboard : IOsFileClipboard
 {
-    private ClipboardOperation? _lastPublishedOperation;
+    private WeakReference<DataTransfer>? _publishedFiles;
+    private ClipboardOperation _lastPublishedOperation;
 
     public async Task SetFilesAsync(IReadOnlyList<string> paths, ClipboardOperation operation, CancellationToken ct = default)
     {
@@ -32,22 +32,44 @@ public sealed class AvaloniaOsFileClipboard : IOsFileClipboard
         }
 
         await clipboard.SetDataAsync(transfer).ConfigureAwait(true);
+        _publishedFiles = new(transfer);
         _lastPublishedOperation = operation;
     }
 
-    public async Task<(IReadOnlyList<string> Paths, ClipboardOperation Operation)?> TryGetFilesAsync(CancellationToken ct = default)
+    public async Task<ClipboardContent?> ReadAsync(bool formatsOnly, CancellationToken ct = default)
     {
         var clipboard = GetTopLevel()?.Clipboard;
         if (clipboard is null)
             return null;
 
         using var data = await clipboard.TryGetDataAsync().ConfigureAwait(true);
-        if (data is null || !data.Contains(DataFormat.File))
+        if (data is null)
             return null;
+
+        if (!data.Contains(DataFormat.File))
+        {
+            if (data.Contains(DataFormat.Bitmap))
+            {
+                if (formatsOnly)
+                    return new ClipboardContent.Png([]);
+                using var bitmap = await data.TryGetBitmapAsync() ?? throw new InvalidDataException();
+                return await Task.Run(() =>
+                {
+                    using var stream = new MemoryStream();
+                    bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                    return new ClipboardContent.Png(stream.ToArray());
+                }, ct);
+            }
+
+            if (data.Contains(DataFormat.Text))
+                return new ClipboardContent.Text(formatsOnly ? "" : await data.TryGetTextAsync() ?? throw new InvalidDataException());
+
+            return null;
+        }
 
         var files = await data.TryGetFilesAsync().ConfigureAwait(true);
         if (files is null || files.Length == 0)
-            return null;
+            throw new InvalidDataException();
 
         var paths = new List<string>(files.Length);
         foreach (var file in files)
@@ -59,10 +81,12 @@ public sealed class AvaloniaOsFileClipboard : IOsFileClipboard
         }
 
         if (paths.Count == 0)
-            return null;
+            throw new InvalidDataException();
 
-        var operation = _lastPublishedOperation ?? ClipboardOperation.Copy;
-        return (paths, operation);
+        var operation = _publishedFiles?.TryGetTarget(out var published) == true
+            && ReferenceEquals(await clipboard.TryGetInProcessDataAsync(), published)
+            ? _lastPublishedOperation : ClipboardOperation.Copy;
+        return new ClipboardContent.Files(paths, operation);
     }
 
     private static async Task<IStorageItem?> TryCreateStorageItemAsync(IStorageProvider storage, string path)
@@ -76,8 +100,13 @@ public sealed class AvaloniaOsFileClipboard : IOsFileClipboard
         return null;
     }
 
-    private static Avalonia.Controls.TopLevel? GetTopLevel()
+    internal Avalonia.Controls.TopLevel? Owner { get; set; }
+
+    private Avalonia.Controls.TopLevel? GetTopLevel()
     {
+        if (Owner is not null)
+            return Owner;
+
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             return desktop.MainWindow;
 

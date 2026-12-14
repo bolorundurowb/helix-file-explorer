@@ -1427,7 +1427,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     private bool CanRenameSelection() => CanUseGlobalFileShortcuts() && ActivePane?.HasSingleSelectionForOps == true;
 
-    private bool CanPasteSelection() => CanUseGlobalFileShortcuts() && ActivePane?.CanPasteHere == true;
+    private bool CanPasteSelection() => CanUseGlobalFileShortcuts() && ActivePane?.CanCreateFolderHere == true;
 
     private bool CanCreateFolder() => CanUseGlobalFileShortcuts() && ActivePane?.CanCreateFolderHere == true;
 

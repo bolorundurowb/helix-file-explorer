@@ -1447,10 +1447,11 @@ public sealed partial class PaneViewModel :
 
     [RelayCommand(CanExecute = nameof(CanPaste))]
     private Task Paste()
-        => _fileOperations.PasteAsync(
+        => !CanCreateFolderHere || IsRenaming ? Task.CompletedTask : _fileOperations.PasteAsync(
             CurrentPath,
             () => RefreshAsync(showLoading: false),
-            t => StatusText = t);
+            t => StatusText = t,
+            RenameCreatedItem);
 
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private Task Delete()
@@ -1548,14 +1549,18 @@ public sealed partial class PaneViewModel :
             refreshAsync: () => RefreshAsync(showLoading: false),
             setStatusText: text => StatusText = text).ConfigureAwait(true);
 
-        if (string.IsNullOrEmpty(createdPath))
+        RenameCreatedItem(createdPath);
+    }
+
+    private void RenameCreatedItem(string? createdPath)
+    {
+        if (_disposed || IsRenaming || string.IsNullOrEmpty(createdPath))
             return;
 
         var entry = Entries.FirstOrDefault(e => PathUtilities.PathsEqual(e.FullPath, createdPath));
         if (entry is null)
             return;
 
-        // Match Explorer: a freshly created folder lands in rename mode so the user can name it.
         UpdateSelection([entry]);
         RequestBringIntoView(entry);
         _inlineRename.Begin(this);

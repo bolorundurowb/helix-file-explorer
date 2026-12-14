@@ -5,8 +5,55 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HelixExplorer.ViewModels.Tests;
 
-public class WinFileOperationServiceTests
+public sealed class WinFileOperationServiceTests
 {
+    [Theory]
+    [InlineData("{\"value\":42}", ".json")]
+    [InlineData("[1,2]", ".json")]
+    [InlineData("{invalid}", ".txt")]
+    [InlineData("<html><body>Hello</body></html>", ".html")]
+    [InlineData("javascript:alert(1)", ".txt")]
+    [InlineData("https://example.org/\r\nIconFile=bad", ".txt")]
+    [InlineData("https://example.org/", ".url")]
+    public async Task CreateFileAsync_shouldOfferOnlyApplicableFormats_whenPastingText(string value, string extension)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var service = CreateService();
+            var content = new ClipboardContent.Text(value);
+
+            var path = await service.CreateFileAsync(root, content, _ => Task.FromResult<bool?>(true));
+
+            Path.GetExtension(path).Must().Be(extension);
+            File.ReadAllText(path).Must().Contain(value);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateFileAsync_shouldLeaveTheFolderEmpty_whenFormatSelectionIsCancelled()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var service = CreateService();
+            var content = new ClipboardContent.Text("[]");
+
+            await Ensure.ThrowsAsync<OperationCanceledException>(() =>
+                service.CreateFileAsync(root, content, _ => Task.FromResult<bool?>(null)).AsTask());
+
+            Directory.GetFiles(root).Length.Must().Be(0);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
     [Fact]
     public async Task CopyAsync_SamePathReplace_DoesNotDeleteSource()
     {

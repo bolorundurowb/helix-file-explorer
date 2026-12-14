@@ -78,7 +78,10 @@ public partial class MainWindow : Window
         SetWindowActive(true);
         // Fallback when WM_DEVICECHANGE is missed while the window was inactive.
         if (DataContext is MainWindowViewModel vm)
+        {
             vm.RefreshDriveLists();
+            vm.ActivePane?.RefreshPasteAvailability();
+        }
     }
 
     private void OnOpened(object? sender, EventArgs e)

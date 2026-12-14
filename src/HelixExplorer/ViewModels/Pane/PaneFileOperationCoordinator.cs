@@ -37,22 +37,44 @@ public sealed class PaneFileOperationCoordinator(
     }
 
     public async Task<bool> HasPastePayloadAsync(CancellationToken cancellationToken = default)
-        => await ResolvePastePayloadAsync(destinationPath: null, cancellationToken).ConfigureAwait(true) is not null;
+    {
+        try
+        {
+            return await ResolvePastePayloadAsync(true, cancellationToken) is not null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not check clipboard formats");
+            return false;
+        }
+    }
 
     public async Task PasteAsync(
         string currentPath,
         Func<Task> refreshAsync,
-        Action<string> setStatusText)
+        Action<string> setStatusText,
+        Action<string>? beginRename = null)
     {
         if (string.IsNullOrEmpty(currentPath))
             return;
 
+        var reporting = false;
         try
         {
-            var payload = await ResolvePastePayloadAsync(currentPath).ConfigureAwait(true);
-            if (payload is null || payload.Paths.Count == 0)
+            var content = await ResolvePastePayloadAsync(false);
+            if (content is null)
             {
                 setStatusText(UiStrings.ClipboardHasNoFiles);
+                return;
+            }
+
+            if (content is not ClipboardContent.Files payload)
+            {
+                var path = await fileOps.CreateFileAsync(currentPath, content, dialogs.ChoosePasteFormatAsync);
+                history.Push(new FileOperationBatch(UndoableOperationKind.CreateFile,
+                    $"creation of {Path.GetFileName(path)}", [new FileOperationChange(path, path)]));
+                await refreshAsync();
+                beginRename?.Invoke(path);
                 return;
             }
 
@@ -61,6 +83,7 @@ public sealed class PaneFileOperationCoordinator(
                 : FileOperationKind.Copy;
             var title = kind == FileOperationKind.Move ? UiStrings.MovingItems : UiStrings.CopyingItems;
             operationReporter.Begin(kind, payload.Paths.Count, title);
+            reporting = true;
 
             var progress = new Progress<FileOperationProgress>(p => operationReporter.Report(p));
             var conflicts = FileOperationUiHelper.CreateConflictResolver(dialogs);
@@ -116,14 +139,16 @@ public sealed class PaneFileOperationCoordinator(
             if (ex is OperationCanceledException)
             {
                 setStatusText(UiStrings.OperationCancelled);
-                operationReporter.Cancelled(UiStrings.OperationCancelled);
+                if (reporting)
+                    operationReporter.Cancelled(UiStrings.OperationCancelled);
                 return;
             }
 
             logger.LogError(ex, "Paste failed");
-            await dialogs.ShowErrorAsync(UiStrings.PasteFailed, ex.Message).ConfigureAwait(true);
+            await dialogs.ShowErrorAsync(UiStrings.PasteFailed, FileSystemErrorMessages.Describe(ex, currentPath)).ConfigureAwait(true);
             setStatusText(UiStrings.PasteFailed);
-            operationReporter.Fail(UiStrings.PasteFailed);
+            if (reporting)
+                operationReporter.Fail(UiStrings.PasteFailed);
         }
     }
 
@@ -452,20 +477,18 @@ public sealed class PaneFileOperationCoordinator(
         }
     }
 
-    private async Task<ClipboardPayload?> ResolvePastePayloadAsync(
-        string? destinationPath,
-        CancellationToken cancellationToken = default)
+    private async Task<ClipboardContent?> ResolvePastePayloadAsync(
+        bool formatsOnly, CancellationToken cancellationToken = default)
     {
-        if (clipboard.Current is { } internalPayload && HasValidLocalPaths(internalPayload.Paths))
-            return destinationPath is null
-                ? internalPayload
-                : new ClipboardPayload(internalPayload.Operation, internalPayload.Paths, destinationPath);
+        var content = await osClipboard.ReadAsync(formatsOnly, cancellationToken);
+        if (content is null && clipboard.Current is { } local)
+            content = new ClipboardContent.Files(local.Paths, local.Operation);
 
-        var os = await osClipboard.TryGetFilesAsync(cancellationToken).ConfigureAwait(true);
-        if (os is null || !HasValidLocalPaths(os.Value.Paths))
+        if (content is ClipboardContent.Files files &&
+            !await Task.Run(() => HasValidLocalPaths(files.Paths), cancellationToken))
             return null;
 
-        return new ClipboardPayload(os.Value.Operation, os.Value.Paths, destinationPath ?? string.Empty);
+        return content;
     }
 
     private static bool HasValidLocalPaths(IReadOnlyList<string> paths)

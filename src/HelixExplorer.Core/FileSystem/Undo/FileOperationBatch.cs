@@ -17,6 +17,7 @@ public enum UndoableOperationKind
     Rename,
     RecycleDelete,
     CreateFolder,
+    CreateFile,
     Extract,
     Compress
 }

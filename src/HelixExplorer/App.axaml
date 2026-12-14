@@ -221,6 +221,7 @@
             <conv:RelativeTimeConverter x:Key="RelativeTimeConverter" />
             <conv:BoolToSidebarBrushConverter x:Key="BoolToSidebarBrushConverter" />
             <conv:BoolToFailureBrushConverter x:Key="BoolToFailureBrushConverter" />
+            <conv:LocationIconConverter x:Key="LocationIconConverter" />
             <conv:EntryIconConverter x:Key="EntryIconConverter" />
             <conv:EntryIconBrushConverter x:Key="EntryIconBrushConverter" />
             <conv:GitFileStatusBrushConverter x:Key="GitFileStatusBrushConverter" />

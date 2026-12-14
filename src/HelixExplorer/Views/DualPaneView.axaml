@@ -18,7 +18,7 @@
             <Grid x:Name="DualGrid" IsVisible="{Binding IsDualPane}">
                 <Grid x:Name="LeftHost" RowDefinitions="Auto,*">
                     <Border Grid.Row="0"
-                            Height="28"
+                            MinHeight="28"
                             Background="{DynamicResource HelixToolbarBrush}"
                             ClipToBounds="True">
                         <Grid>
@@ -43,7 +43,7 @@
                     <Border Grid.Row="1"
                             IsVisible="{Binding LeftPane.IsActive}"
                             BorderBrush="{DynamicResource HelixFocusBorderBrush}"
-                            BorderThickness="2"
+                            BorderThickness="1"
                             CornerRadius="4"
                             IsHitTestVisible="False" />
                 </Grid>
@@ -53,7 +53,7 @@
 
                 <Grid x:Name="RightHost" RowDefinitions="Auto,*">
                     <Border Grid.Row="0"
-                            Height="28"
+                            MinHeight="28"
                             Background="{DynamicResource HelixToolbarBrush}"
                             ClipToBounds="True">
                         <Grid>
@@ -78,7 +78,7 @@
                     <Border Grid.Row="1"
                             IsVisible="{Binding RightPane.IsActive, FallbackValue=False}"
                             BorderBrush="{DynamicResource HelixFocusBorderBrush}"
-                            BorderThickness="2"
+                            BorderThickness="1"
                             CornerRadius="4"
                             IsHitTestVisible="False" />
                 </Grid>

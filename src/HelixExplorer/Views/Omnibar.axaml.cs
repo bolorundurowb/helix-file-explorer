@@ -33,11 +33,23 @@ public sealed partial class Omnibar : UserControl
         // Tunnel runs before window focus navigation, which otherwise treats Tab and Down as focus moves.
         PathBox.AddHandler(KeyDownEvent, OnPathBoxKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         DataContextChanged += OnDataContextChanged;
+        PathArea.SizeChanged += (_, _) => FitBreadcrumbs();
         SizeChanged += (_, e) =>
         {
-            // A split pane can be barely wider than the full query field.
-            FilterArea.MaxWidth = SearchArea.MaxWidth = Math.Floor(e.NewSize.Width * 0.45);
+            // Narrow panes need the full row for both the current folder and the query.
+            var compact = e.NewSize.Width < 440;
+            PlaceQuery(FilterArea, compact);
+            PlaceQuery(SearchArea, compact);
         };
+    }
+
+    private static void PlaceQuery(Border field, bool compact)
+    {
+        Grid.SetRow(field, compact ? 1 : 0);
+        Grid.SetColumn(field, compact ? 0 : 1);
+        Grid.SetColumnSpan(field, compact ? 2 : 1);
+        field.Width = compact ? double.NaN : 220;
+        field.MinHeight = compact ? 30 : 0;
     }
 
     /// <summary>
@@ -140,16 +152,38 @@ public sealed partial class Omnibar : UserControl
             item.AddHandler(DragDrop.DropEvent, OnBreadcrumbDrop);
             BreadcrumbHost.Children.Add(item);
         }
+        FitBreadcrumbs();
     }
 
-    private void OnBreadcrumbScrollChanged(object? sender, ScrollChangedEventArgs e)
+    private void FitBreadcrumbs()
     {
-        if (e.ExtentDelta.X == 0 && e.ViewportDelta.X == 0)
+        var available = PathArea.Bounds.Width;
+        var crumbs = BreadcrumbHost.Children;
+        if (available <= 0 || crumbs.Count == 0)
             return;
 
-        // Compare against the whole slot so the overflow button cannot keep itself visible.
-        Ancestors.IsVisible = BreadcrumbHost.Children.Count > 1 && BreadcrumbScroll.Extent.Width > PathArea.Bounds.Width;
-        BreadcrumbScroll.Offset = new Vector(Math.Max(0, BreadcrumbScroll.Extent.Width - BreadcrumbScroll.Viewport.Width), 0);
+        var total = 0d;
+        foreach (BreadcrumbItem crumb in crumbs)
+        {
+            crumb.IsVisible = true;
+            crumb.LabelMaxWidth = double.PositiveInfinity;
+            crumb.Measure(Size.Infinity);
+            total += crumb.DesiredSize.Width;
+        }
+
+        Ancestors.IsVisible = crumbs.Count > 1 && total > available;
+        if (Ancestors.IsVisible)
+        {
+            Ancestors.Measure(Size.Infinity);
+            available -= Ancestors.DesiredSize.Width;
+        }
+        for (var i = 0; i < crumbs.Count - 1 && total > available; i++)
+        {
+            total -= crumbs[i].DesiredSize.Width;
+            crumbs[i].IsVisible = false;
+        }
+        if (total > available)
+            ((BreadcrumbItem)crumbs[^1]).LabelMaxWidth = Math.Max(0, available - 16);
     }
 
     private void OnAncestorsOpening(object? sender, EventArgs e)

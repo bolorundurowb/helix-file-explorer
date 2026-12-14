@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Localization;
 
 namespace HelixExplorer.ViewModels;
 
@@ -18,9 +19,13 @@ public sealed partial class SidebarItemViewModel : ObservableObject
         string? toolTip = null,
         string? sectionId = null,
         bool isCollapsed = false,
-        bool isRail = false)
+        bool isRail = false,
+        string? defaultTitle = null,
+        bool hasCustomAlias = false,
+        bool isMissing = false)
     {
         Title = title;
+        DefaultTitle = defaultTitle ?? title;
         Path = path;
         Kind = kind;
         IsSectionHeader = isSectionHeader;
@@ -29,16 +34,26 @@ public sealed partial class SidebarItemViewModel : ObservableObject
         SectionId = sectionId;
         IsCollapsed = isCollapsed;
         IsRail = isRail;
+        HasCustomAlias = hasCustomAlias;
+        IsMissing = isMissing;
     }
 
     public string Title { get; }
+    public string DefaultTitle { get; }
     public string? Path { get; }
     public string? ToolTip { get; }
-    public string EffectiveToolTip => ToolTip ?? Title;
+    public string EffectiveToolTip => IsMissing ? $"{UiStrings.MissingFavouriteTarget}\n{Path}" : ToolTip ?? Title;
     public string? SectionId { get; }
     public bool IsCollapsed { get; }
     public bool IsRail { get; }
+    public bool HasCustomAlias { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsMissingIndicator), nameof(ContentOpacity), nameof(EffectiveToolTip))]
+    private bool _isMissing;
     public bool ShowsLabel => !IsRail;
+    public bool ShowsMissingIndicator => IsMissing && !IsRail;
+    public double ContentOpacity => IsMissing ? 0.62 : 1.0;
+    public bool CanRename => Kind == SidebarItemKind.Pinned && !string.IsNullOrEmpty(Path);
 
     internal void NotifyFolderColorChanged()
     {
@@ -62,19 +77,30 @@ public sealed partial class SidebarItemViewModel : ObservableObject
     /// Discovered network rows that never receive a shell bitmap use the same globe, not the folder fallback.
     /// </summary>
     public bool ShowsGlobeIcon => Kind == SidebarItemKind.Network && !HasIcon;
-    public bool ShowsFolderFallback => !HasIcon && !UsesVectorIcon && !ShowsGlobeIcon;
+    public KnownFolderKind? KnownFolder { get; init; }
+    public DriveType? VolumeType { get; init; }
+    public bool StartsRailGroup { get; internal set; }
+    public bool ShowsLocationIcon => !HasIcon && !UsesVectorIcon && (KnownFolder is not null || VolumeType is not null);
+    public bool ShowsFolderFallback => !HasIcon && !UsesVectorIcon && !ShowsGlobeIcon && !ShowsLocationIcon;
 
     [ObservableProperty]
     private bool _isSelected;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasIcon))]
+    [NotifyPropertyChangedFor(nameof(ShowsLocationIcon))]
     [NotifyPropertyChangedFor(nameof(ShowsFolderFallback))]
     [NotifyPropertyChangedFor(nameof(ShowsGlobeIcon))]
     private Bitmap? _icon;
 
     [ObservableProperty]
     private bool _isDropTarget;
+
+    [ObservableProperty]
+    private bool _isRenaming;
+
+    [ObservableProperty]
+    private string _editAlias = string.Empty;
 
     public bool HasIcon => Icon is not null;
 }
@@ -133,7 +159,9 @@ public static class SidebarFactory
         IReadOnlyList<string>? sectionOrder = null,
         IReadOnlyList<string>? collapsedSections = null,
         IReadOnlyList<string>? hiddenSections = null,
-        bool isRail = false)
+        bool isRail = false,
+        IReadOnlyList<PinnedItem>? userPinnedItems = null,
+        Func<string, bool>? directoryExists = null)
     {
         var items = new ObservableCollection<SidebarItemViewModel>();
         var collapsed = new HashSet<string>(collapsedSections ?? [], StringComparer.OrdinalIgnoreCase);
@@ -153,48 +181,51 @@ public static class SidebarFactory
             if (hidden.Contains(sectionId))
                 continue;
 
+            var first = items.Count;
             var isCollapsed = collapsed.Contains(sectionId);
             switch (sectionId)
             {
                 case SidebarSectionIds.Pinned:
                     if (!isRail)
-                        items.Add(new SidebarItemViewModel("Pinned", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
+                        items.Add(new SidebarItemViewModel("Favourites", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
                     if (isCollapsed)
                         break;
 
-                    var defaultPaths = quickAccess.GetPinnedDefaults()
-                        .Select(t => t.Path)
-                        .Where(p => !string.IsNullOrEmpty(p))
+                    var defaults = quickAccess.GetPinnedDefaults()
+                        .Where(t => !string.IsNullOrEmpty(t.Path))
                         .ToList();
 
-                    var mergedPins = PinnedPathHelper.MergeUserPins(
-                        userPinnedPaths ?? Array.Empty<string>(),
-                        defaultPaths,
-                        unpinnedPaths ?? Array.Empty<string>());
+                    var defaultPairs = defaults
+                        .Select(t => (t.Path, t.DisplayName))
+                        .ToList();
 
-                    var knownByPath = quickAccess.GetPinnedDefaults()
-                        .Where(t => !string.IsNullOrEmpty(t.Path))
-                        .ToDictionary(t => NormalizePath(t.Path!), t => t, StringComparer.OrdinalIgnoreCase);
+                    var resolvedPins = PinnedPathHelper.ResolvePins(
+                        userPinnedItems,
+                        userPinnedPaths,
+                        unpinnedPaths,
+                        defaultPairs,
+                        directoryExists);
 
-                    foreach (var (path, displayName) in mergedPins)
+                    var knownByPath = defaults
+                        .ToDictionary(t => NormalizePath(t.Path), t => t, StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var pin in resolvedPins)
                     {
-                        var title = displayName;
-                        string? toolTip = null;
-
-                        if (knownByPath.TryGetValue(NormalizePath(path), out var known))
-                        {
-                            title = known.DisplayName;
-                            if (known.Kind == KnownFolderKind.RecycleBin)
-                                toolTip = "Opens Recycle Bin in Helix Explorer";
-                        }
-
+                        var isKnown = knownByPath.TryGetValue(NormalizePath(pin.Path), out var known);
+                        var kind = isKnown ? known.Kind : (KnownFolderKind?)null;
                         items.Add(new SidebarItemViewModel(
-                            title,
-                            path,
+                            pin.DisplayLabel,
+                            pin.Path,
                             SidebarItemKind.Pinned,
-                            isSelected: PathsEqual(path, selectedPath),
-                            toolTip: toolTip,
-                            isRail: isRail));
+                            isSelected: PathsEqual(pin.Path, selectedPath),
+                            toolTip: FavouriteToolTip(pin, kind),
+                            isRail: isRail,
+                            defaultTitle: pin.DefaultLabel,
+                            hasCustomAlias: pin.HasCustomAlias,
+                            isMissing: pin.IsMissing)
+                        {
+                            KnownFolder = kind
+                        });
                     }
                     break;
 
@@ -211,7 +242,7 @@ public static class SidebarFactory
                             volume.RootPath,
                             SidebarItemKind.Drive,
                             isSelected: PathsEqual(volume.RootPath, selectedPath),
-                            isRail: isRail));
+                            isRail: isRail) { VolumeType = volume.DriveType });
                     }
                     break;
 
@@ -239,9 +270,20 @@ public static class SidebarFactory
                     }
                     break;
             }
+            if (isRail && items.Count > first)
+                items[first].StartsRailGroup = true;
         }
 
         return items;
+    }
+
+    private static string FavouriteToolTip(ResolvedPin pin, KnownFolderKind? kind)
+    {
+        if (pin.IsMissing)
+            return $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
+        if (pin.HasCustomAlias)
+            return $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
+        return kind == KnownFolderKind.RecycleBin ? "Opens Recycle Bin in Helix Explorer" : pin.Path;
     }
 
     private static bool PathsEqual(string? a, string? b)
@@ -252,5 +294,5 @@ public static class SidebarFactory
     }
 
     private static string NormalizePath(string path)
-        => path.TrimEnd('\\', '/');
+        => PathUtilities.NormalizePath(path);
 }

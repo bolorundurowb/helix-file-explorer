@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:conv="using:Avalonia.Data.Converters"
              x:Class="HelixExplorer.Views.HomePageView"
@@ -7,18 +8,36 @@
     <UserControl.Styles>
         <Style Selector="ItemsControl.tiles">
             <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><WrapPanel SizeChanged="OnTilesSizeChanged" /></ItemsPanelTemplate>
             </Setter>
         </Style>
         <Style Selector="Button.tile">
-            <Setter Property="Width" Value="212" />
+            <Setter Property="MinHeight" Value="56" />
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
-        <Style Selector="Button.tile.drive">
-            <Setter Property="Width" Value="272" />
+        <Style Selector="Border.tileRenameCard">
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+        </Style>
+        <Style Selector="Button.tile.drive:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+        </Style>
+        <Style Selector="ProgressBar.lowSpace">
+            <Setter Property="Foreground" Value="{DynamicResource HelixDangerBrush}" />
+        </Style>
+        <Style Selector="ProgressBar:not(.lowSpace)">
+            <Setter Property="Foreground" Value="{DynamicResource HelixProgressBrush}" />
         </Style>
         <Style Selector="ScrollViewer.list ItemsControl.tiles">
             <Setter Property="ItemsPanel">
@@ -27,11 +46,18 @@
         </Style>
         <Style Selector="ScrollViewer.list Button.tile">
             <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinHeight" Value="36" />
             <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="Padding" Value="10,5" />
         </Style>
+        <Style Selector="ScrollViewer.list Border.tileRenameCard">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
         <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,12,0,8" />
         </Style>
@@ -69,23 +95,96 @@
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="vm:HomeQuickAccessItem">
-            <Button Classes="tile homeCard" ToolTip.Tip="{Binding Path}"
-                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                    CommandParameter="{Binding Path}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <Panel Width="24" Height="24">
-                        <Image Source="{Binding Icon}" Stretch="Uniform"
-                               IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="24" Height="24"
-                                  Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
-                                  IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
-                    </Panel>
-                    <TextBlock Grid.Column="1" Classes="itemTitle" Text="{Binding Title}" />
-                </Grid>
-            </Button>
+            <Panel>
+                <Button Classes="tile homeCard"
+                        IsVisible="{Binding !IsRenaming}"
+                        ToolTip.Tip="{Binding EffectiveToolTip}"
+                        AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
+                        CommandParameter="{Binding Path}">
+                    <Button.ContextMenu>
+                        <ContextMenu Opening="OnPinContextMenuOpening"
+                                     x:DataType="vm:HomeQuickAccessItem"
+                                     Tag="{Binding}">
+                            <MenuItem Header="Rename label"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).BeginRenamePinCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Restore original label"
+                                      IsVisible="{Binding HasCustomAlias}"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RestorePinLabelCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Move up"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinUpCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixSortAscendingGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Move down"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinDownCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixSortDescendingGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RemovePinCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Panel Width="24" Height="24" Opacity="{Binding ContentOpacity}">
+                            <Image Source="{Binding Icon}" Stretch="Uniform"
+                                   IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                            <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="24" Height="24"
+                                      Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
+                                      IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
+                        </Panel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="itemTitle" Text="{Binding Title}" Opacity="{Binding ContentOpacity}" />
+                            <TextBlock Classes="detail" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" />
+                        </StackPanel>
+                        <PathIcon Grid.Column="2"
+                                  Data="{DynamicResource HelixIconErrorGeometry}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding IsMissing}"
+                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    </Grid>
+                </Button>
+                <Border Classes="tileRenameCard" IsVisible="{Binding IsRenaming}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="20" Height="20"
+                                  VerticalAlignment="Center"
+                                  Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding EditAlias, Mode=TwoWay}"
+                                 Padding="6,3"
+                                 MinHeight="26"
+                                 VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Rename favourite label"
+                                 KeyDown="OnPinRenameKeyDown"
+                                 LostFocus="OnPinRenameLostFocus"
+                                 PropertyChanged="OnPinRenamePropertyChanged" />
+                    </Grid>
+                </Border>
+            </Panel>
         </DataTemplate>
         <DataTemplate DataType="vm:HomeDriveItem">
-            <Button Classes="tile drive homeCard" ToolTip.Tip="{Binding RootPath}"
+            <Button Classes="tile drive homeCard" VerticalAlignment="Stretch" ToolTip.Tip="{Binding RootPath}"
                     IsEnabled="{Binding IsReady}"
                     Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
                     CommandParameter="{Binding RootPath}">
@@ -95,7 +194,7 @@
                     <StackPanel Grid.Column="1" Spacing="4">
                         <TextBlock Classes="itemTitle" Text="{Binding Label}" />
                         <ProgressBar Maximum="1" Height="5" Value="{Binding UsedFraction}"
-                                     Foreground="{DynamicResource HelixProgressBrush}"
+                                     Classes.lowSpace="{Binding IsLowSpace}"
                                      IsVisible="{Binding HasUsage}" IsHitTestVisible="False" />
                         <TextBlock Classes="detail" Text="{Binding UsageText}" />
                     </StackPanel>
@@ -119,7 +218,7 @@
                     CommandParameter="{Binding}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <Panel Width="20" Height="20">
-                        <PathIcon IsVisible="{Binding IsFile}" Data="{DynamicResource HelixIconDocumentGeometry}"
+                        <PathIcon IsVisible="{Binding IsFile}" Data="{Binding FullPath, Converter={StaticResource LocationIconConverter}}"
                                   Foreground="{DynamicResource HelixAccentBrush}" />
                         <PathIcon IsVisible="{Binding !IsFile}" Data="{DynamicResource HelixFolderIconGeometry}"
                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -149,13 +248,14 @@
                         <TextBlock Text="Customise" VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
-                <Button Classes="homeAction" Command="{Binding ClearHistoryCommand}"
+                <Button Classes="homeAction" ToolTip.Tip="More options" AutomationProperties.Name="More options"
                         IsVisible="{Binding HasHistory}" Margin="0,0,0,6">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
-                                  Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                        <TextBlock Text="Clear history" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Header="Clear history" Command="{Binding ClearHistoryCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
                 </Button>
             </WrapPanel>
             <Border IsVisible="{Binding IsCustomising}"

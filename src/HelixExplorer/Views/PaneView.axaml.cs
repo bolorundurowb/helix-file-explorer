@@ -306,18 +306,6 @@ public sealed partial class PaneView : UserControl
             DispatcherPriority.Loaded);
     }
 
-    private static readonly HashSet<string> CountableContextMenuHeaders = new(StringComparer.Ordinal)
-    {
-        "Cut",
-        "Copy",
-        "Copy path",
-        "Delete",
-        "Copy to other pane",
-        "Move to other pane",
-        "Compress to ZIP",
-        "Restore"
-    };
-
     private async void OnEntryContextMenuOpening(object? sender, CancelEventArgs e)
     {
         // Avalonia raises Opening before it positions the menu and only ever sets the placement target on the
@@ -374,11 +362,19 @@ public sealed partial class PaneView : UserControl
             if (raw is not MenuItem item)
                 continue;
 
-            if (item.Header is string header)
+            if (item.Tag is "SelectionCount")
             {
-                var baseHeader = StripCountSuffix(header);
-                if (CountableContextMenuHeaders.Contains(baseHeader))
-                    item.Header = count > 1 ? $"{baseHeader} ({count})" : baseHeader;
+                item.Header = $"{count} selected";
+                item.IsVisible = count > 1;
+                continue;
+            }
+
+            if (ReferenceEquals(item.Tag, CommandRegistry.SortMenu) ||
+                ReferenceEquals(item.Tag, CommandRegistry.GroupByMenu) ||
+                ReferenceEquals(item.Tag, CommandRegistry.LayoutMenu))
+            {
+                item.IsVisible = count == 0;
+                continue;
             }
 
             if (ReferenceEquals(item.Tag, HelixExplorer.Core.Settings.FolderColorPalette.All))
@@ -414,12 +410,6 @@ public sealed partial class PaneView : UserControl
                 sawVisibleItem = true;
             }
         }
-    }
-
-    private static string StripCountSuffix(string header)
-    {
-        var open = header.LastIndexOf(" (", StringComparison.Ordinal);
-        return open > 0 && header.EndsWith(')') ? header[..open] : header;
     }
 
     private void OnDetailsContextRequested(object? sender, ContextRequestedEventArgs e)

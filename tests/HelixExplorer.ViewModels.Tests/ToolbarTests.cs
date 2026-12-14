@@ -79,7 +79,12 @@ public sealed class ToolbarTests(ITestOutputHelper output)
             await Task.Yield();
             window.UpdateLayout();
             var scroll = address.FindControl<ScrollViewer>("BreadcrumbScroll")!;
-            (scroll.Offset.X + scroll.Viewport.Width >= scroll.Extent.Width - 1).Must().BeTrue();
+            var crumbs = address.GetVisualDescendants().OfType<BreadcrumbItem>()
+                .Where(item => item.IsEffectivelyVisible).ToArray();
+            crumbs.Last().IsLast.Must().BeTrue();
+            (crumbs.Sum(item => item.Bounds.Width) <= scroll.Bounds.Width + 1).Must().BeTrue();
+            var query = address.FindControl<TextBox>("SearchBox")!;
+            query.Bounds.Width.Must().BeGreaterThanOrEqualTo(170);
             parents.IsEffectivelyVisible.Must().BeTrue();
         });
 

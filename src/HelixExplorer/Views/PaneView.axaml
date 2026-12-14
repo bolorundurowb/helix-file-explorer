@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:views="using:HelixExplorer.Views"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
@@ -47,7 +48,11 @@
         <Style Selector="controls|VirtualizingFileGrid ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
+        <Style Selector="ContextMenu Separator">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
         <Style Selector="DataGrid#DetailsGrid DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource HelixToolbarBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="0" />
@@ -71,6 +76,7 @@
                      Opening="OnEntryContextMenuOpening"
                      Opened="OnEntryContextMenuOpened"
                      Closed="OnEntryContextMenuClosed">
+            <MenuItem Tag="SelectionCount" IsEnabled="False" IsVisible="False" />
             <MenuItem Header="Open"
                       Command="{Binding OpenCommand}"
                       InputGesture="Enter">
@@ -167,12 +173,12 @@
                     <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Pin to sidebar" Command="{Binding PinToSidebarCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.AddToFavourites}" Command="{Binding PinToSidebarCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconPinGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Unpin from sidebar" Command="{Binding UnpinFromSidebarCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}" Command="{Binding UnpinFromSidebarCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
                 </MenuItem.Icon>
@@ -340,7 +346,7 @@
                   CanUserSortColumns="False"
                   CanUserResizeColumns="True"
                   SelectionMode="Extended"
-                  GridLinesVisibility="Horizontal"
+                  GridLinesVisibility="None"
                   HeadersVisibility="Column"
                   RowHeight="{DynamicResource HelixRowHeight}"
                   DoubleTapped="OnItemActivated"
@@ -379,7 +385,7 @@
                                         IsHitTestVisible="False"
                                         Grid.ColumnSpan="2" />
                                 <controls:EntryVisualView Grid.Column="0"
-                                                          Width="16" Height="16" Margin="0,0,6,0" />
+                                                          Width="16" Height="16" Margin="10,0,8,0" />
                                 <Grid Grid.Column="1"
                                       ColumnDefinitions="Auto,*,Auto"
                                       HorizontalAlignment="Left"
@@ -405,25 +411,11 @@
                                                Text="{Binding DisplayStem}"
                                                FontSize="{DynamicResource HelixEntryFontSize}"
                                                TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center">
-                                        <TextBlock.Foreground>
-                                            <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
-                                                <Binding Path="GitStatus" />
-                                                <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
-                                            </MultiBinding>
-                                        </TextBlock.Foreground>
-                                    </TextBlock>
+                                               VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="2"
                                                Text="{Binding DisplayExtension}"
                                                FontSize="{DynamicResource HelixEntryFontSize}"
-                                               VerticalAlignment="Center">
-                                        <TextBlock.Foreground>
-                                            <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
-                                                <Binding Path="GitStatus" />
-                                                <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
-                                            </MultiBinding>
-                                        </TextBlock.Foreground>
-                                    </TextBlock>
+                                               VerticalAlignment="Center" />
                                 </Grid>
                                 <TextBox Grid.Column="1"
                                          Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -455,7 +447,7 @@
                     </DataGridTemplateColumn.HeaderTemplate>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:EntryItemViewModel">
-                            <TextBlock Text="{Binding ModifiedUtc, Converter={StaticResource ModifiedDateConverter}}"
+                            <TextBlock Margin="10,0,4,0" Text="{Binding ModifiedUtc, Converter={StaticResource ModifiedDateConverter}}"
                                        ToolTip.Tip="{Binding ModifiedUtc, Converter={StaticResource ModifiedDateTooltipConverter}}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
                                        VerticalAlignment="Center" />
@@ -491,7 +483,7 @@
                     </DataGridTemplateColumn.HeaderTemplate>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:EntryItemViewModel">
-                            <TextBlock Text="{Binding Converter={StaticResource FileSizeConverter}}"
+                            <TextBlock Margin="10,0,4,0" Text="{Binding Converter={StaticResource FileSizeConverter}}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
                                        VerticalAlignment="Center" />
                         </DataTemplate>
@@ -561,25 +553,11 @@
                                        Text="{Binding DisplayStem}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
                                        TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center">
-                                <TextBlock.Foreground>
-                                    <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
-                                        <Binding Path="GitStatus" />
-                                        <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
-                                    </MultiBinding>
-                                </TextBlock.Foreground>
-                            </TextBlock>
+                                       VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2"
                                        Text="{Binding DisplayExtension}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
-                                       VerticalAlignment="Center">
-                                <TextBlock.Foreground>
-                                    <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
-                                        <Binding Path="GitStatus" />
-                                        <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
-                                    </MultiBinding>
-                                </TextBlock.Foreground>
-                            </TextBlock>
+                                       VerticalAlignment="Center" />
                         </Grid>
                         <TextBox Grid.Column="1"
                                  Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

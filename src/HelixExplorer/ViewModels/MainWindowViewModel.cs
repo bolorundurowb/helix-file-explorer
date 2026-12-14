@@ -83,6 +83,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _settingsPage = new SettingsPageViewModel(this, _messenger);
         _messenger.Register<MainWindowViewModel, GlobalNavigationRequestMessage>(this, static (r, m) => r.HandleGlobalNavigation(m));
         _messenger.Register<MainWindowViewModel, OpenUrlRequestMessage>(this, static (r, m) => r.OpenUrl(m.Url));
+        _messenger.Register<MainWindowViewModel, PinAliasRenameRequestMessage>(this, static (r, m) => r.RenamePinnedItem(m.Path, m.Alias));
+        _messenger.Register<MainWindowViewModel, PinAliasRestoreRequestMessage>(this, static (r, m) => r.RestorePinnedItemLabel(m.Path));
+        _messenger.Register<MainWindowViewModel, PinMoveRequestMessage>(this, static (r, m) => r.MovePinnedItem(m.Path, m.Delta));
+        _messenger.Register<MainWindowViewModel, PinRemoveRequestMessage>(this, static (r, m) => r.UnpinPath(m.Path));
         _undo.Changed += OnHistoryChanged;
 
         _homePath = _quickAccess.GetPath(KnownFolderKind.Home)
@@ -113,7 +117,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         _homePage.HistoryCleared += OnHistoryCleared;
         _homePage.DrivesChanged += OnDrivesChanged;
-        _sidebar.Rebuild(_homePage.Volumes, settings.PinnedPaths, settings.UnpinnedPaths);
+        _sidebar.Rebuild(
+            _homePage.Volumes,
+            settings.PinnedPaths,
+            settings.UnpinnedPaths,
+            sectionOrder: settings.SidebarSectionOrder,
+            collapsedSections: settings.CollapsedSidebarSections,
+            hiddenSections: settings.HiddenSidebarSections,
+            isRail: _isSidebarRail,
+            pinnedItems: settings.PinnedItems);
         _networkCoordinator.AvailabilityChanged += OnNetworkAvailabilityChanged;
         _networkCoordinator.Start(this);
 
@@ -333,7 +345,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             settings.SidebarSectionOrder,
             settings.CollapsedSidebarSections,
             settings.HiddenSidebarSections,
-            IsSidebarRail);
+            IsSidebarRail,
+            settings.PinnedItems);
         OnPropertyChanged(nameof(HasHiddenSidebarSections));
     }
 
@@ -395,7 +408,28 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [NotifyPropertyChangedFor(nameof(SidebarColumnWidth))]
     [NotifyPropertyChangedFor(nameof(SidebarColumnMinWidth))]
     [NotifyPropertyChangedFor(nameof(SidebarColumnMaxWidth))]
+    [NotifyPropertyChangedFor(nameof(ShowExpandedPinUndo))]
+    [NotifyPropertyChangedFor(nameof(ShowRailPinUndo))]
     private bool _isSidebarRail;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingPinUndo))]
+    [NotifyPropertyChangedFor(nameof(ShowExpandedPinUndo))]
+    [NotifyPropertyChangedFor(nameof(ShowRailPinUndo))]
+    [NotifyPropertyChangedFor(nameof(PendingPinUndoLabel))]
+    [NotifyPropertyChangedFor(nameof(PendingPinUndoToolTip))]
+    private RemovedPinRecord? _lastRemovedPin;
+
+    internal Task SidebarPinRefresh => _sidebar.PinRefresh;
+    public bool HasPendingPinUndo => LastRemovedPin is not null;
+    public bool ShowExpandedPinUndo => HasPendingPinUndo && !IsSidebarRail;
+    public bool ShowRailPinUndo => HasPendingPinUndo && IsSidebarRail;
+    public string? PendingPinUndoLabel => LastRemovedPin is { } removed
+        ? UiStrings.FavouriteRemoved(removed.DisplayLabel)
+        : null;
+    public string? PendingPinUndoToolTip => LastRemovedPin is { } removed
+        ? UiStrings.UndoRemoveFavourite(removed.DisplayLabel)
+        : null;
 
     partial void OnIsSidebarRailChanged(bool value)
     {
@@ -1620,21 +1654,131 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public void PinPath(string path)
     {
-        if (!_sidebar.TryPin(path, GetSettings()))
+        var settings = GetSettings();
+        if (!_sidebar.TryPin(path, settings))
             return;
 
-        _settingsCoordinator.ScheduleSave(settings => _sidebar.TryPin(path, settings));
-        RebuildSidebar();
-        _homePage.RefreshPins();
-        SelectedTab?.ActivePane?.NotifyPinStateChanged();
+        PersistPinnedSettings(settings);
     }
 
     public void UnpinPath(string path)
     {
-        if (!_sidebar.TryUnpin(path, GetSettings()))
+        var settings = GetSettings();
+        if (!_sidebar.TryUnpin(path, settings, out var removed))
             return;
 
-        _settingsCoordinator.ScheduleSave(settings => _sidebar.TryUnpin(path, settings));
+        SetPendingPinUndo(removed);
+        PersistPinnedSettings(settings);
+    }
+
+    [RelayCommand]
+    private void UndoRemovePin()
+    {
+        if (LastRemovedPin is not { } removed)
+            return;
+
+        var settings = GetSettings();
+        if (!_sidebar.TryUndoRemove(removed, settings))
+            return;
+
+        SetPendingPinUndo(null);
+        PersistPinnedSettings(settings);
+    }
+
+    [RelayCommand]
+    private void DismissRemovePinUndo() => SetPendingPinUndo(null);
+
+    public void RenamePinnedItem(string path, string? alias)
+    {
+        var settings = GetSettings();
+        if (!_sidebar.TrySetAlias(path, alias, settings))
+            return;
+
+        PersistPinnedSettings(settings);
+    }
+
+    public void RestorePinnedItemLabel(string path)
+    {
+        var settings = GetSettings();
+        if (!_sidebar.TryRestoreAlias(path, settings))
+            return;
+
+        PersistPinnedSettings(settings);
+    }
+
+    public bool CanMovePinnedItem(SidebarItemViewModel? item, int delta)
+        => _sidebar.CanMovePin(item, delta, GetSettings());
+
+    public void MovePinnedItem(string path, int delta)
+    {
+        var settings = GetSettings();
+        if (!_sidebar.TryMovePin(path, delta, settings))
+            return;
+
+        PersistPinnedSettings(settings);
+    }
+
+    public void ReorderPinnedItem(string sourcePath, string targetPath)
+    {
+        var settings = GetSettings();
+        if (!_sidebar.TryReorderPin(sourcePath, targetPath, settings))
+            return;
+
+        PersistPinnedSettings(settings);
+    }
+
+    public void BeginSidebarRename(SidebarItemViewModel? item)
+    {
+        if (item is null || !item.CanRename)
+            return;
+
+        if (IsSidebarRail)
+            IsSidebarRail = false;
+
+        foreach (var entry in _sidebar.Items)
+            entry.IsRenaming = false;
+
+        var liveItem = _sidebar.Items.FirstOrDefault(i =>
+            i.Kind == SidebarItemKind.Pinned &&
+            !string.IsNullOrEmpty(i.Path) &&
+            PathUtilities.PathsEqual(i.Path, item.Path!));
+        if (liveItem is null)
+            return;
+
+        liveItem.EditAlias = liveItem.Title;
+        liveItem.IsRenaming = true;
+    }
+
+    public void CommitSidebarRename(SidebarItemViewModel? item)
+    {
+        if (item is null || !item.IsRenaming || string.IsNullOrEmpty(item.Path))
+            return;
+
+        item.IsRenaming = false;
+        RenamePinnedItem(item.Path, item.EditAlias);
+    }
+
+    public void CancelSidebarRename(SidebarItemViewModel? item)
+    {
+        if (item is null)
+            return;
+
+        item.IsRenaming = false;
+    }
+
+    private void SetPendingPinUndo(RemovedPinRecord? removed) => LastRemovedPin = removed;
+
+    private void PersistPinnedSettings(AppSettings settings)
+    {
+        var pinnedItems = settings.PinnedItems.ToList();
+        var pinnedPaths = settings.PinnedPaths.ToList();
+        var unpinnedPaths = settings.UnpinnedPaths.ToList();
+        _settingsCoordinator.ScheduleSave(s =>
+        {
+            s.PinnedItems = [.. pinnedItems];
+            s.PinnedPaths = [.. pinnedPaths];
+            s.UnpinnedPaths = [.. unpinnedPaths];
+        });
         RebuildSidebar();
         _homePage.RefreshPins();
         SelectedTab?.ActivePane?.NotifyPinStateChanged();

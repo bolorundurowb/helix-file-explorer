@@ -110,9 +110,15 @@ public static class SidebarColumnLayout
 {
     public const double ExpandedMin = 200;
     public const double ExpandedMax = 450;
+    public const double RailWidth = 56;
 
-    public static (double Width, double MinWidth, double MaxWidth) Resolve(double expandedWidth, bool collapsed)
+    public static (double Width, double MinWidth, double MaxWidth) Resolve(
+        double expandedWidth,
+        bool collapsed,
+        bool rail = false)
         => collapsed
             ? (0, 0, 0)
-            : (expandedWidth, ExpandedMin, ExpandedMax);
+            : rail
+                ? (RailWidth, RailWidth, RailWidth)
+                : (expandedWidth, ExpandedMin, ExpandedMax);
 }

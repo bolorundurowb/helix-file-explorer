@@ -39,7 +39,7 @@ public sealed class ApplicationStartupCoordinator(
 
     internal static void ApplyAppearance(IThemeService themes, AppSettings settings)
     {
-        themes.ApplyLayout(settings.Density, settings.InterfaceScale, settings.TintChrome);
+        themes.ApplyLayout(settings.Density, settings.InterfaceScale);
         themes.ApplyTheme(settings.Theme);
     }
 

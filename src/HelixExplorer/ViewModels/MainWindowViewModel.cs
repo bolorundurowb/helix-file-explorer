@@ -101,7 +101,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         Theme = settings.Theme;
         Density = settings.Density;
         InterfaceScale = settings.InterfaceScale;
-        TintChrome = settings.TintChrome;
         UiFont = settings.UiFont;
         SizeDisplay = settings.SizeDisplay;
         DefaultViewMode = settings.DefaultViewMode;
@@ -558,7 +557,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     [ObservableProperty] private LayoutDensity _density;
     [ObservableProperty] private int _interfaceScale = 100;
-    [ObservableProperty] private bool _tintChrome;
 
     public static int[] ScaleOptions { get; } = [90, 100, 110, 125];
 
@@ -568,16 +566,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     partial void OnInterfaceScaleChanged(int value)
         => _settingsCoordinator.ScheduleSave(settings => settings.InterfaceScale = value);
 
-    partial void OnTintChromeChanged(bool value)
-        => _settingsCoordinator.ScheduleSave(settings => settings.TintChrome = value);
-
     [RelayCommand]
     private void ResetAppearance()
     {
         Theme = ThemeMode.System;
         Density = LayoutDensity.Default;
         InterfaceScale = 100;
-        TintChrome = false;
         UiFont = UiFontFamily.System;
         AccentColorArgb = null;
     }
@@ -1851,7 +1845,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         Theme = _themeService.CurrentMode switch
         {
             ThemeMode.Light => ThemeMode.Dark,
-            ThemeMode.Dark or ThemeMode.DarkGrey => ThemeMode.System,
+            ThemeMode.Dark => ThemeMode.System,
             _ => ThemeMode.Light
         };
     }

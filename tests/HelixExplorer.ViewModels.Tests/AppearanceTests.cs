@@ -30,8 +30,7 @@ public sealed class AppearanceTests(ITestOutputHelper output)
             {
                 vm.Density = LayoutDensity.Compact;
                 vm.InterfaceScale = 125;
-                vm.TintChrome = true;
-                vm.Theme = ThemeMode.DarkGrey;
+                vm.Theme = ThemeMode.Dark;
                 return Task.CompletedTask;
             });
 
@@ -43,8 +42,7 @@ public sealed class AppearanceTests(ITestOutputHelper output)
 
                 vm.InterfaceScale.Must().Be(125);
                 vm.Density.Must().Be(LayoutDensity.Compact);
-                vm.TintChrome.Must().BeTrue();
-                themes.CurrentMode.Must().Be(ThemeMode.DarkGrey);
+                themes.CurrentMode.Must().Be(ThemeMode.Dark);
                 var chip = window.FindControl<Button>("StatusCentreChip")!;
                 chip.Focus(NavigationMethod.Tab).Must().BeTrue();
                 var left = chip.TranslatePoint(default, window)!.Value.X;
@@ -63,10 +61,10 @@ public sealed class AppearanceTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(800, ThemeMode.Light, ThemeMode.Dark, ThemeMode.Light, LayoutDensity.Compact, 125)]
-    [InlineData(1200, ThemeMode.Dark, ThemeMode.Light, ThemeMode.DarkGrey, LayoutDensity.Spacious, 110)]
+    [InlineData(800, ThemeMode.Light, ThemeMode.Dark, LayoutDensity.Compact, 125)]
+    [InlineData(1200, ThemeMode.Dark, ThemeMode.Light, LayoutDensity.Spacious, 110)]
     public void ApplyTheme_shouldKeepSplitPaneCommandsAccessible_whenAppearanceChanges(
-        int width, ThemeMode theme, ThemeMode intermediate, ThemeMode target, LayoutDensity layout, int scale)
+        int width, ThemeMode theme, ThemeMode intermediate, LayoutDensity layout, int scale)
     {
         var path = HeadlessScreenshot.Capture($"After-{width}", new PixelSize(width, 720), theme, services =>
         {
@@ -85,10 +83,9 @@ public sealed class AppearanceTests(ITestOutputHelper output)
             chip.Focus(NavigationMethod.Tab).Must().BeTrue();
 
             vm.Theme = intermediate;
-            vm.Theme = target;
+            vm.Theme = theme;
             vm.Density = layout;
             vm.InterfaceScale = scale;
-            vm.TintChrome = true;
             await Task.Yield();
             window.UpdateLayout();
 
@@ -119,7 +116,6 @@ public sealed class AppearanceTests(ITestOutputHelper output)
             vm.SelectedTab!.IsDualPane.Must().BeTrue();
             vm.Density.Must().Be(LayoutDensity.Default);
             vm.InterfaceScale.Must().Be(100);
-            vm.TintChrome.Must().BeFalse();
             vm.Theme.Must().Be(ThemeMode.System);
         });
         output.WriteLine(path);

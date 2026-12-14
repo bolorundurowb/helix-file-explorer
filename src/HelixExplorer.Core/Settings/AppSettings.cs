@@ -8,7 +8,6 @@ public sealed class AppSettings
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public LayoutDensity Density { get; set; }
     public int InterfaceScale { get; set; } = 100;
-    public bool TintChrome { get; set; }
     public UiFontFamily UiFont { get; set; } = UiFontFamily.System;
     public double SidebarWidth { get; set; } = 200;
     public SizeDisplayMode SizeDisplay { get; set; } = SizeDisplayMode.Binary;

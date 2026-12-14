@@ -186,12 +186,10 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Theme" FontSize="14" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" MinWidth="150"
-                                      SelectedValue="{Binding Main.Theme, Mode=TwoWay}"
-                                      SelectedValueBinding="{Binding Tag}" x:CompileBindings="False">
-                                <ComboBoxItem Content="System" Tag="{x:Static theme:ThemeMode.System}" />
-                                <ComboBoxItem Content="Light" Tag="{x:Static theme:ThemeMode.Light}" />
-                                <ComboBoxItem Content="Dark" Tag="{x:Static theme:ThemeMode.Dark}" />
-                                <ComboBoxItem Content="Dark grey" Tag="{x:Static theme:ThemeMode.DarkGrey}" />
+                                      SelectedItem="{Binding Main.Theme, Mode=TwoWay}">
+                                <theme:ThemeMode>System</theme:ThemeMode>
+                                <theme:ThemeMode>Light</theme:ThemeMode>
+                                <theme:ThemeMode>Dark</theme:ThemeMode>
                             </ComboBox>
                         </Grid>
                     </Border>
@@ -214,16 +212,13 @@
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
-                        <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
-                            <CheckBox Content="Blue window tint" IsChecked="{Binding Main.TintChrome, Mode=TwoWay}" />
-                            <WrapPanel Grid.Row="1">
-                                <Border Background="{DynamicResource HelixFileAreaBrush}" CornerRadius="4"
-                                        MinHeight="{DynamicResource HelixRowHeight}" Padding="10,0" Margin="0,0,8,0">
-                                    <TextBlock Text="Preview.txt" VerticalAlignment="Center" FontSize="{DynamicResource HelixEntryFontSize}" />
-                                </Border>
-                                <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
-                            </WrapPanel>
-                        </Grid>
+                        <WrapPanel>
+                            <Border Background="{DynamicResource HelixFileAreaBrush}" CornerRadius="4"
+                                    MinHeight="{DynamicResource HelixRowHeight}" Padding="10,0" Margin="0,0,8,0">
+                                <TextBlock Text="Preview.txt" VerticalAlignment="Center" FontSize="{DynamicResource HelixEntryFontSize}" />
+                            </Border>
+                            <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
+                        </WrapPanel>
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">

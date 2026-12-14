@@ -4,8 +4,7 @@ public enum ThemeMode
 {
     System,
     Light,
-    Dark,
-    DarkGrey
+    Dark
 }
 
 public enum LayoutDensity

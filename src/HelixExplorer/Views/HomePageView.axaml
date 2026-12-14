@@ -12,10 +12,22 @@
         </Style>
         <Style Selector="Button.tile">
             <Setter Property="Width" Value="212" />
+            <Setter Property="MinHeight" Value="56" />
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.tileRenameCard">
+            <Setter Property="Width" Value="212" />
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
         </Style>
         <Style Selector="Button.tile.drive">
             <Setter Property="Width" Value="272" />
@@ -27,8 +39,15 @@
         </Style>
         <Style Selector="ScrollViewer.list Button.tile">
             <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinHeight" Value="36" />
             <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="Padding" Value="10,5" />
+        </Style>
+        <Style Selector="ScrollViewer.list Border.tileRenameCard">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Padding" Value="10,4" />
         </Style>
         <Style Selector="TextBlock.sectionTitle">
             <Setter Property="FontSize" Value="15" />
@@ -65,24 +84,102 @@
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
         </Style>
+        <Style Selector="Button.homeActionPrimary">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
     </UserControl.Styles>
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="vm:HomeQuickAccessItem">
-            <Button Classes="tile homeCard" ToolTip.Tip="{Binding Path}"
-                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                    CommandParameter="{Binding Path}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <Panel Width="24" Height="24">
-                        <Image Source="{Binding Icon}" Stretch="Uniform"
-                               IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="24" Height="24"
-                                  Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
-                                  IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
-                    </Panel>
-                    <TextBlock Grid.Column="1" Classes="itemTitle" Text="{Binding Title}" />
-                </Grid>
-            </Button>
+            <Panel>
+                <Button Classes="tile homeCard"
+                        IsVisible="{Binding !IsRenaming}"
+                        ToolTip.Tip="{Binding EffectiveToolTip}"
+                        AutomationProperties.Name="{Binding Title}"
+                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
+                        CommandParameter="{Binding Path}">
+                    <Button.ContextMenu>
+                        <ContextMenu Opening="OnPinContextMenuOpening"
+                                     x:DataType="vm:HomeQuickAccessItem"
+                                     Tag="{Binding}">
+                            <MenuItem Header="Rename label"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).BeginRenamePinCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Restore original label"
+                                      IsVisible="{Binding HasCustomAlias}"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RestorePinLabelCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Move up"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinUpCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixSortAscendingGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Move down"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinDownCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixSortDescendingGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="Unpin from favourites"
+                                      Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RemovePinCommand}"
+                                      CommandParameter="{Binding}">
+                                <MenuItem.Icon>
+                                    <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Panel Width="24" Height="24" Opacity="{Binding ContentOpacity}">
+                            <Image Source="{Binding Icon}" Stretch="Uniform"
+                                   IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                            <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="24" Height="24"
+                                      Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
+                                      IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
+                        </Panel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="itemTitle" Text="{Binding Title}" Opacity="{Binding ContentOpacity}" />
+                            <TextBlock Classes="detail" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" />
+                        </StackPanel>
+                        <PathIcon Grid.Column="2"
+                                  Data="{DynamicResource HelixIconErrorGeometry}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding IsMissing}"
+                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    </Grid>
+                </Button>
+                <Border Classes="tileRenameCard" IsVisible="{Binding IsRenaming}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="20" Height="20"
+                                  VerticalAlignment="Center"
+                                  Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding EditAlias, Mode=TwoWay}"
+                                 Padding="6,3"
+                                 MinHeight="26"
+                                 VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Rename favourite label"
+                                 KeyDown="OnPinRenameKeyDown"
+                                 LostFocus="OnPinRenameLostFocus"
+                                 PropertyChanged="OnPinRenamePropertyChanged" />
+                    </Grid>
+                </Border>
+            </Panel>
         </DataTemplate>
         <DataTemplate DataType="vm:HomeDriveItem">
             <Button Classes="tile drive homeCard" ToolTip.Tip="{Binding RootPath}"
@@ -182,6 +279,40 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+            </Border>
+            <Border x:Name="HomePinUndoBanner"
+                    IsVisible="{Binding HasPendingPinUndo}"
+                    Background="{DynamicResource HelixHomeCardBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,8"
+                    Margin="0,4,0,8">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                    <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
+                              Width="16" Height="16"
+                              VerticalAlignment="Center"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding PendingPinUndoText}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button x:Name="HomeUndoRemovePinButton"
+                            Grid.Column="2"
+                            Classes="homeAction homeActionPrimary"
+                            Command="{Binding UndoRemovePinCommand}"
+                            AutomationProperties.Name="Undo remove favourite"
+                            Content="Undo" />
+                    <Button Grid.Column="3"
+                            Classes="homeAction"
+                            Padding="6,5"
+                            Command="{Binding DismissRemovePinUndoCommand}"
+                            ToolTip.Tip="Dismiss"
+                            AutomationProperties.Name="Dismiss undo">
+                        <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
+                                  Width="12" Height="12" />
+                    </Button>
+                </Grid>
             </Border>
             <TextBlock Text="{Binding OpenError}" IsVisible="{Binding OpenError, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
                        TextWrapping="Wrap" Margin="0,8" />

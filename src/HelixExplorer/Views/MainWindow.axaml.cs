@@ -347,7 +347,7 @@ public partial class MainWindow : Window
 
         var item = border.DataContext as SidebarItemViewModel
                    ?? border.Tag as SidebarItemViewModel;
-        if (item is null || !item.IsNavigable)
+        if (item is null || !item.IsNavigable || item.IsRenaming)
             return;
 
         if (DataContext is MainWindowViewModel vm)
@@ -853,9 +853,44 @@ public partial class MainWindow : Window
 
     private void OnSidebarKeyDown(object? sender, KeyEventArgs e)
     {
+        if (FocusManager?.GetFocusedElement() is TextBox
+            || SidebarList.SelectedItem is SidebarItemViewModel { IsRenaming: true })
+        {
+            return;
+        }
+
         if (e.Key is Key.Up or Key.Down)
         {
+            if (e.KeyModifiers == KeyModifiers.Alt
+                && DataContext is MainWindowViewModel moveVm
+                && SidebarList.SelectedItem is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } movePath })
+            {
+                var delta = e.Key == Key.Down ? 1 : -1;
+                moveVm.MovePinnedItem(movePath, delta);
+                SelectSidebarItemByPath(movePath);
+                e.Handled = true;
+                return;
+            }
+
             MoveSidebarSelection(e.Key == Key.Down ? 1 : -1);
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F2
+            && DataContext is MainWindowViewModel renameVm
+            && SidebarList.SelectedItem is SidebarItemViewModel { CanRename: true } renameItem)
+        {
+            renameVm.BeginSidebarRename(renameItem);
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Delete
+            && DataContext is MainWindowViewModel removeVm
+            && SidebarList.SelectedItem is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } removePath })
+        {
+            removeVm.UnpinPath(removePath);
             e.Handled = true;
             return;
         }
@@ -878,6 +913,71 @@ public partial class MainWindow : Window
             OpenSidebarContextMenu();
             e.Handled = true;
         }
+    }
+
+    private void SelectSidebarItemByPath(string path)
+    {
+        for (var i = 0; i < SidebarList.ItemCount; i++)
+        {
+            if (SidebarList.Items[i] is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } candidate }
+                && HelixExplorer.Core.FileSystem.PathUtilities.PathsEqual(candidate, path))
+            {
+                SidebarList.SelectedIndex = i;
+                SidebarList.ScrollIntoView(SidebarList.Items[i]!);
+                if (SidebarList.ContainerFromIndex(i) is Control container)
+                    container.Focus();
+                return;
+            }
+        }
+    }
+
+    private void OnSidebarRenamePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != Visual.IsVisibleProperty || sender is not TextBox box || !box.IsVisible)
+            return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!box.IsVisible)
+                return;
+
+            box.Focus();
+            box.SelectAll();
+        }, DispatcherPriority.Input);
+    }
+
+    private void OnSidebarRenameKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: SidebarItemViewModel item } || DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (e.Key == Key.Enter)
+        {
+            var path = item.Path;
+            vm.CommitSidebarRename(item);
+            if (!string.IsNullOrEmpty(path))
+                SelectSidebarItemByPath(path);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            var path = item.Path;
+            vm.CancelSidebarRename(item);
+            if (!string.IsNullOrEmpty(path))
+                SelectSidebarItemByPath(path);
+            e.Handled = true;
+        }
+    }
+
+    private void OnSidebarRenameLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: SidebarItemViewModel { IsRenaming: true } item }
+            || DataContext is not MainWindowViewModel vm)
+        {
+            return;
+        }
+
+        vm.CommitSidebarRename(item);
     }
 
     private void MoveSidebarSelection(int delta)
@@ -1056,6 +1156,50 @@ public partial class MainWindow : Window
         vm.ClearSidebarFolderIcon(item);
     }
 
+    private void OnSidebarRenameLabelClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel item)
+            return;
+
+        vm.BeginSidebarRename(item);
+    }
+
+    private void OnSidebarRestoreLabelClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel { Path: { } path })
+            return;
+
+        vm.RestorePinnedItemLabel(path);
+    }
+
+    private void OnSidebarMoveUpClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel { Path: { } path })
+            return;
+
+        vm.MovePinnedItem(path, -1);
+    }
+
+    private void OnSidebarMoveDownClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel { Path: { } path })
+            return;
+
+        vm.MovePinnedItem(path, 1);
+    }
+
     private void OnSidebarPinClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm)
@@ -1084,10 +1228,32 @@ public partial class MainWindow : Window
             return;
 
         var item = GetSidebarItemFromMenu(sender);
-        foreach (var menuItem in menu.Items.OfType<MenuItem>())
+        var isPinned = item is { Kind: SidebarItemKind.Pinned };
+        foreach (var entry in menu.Items)
         {
+            if (entry is Separator { Tag: "PinnedActionsSeparator" } sep)
+            {
+                sep.IsVisible = isPinned;
+                continue;
+            }
+
+            if (entry is not MenuItem menuItem)
+                continue;
+
             switch (menuItem.Header?.ToString())
             {
+                case "Rename label":
+                    menuItem.IsVisible = item is { CanRename: true };
+                    break;
+                case "Restore original label":
+                    menuItem.IsVisible = isPinned && item is { HasCustomAlias: true };
+                    break;
+                case "Move up":
+                    menuItem.IsVisible = isPinned && vm.CanMovePinnedItem(item, -1);
+                    break;
+                case "Move down":
+                    menuItem.IsVisible = isPinned && vm.CanMovePinnedItem(item, 1);
+                    break;
                 case "Pin to sidebar":
                     menuItem.IsVisible = item is not null && vm.CanPinSidebarItem(item);
                     break;

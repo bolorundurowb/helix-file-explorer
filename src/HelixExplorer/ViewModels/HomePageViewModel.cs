@@ -9,6 +9,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Localization;
 using HelixExplorer.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +22,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     private readonly IVolumeProvider _volumes;
     private readonly ISettingsStore _settingsStore;
     private readonly IMessenger _messenger;
+    private readonly IFileSystemProvider? _fileSystem;
     private readonly FileVisualService? _visuals;
     private readonly IFolderIconService? _folderIcons;
     private readonly IFolderColorService? _folderColors;
@@ -45,12 +47,14 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         IFolderColorService? folderColors = null,
         AppSettingsCoordinator? settings = null,
         FileOpenCoordinator? fileOpen = null,
-        ILogger<HomePageViewModel>? logger = null)
+        ILogger<HomePageViewModel>? logger = null,
+        IFileSystemProvider? fileSystem = null)
     {
         _quickAccess = quickAccess;
         _volumes = volumes;
         _settingsStore = settingsStore;
         _messenger = messenger;
+        _fileSystem = fileSystem;
         _visuals = visuals;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
@@ -91,6 +95,18 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isList;
     [ObservableProperty] private bool _isCustomising;
     [ObservableProperty] private string? _openError;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingPinUndo))]
+    [NotifyPropertyChangedFor(nameof(PendingPinUndoText))]
+    private RemovedPinRecord? _pendingPinUndo;
+
+    public bool HasPendingPinUndo => PendingPinUndo is not null;
+    public string? PendingPinUndoText => PendingPinUndo is { } removed
+        ? UiStrings.FavouriteRemovedFromFavourites(removed.DisplayLabel)
+        : null;
+
+    public void SetPendingPinUndo(RemovedPinRecord? removed) => PendingPinUndo = removed;
 
     private AppSettings Preferences => _settings?.Load() ?? _settingsStore.Load();
 
@@ -182,27 +198,108 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         HistoryCleared?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void BeginRenamePin(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsManageable)
+            return;
+
+        foreach (HomeQuickAccessItem pin in _pins.Items)
+            pin.IsRenaming = false;
+
+        item.EditAlias = item.Title;
+        item.IsRenaming = true;
+    }
+
+    public void CommitRenamePin(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsRenaming)
+            return;
+
+        item.IsRenaming = false;
+        _messenger.Send(new PinAliasRenameRequestMessage(item.Path, item.EditAlias));
+    }
+
+    public void CancelRenamePin(HomeQuickAccessItem? item)
+    {
+        if (item is null)
+            return;
+
+        item.IsRenaming = false;
+    }
+
+    [RelayCommand]
+    private void RestorePinLabel(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsManageable || !item.HasCustomAlias)
+            return;
+
+        _messenger.Send(new PinAliasRestoreRequestMessage(item.Path));
+    }
+
+    [RelayCommand]
+    private void MovePinUp(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsManageable)
+            return;
+
+        _messenger.Send(new PinMoveRequestMessage(item.Path, -1));
+    }
+
+    [RelayCommand]
+    private void MovePinDown(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsManageable)
+            return;
+
+        _messenger.Send(new PinMoveRequestMessage(item.Path, 1));
+    }
+
+    [RelayCommand]
+    private void RemovePin(HomeQuickAccessItem? item)
+    {
+        if (item is null || !item.IsManageable)
+            return;
+
+        _messenger.Send(new PinRemoveRequestMessage(item.Path));
+    }
+
+    [RelayCommand]
+    private void UndoRemovePin() => _messenger.Send(new PinUndoRemoveRequestMessage());
+
+    [RelayCommand]
+    private void DismissRemovePinUndo() => _messenger.Send(new PinDismissUndoRequestMessage());
+
     public void RefreshPins()
     {
         var pins = new List<HomeQuickAccessItem>();
         var homePath = _quickAccess.GetPath(KnownFolderKind.Home);
         if (!string.IsNullOrEmpty(homePath))
-            pins.Add(new HomeQuickAccessItem("Home", homePath));
+            pins.Add(new HomeQuickAccessItem("Home", homePath, isManageable: false));
 
         var settings = Preferences;
-        var defaults = _quickAccess.GetPinnedDefaults();
-        var merged = PinnedPathHelper.MergeUserPins(
-            settings.PinnedPaths,
-            defaults.Select(t => t.Path),
-            settings.UnpinnedPaths);
+        var defaults = _quickAccess.GetPinnedDefaults()
+            .Where(t => !string.IsNullOrEmpty(t.Path))
+            .Select(t => (t.Path, t.DisplayName))
+            .ToList();
 
-        foreach (var (path, displayName) in merged)
+        var resolved = PinnedPathHelper.ResolvePins(
+            settings,
+            defaults,
+            path => _fileSystem?.DirectoryExists(path) ?? Directory.Exists(path));
+
+        foreach (var pin in resolved)
         {
-            if (ShellPath.IsShellPath(path))
+            if (ShellPath.IsShellPath(pin.Path))
                 continue;
 
-            var known = defaults.FirstOrDefault(t => PathUtilities.PathsEqual(t.Path, path));
-            pins.Add(new HomeQuickAccessItem(known.DisplayName ?? displayName, path));
+            pins.Add(new HomeQuickAccessItem(
+                pin.DisplayLabel,
+                pin.Path,
+                pin.DefaultLabel,
+                pin.HasCustomAlias,
+                pin.IsMissing,
+                isManageable: true));
         }
 
         _pins.Items = pins;
@@ -295,14 +392,37 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     }
 }
 
-public sealed partial class HomeQuickAccessItem(string title, string path) : ObservableObject
+public sealed partial class HomeQuickAccessItem(
+    string title,
+    string path,
+    string? defaultLabel = null,
+    bool hasCustomAlias = false,
+    bool isMissing = false,
+    bool isManageable = true) : ObservableObject
 {
     public string Title { get; } = title;
     public string Path { get; } = path;
+    public string DefaultLabel { get; } = defaultLabel ?? title;
+    public bool HasCustomAlias { get; } = hasCustomAlias;
+    public bool IsMissing { get; } = isMissing;
+    public bool IsManageable { get; } = isManageable;
+    public double ContentOpacity => IsMissing ? 0.62 : 1.0;
+
+    public string? Subtitle => IsMissing
+        ? UiStrings.MissingFavouriteTarget
+        : HasCustomAlias ? DefaultLabel : null;
+
+    public bool HasSubtitle => !string.IsNullOrEmpty(Subtitle);
+
+    public string EffectiveToolTip => IsMissing
+        ? $"{UiStrings.MissingFavouriteTarget}\n{Path}"
+        : HasCustomAlias ? $"{Title} ({DefaultLabel})\n{Path}" : Path;
 
     internal void NotifyFolderColorChanged() => OnPropertyChanged(nameof(Path));
 
     [ObservableProperty] private Bitmap? _icon;
+    [ObservableProperty] private bool _isRenaming;
+    [ObservableProperty] private string _editAlias = string.Empty;
 }
 
 public sealed record HomeDriveItem(string Label, string RootPath, string UsageText, double UsedFraction, bool IsReady, bool HasUsage)

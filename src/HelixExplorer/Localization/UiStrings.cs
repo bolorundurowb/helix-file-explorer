@@ -166,4 +166,12 @@ public static class UiStrings
     public static string UndoExtractDescription(int count) => $"extract of {count} item{(count == 1 ? "" : "s")}";
 
     public static string UndoCompressDescription(string name) => $"creating {name}";
+
+    public static string FavouriteRemoved(string label) => $"Removed \"{label}\"";
+
+    public static string FavouriteRemovedFromFavourites(string label) => $"Removed \"{label}\" from favourites.";
+
+    public static string UndoRemoveFavourite(string label) => $"Undo removing \"{label}\"";
+
+    public static string MissingFavouriteTarget => "Target not found";
 }

@@ -43,6 +43,7 @@ public sealed class AppSettings
     public List<string> SidebarSectionOrder { get; set; } = [];
     public List<string> CollapsedSidebarSections { get; set; } = [];
     public List<string> HiddenSidebarSections { get; set; } = [];
+    public List<PinnedItem> PinnedItems { get; set; } = [];
     public List<string> PinnedPaths { get; set; } = [];
     public List<string> UnpinnedPaths { get; set; } = [];
 

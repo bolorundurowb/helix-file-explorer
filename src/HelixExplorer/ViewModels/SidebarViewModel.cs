@@ -11,13 +11,16 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 {
     private readonly IQuickAccessProvider quickAccess;
     private readonly FileVisualService visuals;
+    private readonly IFileSystemProvider? fileSystem;
 
     public SidebarViewModel(
         IQuickAccessProvider quickAccess,
-        FileVisualService visuals)
+        FileVisualService visuals,
+        IFileSystemProvider? fileSystem = null)
     {
         this.quickAccess = quickAccess;
         this.visuals = visuals;
+        this.fileSystem = fileSystem;
         visuals.AssociationsChanged += OnAssociationsChanged;
     }
 
@@ -38,7 +41,8 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
         IReadOnlyList<string>? sectionOrder = null,
         IReadOnlyList<string>? collapsedSections = null,
         IReadOnlyList<string>? hiddenSections = null,
-        bool isRail = false)
+        bool isRail = false,
+        IReadOnlyList<PinnedItem>? pinnedItems = null)
     {
         var built = SidebarFactory.Build(
             quickAccess,
@@ -50,7 +54,9 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             sectionOrder,
             collapsedSections,
             hiddenSections,
-            isRail);
+            isRail,
+            pinnedItems,
+            DirectoryExists);
 
         Items.Clear();
         foreach (var item in built)
@@ -63,7 +69,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
     {
         foreach (var item in Items.ToArray())
         {
-            if (!item.IsNavigable || string.IsNullOrEmpty(item.Path) || item.UsesVectorIcon)
+            if (!item.IsNavigable || string.IsNullOrEmpty(item.Path) || item.UsesVectorIcon || item.IsMissing)
                 continue;
 
             try
@@ -85,38 +91,40 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 
     public bool TryPin(string path, AppSettings settings)
     {
-        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+        if (string.IsNullOrWhiteSpace(path) || !DirectoryExists(path))
             return false;
 
-        var normalized = NormalizePinnedPath(path);
-        settings.UnpinnedPaths.RemoveAll(p =>
-            string.Equals(NormalizePinnedPath(p), normalized, StringComparison.OrdinalIgnoreCase));
-
-        if (!PinnedPathHelper.IsPinned(settings.PinnedPaths, normalized))
-            settings.PinnedPaths.Insert(0, normalized);
-
-        return true;
+        return PinnedPathHelper.TryPin(settings, GetDefaultPinnedEntries(), path);
     }
+
+    public bool TryUnpin(string path, AppSettings settings, out RemovedPinRecord? removed)
+        => PinnedPathHelper.TryUnpin(settings, GetDefaultPinnedEntries(), path, out removed);
 
     public bool TryUnpin(string path, AppSettings settings)
+        => TryUnpin(path, settings, out _);
+
+    public bool TryUndoRemove(RemovedPinRecord removed, AppSettings settings)
+        => PinnedPathHelper.TryUndoRemove(settings, GetDefaultPinnedEntries(), removed);
+
+    public bool TrySetAlias(string path, string? alias, AppSettings settings)
+        => PinnedPathHelper.TrySetAlias(settings, GetDefaultPinnedEntries(), path, alias);
+
+    public bool TryRestoreAlias(string path, AppSettings settings)
+        => PinnedPathHelper.TryRestoreAlias(settings, GetDefaultPinnedEntries(), path);
+
+    public bool CanMovePin(SidebarItemViewModel? item, int delta, AppSettings settings)
     {
-        if (string.IsNullOrWhiteSpace(path))
+        if (item is null || item.Kind != SidebarItemKind.Pinned || string.IsNullOrEmpty(item.Path))
             return false;
 
-        var normalized = NormalizePinnedPath(path);
-        settings.PinnedPaths.RemoveAll(p =>
-            string.Equals(NormalizePinnedPath(p), normalized, StringComparison.OrdinalIgnoreCase));
-
-        var defaults = GetDefaultPinnedPaths();
-        if (defaults.Any(d => string.Equals(NormalizePinnedPath(d), normalized, StringComparison.OrdinalIgnoreCase))
-            && !settings.UnpinnedPaths.Any(p =>
-                string.Equals(NormalizePinnedPath(p), normalized, StringComparison.OrdinalIgnoreCase)))
-        {
-            settings.UnpinnedPaths.Add(normalized);
-        }
-
-        return true;
+        return PinnedPathHelper.CanMovePin(settings, GetDefaultPinnedEntries(), item.Path, delta);
     }
+
+    public bool TryMovePin(string path, int delta, AppSettings settings)
+        => PinnedPathHelper.TryMovePin(settings, GetDefaultPinnedEntries(), path, delta);
+
+    public bool TryReorderPin(string sourcePath, string targetPath, AppSettings settings)
+        => PinnedPathHelper.TryReorderPin(settings, GetDefaultPinnedEntries(), sourcePath, targetPath);
 
     public bool CanUnpin(SidebarItemViewModel? item, AppSettings settings)
     {
@@ -124,8 +132,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             return false;
 
         return PinnedPathHelper.IsVisibleInSidebar(
-            settings.PinnedPaths,
-            settings.UnpinnedPaths,
+            settings,
             GetDefaultPinnedPaths(),
             item.Path);
     }
@@ -139,20 +146,18 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             return false;
 
         return !PinnedPathHelper.IsPinnedOrDefault(
-            settings.PinnedPaths,
-            settings.UnpinnedPaths,
+            settings,
             GetDefaultPinnedPaths(),
             item.Path);
     }
 
     public bool CanPinPath(string? path, AppSettings settings)
     {
-        if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+        if (string.IsNullOrEmpty(path) || !DirectoryExists(path))
             return false;
 
         return !PinnedPathHelper.IsPinnedOrDefault(
-            settings.PinnedPaths,
-            settings.UnpinnedPaths,
+            settings,
             GetDefaultPinnedPaths(),
             path);
     }
@@ -171,10 +176,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             }
 
             item.IsSelected = !string.IsNullOrEmpty(item.Path)
-                && string.Equals(
-                    item.Path.TrimEnd('\\', '/'),
-                    path.TrimEnd('\\', '/'),
-                    StringComparison.OrdinalIgnoreCase);
+                && PathUtilities.PathsEqual(item.Path, path);
         }
     }
 
@@ -187,13 +189,19 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
         }
     }
 
+    private bool DirectoryExists(string path)
+        => fileSystem?.DirectoryExists(path) ?? Directory.Exists(path);
+
+    private IReadOnlyList<(string Path, string DisplayName)> GetDefaultPinnedEntries()
+        => quickAccess.GetPinnedDefaults()
+            .Where(t => !string.IsNullOrEmpty(t.Path))
+            .Select(t => (t.Path, t.DisplayName))
+            .ToList();
+
     private IReadOnlyList<string> GetDefaultPinnedPaths()
         => quickAccess.GetPinnedDefaults()
             .Select(t => t.Path)
             .Where(p => !string.IsNullOrEmpty(p))
             .Select(p => p!)
             .ToList();
-
-    private static string NormalizePinnedPath(string path)
-        => path.TrimEnd('\\', '/');
 }

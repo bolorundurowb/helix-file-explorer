@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Localization;
 
 namespace HelixExplorer.ViewModels;
 
@@ -18,9 +19,13 @@ public sealed partial class SidebarItemViewModel : ObservableObject
         string? toolTip = null,
         string? sectionId = null,
         bool isCollapsed = false,
-        bool isRail = false)
+        bool isRail = false,
+        string? defaultTitle = null,
+        bool hasCustomAlias = false,
+        bool isMissing = false)
     {
         Title = title;
+        DefaultTitle = defaultTitle ?? title;
         Path = path;
         Kind = kind;
         IsSectionHeader = isSectionHeader;
@@ -29,16 +34,24 @@ public sealed partial class SidebarItemViewModel : ObservableObject
         SectionId = sectionId;
         IsCollapsed = isCollapsed;
         IsRail = isRail;
+        HasCustomAlias = hasCustomAlias;
+        IsMissing = isMissing;
     }
 
     public string Title { get; }
+    public string DefaultTitle { get; }
     public string? Path { get; }
     public string? ToolTip { get; }
     public string EffectiveToolTip => ToolTip ?? Title;
     public string? SectionId { get; }
     public bool IsCollapsed { get; }
     public bool IsRail { get; }
+    public bool HasCustomAlias { get; }
+    public bool IsMissing { get; }
     public bool ShowsLabel => !IsRail;
+    public bool ShowsMissingIndicator => IsMissing && !IsRail;
+    public double ContentOpacity => IsMissing ? 0.62 : 1.0;
+    public bool CanRename => Kind == SidebarItemKind.Pinned && !string.IsNullOrEmpty(Path);
 
     internal void NotifyFolderColorChanged()
     {
@@ -75,6 +88,12 @@ public sealed partial class SidebarItemViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isDropTarget;
+
+    [ObservableProperty]
+    private bool _isRenaming;
+
+    [ObservableProperty]
+    private string _editAlias = string.Empty;
 
     public bool HasIcon => Icon is not null;
 }
@@ -133,7 +152,9 @@ public static class SidebarFactory
         IReadOnlyList<string>? sectionOrder = null,
         IReadOnlyList<string>? collapsedSections = null,
         IReadOnlyList<string>? hiddenSections = null,
-        bool isRail = false)
+        bool isRail = false,
+        IReadOnlyList<PinnedItem>? userPinnedItems = null,
+        Func<string, bool>? directoryExists = null)
     {
         var items = new ObservableCollection<SidebarItemViewModel>();
         var collapsed = new HashSet<string>(collapsedSections ?? [], StringComparer.OrdinalIgnoreCase);
@@ -162,39 +183,56 @@ public static class SidebarFactory
                     if (isCollapsed)
                         break;
 
-                    var defaultPaths = quickAccess.GetPinnedDefaults()
-                        .Select(t => t.Path)
-                        .Where(p => !string.IsNullOrEmpty(p))
+                    var defaults = quickAccess.GetPinnedDefaults()
+                        .Where(t => !string.IsNullOrEmpty(t.Path))
                         .ToList();
 
-                    var mergedPins = PinnedPathHelper.MergeUserPins(
-                        userPinnedPaths ?? Array.Empty<string>(),
-                        defaultPaths,
-                        unpinnedPaths ?? Array.Empty<string>());
+                    var defaultPairs = defaults
+                        .Select(t => (t.Path, t.DisplayName))
+                        .ToList();
 
-                    var knownByPath = quickAccess.GetPinnedDefaults()
-                        .Where(t => !string.IsNullOrEmpty(t.Path))
-                        .ToDictionary(t => NormalizePath(t.Path!), t => t, StringComparer.OrdinalIgnoreCase);
+                    var resolvedPins = PinnedPathHelper.ResolvePins(
+                        userPinnedItems,
+                        userPinnedPaths,
+                        unpinnedPaths,
+                        defaultPairs,
+                        directoryExists);
 
-                    foreach (var (path, displayName) in mergedPins)
+                    var knownByPath = defaults
+                        .ToDictionary(t => NormalizePath(t.Path), t => t, StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var pin in resolvedPins)
                     {
-                        var title = displayName;
-                        string? toolTip = null;
-
-                        if (knownByPath.TryGetValue(NormalizePath(path), out var known))
+                        string? toolTip;
+                        if (pin.IsMissing)
                         {
-                            title = known.DisplayName;
-                            if (known.Kind == KnownFolderKind.RecycleBin)
-                                toolTip = "Opens Recycle Bin in Helix Explorer";
+                            toolTip = $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
+                        }
+                        else if (knownByPath.TryGetValue(NormalizePath(pin.Path), out var known)
+                                 && known.Kind == KnownFolderKind.RecycleBin
+                                 && !pin.HasCustomAlias)
+                        {
+                            toolTip = "Opens Recycle Bin in Helix Explorer";
+                        }
+                        else if (pin.HasCustomAlias)
+                        {
+                            toolTip = $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
+                        }
+                        else
+                        {
+                            toolTip = pin.Path;
                         }
 
                         items.Add(new SidebarItemViewModel(
-                            title,
-                            path,
+                            pin.DisplayLabel,
+                            pin.Path,
                             SidebarItemKind.Pinned,
-                            isSelected: PathsEqual(path, selectedPath),
+                            isSelected: PathsEqual(pin.Path, selectedPath),
                             toolTip: toolTip,
-                            isRail: isRail));
+                            isRail: isRail,
+                            defaultTitle: pin.DefaultLabel,
+                            hasCustomAlias: pin.HasCustomAlias,
+                            isMissing: pin.IsMissing));
                     }
                     break;
 
@@ -252,5 +290,5 @@ public static class SidebarFactory
     }
 
     private static string NormalizePath(string path)
-        => path.TrimEnd('\\', '/');
+        => PathUtilities.NormalizePath(path);
 }

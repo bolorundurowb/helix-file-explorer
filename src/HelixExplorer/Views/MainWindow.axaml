@@ -156,6 +156,77 @@
                                    FontWeight="SemiBold" />
                     </Button>
 
+                    <Border x:Name="SidebarPinUndoBanner"
+                            DockPanel.Dock="Bottom"
+                            IsVisible="{Binding ShowExpandedPinUndo}"
+                            Background="{DynamicResource HelixHomeCardBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Margin="8,4,8,8"
+                            Padding="10,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                <TextBlock Text="{Binding PendingPinUndoLabel}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           ToolTip.Tip="{Binding PendingPinUndoLabel}" />
+                                <Button Grid.Column="1"
+                                        Command="{Binding DismissRemovePinUndoCommand}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Padding="4"
+                                        CornerRadius="4"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="Dismiss"
+                                        AutomationProperties.Name="Dismiss undo">
+                                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
+                                              Width="11" Height="11"
+                                              Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                </Button>
+                            </Grid>
+                            <Button x:Name="SidebarUndoRemovePinButton"
+                                    Command="{Binding UndoRemovePinCommand}"
+                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10,4"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Cursor="Hand"
+                                    ToolTip.Tip="{Binding PendingPinUndoToolTip}"
+                                    AutomationProperties.Name="Undo remove favourite">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
+                                              Width="12" Height="12"
+                                              Foreground="{DynamicResource HelixAccentBrush}" />
+                                    <TextBlock Text="Undo"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border DockPanel.Dock="Bottom"
+                            IsVisible="{Binding ShowRailPinUndo}"
+                            Padding="0,4"
+                            HorizontalAlignment="Center">
+                        <controls:ToolButton x:Name="SidebarRailUndoRemovePinButton"
+                                             Classes="toolButton"
+                                             Command="{Binding UndoRemovePinCommand}"
+                                             ToolTip.Tip="{Binding PendingPinUndoToolTip}"
+                                             AutomationProperties.Name="Undo remove favourite">
+                            <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
+                                      Width="14" Height="14"
+                                      Foreground="{DynamicResource HelixAccentBrush}" />
+                        </controls:ToolButton>
+                    </Border>
+
                     <Border DockPanel.Dock="Top"
                             Padding="10,12,8,12"
                             Background="Transparent"
@@ -254,6 +325,34 @@
                                             <ContextMenu Opening="OnSidebarContextMenuOpening"
                                                          x:DataType="vm:SidebarItemViewModel"
                                                          Tag="{Binding}">
+                                                <MenuItem Header="Rename label"
+                                                          InputGesture="F2"
+                                                          Click="OnSidebarRenameLabelClick">
+                                                    <MenuItem.Icon>
+                                                        <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <MenuItem Header="Restore original label"
+                                                          Click="OnSidebarRestoreLabelClick">
+                                                    <MenuItem.Icon>
+                                                        <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <MenuItem Header="Move up"
+                                                          InputGesture="Alt+Up"
+                                                          Click="OnSidebarMoveUpClick">
+                                                    <MenuItem.Icon>
+                                                        <PathIcon Data="{DynamicResource HelixSortAscendingGeometry}" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <MenuItem Header="Move down"
+                                                          InputGesture="Alt+Down"
+                                                          Click="OnSidebarMoveDownClick">
+                                                    <MenuItem.Icon>
+                                                        <PathIcon Data="{DynamicResource HelixSortDescendingGeometry}" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <Separator Tag="PinnedActionsSeparator" />
                                                 <MenuItem Header="Pin to sidebar" Click="OnSidebarPinClick" />
                                                 <MenuItem Header="Unpin from sidebar" Click="OnSidebarUnpinClick" />
                                                 <Separator />
@@ -319,6 +418,7 @@
                                                       Height="16"
                                                       Margin="10,0,6,0"
                                                       VerticalAlignment="Center"
+                                                      Opacity="{Binding ContentOpacity}"
                                                       IsVisible="{Binding ShowsFolderFallback}"
                                                       Data="{DynamicResource HelixFolderIconGeometry}"
                                                       Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}" />
@@ -328,15 +428,43 @@
                                                    Height="16"
                                                    Margin="10,0,6,0"
                                                    VerticalAlignment="Center"
+                                                   Opacity="{Binding ContentOpacity}"
                                                    IsVisible="{Binding HasIcon}" />
                                             <Border Grid.Column="2"
                                                     IsVisible="{Binding ShowsLabel}"
                                                     Padding="10,6,8,6"
                                                     Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}">
-                                                <TextBlock Text="{Binding Title}"
-                                                           VerticalAlignment="Center"
-                                                           FontSize="{DynamicResource HelixSidebarFontSize}"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                <Panel>
+                                                    <Grid ColumnDefinitions="*,Auto"
+                                                          ColumnSpacing="6"
+                                                          IsVisible="{Binding !IsRenaming}">
+                                                        <TextBlock Text="{Binding Title}"
+                                                                   VerticalAlignment="Center"
+                                                                   Opacity="{Binding ContentOpacity}"
+                                                                   FontSize="{DynamicResource HelixSidebarFontSize}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <PathIcon Grid.Column="1"
+                                                                  Data="{DynamicResource HelixIconErrorGeometry}"
+                                                                  Width="13" Height="13"
+                                                                  VerticalAlignment="Center"
+                                                                  IsVisible="{Binding ShowsMissingIndicator}"
+                                                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                                    </Grid>
+                                                    <TextBox x:Name="SidebarPinRenameBox"
+                                                             IsVisible="{Binding IsRenaming}"
+                                                             Text="{Binding EditAlias, Mode=TwoWay}"
+                                                             FontSize="{DynamicResource HelixSidebarFontSize}"
+                                                             Padding="6,2"
+                                                             MinHeight="24"
+                                                             CornerRadius="4"
+                                                             BorderBrush="{DynamicResource HelixFocusBorderBrush}"
+                                                             BorderThickness="1.5"
+                                                             VerticalContentAlignment="Center"
+                                                             AutomationProperties.Name="Rename favourite label"
+                                                             KeyDown="OnSidebarRenameKeyDown"
+                                                             LostFocus="OnSidebarRenameLostFocus"
+                                                             PropertyChanged="OnSidebarRenamePropertyChanged" />
+                                                </Panel>
                                             </Border>
                                         </Grid>
                                     </Border>

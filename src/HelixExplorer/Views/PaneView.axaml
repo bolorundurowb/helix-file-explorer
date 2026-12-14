@@ -338,16 +338,19 @@
                                         Grid.ColumnSpan="2" />
                                 <controls:EntryVisualView Grid.Column="0"
                                                           Width="16" Height="16" Margin="0,0,6,0" />
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="6"
-                                            VerticalAlignment="Center"
-                                            IsVisible="{Binding IsNotRenaming}">
-                                    <TextBlock Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
+                                <Grid Grid.Column="1"
+                                      ColumnDefinitions="Auto,*,Auto"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,8,0"
+                                      IsVisible="{Binding IsNotRenaming}">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
                                                IsVisible="{Binding GitStatus, Converter={StaticResource GitStatusBadgeVisibleConverter}}"
                                                ToolTip.Tip="{Binding GitStatus, Converter={StaticResource GitStatusTooltipConverter}}"
                                                FontWeight="SemiBold"
                                                FontSize="{DynamicResource HelixEntryFontSize}"
+                                               Margin="0,0,6,0"
                                                VerticalAlignment="Center">
                                         <TextBlock.Foreground>
                                             <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
@@ -356,7 +359,8 @@
                                             </MultiBinding>
                                         </TextBlock.Foreground>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding DisplayName}"
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DisplayStem}"
                                                FontSize="{DynamicResource HelixEntryFontSize}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Center">
@@ -367,7 +371,18 @@
                                             </MultiBinding>
                                         </TextBlock.Foreground>
                                     </TextBlock>
-                                </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding DisplayExtension}"
+                                               FontSize="{DynamicResource HelixEntryFontSize}"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Foreground>
+                                            <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
+                                                <Binding Path="GitStatus" />
+                                                <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
+                                            </MultiBinding>
+                                        </TextBlock.Foreground>
+                                    </TextBlock>
+                                </Grid>
                                 <TextBox Grid.Column="1"
                                          Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          FontSize="{DynamicResource HelixEntryFontSize}"
@@ -480,16 +495,18 @@
                                 Grid.ColumnSpan="2" />
                         <controls:EntryVisualView Grid.Column="0"
                                                   Width="16" Height="16" Margin="0,0,6,0" />
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    Spacing="6"
-                                    VerticalAlignment="Center"
-                                    IsVisible="{Binding IsNotRenaming}">
-                            <TextBlock Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
+                        <Grid Grid.Column="1"
+                              ColumnDefinitions="Auto,*,Auto"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              IsVisible="{Binding IsNotRenaming}">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
                                        IsVisible="{Binding GitStatus, Converter={StaticResource GitStatusBadgeVisibleConverter}}"
                                        ToolTip.Tip="{Binding GitStatus, Converter={StaticResource GitStatusTooltipConverter}}"
                                        FontWeight="SemiBold"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
+                                       Margin="0,0,6,0"
                                        VerticalAlignment="Center">
                                 <TextBlock.Foreground>
                                     <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
@@ -498,7 +515,8 @@
                                     </MultiBinding>
                                 </TextBlock.Foreground>
                             </TextBlock>
-                            <TextBlock Text="{Binding DisplayName}"
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding DisplayStem}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
                                        TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center">
@@ -509,7 +527,18 @@
                                     </MultiBinding>
                                 </TextBlock.Foreground>
                             </TextBlock>
-                        </StackPanel>
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding DisplayExtension}"
+                                       FontSize="{DynamicResource HelixEntryFontSize}"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Foreground>
+                                    <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
+                                        <Binding Path="GitStatus" />
+                                        <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
+                                    </MultiBinding>
+                                </TextBlock.Foreground>
+                            </TextBlock>
+                        </Grid>
                         <TextBox Grid.Column="1"
                                  Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  FontSize="{DynamicResource HelixEntryFontSize}"
@@ -527,7 +556,7 @@
             <ListBox.Styles>
                 <Style Selector="ListBoxItem">
                     <Setter Property="Padding" Value="8,1" />
-                    <Setter Property="MinHeight" Value="22" />
+                    <Setter Property="MinHeight" Value="{DynamicResource HelixRowHeight}" />
                     <Setter Property="FontSize" Value="{DynamicResource HelixEntryFontSize}" />
                 </Style>
             </ListBox.Styles>

@@ -7,6 +7,10 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="6" />
+        <Setter Property="MinWidth" Value="{DynamicResource HelixToolButtonSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource HelixToolButtonSize}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
@@ -237,12 +241,12 @@
         <Setter Property="Padding" Value="4" />
     </Style>
     <Style Selector="MenuItem">
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="{DynamicResource HelixMenuRowHeight}" />
+        <Setter Property="FontSize" Value="{DynamicResource HelixMenuFontSize}" />
     </Style>
     <Style Selector="MenuItem /template/ PathIcon#PART_Icon">
-        <Setter Property="Width" Value="16" />
-        <Setter Property="Height" Value="16" />
+        <Setter Property="Width" Value="{DynamicResource HelixGlyphSize}" />
+        <Setter Property="Height" Value="{DynamicResource HelixGlyphSize}" />
         <Setter Property="Opacity" Value="0.92" />
     </Style>
 

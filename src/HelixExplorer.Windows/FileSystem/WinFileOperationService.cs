@@ -242,6 +242,90 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
         }
     }
 
+    public async ValueTask<string> CreateFileAsync(string parentPath, ClipboardContent content,
+        Func<string, Task<bool?>> chooseFormat, CancellationToken ct = default)
+    {
+        if (content is ClipboardContent.Png { Bytes.Length: > 0 } image)
+            return await Task.Run(() => WriteUnique(parentPath, "Image", ".png", image.Bytes), ct);
+
+        if (content is not ClipboardContent.Text { Value.Length: > 0 } text)
+            throw new InvalidDataException();
+
+        var extension = await Task.Run(() => SuggestedExtension(text.Value), ct);
+        if (extension is not null)
+        {
+            var useSuggestedFormat = await chooseFormat(extension) ?? throw new OperationCanceledException();
+            if (!useSuggestedFormat)
+                extension = null;
+        }
+
+        return await Task.Run(() =>
+        {
+            var value = extension == ".url"
+                ? $"[InternetShortcut]\r\nURL={new Uri(text.Value).AbsoluteUri}\r\n"
+                : text.Value;
+            return WriteUnique(parentPath, "Clipboard", extension ?? ".txt", System.Text.Encoding.UTF8.GetBytes(value));
+        }, ct);
+    }
+
+    private static string? SuggestedExtension(string value)
+    {
+        var trimmed = value.AsSpan().Trim();
+        if (trimmed.StartsWith("{") || trimmed.StartsWith("["))
+        {
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(value);
+                return ".json";
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return null;
+            }
+        }
+
+        if ((trimmed.StartsWith("<html>", StringComparison.OrdinalIgnoreCase)
+             || trimmed.StartsWith("<html ", StringComparison.OrdinalIgnoreCase)
+             || trimmed.StartsWith("<!doctype html>", StringComparison.OrdinalIgnoreCase))
+            && trimmed.EndsWith("</html>", StringComparison.OrdinalIgnoreCase))
+            return ".html";
+
+        if (!value.Any(char.IsControl) && Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            && uri.Scheme is "https" or "http" && uri.Host.Length > 0 && uri.UserInfo.Length == 0)
+            return ".url";
+
+        return null;
+    }
+
+    private static string WriteUnique(string directory, string stem, string extension, byte[] bytes)
+    {
+        // Publish only complete files. A competing paste may win a name after enumeration.
+        var temporary = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
+        var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        try
+        {
+            using (stream)
+                stream.Write(bytes);
+
+            for (var index = 1; ; index++)
+            {
+                var name = index == 1 ? stem : $"{stem} ({index})";
+                var path = Path.Combine(directory, name + extension);
+                try
+                {
+                    File.Move(temporary, path);
+                    return path;
+                }
+                catch (IOException) when (Path.Exists(path) && File.Exists(temporary)) { }
+            }
+        }
+        catch
+        {
+            File.Delete(temporary);
+            throw;
+        }
+    }
+
     public async ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default)
     {
         return await Task.Run(() =>

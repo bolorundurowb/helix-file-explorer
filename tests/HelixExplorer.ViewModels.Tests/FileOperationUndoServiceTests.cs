@@ -11,6 +11,33 @@ namespace HelixExplorer.ViewModels.Tests;
 public class FileOperationUndoServiceTests
 {
     [Fact]
+    public async Task RedoAsync_shouldRestoreTheRecycledBytes_whenUndoingClipboardCreation()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var path = Path.Combine(root, "Clipboard.txt");
+            await File.WriteAllTextAsync(path, "sample");
+            var shell = new RecordingShellEnumerator();
+            var history = new FileOperationHistory();
+            history.Push(new FileOperationBatch(UndoableOperationKind.CreateFile, "paste",
+                [new FileOperationChange(path, path)]));
+            var service = CreateService(history, new RecordingFileOps(), shell);
+
+            await service.UndoAsync();
+            File.Delete(path);
+            await service.RedoAsync();
+
+            shell.Restores.Single().Destination.Must().Be(path);
+            shell.Restores.Single().ItemPath.Must().Be(@"C:\$RECYCLE.BIN\$RClipboard.txt");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
     public async Task UndoCopy_RecyclesCreatedDestinations()
     {
         var root = CreateTempDirectory();
@@ -407,6 +434,9 @@ public class FileOperationUndoServiceTests
             });
         }
 
+        public ValueTask<string> CreateFileAsync(string parentPath, ClipboardContent content,
+            Func<string, Task<bool?>> chooseFormat, CancellationToken ct = default) => throw new NotSupportedException();
+
         public ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default)
             => ValueTask.FromResult(Path.Combine(parentPath, name));
 
@@ -501,6 +531,8 @@ public class FileOperationUndoServiceTests
 
     private sealed class SilentDialogs : IUserDialogService
     {
+        public Task<bool?> ChoosePasteFormatAsync(string extension) => throw new NotSupportedException();
+
         public Task<bool> ConfirmAsync(
             string title,
             string message,

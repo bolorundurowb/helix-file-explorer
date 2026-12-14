@@ -14,6 +14,36 @@ public sealed class AvaloniaUserDialogService(
     IWindowOwnerContext ownerContext,
     IAttentionService? attention = null) : IUserDialogService
 {
+    public Task<bool?> ChoosePasteFormatAsync(string extension) => RunOnUiAsync(async () =>
+    {
+        var owner = GetOwnerWindow();
+        var dialog = BuildDialog(owner, "Paste as file", 440);
+        var plainText = CreateButton("Plain text (.txt)", () => dialog.Close(false), primary: true, isDefault: true);
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = "Choose a file format for the clipboard text." },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children =
+                    {
+                        CreateButton("Cancel", () => dialog.Close(), isCancel: true),
+                        CreateButton($"Save as {extension}", () => dialog.Close(true)),
+                        plainText
+                    }
+                }
+            }
+        };
+        dialog.Opened += (_, _) => plainText.Focus();
+        return await dialog.ShowDialog<bool?>(owner!);
+    });
+
     public Task<bool> ConfirmAsync(
         string title,
         string message,

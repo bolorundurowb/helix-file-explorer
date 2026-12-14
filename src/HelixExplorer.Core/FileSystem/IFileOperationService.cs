@@ -29,6 +29,9 @@ public interface IFileOperationService
 
     ValueTask<FileOperationResult> RenameAsync(string path, string newName, CancellationToken ct = default);
 
+    ValueTask<string> CreateFileAsync(string parentPath, ClipboardContent content,
+        Func<string, Task<bool?>> chooseFormat, CancellationToken ct = default);
+
     ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default);
 
     /// <summary>

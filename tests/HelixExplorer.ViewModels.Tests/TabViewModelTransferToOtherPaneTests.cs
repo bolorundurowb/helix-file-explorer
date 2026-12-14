@@ -1,4 +1,3 @@
-using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
@@ -48,7 +47,7 @@ public class TabViewModelTransferToOtherPaneTests : IDisposable
         var sp = _scope.ServiceProvider;
         _tab = new TabViewModel(
             sp.GetRequiredService<IClipboardService>(),
-            sp.GetRequiredService<IArchiveProvider>(),
+            sp.GetRequiredService<FileOpenCoordinator>(),
             sp.GetRequiredService<IPaneViewModelFactory>(),
             sp.GetRequiredService<HomePageViewModel>());
     }

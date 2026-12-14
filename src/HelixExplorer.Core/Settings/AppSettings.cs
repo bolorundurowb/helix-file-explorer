@@ -36,6 +36,9 @@ public sealed class AppSettings
     public bool RestoreSessionOnStartup { get; set; } = true;
 
     public uint? AccentColorArgb { get; set; }
+    public bool HomeListView { get; set; }
+    public List<string> HomeSectionOrder { get; set; } = [];
+    public List<string> HiddenHomeSections { get; set; } = [];
     public List<string> PinnedPaths { get; set; } = [];
     public List<string> UnpinnedPaths { get; set; } = [];
 

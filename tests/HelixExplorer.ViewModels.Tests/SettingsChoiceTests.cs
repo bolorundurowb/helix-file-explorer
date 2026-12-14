@@ -235,14 +235,14 @@ public sealed class SettingsChoiceTests
     }
 
     [Fact]
-    public void HomePage_RecentSection_UsesFolderTitleAndGlyph()
+    public void SetRecentFolders_shouldShowOnlyPopulatedSections()
     {
         var viewModel = new HomePageViewModel(
             new StubQuickAccessProvider(),
             new StubVolumeProvider(),
             new StubSettingsStore(),
             new WeakReferenceMessenger());
-        viewModel.SetRecentFiles([@"C:\temp\docs"]);
+        viewModel.SetRecentFolders([@"C:\temp\docs"]);
 
         HeadlessSession.RunOnUiThread(() =>
         {
@@ -253,16 +253,16 @@ public sealed class SettingsChoiceTests
             {
                 window.UpdateLayout();
 
-                var text = view.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToList();
+                var text = view.GetVisualDescendants().OfType<TextBlock>().Where(block => block.IsEffectivelyVisible).Select(block => block.Text).ToList();
                 text.Must().Contain("Recent folders");
-                text.Must().Contain("No recent folders yet.");
+                text.Must().Contain("docs");
                 text.Contains("Recent files").Must().BeFalse();
 
                 Application.Current!.TryGetResource("HelixFolderIconGeometry", null, out var folder).Must().BeTrue();
                 var recentIcon = view.GetVisualDescendants()
                     .OfType<Button>()
                     .Where(button => button.Classes.Contains("recentRow"))
-                    .SelectMany(button => button.GetVisualDescendants().OfType<PathIcon>())
+                    .SelectMany(button => button.GetVisualDescendants().OfType<PathIcon>()).Where(icon => icon.IsEffectivelyVisible)
                     .Single();
                 ReferenceEquals(recentIcon.Data, folder).Must().BeTrue();
             }

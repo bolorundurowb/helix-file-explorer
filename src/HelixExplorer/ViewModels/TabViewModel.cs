@@ -13,7 +13,7 @@ namespace HelixExplorer.ViewModels;
 public sealed partial class TabViewModel : ObservableObject, IDisposable
 {
     private readonly IClipboardService _clipboard;
-    private readonly IArchiveProvider _archive;
+    private readonly FileOpenCoordinator _fileOpen;
     private readonly IPaneViewModelFactory _paneFactory;
     private readonly HomePageViewModel _home;
     private readonly SettingsPageViewModel? _settings;
@@ -24,14 +24,14 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     public TabViewModel(
         IClipboardService clipboard,
-        IArchiveProvider archive,
+        FileOpenCoordinator fileOpen,
         IPaneViewModelFactory paneFactory,
         HomePageViewModel home,
         TabKind kind = TabKind.Browser,
         SettingsPageViewModel? settings = null)
     {
         _clipboard = clipboard;
-        _archive = archive;
+        _fileOpen = fileOpen;
         _paneFactory = paneFactory;
         _home = home;
         _settings = settings;
@@ -155,35 +155,10 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         RightPane?.ApplyViewSettings(showHiddenFiles, showFileExtensions, directorySort);
     }
 
-    private async void OnEntryActivated(object? sender, FileSystemEntry entry)
+    private void OnEntryActivated(object? sender, FileSystemEntry entry)
     {
-        if (sender is not PaneViewModel pane)
-            return;
-
-        try
-        {
-            var pathToOpen = entry.FullPath;
-            if (ArchivePath.IsVirtual(entry.FullPath))
-            {
-                pathToOpen = await _archive.ExtractEntryAsync(entry.FullPath).ConfigureAwait(true);
-                if (string.IsNullOrEmpty(pathToOpen))
-                {
-                    pane.StatusText = $"Could not extract {entry.Name}";
-                    return;
-                }
-            }
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = pathToOpen,
-                UseShellExecute = true
-            });
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Failed to open '{entry.FullPath}': {ex.Message}");
-            pane.StatusText = $"Could not open {entry.Name}";
-        }
+        if (sender is PaneViewModel pane)
+            _fileOpen.Open(entry.FullPath, message => pane.StatusText = message);
     }
 
     public event EventHandler<string>? OpenInNewTabRequested;

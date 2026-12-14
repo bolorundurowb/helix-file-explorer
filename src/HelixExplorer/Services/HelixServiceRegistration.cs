@@ -81,6 +81,7 @@ public static class HelixServiceRegistration
         services.AddScoped<NetworkLocationCoordinator>();
         services.AddScoped<SidebarViewModel>();
         services.AddScoped<CommandPaletteService>();
+        services.AddScoped<FileOpenCoordinator>();
         services.AddScoped<TabSessionCoordinator>();
         services.AddSingleton<ApplicationStartupCoordinator>();
         // Window-graph ViewModels are scoped per window (see WindowHostService), so each window gets its

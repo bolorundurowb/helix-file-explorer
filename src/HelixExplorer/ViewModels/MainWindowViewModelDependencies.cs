@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.Messaging;
-using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
@@ -15,7 +14,7 @@ public sealed record MainWindowViewModelDependencies(
     IAccentBrushService AccentBrushes,
     IQuickAccessProvider QuickAccess,
     IClipboardService Clipboard,
-    IArchiveProvider Archive,
+    FileOpenCoordinator FileOpen,
     IFolderColorService FolderColors,
     IFolderIconService FolderIcons,
     IVolumeChangeWatcher VolumeWatcher,

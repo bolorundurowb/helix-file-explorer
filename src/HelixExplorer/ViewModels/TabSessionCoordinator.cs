@@ -12,6 +12,7 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
 {
     public void Restore(
         IList<string> recentPaths,
+        Action<IEnumerable<string>> restoreFiles,
         Func<TabViewModel> createBrowserTab,
         Func<TabViewModel> createDefaultTab,
         Action<TabViewModel> addTab,
@@ -20,6 +21,7 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
     {
         var session = sessionStore.Load();
 
+        restoreFiles(session.RecentFiles);
         if (session.RecentPaths.Count > 0)
         {
             recentPaths.Clear();
@@ -51,12 +53,14 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
     public void Save(
         IList<TabViewModel> tabs,
         TabViewModel? selectedTab,
-        IEnumerable<string> recentPaths)
+        IEnumerable<string> recentPaths,
+        IEnumerable<string> recentFiles)
     {
         var document = new SessionDocument
         {
             ActiveTabIndex = selectedTab is null ? 0 : Math.Max(0, tabs.IndexOf(selectedTab)),
-            RecentPaths = recentPaths.Take(12).ToList()
+            RecentPaths = recentPaths.Take(12).ToList(),
+            RecentFiles = recentFiles.Take(12).ToList()
         };
 
         foreach (var tab in tabs.Where(t => t.IsBrowserTab))

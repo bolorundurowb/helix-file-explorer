@@ -1,4 +1,3 @@
-using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
@@ -43,7 +42,7 @@ public class TabViewModelPaneActivationTests : IDisposable
         var sp = _scope.ServiceProvider;
         _tab = new TabViewModel(
             sp.GetRequiredService<IClipboardService>(),
-            sp.GetRequiredService<IArchiveProvider>(),
+            sp.GetRequiredService<FileOpenCoordinator>(),
             sp.GetRequiredService<IPaneViewModelFactory>(),
             sp.GetRequiredService<HomePageViewModel>());
         _tab.LeftPane.NavigateTo(_root);

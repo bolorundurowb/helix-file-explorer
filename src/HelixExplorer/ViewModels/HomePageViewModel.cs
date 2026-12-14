@@ -5,10 +5,13 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Formatting;
+using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Services;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HelixExplorer.ViewModels;
 
@@ -21,6 +24,16 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     private readonly FileVisualService? _visuals;
     private readonly IFolderIconService? _folderIcons;
     private readonly IFolderColorService? _folderColors;
+    private readonly AppSettingsCoordinator? _settings;
+    private readonly FileOpenCoordinator? _fileOpen;
+    private readonly ILogger _logger;
+    private readonly HomeSection _files = new("files", "Recent files");
+    private readonly HomeSection _folders = new("folders", "Recent folders");
+    private readonly HomeSection _pins = new("pins", "Favourites");
+    private readonly HomeSection _drives = new("drives", "Drives");
+    private readonly HomeSection _network = new("network", "Network locations");
+    private readonly List<string> _recentFiles = [];
+    private bool _disposed;
 
     public HomePageViewModel(
         IQuickAccessProvider quickAccess,
@@ -29,7 +42,10 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         IMessenger messenger,
         FileVisualService? visuals = null,
         IFolderIconService? folderIcons = null,
-        IFolderColorService? folderColors = null)
+        IFolderColorService? folderColors = null,
+        AppSettingsCoordinator? settings = null,
+        FileOpenCoordinator? fileOpen = null,
+        ILogger<HomePageViewModel>? logger = null)
     {
         _quickAccess = quickAccess;
         _volumes = volumes;
@@ -38,41 +54,105 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         _visuals = visuals;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
+        _settings = settings;
+        _fileOpen = fileOpen;
+        _logger = logger ?? NullLogger<HomePageViewModel>.Instance;
         if (_folderIcons is not null)
             _folderIcons.IconsChanged += OnFolderIconsChanged;
         if (_folderColors is not null)
             _folderColors.ColorsChanged += OnFolderColorsChanged;
+        if (_fileOpen is not null)
+            _fileOpen.FileOpened += OnFileOpened;
+
+        var preferences = Preferences;
+        _isList = preferences.HomeListView;
+        HomeSection[] available = [_files, _folders, _pins, _drives, _network];
+        foreach (var section in available.OrderBy(s =>
+            preferences.HomeSectionOrder.IndexOf(s.Id) is var index && index >= 0 ? index : int.MaxValue))
+        {
+            section.Enabled = !preferences.HiddenHomeSections.Contains(section.Id);
+            section.PropertyChanged += OnSectionChanged;
+            Sections.Add(section);
+        }
+
         RefreshPins();
         RefreshDrives();
     }
 
+    public ObservableCollection<HomeSection> Sections { get; } = [];
+    public HomeSection Workspaces { get; } = new("workspaces", "Workspaces");
+    public IReadOnlyList<VolumeInfo> Volumes { get; private set; } = [];
+    public IReadOnlyList<string> RecentFilePaths => _recentFiles;
+    public bool IsEmpty => !Sections.Any(s => s.IsVisible);
+    public bool HasHistory => _files.Items.Count > 0 || _folders.Items.Count > 0;
+    public event EventHandler? HistoryCleared;
+    public event EventHandler? DrivesChanged;
+
+    [ObservableProperty] private bool _isList;
+    [ObservableProperty] private bool _isCustomising;
+    [ObservableProperty] private string? _openError;
+
+    private AppSettings Preferences => _settings?.Load() ?? _settingsStore.Load();
+
+    private void Save(Action<AppSettings> mutation)
+    {
+        if (_settings is null)
+            _settingsStore.Update(mutation);
+        else
+            _settings.ScheduleSave(mutation);
+    }
+
+    partial void OnIsListChanged(bool value) => Save(s => s.HomeListView = value);
+
+    private void OnSectionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(HomeSection.IsVisible))
+            OnPropertyChanged(nameof(IsEmpty));
+        if (args.PropertyName == nameof(HomeSection.Enabled))
+        {
+            var hidden = Sections.Where(s => !s.Enabled).Select(s => s.Id).ToList();
+            Save(s => s.HiddenHomeSections = hidden);
+        }
+    }
+
+    [RelayCommand]
+    private void MoveUp(HomeSection section) => Move(section, -1);
+
+    [RelayCommand]
+    private void MoveDown(HomeSection section) => Move(section, 1);
+
+    private void Move(HomeSection section, int delta)
+    {
+        var index = Sections.IndexOf(section);
+        if (index < 0 || index + delta < 0 || index + delta >= Sections.Count)
+            return;
+
+        Sections.Move(index, index + delta);
+        var order = Sections.Select(s => s.Id).ToList();
+        Save(s => s.HomeSectionOrder = order);
+    }
+
     public void Dispose()
     {
+        _disposed = true;
         if (_folderIcons is not null)
             _folderIcons.IconsChanged -= OnFolderIconsChanged;
         if (_folderColors is not null)
             _folderColors.ColorsChanged -= OnFolderColorsChanged;
+        if (_fileOpen is not null)
+            _fileOpen.FileOpened -= OnFileOpened;
+        foreach (var section in Sections)
+            section.PropertyChanged -= OnSectionChanged;
     }
 
     private void OnFolderIconsChanged(object? sender, string path)
-        => _ = LoadIconsAsync();
+        => FireAndForgetSafe.Run(LoadIconsAsync, _logger);
 
     private void OnFolderColorsChanged(object? sender, EventArgs e)
-        => NotifyFolderColorsChanged();
-
-    private void NotifyFolderColorsChanged()
     {
-        foreach (var item in QuickAccess)
+        foreach (HomeQuickAccessItem item in _pins.Items)
             item.NotifyFolderColorChanged();
     }
-
-    public ObservableCollection<HomeQuickAccessItem> QuickAccess { get; } = new();
-    public ObservableCollection<HomeDriveItem> Drives { get; } = new();
-    public ObservableCollection<HomeNetworkItem> NetworkLocations { get; } = new();
-    public ObservableCollection<HomeRecentItem> RecentFiles { get; } = new();
-
-    public bool HasNetworkLocations => NetworkLocations.Count > 0;
-    public bool HasRecentFiles => RecentFiles.Count > 0;
 
     public void RequestNavigate(string? path)
     {
@@ -81,48 +161,52 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void OpenItem(string? path) => RequestNavigate(path);
+    private void OpenItem(string path) => RequestNavigate(path);
 
     [RelayCommand]
-    private void Refresh()
+    private async Task OpenRecentAsync(HomeRecentItem item)
     {
-        RefreshPins();
-        RefreshDrives();
+        OpenError = null;
+        if (item.IsFile && _fileOpen is not null)
+            await _fileOpen.OpenAsync(item.FullPath, error => OpenError = error);
+        else
+            RequestNavigate(item.FullPath);
+    }
+
+    [RelayCommand]
+    private void ClearHistory()
+    {
+        OpenError = null;
+        SetRecentFiles([]);
+        SetRecentFolders([]);
+        HistoryCleared?.Invoke(this, EventArgs.Empty);
     }
 
     public void RefreshPins()
     {
-        QuickAccess.Clear();
-
+        var pins = new List<HomeQuickAccessItem>();
         var homePath = _quickAccess.GetPath(KnownFolderKind.Home);
         if (!string.IsNullOrEmpty(homePath))
-            QuickAccess.Add(new HomeQuickAccessItem("Home", homePath, isPinned: true));
+            pins.Add(new HomeQuickAccessItem("Home", homePath));
 
-        var settings = _settingsStore.Load();
-        var defaults = _quickAccess.GetPinnedDefaults()
-            .Select(t => t.Path)
-            .Where(p => !string.IsNullOrEmpty(p))
-            .ToList();
-
+        var settings = Preferences;
+        var defaults = _quickAccess.GetPinnedDefaults();
         var merged = PinnedPathHelper.MergeUserPins(
             settings.PinnedPaths,
-            defaults,
+            defaults.Select(t => t.Path),
             settings.UnpinnedPaths);
-
-        var known = _quickAccess.GetPinnedDefaults()
-            .Where(t => !string.IsNullOrEmpty(t.Path))
-            .ToDictionary(t => t.Path.TrimEnd('\\', '/'), t => t.DisplayName, StringComparer.OrdinalIgnoreCase);
 
         foreach (var (path, displayName) in merged)
         {
-            if (path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
+            if (ShellPath.IsShellPath(path))
                 continue;
 
-            var title = known.TryGetValue(path.TrimEnd('\\', '/'), out var name) ? name : displayName;
-            QuickAccess.Add(new HomeQuickAccessItem(title, path, isPinned: true));
+            var known = defaults.FirstOrDefault(t => PathUtilities.PathsEqual(t.Path, path));
+            pins.Add(new HomeQuickAccessItem(known.DisplayName ?? displayName, path));
         }
 
-        _ = LoadIconsAsync();
+        _pins.Items = pins;
+        FireAndForgetSafe.Run(LoadIconsAsync, _logger);
     }
 
     private async Task LoadIconsAsync()
@@ -130,11 +214,13 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         if (_visuals is null || _folderIcons is null)
             return;
 
-        foreach (var item in QuickAccess)
+        var pins = _pins.Items;
+        foreach (HomeQuickAccessItem item in pins)
         {
-            if (string.IsNullOrEmpty(item.Path)
-                || !_folderIcons.TryGetIconFile(item.Path, out var iconFile)
-                || string.IsNullOrEmpty(iconFile))
+            if (_disposed || pins != _pins.Items)
+                return;
+
+            if (!_folderIcons.TryGetIconFile(item.Path, out var iconFile) || string.IsNullOrEmpty(iconFile))
             {
                 item.Icon = null;
                 continue;
@@ -142,100 +228,103 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
 
             try
             {
-                var bitmap = await _visuals.GetBitmapAsync(
-                    item.Path,
-                    isDirectory: true,
-                    size: 40,
-                    preferThumbnail: false,
-                    CancellationToken.None).ConfigureAwait(true);
-                item.Icon = bitmap;
+                item.Icon = await _visuals.GetBitmapAsync(
+                    item.Path, isDirectory: true, size: 40, preferThumbnail: false, CancellationToken.None);
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogDebug(ex, "Could not load a favourite icon");
                 item.Icon = null;
             }
         }
     }
 
+    internal Task DriveRefresh { get; private set; } = Task.CompletedTask;
+
     public void RefreshDrives()
     {
-        Drives.Clear();
-        foreach (var volume in _volumes.GetVolumes())
-        {
-            string usage;
-            double fraction = 0;
-            if (volume.IsReady && volume.TotalBytes > 0)
-            {
-                var free = FileSizeFormatter.FormatBinary(volume.FreeBytes);
-                var total = FileSizeFormatter.FormatBinary(volume.TotalBytes);
-                usage = $"{free} free of {total}";
-                fraction = Math.Clamp(
-                    (volume.TotalBytes - volume.FreeBytes) / (double)volume.TotalBytes,
-                    0,
-                    1);
-            }
-            else
-            {
-                usage = volume.IsReady ? string.Empty : "Not ready";
-            }
+        if (!DriveRefresh.IsCompleted)
+            return;
 
-            Drives.Add(new HomeDriveItem(volume.DisplayName, volume.RootPath, usage, fraction, volume.IsReady));
-        }
+        DriveRefresh = RefreshDrivesAsync();
+        FireAndForgetSafe.Run(DriveRefresh, _logger);
+    }
+
+    private async Task RefreshDrivesAsync()
+    {
+        // A disconnected device may stall enumeration. Both surfaces share the last complete snapshot.
+        var volumes = await Task.Run(_volumes.GetVolumes);
+        if (_disposed || Volumes.SequenceEqual(volumes))
+            return;
+
+        Volumes = volumes;
+        _drives.Items = volumes.Select(HomeDriveItem.Create).ToArray();
+        DrivesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void SetNetworkLocations(IReadOnlyList<NetworkLocationInfo> locations)
-    {
-        NetworkLocations.Clear();
-        foreach (var location in locations)
-            NetworkLocations.Add(new HomeNetworkItem(location.DisplayName, location.Path));
+        => _network.Items = locations.Select(location => new HomeNetworkItem(location.DisplayName, location.Path)).ToArray();
 
-        OnPropertyChanged(nameof(HasNetworkLocations));
+    public void SetRecentFolders(IEnumerable<string> paths)
+    {
+        _folders.Items = paths.Where(p => !string.IsNullOrWhiteSpace(p)).Take(12)
+            .Select(p => new HomeRecentItem(p, false)).ToArray();
+        OnPropertyChanged(nameof(HasHistory));
     }
 
     public void SetRecentFiles(IEnumerable<string> paths)
     {
-        RecentFiles.Clear();
-        foreach (var path in paths)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-                continue;
+        _recentFiles.Clear();
+        _recentFiles.AddRange(paths.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(12));
+        PublishFiles();
+    }
 
-            var name = Path.GetFileName(path.TrimEnd('\\', '/'));
-            if (string.IsNullOrEmpty(name))
-                name = path;
+    private void OnFileOpened(object? sender, string path)
+    {
+        _recentFiles.RemoveAll(p => PathUtilities.PathsEqual(p, path));
+        _recentFiles.Insert(0, path);
+        if (_recentFiles.Count > 12)
+            _recentFiles.RemoveAt(12);
+        PublishFiles();
+    }
 
-            var parent = Path.GetDirectoryName(path) ?? path;
-            RecentFiles.Add(new HomeRecentItem(name, path, parent));
-        }
-
-        OnPropertyChanged(nameof(HasRecentFiles));
+    private void PublishFiles()
+    {
+        _files.Items = _recentFiles.Select(path => new HomeRecentItem(path, true)).ToArray();
+        OnPropertyChanged(nameof(HasHistory));
     }
 }
 
-public sealed partial class HomeQuickAccessItem : ObservableObject
+public sealed partial class HomeQuickAccessItem(string title, string path) : ObservableObject
 {
-    public HomeQuickAccessItem(string title, string path, bool isPinned)
-    {
-        Title = title;
-        Path = path;
-        IsPinned = isPinned;
-    }
-
-    public string Title { get; }
-    public string Path { get; }
-    public bool IsPinned { get; }
+    public string Title { get; } = title;
+    public string Path { get; } = path;
 
     internal void NotifyFolderColorChanged() => OnPropertyChanged(nameof(Path));
 
-    [ObservableProperty]
-    private Bitmap? _icon;
+    [ObservableProperty] private Bitmap? _icon;
 }
 
-public sealed record HomeDriveItem(string Label, string RootPath, string UsageText, double UsedFraction, bool IsReady)
+public sealed record HomeDriveItem(string Label, string RootPath, string UsageText, double UsedFraction, bool IsReady, bool HasUsage)
 {
-    public bool HasUsage => UsedFraction > 0;
+    public static HomeDriveItem Create(VolumeInfo volume)
+    {
+        var hasUsage = volume.IsReady && volume.TotalBytes > 0;
+        var fraction = hasUsage ? Math.Clamp(1 - volume.FreeBytes / (double)volume.TotalBytes, 0, 1) : 0;
+        var usage = hasUsage
+            ? $"{FileSizeFormatter.FormatBinary(volume.FreeBytes)} free of {FileSizeFormatter.FormatBinary(volume.TotalBytes)}"
+            : volume.IsReady ? "Capacity unknown" : "Not ready";
+        if (fraction >= 0.9)
+            usage = $"Low space · {usage}";
+        return new(volume.DisplayName, volume.RootPath, usage, fraction, volume.IsReady, hasUsage);
+    }
 }
 
 public sealed record HomeNetworkItem(string Title, string Path);
 
-public sealed record HomeRecentItem(string Name, string FullPath, string DirectoryPath);
+public sealed record HomeRecentItem(string FullPath, bool IsFile)
+{
+    public string Name { get; } = Path.GetFileName(Path.TrimEndingDirectorySeparator(FullPath)) is { Length: > 0 } name
+        ? name : FullPath;
+    public string DirectoryPath { get; } = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(FullPath)) ?? FullPath;
+}

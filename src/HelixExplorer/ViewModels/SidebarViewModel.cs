@@ -10,16 +10,13 @@ namespace HelixExplorer.ViewModels;
 public sealed class SidebarViewModel : ObservableObject, IDisposable
 {
     private readonly IQuickAccessProvider quickAccess;
-    private readonly IVolumeProvider volumes;
     private readonly FileVisualService visuals;
 
     public SidebarViewModel(
         IQuickAccessProvider quickAccess,
-        IVolumeProvider volumes,
         FileVisualService visuals)
     {
         this.quickAccess = quickAccess;
-        this.volumes = volumes;
         this.visuals = visuals;
         visuals.AssociationsChanged += OnAssociationsChanged;
     }
@@ -33,6 +30,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
     public ObservableCollection<SidebarItemViewModel> Items { get; } = new();
 
     public void Rebuild(
+        IReadOnlyList<VolumeInfo> volumes,
         IReadOnlyList<string>? pinnedPaths,
         IReadOnlyList<string>? unpinnedPaths,
         IReadOnlyList<NetworkLocationInfo>? networkLocations = null,
@@ -55,7 +53,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 
     public async Task LoadIconsAsync()
     {
-        foreach (var item in Items)
+        foreach (var item in Items.ToArray())
         {
             if (!item.IsNavigable || string.IsNullOrEmpty(item.Path) || item.UsesVectorIcon)
                 continue;
@@ -153,7 +151,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 
     public void UpdateSelection(string path, bool isHome)
     {
-        foreach (var item in Items)
+        foreach (var item in Items.ToArray())
         {
             if (item.IsSectionHeader)
                 continue;
@@ -174,7 +172,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 
     public void NotifyFolderColorsChanged()
     {
-        foreach (var item in Items)
+        foreach (var item in Items.ToArray())
         {
             if (item.IsNavigable)
                 item.NotifyFolderColorChanged();

@@ -2,198 +2,157 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:conv="using:Avalonia.Data.Converters"
-              x:Class="HelixExplorer.Views.HomePageView"
-              x:DataType="vm:HomePageViewModel">
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+             x:Class="HelixExplorer.Views.HomePageView"
+             x:DataType="vm:HomePageViewModel">
+    <UserControl.Styles>
+        <Style Selector="ItemsControl.tiles">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.tile">
+            <Setter Property="Width" Value="212" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.tile.drive">
+            <Setter Property="Width" Value="272" />
+        </Style>
+        <Style Selector="ScrollViewer.list ItemsControl.tiles">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ScrollViewer.list Button.tile">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Padding" Value="10,5" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,12,0,8" />
+        </Style>
+        <Style Selector="TextBlock.itemTitle">
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.detail">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:HomeQuickAccessItem">
+            <Button Classes="tile homeCard" ToolTip.Tip="{Binding Path}"
+                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
+                    CommandParameter="{Binding Path}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Panel Width="24" Height="24">
+                        <Image Source="{Binding Icon}" Stretch="Uniform"
+                               IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="24" Height="24"
+                                  Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
+                                  IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
+                    </Panel>
+                    <TextBlock Grid.Column="1" Classes="itemTitle" Text="{Binding Title}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="vm:HomeDriveItem">
+            <Button Classes="tile drive homeCard" ToolTip.Tip="{Binding RootPath}"
+                    IsEnabled="{Binding IsReady}"
+                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
+                    CommandParameter="{Binding RootPath}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Data="{DynamicResource HelixIconHardDriveGeometry}" Width="24" Height="24"
+                              Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Classes="itemTitle" Text="{Binding Label}" />
+                        <ProgressBar Maximum="1" Height="5" Value="{Binding UsedFraction}"
+                                     Foreground="{DynamicResource HelixProgressBrush}"
+                                     IsVisible="{Binding HasUsage}" IsHitTestVisible="False" />
+                        <TextBlock Classes="detail" Text="{Binding UsageText}" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="vm:HomeNetworkItem">
+            <Button Classes="tile homeCard" ToolTip.Tip="{Binding Path}"
+                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
+                    CommandParameter="{Binding Path}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Data="{DynamicResource HelixIconGlobeDesktopGeometry}" Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                    <TextBlock Grid.Column="1" Classes="itemTitle" Text="{Binding Title}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+        <DataTemplate DataType="vm:HomeRecentItem">
+            <Button Classes="tile recentRow homeCard" ToolTip.Tip="{Binding FullPath}"
+                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenRecentCommand}"
+                    CommandParameter="{Binding}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Panel Width="20" Height="20">
+                        <PathIcon IsVisible="{Binding IsFile}" Data="{DynamicResource HelixIconDocumentGeometry}"
+                                  Foreground="{DynamicResource HelixAccentBrush}" />
+                        <PathIcon IsVisible="{Binding !IsFile}" Data="{DynamicResource HelixFolderIconGeometry}"
+                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    </Panel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="itemTitle" Text="{Binding Name}" />
+                        <TextBlock Classes="detail" Text="{Binding DirectoryPath}" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Classes.list="{Binding IsList}"
                   Background="{DynamicResource HelixFileAreaBrush}">
-        <StackPanel Margin="24,20" Spacing="16">
-
-            <Expander IsExpanded="True" HorizontalAlignment="Stretch">
-                <Expander.Header>
-                    <TextBlock Text="Quick access" FontSize="14" FontWeight="SemiBold" />
-                </Expander.Header>
-                <ItemsControl ItemsSource="{Binding QuickAccess}" Margin="0,8,0,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:HomeQuickAccessItem">
-                            <Button Classes="homeCard"
-                                    Width="128" Height="92"
-                                    Margin="0,0,10,10"
-                                    Padding="8"
-                                    ToolTip.Tip="{Binding Path}"
-                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                                    CommandParameter="{Binding Path}">
-                                <Panel>
-                                    <Image Source="{Binding Icon}"
-                                           Width="40" Height="40"
-                                           Stretch="Uniform"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Center"
-                                           IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-                                    <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
-                                              Width="40" Height="40"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Center"
-                                              Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}"
-                                              IsVisible="{Binding Icon, Converter={x:Static conv:ObjectConverters.IsNull}}" />
-                                    <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
-                                              Width="11" Height="11"
-                                              Opacity="0.55"
-                                              HorizontalAlignment="Right"
-                                              VerticalAlignment="Top"
-                                              IsVisible="{Binding IsPinned}" />
-                                    <TextBlock Text="{Binding Title}"
-                                               FontSize="12"
-                                               TextAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Bottom"
-                                               HorizontalAlignment="Center" />
-                                </Panel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-
-            <Expander IsExpanded="True" HorizontalAlignment="Stretch">
-                <Expander.Header>
-                    <TextBlock Text="Drives" FontSize="14" FontWeight="SemiBold" />
-                </Expander.Header>
-                <ItemsControl ItemsSource="{Binding Drives}" Margin="0,8,0,0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:HomeDriveItem">
-                            <Button Classes="homeCard"
-                                    Width="280"
-                                    Margin="0,0,10,10"
-                                    Padding="14,12"
-                                    ToolTip.Tip="{Binding RootPath}"
-                                    IsEnabled="{Binding IsReady}"
-                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                                    CommandParameter="{Binding RootPath}">
-                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-                                    <PathIcon Grid.Row="0" Grid.Column="0"
-                                              Data="{DynamicResource HelixIconHardDriveGeometry}"
-                                              Width="24" Height="24"
-                                              Margin="0,0,10,0"
-                                              VerticalAlignment="Center"
-                                              Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1"
-                                               Text="{Binding Label}"
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center" />
-                                    <ProgressBar Grid.Row="1" Grid.Column="1"
-                                                 Margin="0,8,0,0"
-                                                 Minimum="0" Maximum="1"
-                                                 Height="6"
-                                                 Value="{Binding UsedFraction}"
-                                                 Foreground="{DynamicResource HelixProgressBrush}"
-                                                 IsVisible="{Binding HasUsage}"
-                                                 IsHitTestVisible="False" />
-                                    <TextBlock Grid.Row="2" Grid.Column="1"
-                                               Margin="0,6,0,0"
-                                               Text="{Binding UsageText}"
-                                               FontSize="12"
-                                               Opacity="0.7" />
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-
-            <Expander IsExpanded="True" HorizontalAlignment="Stretch">
-                <Expander.Header>
-                    <TextBlock Text="Network locations" FontSize="14" FontWeight="SemiBold" />
-                </Expander.Header>
-                <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="No network locations found."
-                               FontSize="13"
-                               Opacity="0.6"
-                               Margin="2,4"
-                               IsVisible="{Binding !HasNetworkLocations}" />
-                    <ItemsControl ItemsSource="{Binding NetworkLocations}"
-                                  IsVisible="{Binding HasNetworkLocations}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HomeNetworkItem">
-                                <Button Classes="recentRow"
-                                        Padding="8,6"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Stretch"
-                                        ToolTip.Tip="{Binding Path}"
-                                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                                        CommandParameter="{Binding Path}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <PathIcon Data="{DynamicResource HelixIconGlobeDesktopGeometry}"
-                                                  Width="16" Height="16"
-                                                  Foreground="{DynamicResource HelixAccentBrush}" />
-                                        <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Expander>
-
-            <Expander IsExpanded="True" HorizontalAlignment="Stretch">
-                <Expander.Header>
-                    <TextBlock Text="Recent folders" FontSize="14" FontWeight="SemiBold" />
-                </Expander.Header>
-                <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="No recent folders yet."
-                               FontSize="13"
-                               Opacity="0.6"
-                               Margin="2,4"
-                               IsVisible="{Binding !HasRecentFiles}" />
-                    <ItemsControl ItemsSource="{Binding RecentFiles}"
-                                  IsVisible="{Binding HasRecentFiles}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HomeRecentItem">
-                                <Button Classes="recentRow"
-                                        Padding="8,6"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Stretch"
-                                        ToolTip.Tip="{Binding FullPath}"
-                                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
-                                        CommandParameter="{Binding FullPath}">
-                                    <Grid ColumnDefinitions="Auto,Auto,*">
-                                        <PathIcon Grid.Column="0"
-                                                  Data="{DynamicResource HelixFolderIconGeometry}"
-                                                  Width="16" Height="16"
-                                                  Margin="0,0,8,0"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding Name}"
-                                                   FontSize="13"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2"
-                                                   Text="{Binding DirectoryPath}"
-                                                   FontSize="12"
-                                                   Opacity="0.55"
-                                                   Margin="12,0,0,0"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center"
-                                                   HorizontalAlignment="Right" />
-                                    </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Expander>
-
+        <StackPanel Margin="20,16">
+            <WrapPanel>
+                <ToggleButton Content="List view" IsChecked="{Binding IsList, Mode=TwoWay}" Margin="0,0,6,6" />
+                <ToggleButton Content="Customise" IsChecked="{Binding IsCustomising, Mode=TwoWay}" Margin="0,0,6,6" />
+                <Button Content="Clear history" Command="{Binding ClearHistoryCommand}"
+                        IsVisible="{Binding HasHistory}" Margin="0,0,0,6" />
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Sections}" IsVisible="{Binding IsCustomising}" Margin="0,4,0,8">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HomeSection">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+                            <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                            <Button Grid.Column="1" Content="Up"
+                                    AutomationProperties.Name="{Binding Title, StringFormat='Move {0} up'}"
+                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveUpCommand}"
+                                    CommandParameter="{Binding}" />
+                            <Button Grid.Column="2" Content="Down"
+                                    AutomationProperties.Name="{Binding Title, StringFormat='Move {0} down'}"
+                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveDownCommand}"
+                                    CommandParameter="{Binding}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding OpenError}" IsVisible="{Binding OpenError, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+                       TextWrapping="Wrap" Margin="0,8" />
+            <TextBlock Text="No items to show. Use Customise to choose sections." IsVisible="{Binding IsEmpty}"
+                       TextWrapping="Wrap" Margin="0,16" />
+            <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HomeSection">
+                        <StackPanel IsVisible="{Binding IsVisible}">
+                            <TextBlock Classes="sectionTitle" Text="{Binding Title}" />
+                            <ItemsControl Classes="tiles" ItemsSource="{Binding Items}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

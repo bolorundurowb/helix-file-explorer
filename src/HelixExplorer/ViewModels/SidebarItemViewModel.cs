@@ -81,7 +81,7 @@ public static class SidebarFactory
 {
     public static ObservableCollection<SidebarItemViewModel> Build(
         IQuickAccessProvider quickAccess,
-        IVolumeProvider volumes,
+        IReadOnlyList<VolumeInfo> volumes,
         IReadOnlyList<string>? userPinnedPaths = null,
         IReadOnlyList<string>? unpinnedPaths = null,
         IReadOnlyList<NetworkLocationInfo>? networkLocations = null,
@@ -133,7 +133,7 @@ public static class SidebarFactory
         }
 
         items.Add(new SidebarItemViewModel("Drives", null, SidebarItemKind.Section, isSectionHeader: true));
-        foreach (var volume in volumes.GetVolumes())
+        foreach (var volume in volumes)
         {
             items.Add(new SidebarItemViewModel(
                 volume.DisplayName,

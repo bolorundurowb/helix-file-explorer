@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
@@ -27,7 +26,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private readonly IAccentBrushService _accentBrushes;
     private readonly IQuickAccessProvider _quickAccess;
     private readonly IClipboardService _clipboard;
-    private readonly IArchiveProvider _archive;
+    private readonly FileOpenCoordinator _fileOpen;
     private readonly IFolderColorService _folderColors;
     private readonly IFolderIconService _folderIcons;
     private readonly IVolumeChangeWatcher _volumeWatcher;
@@ -58,7 +57,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _accentBrushes = dependencies.AccentBrushes;
         _quickAccess = dependencies.QuickAccess;
         _clipboard = dependencies.Clipboard;
-        _archive = dependencies.Archive;
+        _fileOpen = dependencies.FileOpen;
         _folderColors = dependencies.FolderColors;
         _folderIcons = dependencies.FolderIcons;
         _volumeWatcher = dependencies.VolumeWatcher;
@@ -111,7 +110,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
         _themeService.ThemeChanged += OnThemeServiceChanged;
 
-        _sidebar.Rebuild(settings.PinnedPaths, settings.UnpinnedPaths);
+        _homePage.HistoryCleared += OnHistoryCleared;
+        _homePage.DrivesChanged += OnDrivesChanged;
+        _sidebar.Rebuild(_homePage.Volumes, settings.PinnedPaths, settings.UnpinnedPaths);
         _networkCoordinator.AvailabilityChanged += OnNetworkAvailabilityChanged;
         _networkCoordinator.Start(this);
 
@@ -323,6 +324,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         var settings = GetSettings();
         _sidebar.Rebuild(
+            _homePage.Volumes,
             settings.PinnedPaths,
             settings.UnpinnedPaths,
             locations,
@@ -340,8 +342,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         if (_disposed)
             return;
 
-        RebuildSidebar();
-        RefreshHomeDashboard();
+        _homePage.RefreshDrives();
+    }
+
+    private void OnDrivesChanged(object? sender, EventArgs args) => RebuildSidebar();
+
+    private void OnHistoryCleared(object? sender, EventArgs args)
+    {
+        _recentPaths.Clear();
+        RefreshCommandPalette(CommandPaletteQuery);
     }
 
     [ObservableProperty]
@@ -579,6 +588,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         _tabSession.Restore(
             _recentPaths,
+            _homePage.SetRecentFiles,
             () => CreateTab(),
             CreateDefaultTab,
             AddTab,
@@ -587,13 +597,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     }
 
     public void SaveSession()
-        => _tabSession.Save(Tabs, SelectedTab, _recentPaths);
+        => _tabSession.Save(Tabs, SelectedTab, _recentPaths, _homePage.RecentFilePaths);
 
     private TabViewModel CreateTab(TabKind kind = TabKind.Browser)
     {
         var tab = new TabViewModel(
             _clipboard,
-            _archive,
+            _fileOpen,
             _paneFactory,
             _homePage,
             kind,
@@ -1112,10 +1122,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public void RefreshHomeDashboard(IReadOnlyList<NetworkLocationInfo> locations)
     {
-        _homePage.SetRecentFiles(_recentPaths);
+        _homePage.SetRecentFolders(_recentPaths);
         _homePage.SetNetworkLocations(locations);
-        _homePage.RefreshPins();
-        _homePage.RefreshDrives();
     }
 
     private void HandleGlobalNavigation(GlobalNavigationRequestMessage message)
@@ -1486,6 +1494,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         _settingsCoordinator.ScheduleSave(settings => _sidebar.TryPin(path, settings));
         RebuildSidebar();
+        _homePage.RefreshPins();
         SelectedTab?.ActivePane?.NotifyPinStateChanged();
     }
 
@@ -1496,6 +1505,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         _settingsCoordinator.ScheduleSave(settings => _sidebar.TryUnpin(path, settings));
         RebuildSidebar();
+        _homePage.RefreshPins();
         SelectedTab?.ActivePane?.NotifyPinStateChanged();
     }
 
@@ -1555,6 +1565,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             return;
         _disposed = true;
 
+        _homePage.DrivesChanged -= OnDrivesChanged;
+        _homePage.HistoryCleared -= OnHistoryCleared;
         _messenger.UnregisterAll(this);
         _networkCoordinator.AvailabilityChanged -= OnNetworkAvailabilityChanged;
         _networkCoordinator.Dispose();

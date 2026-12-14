@@ -118,6 +118,8 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Bottom"
                             Command="{Binding OpenSettingsCommand}"
+                            AutomationProperties.Name="Settings"
+                            ToolTip.Tip="Settings"
                             Padding="12,8"
                             Background="Transparent"
                             BorderBrush="{DynamicResource HelixBorderColor}"
@@ -128,43 +130,77 @@
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}" Width="16" Height="16" />
                             <TextBlock Text="Settings"
+                                       IsVisible="{Binding !IsSidebarRail}"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource HelixSidebarFontSize}" />
                         </StackPanel>
                     </Button>
 
+                    <Button x:Name="RestoreSidebarSectionsButton"
+                            DockPanel.Dock="Bottom"
+                            Command="{Binding ResetSidebarSectionsCommand}"
+                            IsVisible="{Binding HasHiddenSidebarSections}"
+                            AutomationProperties.Name="Restore sidebar sections"
+                            ToolTip.Tip="Restore hidden sidebar sections"
+                            Padding="12,6"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="0,1,0,0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <TextBlock Text="Restore sections"
+                                   IsVisible="{Binding !IsSidebarRail}"
+                                   FontSize="{DynamicResource HelixSidebarSectionFontSize}"
+                                   Foreground="{DynamicResource HelixAccentBrush}"
+                                   FontWeight="SemiBold" />
+                    </Button>
+
                     <Border DockPanel.Dock="Top"
-                            Padding="12,16,8,16"
+                            Padding="10,12,8,12"
                             Background="Transparent"
                             WindowDecorationProperties.ElementRole="TitleBar">
                         <Grid ColumnDefinitions="Auto,*,Auto"
                               ColumnSpacing="6"
-                              HorizontalAlignment="Left"
                               VerticalAlignment="Center">
                             <Image x:Name="AppLogoImage"
+                                   IsVisible="{Binding !IsSidebarRail}"
                                    Width="24"
                                    Height="24"
                                    VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1"
-                                       Text="Helix Explorer"
-                                       VerticalAlignment="Center"
-                                       FontSize="15"
-                                       FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis" />
-                            <Border Grid.Column="2"
-                                    IsVisible="{x:Static infrastructure:AppVersion.IsPreview}"
-                                    VerticalAlignment="Center"
-                                    Background="{StaticResource HelixPreviewPillBackgroundBrush}"
-                                    BorderBrush="#0F8573"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="5,1">
-                                <TextBlock
-                                    Text="{x:Static loc:UiStrings.PreviewBuildLabel}"
-                                    Foreground="{StaticResource HelixPreviewPillForegroundBrush}"
-                                    FontSize="10"
-                                    FontWeight="SemiBold" />
-                            </Border>
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding !IsSidebarRail}">
+                                <TextBlock Text="Helix Explorer"
+                                           VerticalAlignment="Center"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Border IsVisible="{x:Static infrastructure:AppVersion.IsPreview}"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource HelixPreviewPillBackgroundBrush}"
+                                        BorderBrush="#0F8573"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="5,1">
+                                    <TextBlock
+                                        Text="{x:Static loc:UiStrings.PreviewBuildLabel}"
+                                        Foreground="{StaticResource HelixPreviewPillForegroundBrush}"
+                                        FontSize="10"
+                                        FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                            <controls:ToolButton x:Name="SidebarRailToggle"
+                                                 Grid.Column="2"
+                                                 Classes="toolButton"
+                                                 WindowDecorationProperties.ElementRole="User"
+                                                 Command="{Binding ToggleSidebarRailCommand}"
+                                                 ToolTip.Tip="Toggle sidebar rail"
+                                                 AutomationProperties.Name="Toggle sidebar rail">
+                                <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
+                            </controls:ToolButton>
                         </Grid>
                     </Border>
 
@@ -211,7 +247,8 @@
                                     <Border IsVisible="{Binding !IsSectionHeader}"
                                             Padding="0"
                                             Cursor="Hand"
-                                            ToolTip.Tip="{Binding ToolTip}"
+                                            ToolTip.Tip="{Binding EffectiveToolTip}"
+                                            AutomationProperties.Name="{Binding Title}"
                                             PointerPressed="OnSidebarItemPressed">
                                         <Border.ContextMenu>
                                             <ContextMenu Opening="OnSidebarContextMenuOpening"
@@ -293,6 +330,7 @@
                                                    VerticalAlignment="Center"
                                                    IsVisible="{Binding HasIcon}" />
                                             <Border Grid.Column="2"
+                                                    IsVisible="{Binding ShowsLabel}"
                                                     Padding="10,6,8,6"
                                                     Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}">
                                                 <TextBlock Text="{Binding Title}"

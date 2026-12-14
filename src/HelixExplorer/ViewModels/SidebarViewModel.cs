@@ -34,7 +34,11 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
         IReadOnlyList<string>? pinnedPaths,
         IReadOnlyList<string>? unpinnedPaths,
         IReadOnlyList<NetworkLocationInfo>? networkLocations = null,
-        string? selectedPath = null)
+        string? selectedPath = null,
+        IReadOnlyList<string>? sectionOrder = null,
+        IReadOnlyList<string>? collapsedSections = null,
+        IReadOnlyList<string>? hiddenSections = null,
+        bool isRail = false)
     {
         var built = SidebarFactory.Build(
             quickAccess,
@@ -42,7 +46,11 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             pinnedPaths,
             unpinnedPaths,
             networkLocations,
-            selectedPath);
+            selectedPath,
+            sectionOrder,
+            collapsedSections,
+            hiddenSections,
+            isRail);
 
         Items.Clear();
         foreach (var item in built)

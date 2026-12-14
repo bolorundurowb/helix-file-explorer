@@ -90,6 +90,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         var settings = GetSettings();
         SidebarWidth = Math.Clamp(settings.SidebarWidth, 200, 450);
+        _isSidebarRail = settings.IsSidebarRail;
         ShowHiddenFiles = settings.ShowHiddenFiles;
         ShowFileExtensions = settings.ShowFileExtensions;
         DirectorySort = settings.DirectorySort;
@@ -328,7 +329,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             settings.PinnedPaths,
             settings.UnpinnedPaths,
             locations,
-            ActivePane?.CurrentPath);
+            ActivePane?.CurrentPath,
+            settings.SidebarSectionOrder,
+            settings.CollapsedSidebarSections,
+            settings.HiddenSidebarSections,
+            IsSidebarRail);
+        OnPropertyChanged(nameof(HasHiddenSidebarSections));
     }
 
     private void OnVolumesChanged(object? sender, EventArgs e)
@@ -385,23 +391,37 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [NotifyPropertyChangedFor(nameof(SidebarColumnMaxWidth))]
     private bool _isSidebarCollapsed;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SidebarColumnWidth))]
+    [NotifyPropertyChangedFor(nameof(SidebarColumnMinWidth))]
+    [NotifyPropertyChangedFor(nameof(SidebarColumnMaxWidth))]
+    private bool _isSidebarRail;
+
+    partial void OnIsSidebarRailChanged(bool value)
+    {
+        _settingsCoordinator.ScheduleSave(settings => settings.IsSidebarRail = value);
+        RebuildSidebar();
+    }
+
+    public bool HasHiddenSidebarSections => GetSettings().HiddenSidebarSections.Count > 0;
+
     // ColumnDefinition.Width is a GridLength and Avalonia has no double->GridLength conversion; binding a
     // double is silently dropped, leaving the column star-sized up to its MaxWidth regardless of the setting.
     public GridLength SidebarColumnWidth
     {
-        get => new(SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed).Width, GridUnitType.Pixel);
+        get => new(SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed, IsSidebarRail).Width, GridUnitType.Pixel);
         set
         {
-            if (IsSidebarCollapsed || !value.IsAbsolute || double.IsNaN(value.Value) || value.Value <= 0)
+            if (IsSidebarCollapsed || IsSidebarRail || !value.IsAbsolute || double.IsNaN(value.Value) || value.Value <= 0)
                 return;
 
             SidebarWidth = value.Value;
         }
     }
 
-    public double SidebarColumnMinWidth => SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed).MinWidth;
+    public double SidebarColumnMinWidth => SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed, IsSidebarRail).MinWidth;
 
-    public double SidebarColumnMaxWidth => SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed).MaxWidth;
+    public double SidebarColumnMaxWidth => SidebarColumnLayout.Resolve(SidebarWidth, IsSidebarCollapsed, IsSidebarRail).MaxWidth;
 
     public bool HasClosedTab => _closedTabs.Count > 0;
 
@@ -1179,6 +1199,117 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     [RelayCommand]
     private void ToggleSidebar() => IsSidebarCollapsed = !IsSidebarCollapsed;
+
+    [RelayCommand]
+    private void ToggleSidebarRail()
+    {
+        if (IsSidebarCollapsed)
+            IsSidebarCollapsed = false;
+        IsSidebarRail = !IsSidebarRail;
+    }
+
+    [RelayCommand]
+    private void ToggleSidebarSectionCollapsed(string? sectionId)
+    {
+        if (string.IsNullOrWhiteSpace(sectionId))
+            return;
+
+        var settings = GetSettings();
+        var collapsed = new List<string>(settings.CollapsedSidebarSections);
+        if (!collapsed.RemoveAll(id => string.Equals(id, sectionId, StringComparison.OrdinalIgnoreCase)).Equals(0))
+        {
+            // Removed — now expanded.
+        }
+        else
+        {
+            collapsed.Add(sectionId.ToLowerInvariant());
+        }
+
+        settings.CollapsedSidebarSections = collapsed;
+        _settingsCoordinator.ScheduleSave(s => s.CollapsedSidebarSections = [.. collapsed]);
+        RebuildSidebar();
+    }
+
+    [RelayCommand]
+    private void MoveSidebarSectionUp(string? sectionId) => MoveSidebarSection(sectionId, -1);
+
+    [RelayCommand]
+    private void MoveSidebarSectionDown(string? sectionId) => MoveSidebarSection(sectionId, 1);
+
+    private void MoveSidebarSection(string? sectionId, int delta)
+    {
+        if (string.IsNullOrWhiteSpace(sectionId))
+            return;
+
+        var settings = GetSettings();
+        var order = SidebarSectionIds.NormalizeOrder(settings.SidebarSectionOrder);
+        var index = order.FindIndex(id => string.Equals(id, sectionId, StringComparison.OrdinalIgnoreCase));
+        if (index < 0 || index + delta < 0 || index + delta >= order.Count)
+            return;
+
+        var item = order[index];
+        order.RemoveAt(index);
+        order.Insert(index + delta, item);
+        settings.SidebarSectionOrder = order;
+        _settingsCoordinator.ScheduleSave(s => s.SidebarSectionOrder = [.. order]);
+        RebuildSidebar();
+    }
+
+    public void ReorderSidebarSection(string sourceSectionId, string targetSectionId)
+    {
+        if (string.IsNullOrWhiteSpace(sourceSectionId) ||
+            string.IsNullOrWhiteSpace(targetSectionId) ||
+            string.Equals(sourceSectionId, targetSectionId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var settings = GetSettings();
+        var order = SidebarSectionIds.NormalizeOrder(settings.SidebarSectionOrder);
+        var sourceIndex = order.FindIndex(id => string.Equals(id, sourceSectionId, StringComparison.OrdinalIgnoreCase));
+        var targetIndex = order.FindIndex(id => string.Equals(id, targetSectionId, StringComparison.OrdinalIgnoreCase));
+        if (sourceIndex < 0 || targetIndex < 0)
+            return;
+
+        var item = order[sourceIndex];
+        order.RemoveAt(sourceIndex);
+        order.Insert(targetIndex, item);
+        settings.SidebarSectionOrder = order;
+        _settingsCoordinator.ScheduleSave(s => s.SidebarSectionOrder = [.. order]);
+        RebuildSidebar();
+    }
+
+    [RelayCommand]
+    private void HideSidebarSection(string? sectionId)
+    {
+        if (string.IsNullOrWhiteSpace(sectionId))
+            return;
+
+        var settings = GetSettings();
+        var hidden = new List<string>(settings.HiddenSidebarSections);
+        if (!hidden.Contains(sectionId, StringComparer.OrdinalIgnoreCase))
+            hidden.Add(sectionId.ToLowerInvariant());
+
+        settings.HiddenSidebarSections = hidden;
+        _settingsCoordinator.ScheduleSave(s => s.HiddenSidebarSections = [.. hidden]);
+        RebuildSidebar();
+    }
+
+    [RelayCommand]
+    private void ResetSidebarSections()
+    {
+        var settings = GetSettings();
+        settings.SidebarSectionOrder = [];
+        settings.CollapsedSidebarSections = [];
+        settings.HiddenSidebarSections = [];
+        _settingsCoordinator.ScheduleSave(s =>
+        {
+            s.SidebarSectionOrder = [];
+            s.CollapsedSidebarSections = [];
+            s.HiddenSidebarSections = [];
+        });
+        RebuildSidebar();
+    }
 
     private bool CanGoBack()
         => !TextInputFocus.IsActive() && ActivePane?.GoBackCommand.CanExecute(null) == true;

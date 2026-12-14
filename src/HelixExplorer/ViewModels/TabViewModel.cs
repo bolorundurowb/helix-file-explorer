@@ -110,7 +110,51 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsHorizontalSplit))]
     private PaneSplitOrientation _orientation = PaneSplitOrientation.Vertical;
 
-    [ObservableProperty] private string _title = "New Tab";
+    [ObservableProperty] private bool _isPinned;
+    [ObservableProperty] private bool _isEditingLabel;
+    [ObservableProperty] private string _labelDraft = string.Empty;
+    [ObservableProperty] private string? _label;
+    [ObservableProperty] private string? _ancestor;
+    [ObservableProperty] private string _folderTitle = "New Tab";
+
+    public string Title => Label ?? (Ancestor is null ? FolderTitle : $"{FolderTitle} · {Ancestor}");
+    public bool HasLabel => Label is not null;
+
+    internal event EventHandler? HeaderChanged;
+
+    partial void OnIsPinnedChanged(bool value) => NotifyTabIconPropertiesChanged();
+    partial void OnAncestorChanged(string? value) => OnPropertyChanged(nameof(Title));
+
+    partial void OnLabelChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasLabel));
+        OnPropertyChanged(nameof(Title));
+        HeaderChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void TogglePin() => IsPinned = !IsPinned;
+
+    [RelayCommand]
+    private void RenameTab()
+    {
+        LabelDraft = Label ?? FolderTitle;
+        IsEditingLabel = true;
+    }
+
+    public void FinishLabelEdit(bool commit)
+    {
+        if (!IsEditingLabel)
+            return;
+
+        if (commit)
+            Label = string.IsNullOrWhiteSpace(LabelDraft) ? null : LabelDraft.Trim();
+
+        IsEditingLabel = false;
+    }
+
+    [RelayCommand]
+    private void ResetLabel() => Label = null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TintBrush))]
@@ -122,9 +166,10 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     public bool HasTint => Tint.HasValue;
     public IBrush? TintBrush => Tint is { } c ? new SolidColorBrush(c) : null;
 
-    public bool ShowsHomeIcon => IsBrowserTab && ActivePane.IsHome;
+    public bool ShowsSettingsIcon => IsSettingsTab && !IsPinned;
+    public bool ShowsHomeIcon => !IsPinned && IsBrowserTab && ActivePane.IsHome;
 
-    public bool ShowsFolderIcon => !IsSettingsTab && !ShowsHomeIcon;
+    public bool ShowsFolderIcon => !IsPinned && !IsSettingsTab && !ShowsHomeIcon;
 
     private PaneViewModel CreatePane()
     {
@@ -397,31 +442,34 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     {
         if (IsSettingsTab)
         {
-            Title = "Settings";
+            FolderTitle = "Settings";
             NotifyTabIconPropertiesChanged();
             return;
         }
 
         if (IsDualPane && RightPane is not null)
         {
-            Title = $"{DescribePath(LeftPane.CurrentPath)} | {DescribePath(RightPane.CurrentPath)}";
+            FolderTitle = $"{DescribePath(LeftPane.CurrentPath)} | {DescribePath(RightPane.CurrentPath)}";
             NotifyTabIconPropertiesChanged();
             return;
         }
 
         if (ActivePane.IsHome)
         {
-            Title = "Home";
+            FolderTitle = "Home";
             NotifyTabIconPropertiesChanged();
             return;
         }
 
-        Title = DescribePath(ActivePane.CurrentPath);
+        FolderTitle = DescribePath(ActivePane.CurrentPath);
         NotifyTabIconPropertiesChanged();
     }
 
     private void NotifyTabIconPropertiesChanged()
     {
+        OnPropertyChanged(nameof(Title));
+        HeaderChanged?.Invoke(this, EventArgs.Empty);
+        OnPropertyChanged(nameof(ShowsSettingsIcon));
         OnPropertyChanged(nameof(ShowsHomeIcon));
         OnPropertyChanged(nameof(ShowsFolderIcon));
     }
@@ -462,11 +510,15 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         IsDualPane = IsDualPane,
         IsRightPaneActive = ReferenceEquals(ActivePane, RightPane),
         Orientation = Orientation,
+        IsPinned = IsPinned,
+        Label = Label,
         TintArgb = Tint?.ToUInt32()
     };
 
     public void RestoreFrom(TabSnapshot snapshot)
     {
+        IsPinned = snapshot.IsPinned;
+        Label = snapshot.Label;
         Tint = snapshot.TintArgb is { } argb ? Color.FromUInt32(argb) : null;
         Orientation = snapshot.Orientation;
 

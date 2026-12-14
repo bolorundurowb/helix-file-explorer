@@ -469,7 +469,7 @@
                                                              AutomationProperties.Name="Rename favourite label"
                                                              KeyDown="OnSidebarRenameKeyDown"
                                                              LostFocus="OnSidebarRenameLostFocus"
-                                                             PropertyChanged="OnSidebarRenamePropertyChanged" />
+                                                             PropertyChanged="OnRenameEditorPropertyChanged" />
                                                 </Panel>
                                             </Border>
                                         </Grid>
@@ -628,7 +628,7 @@
                                                                   Width="14" Height="14"
                                                                   VerticalAlignment="Center"
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
-                                                                  IsVisible="{Binding IsSettingsTab}" />
+                                                                  IsVisible="{Binding ShowsSettingsIcon}" />
                                                         <PathIcon Grid.Column="0"
                                                                   Data="{DynamicResource HelixHomeIconGeometry}"
                                                                   Width="14" Height="14"
@@ -641,7 +641,23 @@
                                                                   VerticalAlignment="Center"
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
                                                                   IsVisible="{Binding ShowsFolderIcon}" />
+                                                        <PathIcon Grid.Column="0" Width="14" Height="14"
+                                                                  Data="{DynamicResource HelixIconPinGeometry}"
+                                                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                                                  IsVisible="{Binding IsPinned}"
+                                                                  AutomationProperties.Name="Pinned tab" />
+                                                        <TextBox Grid.Column="1" x:Name="TabLabelEditor"
+                                                                 Margin="4,0" Padding="4,0" MinHeight="22"
+                                                                 VerticalContentAlignment="Center"
+                                                                 AutomationProperties.Name="Tab label"
+                                                                 IsVisible="{Binding IsEditingLabel}"
+                                                                 Text="{Binding LabelDraft, Mode=TwoWay}"
+                                                                 PropertyChanged="OnRenameEditorPropertyChanged"
+                                                                 KeyDown="OnTabLabelKeyDown"
+                                                                 LostFocus="OnTabLabelLostFocus" />
                                                         <TextBlock Grid.Column="1" x:Name="TabTitle"
+                                                                   IsVisible="{Binding !IsEditingLabel}"
+                                                                   ToolTip.Tip="{Binding Title}"
                                                                    Text="{Binding Title}"
                                                                    VerticalAlignment="Center"
                                                                    TextTrimming="CharacterEllipsis"
@@ -677,6 +693,15 @@
                                                 </Grid>
                                                 <Border.ContextMenu>
                                                     <ContextMenu>
+                                                        <MenuItem Header="Pin tab" IsVisible="{Binding !IsPinned}"
+                                                                  Command="{Binding TogglePinCommand}" />
+                                                        <MenuItem Header="Unpin tab" IsVisible="{Binding IsPinned}"
+                                                                  Command="{Binding TogglePinCommand}" />
+                                                        <MenuItem Header="Rename tab" IsVisible="{Binding IsBrowserTab}"
+                                                                  Command="{Binding RenameTabCommand}" />
+                                                        <MenuItem Header="Reset tab label" IsVisible="{Binding HasLabel}"
+                                                                  Command="{Binding ResetLabelCommand}" />
+                                                        <Separator />
                                                         <MenuItem Header="Change tab color"
                                                                   Tag="{x:Static settings:TabTintPalette.All}">
                                                             <MenuItem.Icon>

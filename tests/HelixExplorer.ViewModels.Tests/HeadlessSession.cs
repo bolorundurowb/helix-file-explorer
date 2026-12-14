@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
+using HelixExplorer.Core.Theming;
+using HelixExplorer.Services;
 
 namespace HelixExplorer.ViewModels.Tests;
 
@@ -11,7 +13,10 @@ namespace HelixExplorer.ViewModels.Tests;
 /// </summary>
 public static class HeadlessAppBuilder
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<HelixExplorer.App>();
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<HelixExplorer.App>()
+        .WithInterFont()
+        .UseSkia()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 /// <summary>
@@ -51,4 +56,22 @@ public static class HeadlessSession
     /// </summary>
     public static T RunOnUiThread<T>(Func<Task<T>> action)
         => Session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
+
+    internal static T WithIsolatedTheme<T>(Func<IThemeService, Task<T>> action)
+        => RunOnUiThread(async () =>
+        {
+            var app = Application.Current!;
+            var previous = app.RequestedThemeVariant;
+            var themes = new AvaloniaThemeService();
+            try
+            {
+                return await action(themes);
+            }
+            finally
+            {
+                app.RequestedThemeVariant = previous;
+                // Name brushes also cache the effective variant outside Avalonia's resource lookup.
+                _ = new AvaloniaThemeService();
+            }
+        });
 }

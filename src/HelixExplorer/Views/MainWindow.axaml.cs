@@ -861,49 +861,7 @@ public partial class MainWindow : Window
 
         if (e.Key is Key.Up or Key.Down)
         {
-            if (e.KeyModifiers == KeyModifiers.Alt
-                && DataContext is MainWindowViewModel moveVm
-                && SidebarList.SelectedItem is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } movePath })
-            {
-                var delta = e.Key == Key.Down ? 1 : -1;
-                moveVm.MovePinnedItem(movePath, delta);
-                SelectSidebarItemByPath(movePath);
-                e.Handled = true;
-                return;
-            }
-
-            MoveSidebarSelection(e.Key == Key.Down ? 1 : -1);
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key == Key.F2
-            && DataContext is MainWindowViewModel renameVm
-            && SidebarList.SelectedItem is SidebarItemViewModel { CanRename: true } renameItem)
-        {
-            renameVm.BeginSidebarRename(renameItem);
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key == Key.Delete
-            && DataContext is MainWindowViewModel removeVm
-            && SidebarList.SelectedItem is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } removePath })
-        {
-            removeVm.UnpinPath(removePath);
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key == Key.Enter
-            && DataContext is MainWindowViewModel vm
-            && SidebarList.SelectedItem is SidebarItemViewModel item
-            && item.IsNavigable)
-        {
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
-                vm.OpenSidebarInNewTabCommand.Execute(item);
-            else
-                vm.NavigateSidebarCommand.Execute(item);
+            MoveSidebarItemOrSelection(e.Key == Key.Down ? 1 : -1, e.KeyModifiers);
             e.Handled = true;
             return;
         }
@@ -912,7 +870,43 @@ public partial class MainWindow : Window
         {
             OpenSidebarContextMenu();
             e.Handled = true;
+            return;
         }
+
+        if (DataContext is not MainWindowViewModel vm || SidebarList.SelectedItem is not SidebarItemViewModel item)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.F2 when item.CanRename:
+                vm.BeginSidebarRename(item);
+                break;
+            case Key.Delete when item is { Kind: SidebarItemKind.Pinned, Path: { } path }:
+                vm.UnpinPath(path);
+                break;
+            case Key.Enter when item.IsNavigable:
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                    vm.OpenSidebarInNewTabCommand.Execute(item);
+                else
+                    vm.NavigateSidebarCommand.Execute(item);
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    private void MoveSidebarItemOrSelection(int delta, KeyModifiers modifiers)
+    {
+        if (modifiers == KeyModifiers.Alt && DataContext is MainWindowViewModel vm
+            && SidebarList.SelectedItem is SidebarItemViewModel { Kind: SidebarItemKind.Pinned, Path: { } path })
+        {
+            vm.MovePinnedItem(path, delta);
+            SelectSidebarItemByPath(path);
+            return;
+        }
+
+        MoveSidebarSelection(delta);
     }
 
     private void SelectSidebarItemByPath(string path)

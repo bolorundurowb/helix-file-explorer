@@ -81,67 +81,29 @@ public static class PinnedPathHelper
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var result = new List<ResolvedPin>();
 
-        if (pinnedItems is not null)
+        foreach (var item in pinnedItems ?? [])
+            AddPin(item?.Path, item?.Alias);
+
+        // Keep legacy entries that have not yet migrated to PinnedItems.
+        foreach (var path in legacyPinnedPaths ?? [])
+            AddPin(path, null);
+
+        foreach (var (path, _) in defaults)
+            AddPin(path, null, isDefault: true);
+
+        void AddPin(string? path, string? alias, bool isDefault = false)
         {
-            foreach (var item in pinnedItems)
-            {
-                if (item is null || string.IsNullOrWhiteSpace(item.Path))
-                    continue;
+            if (string.IsNullOrWhiteSpace(path))
+                return;
 
-                var normalized = Normalize(item.Path);
-                if (!seen.Add(normalized))
-                    continue;
+            var normalized = Normalize(path);
+            if ((isDefault && unpinned.Contains(normalized)) || !seen.Add(normalized))
+                return;
 
-                var defaultLabel = defaultLabels.TryGetValue(normalized, out var knownLabel)
-                    ? knownLabel
-                    : GetDisplayName(normalized);
-                result.Add(new ResolvedPin(
-                    normalized,
-                    defaultLabel,
-                    NormalizeAlias(item.Alias),
-                    IsMissingTarget(normalized, directoryExists)));
-            }
-        }
-
-        // Preserve any legacy PinnedPaths entries not yet migrated into PinnedItems.
-        if (legacyPinnedPaths is not null)
-        {
-            foreach (var path in legacyPinnedPaths)
-            {
-                if (string.IsNullOrWhiteSpace(path))
-                    continue;
-
-                var normalized = Normalize(path);
-                if (!seen.Add(normalized))
-                    continue;
-
-                var defaultLabel = defaultLabels.TryGetValue(normalized, out var knownLabel)
-                    ? knownLabel
-                    : GetDisplayName(normalized);
-                result.Add(new ResolvedPin(
-                    normalized,
-                    defaultLabel,
-                    Alias: null,
-                    IsMissingTarget(normalized, directoryExists)));
-            }
-        }
-
-        foreach (var (defaultPath, defaultName) in defaults)
-        {
-            if (string.IsNullOrWhiteSpace(defaultPath))
-                continue;
-
-            var normalized = Normalize(defaultPath);
-            if (unpinned.Contains(normalized) || !seen.Add(normalized))
-                continue;
-
-            var defaultLabel = string.IsNullOrWhiteSpace(defaultName)
-                ? GetDisplayName(normalized)
-                : defaultName;
-            result.Add(new ResolvedPin(
-                normalized,
-                defaultLabel,
-                Alias: null,
+            var label = defaultLabels.TryGetValue(normalized, out var knownLabel)
+                ? knownLabel
+                : GetDisplayName(normalized);
+            result.Add(new ResolvedPin(normalized, label, NormalizeAlias(alias),
                 IsMissingTarget(normalized, directoryExists)));
         }
 

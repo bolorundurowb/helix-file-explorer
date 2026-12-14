@@ -212,38 +212,19 @@ public static class SidebarFactory
                     foreach (var pin in resolvedPins)
                     {
                         var isKnown = knownByPath.TryGetValue(NormalizePath(pin.Path), out var known);
-                        string? toolTip;
-                        if (pin.IsMissing)
-                        {
-                            toolTip = $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
-                        }
-                        else if (isKnown
-                                 && known.Kind == KnownFolderKind.RecycleBin
-                                 && !pin.HasCustomAlias)
-                        {
-                            toolTip = "Opens Recycle Bin in Helix Explorer";
-                        }
-                        else if (pin.HasCustomAlias)
-                        {
-                            toolTip = $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
-                        }
-                        else
-                        {
-                            toolTip = pin.Path;
-                        }
-
+                        var kind = isKnown ? known.Kind : (KnownFolderKind?)null;
                         items.Add(new SidebarItemViewModel(
                             pin.DisplayLabel,
                             pin.Path,
                             SidebarItemKind.Pinned,
                             isSelected: PathsEqual(pin.Path, selectedPath),
-                            toolTip: toolTip,
+                            toolTip: FavouriteToolTip(pin, kind),
                             isRail: isRail,
                             defaultTitle: pin.DefaultLabel,
                             hasCustomAlias: pin.HasCustomAlias,
                             isMissing: pin.IsMissing)
                         {
-                            KnownFolder = isKnown ? known.Kind : null
+                            KnownFolder = kind
                         });
                     }
                     break;
@@ -294,6 +275,15 @@ public static class SidebarFactory
         }
 
         return items;
+    }
+
+    private static string FavouriteToolTip(ResolvedPin pin, KnownFolderKind? kind)
+    {
+        if (pin.IsMissing)
+            return $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
+        if (pin.HasCustomAlias)
+            return $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
+        return kind == KnownFolderKind.RecycleBin ? "Opens Recycle Bin in Helix Explorer" : pin.Path;
     }
 
     private static bool PathsEqual(string? a, string? b)

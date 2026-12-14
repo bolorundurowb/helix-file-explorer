@@ -16,7 +16,7 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
     [Theory]
     [InlineData(1180, ThemeMode.Light)]
     [InlineData(820, ThemeMode.Dark)]
-    public void Favourites_shouldRenameReorderRestoreUndoAndShowMissingTargets(int width, ThemeMode theme)
+    public void RefreshPins_shouldKeepFavouritesInSync_whenLabelsAndOrderChange(int width, ThemeMode theme)
     {
         var locations = new SampleFavouriteLocations();
 
@@ -28,6 +28,7 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
         }, async (window, vm) =>
         {
             var home = (HomePageViewModel)window.GetVisualDescendants().OfType<Views.HomePageView>().Single().DataContext!;
+            locations.UiThreadId = Environment.CurrentManagedThreadId;
             await home.DriveRefresh;
 
             // Pin two folders with identical leaf names plus seed a missing target via legacy PinnedPaths migration.
@@ -41,6 +42,8 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
             vm.RenamePinnedItem(SampleFavouriteLocations.BetaReportsPath, "Beta reports");
             window.UpdateLayout();
 
+            await Task.WhenAll(vm.SidebarPinRefresh, home.PinRefresh);
+            locations.ProbedMissingPathOnUiThread.Must().BeFalse();
             // Verify sidebar and Home share the same aliases, order, and missing-target flag.
             var sidebarPins = vm.SidebarItems.Where(i => i.Kind == SidebarItemKind.Pinned).ToArray();
             sidebarPins.Select(i => i.Title).ToArray().Must().BeSequenceEqual(
@@ -48,7 +51,7 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
             sidebarPins.Single(i => i.Path == SampleFavouriteLocations.MissingArchivePath).IsMissing.Must().BeTrue();
 
             var homePins = home.Sections.Single(s => s.Id == "pins").Items.Cast<HomeQuickAccessItem>().ToArray();
-            homePins.Where(i => i.IsManageable).Select(i => i.Title).ToArray().Must().BeSequenceEqual(
+            homePins.Select(i => i.Title).ToArray().Must().BeSequenceEqual(
                 ["Alpha reports", "Beta reports", "Documents", "Archived"]);
             homePins.Single(i => i.Path == SampleFavouriteLocations.MissingArchivePath).IsMissing.Must().BeTrue();
 
@@ -69,12 +72,15 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
                 .Must().BeSequenceEqual(["Beta reports", "Alpha reports", "Documents", "Archived"]);
 
             vm.UnpinPath(SampleFavouriteLocations.BetaReportsPath);
+            await Task.WhenAll(vm.SidebarPinRefresh, home.PinRefresh);
             window.UpdateLayout();
 
             vm.HasPendingPinUndo.Must().BeTrue();
-            home.HasPendingPinUndo.Must().BeTrue();
             var sidebarUndoButton = window.FindControl<Button>("SidebarUndoRemovePinButton")!;
             sidebarUndoButton.IsEffectivelyVisible.Must().BeTrue();
+            window.GetVisualDescendants().OfType<Button>()
+                .Count(button => button.IsEffectivelyVisible && button.Command == vm.UndoRemovePinCommand)
+                .Must().Be(1);
             sidebarUndoButton.Focus(NavigationMethod.Tab).Must().BeTrue();
             window.UpdateLayout();
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"FavouritesUndoBanner-{width}-{theme}"));
@@ -84,7 +90,6 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
             window.UpdateLayout();
 
             vm.HasPendingPinUndo.Must().BeFalse();
-            home.HasPendingPinUndo.Must().BeFalse();
             vm.SidebarItems.Where(i => i.Kind == SidebarItemKind.Pinned).Select(i => i.Title).ToArray()
                 .Must().BeSequenceEqual(["Beta reports", "Alpha reports", "Documents", "Archived"]);
 
@@ -94,6 +99,7 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
 
             // Restore original label on Alpha reports and verify Beta reports retains its alias.
             vm.RestorePinnedItemLabel(SampleFavouriteLocations.AlphaReportsPath);
+            await Task.WhenAll(vm.SidebarPinRefresh, home.PinRefresh);
             window.UpdateLayout();
             vm.SidebarItems.First(i => i.Path == SampleFavouriteLocations.AlphaReportsPath).Title.Must().Be("Reports");
             vm.SidebarItems.First(i => i.Path == SampleFavouriteLocations.AlphaReportsPath).HasCustomAlias.Must().BeFalse();
@@ -232,8 +238,17 @@ public sealed class FavouriteAliasesTests(ITestOutputHelper output)
 
         public string ResolvePath(string path) => path;
 
+        public int UiThreadId { get; set; }
+        public bool ProbedMissingPathOnUiThread { get; private set; }
+
         public bool DirectoryExists(string path)
-            => !PathUtilities.PathsEqual(path, MissingArchivePath);
+        {
+            if (!PathUtilities.PathsEqual(path, MissingArchivePath))
+                return true;
+            if (Environment.CurrentManagedThreadId == UiThreadId)
+                ProbedMissingPathOnUiThread = true;
+            return false;
+        }
 
         public bool FileExists(string path) => true;
     }

@@ -169,7 +169,8 @@ public static class UiStrings
 
     public static string FavouriteRemoved(string label) => $"Removed \"{label}\"";
 
-    public static string FavouriteRemovedFromFavourites(string label) => $"Removed \"{label}\" from favourites.";
+    public const string AddToFavourites = "Add to favourites";
+    public const string RemoveFromFavourites = "Remove from favourites";
 
     public static string UndoRemoveFavourite(string label) => $"Undo removing \"{label}\"";
 

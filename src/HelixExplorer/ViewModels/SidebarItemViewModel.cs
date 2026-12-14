@@ -42,12 +42,14 @@ public sealed partial class SidebarItemViewModel : ObservableObject
     public string DefaultTitle { get; }
     public string? Path { get; }
     public string? ToolTip { get; }
-    public string EffectiveToolTip => ToolTip ?? Title;
+    public string EffectiveToolTip => IsMissing ? $"{UiStrings.MissingFavouriteTarget}\n{Path}" : ToolTip ?? Title;
     public string? SectionId { get; }
     public bool IsCollapsed { get; }
     public bool IsRail { get; }
     public bool HasCustomAlias { get; }
-    public bool IsMissing { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsMissingIndicator), nameof(ContentOpacity), nameof(EffectiveToolTip))]
+    private bool _isMissing;
     public bool ShowsLabel => !IsRail;
     public bool ShowsMissingIndicator => IsMissing && !IsRail;
     public double ContentOpacity => IsMissing ? 0.62 : 1.0;
@@ -75,13 +77,18 @@ public sealed partial class SidebarItemViewModel : ObservableObject
     /// Discovered network rows that never receive a shell bitmap use the same globe, not the folder fallback.
     /// </summary>
     public bool ShowsGlobeIcon => Kind == SidebarItemKind.Network && !HasIcon;
-    public bool ShowsFolderFallback => !HasIcon && !UsesVectorIcon && !ShowsGlobeIcon;
+    public KnownFolderKind? KnownFolder { get; init; }
+    public DriveType? VolumeType { get; init; }
+    public bool StartsRailGroup { get; internal set; }
+    public bool ShowsLocationIcon => !HasIcon && !UsesVectorIcon && (KnownFolder is not null || VolumeType is not null);
+    public bool ShowsFolderFallback => !HasIcon && !UsesVectorIcon && !ShowsGlobeIcon && !ShowsLocationIcon;
 
     [ObservableProperty]
     private bool _isSelected;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasIcon))]
+    [NotifyPropertyChangedFor(nameof(ShowsLocationIcon))]
     [NotifyPropertyChangedFor(nameof(ShowsFolderFallback))]
     [NotifyPropertyChangedFor(nameof(ShowsGlobeIcon))]
     private Bitmap? _icon;
@@ -174,12 +181,13 @@ public static class SidebarFactory
             if (hidden.Contains(sectionId))
                 continue;
 
+            var first = items.Count;
             var isCollapsed = collapsed.Contains(sectionId);
             switch (sectionId)
             {
                 case SidebarSectionIds.Pinned:
                     if (!isRail)
-                        items.Add(new SidebarItemViewModel("Pinned", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
+                        items.Add(new SidebarItemViewModel("Favourites", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
                     if (isCollapsed)
                         break;
 
@@ -203,12 +211,13 @@ public static class SidebarFactory
 
                     foreach (var pin in resolvedPins)
                     {
+                        var isKnown = knownByPath.TryGetValue(NormalizePath(pin.Path), out var known);
                         string? toolTip;
                         if (pin.IsMissing)
                         {
                             toolTip = $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
                         }
-                        else if (knownByPath.TryGetValue(NormalizePath(pin.Path), out var known)
+                        else if (isKnown
                                  && known.Kind == KnownFolderKind.RecycleBin
                                  && !pin.HasCustomAlias)
                         {
@@ -232,7 +241,10 @@ public static class SidebarFactory
                             isRail: isRail,
                             defaultTitle: pin.DefaultLabel,
                             hasCustomAlias: pin.HasCustomAlias,
-                            isMissing: pin.IsMissing));
+                            isMissing: pin.IsMissing)
+                        {
+                            KnownFolder = isKnown ? known.Kind : null
+                        });
                     }
                     break;
 
@@ -249,7 +261,7 @@ public static class SidebarFactory
                             volume.RootPath,
                             SidebarItemKind.Drive,
                             isSelected: PathsEqual(volume.RootPath, selectedPath),
-                            isRail: isRail));
+                            isRail: isRail) { VolumeType = volume.DriveType });
                     }
                     break;
 
@@ -277,6 +289,8 @@ public static class SidebarFactory
                     }
                     break;
             }
+            if (isRail && items.Count > first)
+                items[first].StartsRailGroup = true;
         }
 
         return items;

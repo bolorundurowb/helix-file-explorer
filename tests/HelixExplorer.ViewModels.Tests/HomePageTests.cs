@@ -16,7 +16,7 @@ public sealed class HomePageTests(ITestOutputHelper output)
     [Theory]
     [InlineData(1360, ThemeMode.Light)]
     [InlineData(800, ThemeMode.Dark)]
-    public void Home_shouldShowRecentWorkAndClearToEmptyLayout(int width, ThemeMode theme)
+    public void ClearHistory_shouldRemoveRecentWork_whenHomeHasFilesAndFolders(int width, ThemeMode theme)
     {
         var launcher = new FakeFileLauncher();
         var locations = new SeededHomeLocations();
@@ -44,6 +44,7 @@ public sealed class HomePageTests(ITestOutputHelper output)
             home.Sections.Single(s => s.Id == "drives").IsVisible.Must().BeTrue();
 
             var drives = home.Sections.Single(s => s.Id == "drives").Items.Cast<HomeDriveItem>().ToArray();
+            drives.Single(d => d.IsReady).IsLowSpace.Must().BeTrue();
             drives.Any(d => d.UsageText.StartsWith("Low space", StringComparison.Ordinal)).Must().BeTrue();
             drives.Any(d => !d.IsReady && d.UsageText == "Not ready").Must().BeTrue();
 

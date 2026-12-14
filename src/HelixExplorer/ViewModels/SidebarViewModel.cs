@@ -1,3 +1,6 @@
+using HelixExplorer.Core.Infrastructure;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HelixExplorer.Core.FileSystem;
@@ -13,11 +16,17 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
     private readonly FileVisualService visuals;
     private readonly IFileSystemProvider? fileSystem;
 
+    private readonly CancellationTokenScope _pinChecks = new();
+    private readonly ILogger _logger;
+    internal Task PinRefresh { get; private set; } = Task.CompletedTask;
+
     public SidebarViewModel(
         IQuickAccessProvider quickAccess,
         FileVisualService visuals,
-        IFileSystemProvider? fileSystem = null)
+        IFileSystemProvider? fileSystem = null,
+        ILogger<SidebarViewModel>? logger = null)
     {
+        _logger = logger ?? NullLogger<SidebarViewModel>.Instance;
         this.quickAccess = quickAccess;
         this.visuals = visuals;
         this.fileSystem = fileSystem;
@@ -25,10 +34,13 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
     }
 
     public void Dispose()
-        => visuals.AssociationsChanged -= OnAssociationsChanged;
+    {
+        _pinChecks.Dispose();
+        visuals.AssociationsChanged -= OnAssociationsChanged;
+    }
 
     private void OnAssociationsChanged(object? sender, EventArgs e)
-        => _ = LoadIconsAsync();
+        => FireAndForgetSafe.Run(LoadIconsAsync, _logger);
 
     public ObservableCollection<SidebarItemViewModel> Items { get; } = new();
 
@@ -56,13 +68,16 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
             hiddenSections,
             isRail,
             pinnedItems,
-            DirectoryExists);
+            static _ => true);
 
         Items.Clear();
         foreach (var item in built)
             Items.Add(item);
 
-        _ = LoadIconsAsync();
+        PinRefresh = FavouriteAvailability.RefreshAsync(built.Where(item => item.Kind == SidebarItemKind.Pinned),
+            item => item.Path!, (item, missing) => item.IsMissing = missing, fileSystem, _pinChecks.Renew());
+        FireAndForgetSafe.Run(PinRefresh, _logger);
+        FireAndForgetSafe.Run(LoadIconsAsync, _logger);
     }
 
     public async Task LoadIconsAsync()
@@ -153,7 +168,7 @@ public sealed class SidebarViewModel : ObservableObject, IDisposable
 
     public bool CanPinPath(string? path, AppSettings settings)
     {
-        if (string.IsNullOrEmpty(path) || !DirectoryExists(path))
+        if (string.IsNullOrEmpty(path) || ShellPath.IsShellPath(path))
             return false;
 
         return !PinnedPathHelper.IsPinnedOrDefault(

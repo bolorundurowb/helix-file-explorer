@@ -308,6 +308,8 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:SidebarItemViewModel">
                                 <Panel>
+                                    <Border IsVisible="{Binding StartsRailGroup}" Height="1" Margin="8,0"
+                                            VerticalAlignment="Top" Background="{DynamicResource HelixBorderColor}" />
                                     <TextBlock Text="{Binding Title}"
                                                AutomationProperties.Name="{Binding Title}"
                                                IsVisible="{Binding IsSectionHeader}"
@@ -353,8 +355,8 @@
                                                     </MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator Tag="PinnedActionsSeparator" />
-                                                <MenuItem Header="Pin to sidebar" Click="OnSidebarPinClick" />
-                                                <MenuItem Header="Unpin from sidebar" Click="OnSidebarUnpinClick" />
+                                                <MenuItem Header="{x:Static loc:UiStrings.AddToFavourites}" Click="OnSidebarPinClick" />
+                                                <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}" Click="OnSidebarUnpinClick" />
                                                 <Separator />
                                                 <MenuItem Header="Color"
                                                           Tag="{x:Static settings:FolderColorPalette.All}" />
@@ -422,6 +424,10 @@
                                                       IsVisible="{Binding ShowsFolderFallback}"
                                                       Data="{DynamicResource HelixFolderIconGeometry}"
                                                       Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}" />
+                                            <PathIcon Grid.Column="1" Width="16" Height="16" Margin="10,0,6,0"
+                                                      Opacity="{Binding ContentOpacity}" IsVisible="{Binding ShowsLocationIcon}"
+                                                      Data="{Binding ., Converter={StaticResource LocationIconConverter}}"
+                                                      Foreground="{DynamicResource HelixEntryForegroundBrush}" />
                                             <Image Grid.Column="1"
                                                    Source="{Binding Icon}"
                                                    Width="16"
@@ -760,6 +766,10 @@
                             </controls:ToolButton>
                         </StackPanel>
 
+                        <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center"
+                                   IsVisible="{Binding IsDualPaneActive}" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding SelectedTab.ActivePane.CurrentPath}"
+                                   ToolTip.Tip="{Binding SelectedTab.ActivePane.CurrentPath}" />
                         <Border Grid.Column="1"
                                 Margin="8,0"
                                 Background="{DynamicResource HelixContentCardBrush}"
@@ -817,44 +827,44 @@
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" Width="14"
                                               Height="14" />
-                                    <TextBlock Text="New" VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Text="New" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                 </StackPanel>
                             </controls:ToolButton>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
                             <controls:ToolButton Label="Cut"
                                                  Gesture="Ctrl+X"
                                                  Command="{Binding CutCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconCutGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconCutGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCutBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Copy"
                                                  Gesture="Ctrl+C"
                                                  Command="{Binding CopyCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCopyBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Paste"
                                                  Gesture="Ctrl+V"
                                                  Command="{Binding PasteCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconPasteBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Rename"
                                                  Gesture="F2"
                                                  Command="{Binding RenameCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconRenameBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Delete"
                                                  Gesture="Delete"
                                                  Command="{Binding DeleteCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconDeleteBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Copy path"
                                                  Gesture="Ctrl+Shift+C"
                                                  Command="{Binding CopyPathCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="14" Height="14"
+                                <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCopyBrush}" />
                             </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
@@ -865,7 +875,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" Width="14"
                                                   Height="14" />
-                                        <TextBlock Text="Restore" VerticalAlignment="Center" FontSize="12" />
+                                        <TextBlock Text="Restore" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                     </StackPanel>
                                 </controls:ToolButton>
                                 <controls:ToolButton Label="Empty Recycle Bin" IsVisible="{Binding IsRecycleBinActive}"
@@ -875,13 +885,13 @@
                                         <PathIcon Data="{DynamicResource HelixIconRecycleBinGeometry}" Width="14"
                                                   Height="14"
                                                   Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                                        <TextBlock Text="Empty" VerticalAlignment="Center" FontSize="12" />
+                                        <TextBlock Text="Empty" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                     </StackPanel>
                                 </controls:ToolButton>
                             </StackPanel>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
                             <controls:ToolButton Label="Sort" Tag="{x:Static vm:CommandRegistry.SortMenu}">
-                                <PathIcon Data="{DynamicResource HelixIconArrowSortGeometry}" Width="14" Height="14" />
+                                <PathIcon Data="{DynamicResource HelixIconArrowSortGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <controls:CommandMenuFlyout Opening="OnPaneCommandFlyoutOpening" />
                                 </Button.Flyout>
@@ -890,7 +900,7 @@
                                                  Tag="{x:Static vm:CommandRegistry.GroupByMenu}"
                                                  IsEnabled="{Binding IsGridViewActive}"
                                                  ToolTip.Tip="{Binding GroupButtonToolTip}">
-                                <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" Width="14" Height="14" />
+                                <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <controls:CommandMenuFlyout Opening="OnPaneCommandFlyoutOpening" />
                                 </Button.Flyout>
@@ -936,7 +946,7 @@
                                 </Button.Flyout>
                             </controls:ToolButton>
                             <controls:ToolButton Label="Layout">
-                                <PathIcon Data="{DynamicResource HelixIconTableGeometry}" Width="14" Height="14" />
+                                <PathIcon Data="{DynamicResource HelixIconTableGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <Border Classes="layoutFlyout" MinWidth="320" Padding="12">
@@ -1018,7 +1028,7 @@
                                                 <Grid ColumnDefinitions="*,*,*,*" Margin="0, -15, 0, 10">
                                                     <PathIcon Grid.Column="0"
                                                               Data="{DynamicResource HelixIconListGeometry}"
-                                                              Width="14" Height="14"
+                                                              Width="16" Height="16"
                                                               HorizontalAlignment="Left"
                                                               Opacity="0.5" />
                                                     <PathIcon Grid.Column="1"
@@ -1065,13 +1075,13 @@
                             <controls:ToolButton Classes="secondary" Label="Dual pane"
                                                  Gesture="Ctrl+D"
                                                  Command="{Binding ToggleDualPaneCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
+                                <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <controls:ToolButton Label="Swap panes"
                                                      Command="{Binding SelectedTab.SwapPanesCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
-                                    <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}" Width="14" Height="14" />
+                                    <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}" Width="16" Height="16" />
                                 </controls:ToolButton>
                                 <controls:ToolButton Label="Flip split orientation"
                                                      Command="{Binding SelectedTab.FlipOrientationCommand}"
@@ -1160,12 +1170,8 @@
                             </FlyoutBase.AttachedFlyout>
                         </Button>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                            <TextBlock Text="{Binding SelectedTab.ActivePane.ItemCountText}"
-                                       VerticalAlignment="Center"
-                                       FontSize="12"
-                                       Opacity="0.7"
-                                       IsVisible="{Binding ShowFileToolbar}" />
                             <TextBlock Text="{Binding SelectedTab.ActivePane.StatusText}"
+                                       IsVisible="{Binding ShowFileToolbar}"
                                        VerticalAlignment="Center"
                                        FontSize="12"
                                        Opacity="0.7" />

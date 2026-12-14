@@ -96,18 +96,6 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isCustomising;
     [ObservableProperty] private string? _openError;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingPinUndo))]
-    [NotifyPropertyChangedFor(nameof(PendingPinUndoText))]
-    private RemovedPinRecord? _pendingPinUndo;
-
-    public bool HasPendingPinUndo => PendingPinUndo is not null;
-    public string? PendingPinUndoText => PendingPinUndo is { } removed
-        ? UiStrings.FavouriteRemovedFromFavourites(removed.DisplayLabel)
-        : null;
-
-    public void SetPendingPinUndo(RemovedPinRecord? removed) => PendingPinUndo = removed;
-
     private AppSettings Preferences => _settings?.Load() ?? _settingsStore.Load();
 
     private void Save(Action<AppSettings> mutation)
@@ -151,6 +139,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        _pinChecks.Dispose();
         if (_folderIcons is not null)
             _folderIcons.IconsChanged -= OnFolderIconsChanged;
         if (_folderColors is not null)
@@ -264,19 +253,12 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         _messenger.Send(new PinRemoveRequestMessage(item.Path));
     }
 
-    [RelayCommand]
-    private void UndoRemovePin() => _messenger.Send(new PinUndoRemoveRequestMessage());
-
-    [RelayCommand]
-    private void DismissRemovePinUndo() => _messenger.Send(new PinDismissUndoRequestMessage());
+    private readonly CancellationTokenScope _pinChecks = new();
+    internal Task PinRefresh { get; private set; } = Task.CompletedTask;
 
     public void RefreshPins()
     {
         var pins = new List<HomeQuickAccessItem>();
-        var homePath = _quickAccess.GetPath(KnownFolderKind.Home);
-        if (!string.IsNullOrEmpty(homePath))
-            pins.Add(new HomeQuickAccessItem("Home", homePath, isManageable: false));
-
         var settings = Preferences;
         var defaults = _quickAccess.GetPinnedDefaults()
             .Where(t => !string.IsNullOrEmpty(t.Path))
@@ -286,7 +268,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         var resolved = PinnedPathHelper.ResolvePins(
             settings,
             defaults,
-            path => _fileSystem?.DirectoryExists(path) ?? Directory.Exists(path));
+            static _ => true);
 
         foreach (var pin in resolved)
         {
@@ -303,6 +285,9 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
         }
 
         _pins.Items = pins;
+        PinRefresh = FavouriteAvailability.RefreshAsync(pins, item => item.Path,
+            (item, missing) => item.IsMissing = missing, _fileSystem, _pinChecks.Renew());
+        FireAndForgetSafe.Run(PinRefresh, _logger);
         FireAndForgetSafe.Run(LoadIconsAsync, _logger);
     }
 
@@ -404,7 +389,9 @@ public sealed partial class HomeQuickAccessItem(
     public string Path { get; } = path;
     public string DefaultLabel { get; } = defaultLabel ?? title;
     public bool HasCustomAlias { get; } = hasCustomAlias;
-    public bool IsMissing { get; } = isMissing;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ContentOpacity), nameof(Subtitle), nameof(HasSubtitle), nameof(EffectiveToolTip))]
+    private bool _isMissing = isMissing;
     public bool IsManageable { get; } = isManageable;
     public double ContentOpacity => IsMissing ? 0.62 : 1.0;
 
@@ -427,6 +414,9 @@ public sealed partial class HomeQuickAccessItem(
 
 public sealed record HomeDriveItem(string Label, string RootPath, string UsageText, double UsedFraction, bool IsReady, bool HasUsage)
 {
+    private const double LowSpaceThreshold = 0.9;
+    public bool IsLowSpace => HasUsage && UsedFraction >= LowSpaceThreshold;
+
     public static HomeDriveItem Create(VolumeInfo volume)
     {
         var hasUsage = volume.IsReady && volume.TotalBytes > 0;
@@ -434,7 +424,7 @@ public sealed record HomeDriveItem(string Label, string RootPath, string UsageTe
         var usage = hasUsage
             ? $"{FileSizeFormatter.FormatBinary(volume.FreeBytes)} free of {FileSizeFormatter.FormatBinary(volume.TotalBytes)}"
             : volume.IsReady ? "Capacity unknown" : "Not ready";
-        if (fraction >= 0.9)
+        if (fraction >= LowSpaceThreshold)
             usage = $"Low space · {usage}";
         return new(volume.DisplayName, volume.RootPath, usage, fraction, volume.IsReady, hasUsage);
     }

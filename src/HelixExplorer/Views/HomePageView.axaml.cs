@@ -15,6 +15,16 @@ public sealed partial class HomePageView : UserControl
         InitializeComponent();
     }
 
+    private void OnTilesSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is not WrapPanel panel || !e.WidthChanged)
+            return;
+
+        var minimum = panel.DataContext is HomeSection { Id: "drives" } ? 280 : 220;
+        var columns = Math.Max(1, (int)(e.NewSize.Width / minimum));
+        panel.ItemWidth = Math.Floor(e.NewSize.Width / columns);
+    }
+
     private void OnPinContextMenuOpening(object? sender, CancelEventArgs e)
     {
         if (sender is not ContextMenu menu)

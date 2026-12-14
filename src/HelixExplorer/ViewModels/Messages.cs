@@ -17,9 +17,3 @@ public sealed record PinMoveRequestMessage(string Path, int Delta);
 
 /// <summary>Requests removing a pinned favourite with undo support.</summary>
 public sealed record PinRemoveRequestMessage(string Path);
-
-/// <summary>Requests restoring the most recently removed pinned favourite.</summary>
-public sealed record PinUndoRemoveRequestMessage;
-
-/// <summary>Requests dismissing the pending favourite-removal undo prompt.</summary>
-public sealed record PinDismissUndoRequestMessage;

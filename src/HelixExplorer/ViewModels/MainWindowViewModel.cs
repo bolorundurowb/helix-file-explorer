@@ -87,8 +87,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _messenger.Register<MainWindowViewModel, PinAliasRestoreRequestMessage>(this, static (r, m) => r.RestorePinnedItemLabel(m.Path));
         _messenger.Register<MainWindowViewModel, PinMoveRequestMessage>(this, static (r, m) => r.MovePinnedItem(m.Path, m.Delta));
         _messenger.Register<MainWindowViewModel, PinRemoveRequestMessage>(this, static (r, m) => r.UnpinPath(m.Path));
-        _messenger.Register<MainWindowViewModel, PinUndoRemoveRequestMessage>(this, static (r, _) => r.UndoRemovePin());
-        _messenger.Register<MainWindowViewModel, PinDismissUndoRequestMessage>(this, static (r, _) => r.DismissRemovePinUndo());
         _undo.Changed += OnHistoryChanged;
 
         _homePath = _quickAccess.GetPath(KnownFolderKind.Home)
@@ -422,6 +420,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [NotifyPropertyChangedFor(nameof(PendingPinUndoToolTip))]
     private RemovedPinRecord? _lastRemovedPin;
 
+    internal Task SidebarPinRefresh => _sidebar.PinRefresh;
     public bool HasPendingPinUndo => LastRemovedPin is not null;
     public bool ShowExpandedPinUndo => HasPendingPinUndo && !IsSidebarRail;
     public bool ShowRailPinUndo => HasPendingPinUndo && IsSidebarRail;
@@ -1767,11 +1766,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         item.IsRenaming = false;
     }
 
-    private void SetPendingPinUndo(RemovedPinRecord? removed)
-    {
-        LastRemovedPin = removed;
-        _homePage.SetPendingPinUndo(removed);
-    }
+    private void SetPendingPinUndo(RemovedPinRecord? removed) => LastRemovedPin = removed;
 
     private void PersistPinnedSettings(AppSettings settings)
     {

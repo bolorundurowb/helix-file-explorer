@@ -37,7 +37,7 @@ public static class CommandRegistry
         Window("selection.clear", "Clear Selection", "Selection", vm => vm.ClearSelectionCommand.Execute(null), "Escape", CanClearSelection),
         Window("selection.invert", "Invert Selection", "Selection", vm => vm.InvertSelectionCommand.Execute(null), "Ctrl+Shift+A", CanInvertSelection),
         Window("file.copyPath", "Copy Path", "File", vm => vm.CopyPathCommand.Execute(null), "Ctrl+Shift+C", CanCopyPath),
-        Window("view.pinCurrentFolder", "Pin Current Folder", "View", vm => vm.PinCurrentFolderCommand.Execute(null), canExecute: CanPinCurrentFolder),
+        Window("view.pinCurrentFolder", "Add Current Folder to Favourites", "View", vm => vm.PinCurrentFolderCommand.Execute(null), canExecute: CanPinCurrentFolder),
         Window("file.undo", "Undo", "File", vm => _ = vm.UndoCommand.ExecuteAsync(null), "Ctrl+Z", CanUndo),
         Window("file.redo", "Redo", "File", vm => _ = vm.RedoCommand.ExecuteAsync(null), "Ctrl+Y", CanRedo),
         Window("file.cut", "Cut", "File", vm => vm.CutCommand.Execute(null), "Ctrl+X", CanCut),

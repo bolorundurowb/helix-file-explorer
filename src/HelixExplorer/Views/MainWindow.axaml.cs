@@ -1254,10 +1254,10 @@ public partial class MainWindow : Window
                 case "Move down":
                     menuItem.IsVisible = isPinned && vm.CanMovePinnedItem(item, 1);
                     break;
-                case "Pin to sidebar":
+                case HelixExplorer.Localization.UiStrings.AddToFavourites:
                     menuItem.IsVisible = item is not null && vm.CanPinSidebarItem(item);
                     break;
-                case "Unpin from sidebar":
+                case HelixExplorer.Localization.UiStrings.RemoveFromFavourites:
                     menuItem.IsVisible = item is not null && vm.CanUnpinSidebarItem(item);
                     break;
             }

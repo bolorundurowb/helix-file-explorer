@@ -31,13 +31,13 @@ public sealed class HeadlessUiTests
     }
 
     [Fact]
-    public void HomePage_QuickAccessButton_ExecutesNavigationCommand()
+    public void OpenItem_shouldNavigateToTheChosenFavourite_whenItsCardIsActivated()
     {
         var messenger = new WeakReferenceMessenger();
         string? received = null;
         messenger.Register<GlobalNavigationRequestMessage>(this, (_, m) => received = m.Path);
 
-        var viewModel = new HomePageViewModel(
+        using var viewModel = new HomePageViewModel(
             new StubQuickAccessProvider(),
             new StubVolumeProvider(),
             new StubSettingsStore(),
@@ -52,14 +52,14 @@ public sealed class HeadlessUiTests
             var button = window.GetVisualDescendants()
                 .OfType<Button>()
                 .First(b => b.Classes.Contains("homeCard")
-                            && string.Equals(b.CommandParameter as string, @"C:\home", StringComparison.OrdinalIgnoreCase));
+                            && string.Equals(b.CommandParameter as string, @"C:\home\Documents", StringComparison.OrdinalIgnoreCase));
 
             button.Command!.Execute(button.CommandParameter);
 
             window.Close();
         });
 
-        received.Must().Be(@"C:\home");
+        received.Must().Be(@"C:\home\Documents");
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class HeadlessUiTests
         public string? GetPath(KnownFolderKind folder) => folder == KnownFolderKind.Home ? @"C:\home" : null;
 
         public IReadOnlyList<(KnownFolderKind Kind, string Path, string DisplayName)> GetPinnedDefaults()
-            => Array.Empty<(KnownFolderKind, string, string)>();
+            => [(KnownFolderKind.Documents, @"C:\home\Documents", "Documents")];
     }
 
     private sealed class StubVolumeProvider : IVolumeProvider

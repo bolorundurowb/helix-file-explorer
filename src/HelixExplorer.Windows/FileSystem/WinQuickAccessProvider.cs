@@ -12,13 +12,13 @@ public sealed class WinQuickAccessProvider(ILogger<WinQuickAccessProvider> logge
         {
             return folder switch
             {
-                KnownFolderKind.Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                KnownFolderKind.Desktop => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                KnownFolderKind.Documents => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                KnownFolderKind.Home => GetKnownPath(Environment.SpecialFolder.UserProfile),
+                KnownFolderKind.Desktop => GetKnownPath(Environment.SpecialFolder.DesktopDirectory),
+                KnownFolderKind.Documents => GetKnownPath(Environment.SpecialFolder.MyDocuments),
                 KnownFolderKind.Downloads => GetDownloadsFolder(),
-                KnownFolderKind.Music => Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
-                KnownFolderKind.Pictures => Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-                KnownFolderKind.Videos => Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
+                KnownFolderKind.Music => GetKnownPath(Environment.SpecialFolder.MyMusic),
+                KnownFolderKind.Pictures => GetKnownPath(Environment.SpecialFolder.MyPictures),
+                KnownFolderKind.Videos => GetKnownPath(Environment.SpecialFolder.MyVideos),
                 KnownFolderKind.RecycleBin => "shell:RecycleBinFolder",
                 _ => null
             };
@@ -30,6 +30,10 @@ public sealed class WinQuickAccessProvider(ILogger<WinQuickAccessProvider> logge
         }
     }
 
+    // Known folders can be redirected to offline shares. Availability is checked after rendering.
+    private static string GetKnownPath(Environment.SpecialFolder folder)
+        => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
+
     public IReadOnlyList<(KnownFolderKind Kind, string Path, string DisplayName)> GetPinnedDefaults()
     {
         var result = new List<(KnownFolderKind, string, string)>(7);
@@ -39,7 +43,7 @@ public sealed class WinQuickAccessProvider(ILogger<WinQuickAccessProvider> logge
         Add(result, KnownFolderKind.Music, "Music");
         Add(result, KnownFolderKind.Pictures, "Pictures");
         Add(result, KnownFolderKind.Videos, "Videos");
-        Add(result, KnownFolderKind.RecycleBin, "Recycle Bin", requireDirectory: false);
+        Add(result, KnownFolderKind.RecycleBin, "Recycle Bin", isDirectory: false);
         return result;
     }
 
@@ -47,25 +51,19 @@ public sealed class WinQuickAccessProvider(ILogger<WinQuickAccessProvider> logge
         List<(KnownFolderKind, string, string)> list,
         KnownFolderKind kind,
         string displayName,
-        bool requireDirectory = true)
+        bool isDirectory = true)
     {
         var path = GetPath(kind);
         if (string.IsNullOrEmpty(path))
             return;
 
-        if (requireDirectory && !Directory.Exists(path))
-            return;
-
-        list.Add((kind, requireDirectory ? EnsureTrailingSeparator(path) : path, displayName));
+        list.Add((kind, isDirectory ? EnsureTrailingSeparator(path) : path, displayName));
     }
 
     private static string GetDownloadsFolder()
     {
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var downloads = Path.Combine(profile, "Downloads");
-        return Directory.Exists(downloads)
-            ? downloads
-            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var profile = GetKnownPath(Environment.SpecialFolder.UserProfile);
+        return string.IsNullOrEmpty(profile) ? string.Empty : Path.Combine(profile, "Downloads");
     }
 
     private static string EnsureTrailingSeparator(string path)

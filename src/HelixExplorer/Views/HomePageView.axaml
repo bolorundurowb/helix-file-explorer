@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:conv="using:Avalonia.Data.Converters"
              x:Class="HelixExplorer.Views.HomePageView"
@@ -7,11 +8,10 @@
     <UserControl.Styles>
         <Style Selector="ItemsControl.tiles">
             <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><WrapPanel SizeChanged="OnTilesSizeChanged" /></ItemsPanelTemplate>
             </Setter>
         </Style>
         <Style Selector="Button.tile">
-            <Setter Property="Width" Value="212" />
             <Setter Property="MinHeight" Value="56" />
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="Margin" Value="0,0,8,8" />
@@ -20,7 +20,6 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="Border.tileRenameCard">
-            <Setter Property="Width" Value="212" />
             <Setter Property="MinHeight" Value="56" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="Margin" Value="0,0,8,8" />
@@ -29,8 +28,16 @@
             <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
             <Setter Property="BorderThickness" Value="1.5" />
         </Style>
-        <Style Selector="Button.tile.drive">
-            <Setter Property="Width" Value="272" />
+        <Style Selector="Button.tile.drive:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+        </Style>
+        <Style Selector="ProgressBar.lowSpace">
+            <Setter Property="Foreground" Value="{DynamicResource HelixDangerBrush}" />
+        </Style>
+        <Style Selector="ProgressBar:not(.lowSpace)">
+            <Setter Property="Foreground" Value="{DynamicResource HelixProgressBrush}" />
         </Style>
         <Style Selector="ScrollViewer.list ItemsControl.tiles">
             <Setter Property="ItemsPanel">
@@ -50,7 +57,7 @@
             <Setter Property="Padding" Value="10,4" />
         </Style>
         <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,12,0,8" />
         </Style>
@@ -83,11 +90,6 @@
             <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.homeActionPrimary">
-            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </UserControl.Styles>
 
@@ -134,7 +136,7 @@
                                 </MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Unpin from favourites"
+                            <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}"
                                       Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RemovePinCommand}"
                                       CommandParameter="{Binding}">
                                 <MenuItem.Icon>
@@ -182,7 +184,7 @@
             </Panel>
         </DataTemplate>
         <DataTemplate DataType="vm:HomeDriveItem">
-            <Button Classes="tile drive homeCard" ToolTip.Tip="{Binding RootPath}"
+            <Button Classes="tile drive homeCard" VerticalAlignment="Stretch" ToolTip.Tip="{Binding RootPath}"
                     IsEnabled="{Binding IsReady}"
                     Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).OpenItemCommand}"
                     CommandParameter="{Binding RootPath}">
@@ -192,7 +194,7 @@
                     <StackPanel Grid.Column="1" Spacing="4">
                         <TextBlock Classes="itemTitle" Text="{Binding Label}" />
                         <ProgressBar Maximum="1" Height="5" Value="{Binding UsedFraction}"
-                                     Foreground="{DynamicResource HelixProgressBrush}"
+                                     Classes.lowSpace="{Binding IsLowSpace}"
                                      IsVisible="{Binding HasUsage}" IsHitTestVisible="False" />
                         <TextBlock Classes="detail" Text="{Binding UsageText}" />
                     </StackPanel>
@@ -216,7 +218,7 @@
                     CommandParameter="{Binding}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                     <Panel Width="20" Height="20">
-                        <PathIcon IsVisible="{Binding IsFile}" Data="{DynamicResource HelixIconDocumentGeometry}"
+                        <PathIcon IsVisible="{Binding IsFile}" Data="{Binding FullPath, Converter={StaticResource LocationIconConverter}}"
                                   Foreground="{DynamicResource HelixAccentBrush}" />
                         <PathIcon IsVisible="{Binding !IsFile}" Data="{DynamicResource HelixFolderIconGeometry}"
                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -246,13 +248,14 @@
                         <TextBlock Text="Customise" VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
-                <Button Classes="homeAction" Command="{Binding ClearHistoryCommand}"
+                <Button Classes="homeAction" ToolTip.Tip="More options" AutomationProperties.Name="More options"
                         IsVisible="{Binding HasHistory}" Margin="0,0,0,6">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
-                                  Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                        <TextBlock Text="Clear history" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Header="Clear history" Command="{Binding ClearHistoryCommand}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
                 </Button>
             </WrapPanel>
             <Border IsVisible="{Binding IsCustomising}"
@@ -279,40 +282,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </Border>
-            <Border x:Name="HomePinUndoBanner"
-                    IsVisible="{Binding HasPendingPinUndo}"
-                    Background="{DynamicResource HelixHomeCardBrush}"
-                    BorderBrush="{DynamicResource HelixBorderColor}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="12,8"
-                    Margin="0,4,0,8">
-                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-                    <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
-                              Width="16" Height="16"
-                              VerticalAlignment="Center"
-                              Foreground="{DynamicResource HelixAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding PendingPinUndoText}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                    <Button x:Name="HomeUndoRemovePinButton"
-                            Grid.Column="2"
-                            Classes="homeAction homeActionPrimary"
-                            Command="{Binding UndoRemovePinCommand}"
-                            AutomationProperties.Name="Undo remove favourite"
-                            Content="Undo" />
-                    <Button Grid.Column="3"
-                            Classes="homeAction"
-                            Padding="6,5"
-                            Command="{Binding DismissRemovePinUndoCommand}"
-                            ToolTip.Tip="Dismiss"
-                            AutomationProperties.Name="Dismiss undo">
-                        <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
-                                  Width="12" Height="12" />
-                    </Button>
-                </Grid>
             </Border>
             <TextBlock Text="{Binding OpenError}" IsVisible="{Binding OpenError, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
                        TextWrapping="Wrap" Margin="0,8" />

@@ -185,7 +185,7 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
             => ValueTask.FromResult(false);
     }
 
-    private sealed class SampleLocations : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider
+    internal sealed class SampleLocations : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider
     {
         public string GetPath(KnownFolderKind folder) => $@"C:\Studio\{folder}";
 

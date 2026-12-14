@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:controls="using:HelixExplorer.Controls"
              x:Class="HelixExplorer.Views.Omnibar"
              x:DataType="vm:PaneViewModel">
     <UserControl.Styles>
@@ -15,14 +16,22 @@
     <Panel>
     <Grid ColumnDefinitions="*,Auto">
         <Panel Grid.Column="0" MinWidth="80">
-            <ScrollViewer x:Name="BreadcrumbScroll"
-                          IsVisible="{Binding !IsEditingPath}"
-                          Background="Transparent"
-                          PointerPressed="OnBreadcrumbAreaPressed"
-                          HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Disabled">
-                <StackPanel x:Name="BreadcrumbHost" Orientation="Horizontal" Spacing="0" />
-            </ScrollViewer>
+            <Grid x:Name="PathArea" ColumnDefinitions="Auto,*" IsVisible="{Binding !IsEditingPath}">
+                <controls:ToolButton x:Name="Ancestors" Label="Parent folders" IsVisible="False" Padding="4,0">
+                    <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
+                    <Button.Flyout>
+                        <controls:CommandMenuFlyout Opening="OnAncestorsOpening" />
+                    </Button.Flyout>
+                </controls:ToolButton>
+                <ScrollViewer Grid.Column="1" x:Name="BreadcrumbScroll"
+                              ScrollChanged="OnBreadcrumbScrollChanged"
+                              Background="Transparent"
+                              PointerPressed="OnBreadcrumbAreaPressed"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="BreadcrumbHost" Orientation="Horizontal" Spacing="0" />
+                </ScrollViewer>
+            </Grid>
 
             <StackPanel IsVisible="{Binding IsHomeMode}"
                         Orientation="Horizontal"
@@ -53,7 +62,7 @@
                      PlaceholderText="Type a path and press Enter…" />
         </Panel>
 
-        <Border Grid.Column="1"
+        <Border x:Name="FilterArea" Grid.Column="1"
                 IsVisible="{Binding IsFilterMode}"
                 Width="220"
                 BorderBrush="{DynamicResource HelixBorderColor}"
@@ -81,7 +90,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Column="1"
+        <Border x:Name="SearchArea" Grid.Column="1"
                 IsVisible="{Binding IsSearchMode}"
                 Width="220"
                 BorderBrush="{DynamicResource HelixBorderColor}"

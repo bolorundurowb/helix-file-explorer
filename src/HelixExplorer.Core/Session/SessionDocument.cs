@@ -20,6 +20,8 @@ public sealed class TabSnapshot
     public bool IsDualPane { get; set; }
     public bool IsRightPaneActive { get; set; }
     public PaneSplitOrientation Orientation { get; set; } = PaneSplitOrientation.Vertical;
+    public bool IsPinned { get; set; }
+    public string? Label { get; set; }
     public uint? TintArgb { get; set; }
 }
 

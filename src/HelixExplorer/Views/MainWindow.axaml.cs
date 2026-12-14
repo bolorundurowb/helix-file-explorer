@@ -925,7 +925,23 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnSidebarRenamePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    private void OnTabLabelKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: TabViewModel tab } || e.Key is not (Key.Enter or Key.Escape))
+            return;
+
+        e.Handled = true;
+        tab.FinishLabelEdit(e.Key == Key.Enter);
+        TabStrip.ContainerFromItem(tab)?.Focus();
+    }
+
+    private void OnTabLabelLostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: TabViewModel tab })
+            tab.FinishLabelEdit(true);
+    }
+
+    private void OnRenameEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property != Visual.IsVisibleProperty || sender is not TextBox box || !box.IsVisible)
             return;

@@ -58,13 +58,16 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
     {
         var document = new SessionDocument
         {
-            ActiveTabIndex = selectedTab is null ? 0 : Math.Max(0, tabs.IndexOf(selectedTab)),
             RecentPaths = recentPaths.Take(12).ToList(),
             RecentFiles = recentFiles.Take(12).ToList()
         };
 
         foreach (var tab in tabs.Where(t => t.IsBrowserTab))
+        {
+            if (ReferenceEquals(tab, selectedTab))
+                document.ActiveTabIndex = document.Tabs.Count;
             document.Tabs.Add(tab.CreateSnapshot());
+        }
 
         try
         {

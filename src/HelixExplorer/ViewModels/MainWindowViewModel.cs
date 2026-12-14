@@ -662,6 +662,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             _homePage,
             kind,
             kind == TabKind.Settings ? _settingsPage : null);
+        tab.HeaderChanged += OnTabHeaderChanged;
         tab.CloseRequested += OnTabCloseRequested;
         tab.CloseTabsToRightRequested += OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested += OnCloseTabsToLeftRequested;
@@ -787,6 +788,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     private void DetachTab(TabViewModel tab)
     {
+        tab.HeaderChanged -= OnTabHeaderChanged;
         tab.CloseRequested -= OnTabCloseRequested;
         tab.CloseTabsToRightRequested -= OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested -= OnCloseTabsToLeftRequested;
@@ -860,6 +862,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         foreach (var tab in closing)
         {
+            if (tab.IsPinned)
+                continue;
+
             RememberClosedTab(tab);
             Tabs.Remove(tab);
             DetachTab(tab);
@@ -891,16 +896,24 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     }
 
     private void OnTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-        => RefreshTabCloseAvailability();
+        => RefreshTabHeaders();
 
-    private void RefreshTabCloseAvailability()
+    private void OnTabHeaderChanged(object? sender, EventArgs e) => RefreshTabHeaders();
+
+    private void RefreshTabHeaders()
     {
+        var first = Tabs.FirstOrDefault(t => !t.IsPinned);
+        var last = Tabs.LastOrDefault(t => !t.IsPinned);
+        var left = first is null ? Tabs.Count : Tabs.IndexOf(first);
+        var right = last is null ? -1 : Tabs.IndexOf(last);
+        TabTitles.Refresh(Tabs);
+        UpdateWindowTitle();
         for (var i = 0; i < Tabs.Count; i++)
         {
             var tab = Tabs[i];
-            tab.HasTabsToLeft = i > 0;
-            tab.HasTabsToRight = i < Tabs.Count - 1;
-            tab.HasOtherTabs = Tabs.Count > 1;
+            tab.HasTabsToLeft = i > left;
+            tab.HasTabsToRight = i < right;
+            tab.HasOtherTabs = tab.HasTabsToLeft || tab.HasTabsToRight;
         }
     }
 
@@ -1120,14 +1133,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         return color.ToUInt32();
     }
 
+    private void UpdateWindowTitle()
+    {
+        Title = SelectedTab is null || string.IsNullOrEmpty(SelectedTab.Title)
+            ? "Helix Explorer"
+            : $"{SelectedTab.Title} - Helix Explorer";
+    }
+
     private void SyncChromeToActivePane()
     {
         var path = SelectedTab?.ActivePane?.CurrentPath ?? string.Empty;
         UpdateSidebarSelection(path);
         RefreshHomeDashboard();
-        Title = SelectedTab is null || string.IsNullOrEmpty(SelectedTab.Title)
-            ? "Helix Explorer"
-            : $"{SelectedTab.Title} - Helix Explorer";
+        UpdateWindowTitle();
         OnPropertyChanged(nameof(ActivePane));
         OnPropertyChanged(nameof(IsDualPaneActive));
         OnPropertyChanged(nameof(IsBrowserTab));

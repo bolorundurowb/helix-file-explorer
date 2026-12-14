@@ -66,6 +66,8 @@ public sealed class BreadcrumbItem : StackPanel
         set => SetValue(IsLastProperty, value);
     }
 
+    internal double LabelMaxWidth { set => _segment.MaxWidth = value; }
+
     public Control SeparatorAnchor => _separator;
 
     public event EventHandler? SegmentActivated;
@@ -79,7 +81,8 @@ public sealed class BreadcrumbItem : StackPanel
             SegmentPath = segment.Path,
             IsLast = segment.IsLast,
         };
-        item._segment.Content = segment.DisplayName;
+        item._segment.Content = new TextBlock { Text = segment.DisplayName, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(item._segment, segment.Path);
         // Shell and archive crumbs are not filesystem directories, so they have no child menu.
         item._separator.IsVisible = CanListChildren(segment.Path);
         return item;

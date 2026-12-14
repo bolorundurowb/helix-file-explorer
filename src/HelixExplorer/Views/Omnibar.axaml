@@ -4,17 +4,9 @@
              xmlns:controls="using:HelixExplorer.Controls"
              x:Class="HelixExplorer.Views.Omnibar"
              x:DataType="vm:PaneViewModel">
-    <UserControl.Styles>
-        <!-- A full-height bar in a 28px field would cover the segments it scrolls. -->
-        <Style Selector="ScrollViewer#BreadcrumbScroll ScrollBar.horizontal">
-            <Setter Property="Height" Value="2" />
-            <Setter Property="MaxHeight" Value="2" />
-            <Setter Property="Margin" Value="0" />
-        </Style>
-    </UserControl.Styles>
     <!-- Filter and search stay to the right so the path remains visible in those modes. -->
     <Panel>
-    <Grid ColumnDefinitions="*,Auto">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
         <Panel Grid.Column="0" MinWidth="80">
             <Grid x:Name="PathArea" ColumnDefinitions="Auto,*" IsVisible="{Binding !IsEditingPath}">
                 <controls:ToolButton x:Name="Ancestors" Label="Parent folders" IsVisible="False" Padding="4,0">
@@ -24,10 +16,9 @@
                     </Button.Flyout>
                 </controls:ToolButton>
                 <ScrollViewer Grid.Column="1" x:Name="BreadcrumbScroll"
-                              ScrollChanged="OnBreadcrumbScrollChanged"
                               Background="Transparent"
                               PointerPressed="OnBreadcrumbAreaPressed"
-                              HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="BreadcrumbHost" Orientation="Horizontal" Spacing="0" />
                 </ScrollViewer>

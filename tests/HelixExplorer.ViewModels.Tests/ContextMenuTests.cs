@@ -65,7 +65,6 @@ public sealed class ContextMenuTests(ITestOutputHelper output)
             await Task.Yield();
             grid.IsKeyboardFocusWithin.Must().BeTrue();
 
-            // Mixed multi-selection: counts appear on multi-item actions, Rename is hidden.
             var artwork = pane.Entries.Single(e => e.Name == "Artwork");
             pane.UpdateSelection([artwork, brief]);
             menu.Open(grid);
@@ -73,10 +72,12 @@ public sealed class ContextMenuTests(ITestOutputHelper output)
             window.UpdateLayout();
 
             var multiItems = menu.Items.OfType<MenuItem>().Where(i => i.IsVisible).ToArray();
-            multiItems.Any(i => Equals(i.Header, "Cut (2)")).Must().BeTrue();
-            multiItems.Any(i => Equals(i.Header, "Copy (2)")).Must().BeTrue();
-            multiItems.Any(i => Equals(i.Header, "Delete (2)")).Must().BeTrue();
-            multiItems.Any(i => Equals(i.Header, "Compress to ZIP (2)")).Must().BeTrue();
+            multiItems.Count(i => Equals(i.Header, "2 selected")).Must().Be(1);
+            multiItems.Any(i => Equals(i.Header, "Sort by")).Must().BeFalse();
+            multiItems.Any(i => Equals(i.Header, "Cut")).Must().BeTrue();
+            multiItems.Any(i => Equals(i.Header, "Copy")).Must().BeTrue();
+            multiItems.Any(i => Equals(i.Header, "Delete")).Must().BeTrue();
+            multiItems.Any(i => Equals(i.Header, "Compress to ZIP")).Must().BeTrue();
             multiItems.Any(i => Equals(i.Header, "Rename")).Must().BeFalse();
 
             // Verify native Windows menu hand-off through IShellContextMenuService.

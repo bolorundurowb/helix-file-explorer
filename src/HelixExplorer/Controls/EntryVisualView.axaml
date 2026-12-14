@@ -8,8 +8,8 @@
         <Image Source="{Binding EntryImage}"
                Stretch="Uniform"
                IsVisible="{Binding EntryImage, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
-        <PathIcon Data="{Binding Converter={StaticResource EntryIconConverter}}"
-                  Foreground="{Binding IconAppearance, Converter={StaticResource EntryIconBrushConverter}}"
+        <Path Stretch="Uniform" Data="{Binding Converter={StaticResource EntryIconConverter}}"
+                  Fill="{Binding IconAppearance, Converter={StaticResource EntryIconBrushConverter}}"
                   IsVisible="{Binding EntryImage, Converter={x:Static conv:ObjectConverters.IsNull}}" />
     </Panel>
 </UserControl>

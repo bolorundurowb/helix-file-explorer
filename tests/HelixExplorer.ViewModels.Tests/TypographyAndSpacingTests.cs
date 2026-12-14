@@ -21,7 +21,7 @@ public sealed class TypographyAndSpacingTests(ITestOutputHelper output)
     [InlineData(1040, ThemeMode.Light, 14.0, 32.0, LayoutMode.Details, "DetailsDefault")]
     [InlineData(800, ThemeMode.Dark, 18.0, 40.0, LayoutMode.Details, "DetailsEnlarged")]
     [InlineData(800, ThemeMode.Dark, 18.0, 40.0, LayoutMode.List, "ListEnlarged")]
-    public void Listing_shouldKeepExtensionVisibleAndAvoidClipping(
+    public void Listing_shouldKeepExtensionVisible_whenTextSizeChanges(
         int width,
         ThemeMode theme,
         double fontSize,
@@ -30,6 +30,7 @@ public sealed class TypographyAndSpacingTests(ITestOutputHelper output)
         string label)
     {
         var previousFontSize = HeadlessSession.RunOnUiThread(() => Application.Current!.Resources["HelixEntryFontSize"]);
+        var previousSidebarSize = HeadlessSession.RunOnUiThread(() => Application.Current!.Resources["HelixSidebarFontSize"]);
         var previousRowHeight = HeadlessSession.RunOnUiThread(() => Application.Current!.Resources["HelixRowHeight"]);
 
         try
@@ -42,6 +43,7 @@ public sealed class TypographyAndSpacingTests(ITestOutputHelper output)
             }, async (window, vm) =>
             {
                 Application.Current!.Resources["HelixEntryFontSize"] = fontSize;
+                Application.Current!.Resources["HelixSidebarFontSize"] = fontSize;
                 Application.Current!.Resources["HelixRowHeight"] = rowHeight;
 
                 var pane = vm.ActivePane!;
@@ -74,6 +76,7 @@ public sealed class TypographyAndSpacingTests(ITestOutputHelper output)
             HeadlessSession.RunOnUiThread(() =>
             {
                 Application.Current!.Resources["HelixEntryFontSize"] = previousFontSize;
+                Application.Current!.Resources["HelixSidebarFontSize"] = previousSidebarSize;
                 Application.Current!.Resources["HelixRowHeight"] = previousRowHeight;
             });
         }

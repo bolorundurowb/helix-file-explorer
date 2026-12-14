@@ -48,6 +48,12 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnChromeKeyDown, RoutingStrategies.Tunnel);
     }
 
+    private void OnFileCommandsSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        // Reserve space for both split controls and the wider Recycle Bin actions.
+        FileCommands.Classes.Set("compact", e.NewSize.Width < 660);
+    }
+
     private void ApplyBuildIcon()
     {
 #if DEBUG

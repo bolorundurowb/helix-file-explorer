@@ -33,6 +33,11 @@ public sealed partial class Omnibar : UserControl
         // Tunnel runs before window focus navigation, which otherwise treats Tab and Down as focus moves.
         PathBox.AddHandler(KeyDownEvent, OnPathBoxKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         DataContextChanged += OnDataContextChanged;
+        SizeChanged += (_, e) =>
+        {
+            // A split pane can be barely wider than the full query field.
+            FilterArea.MaxWidth = SearchArea.MaxWidth = Math.Floor(e.NewSize.Width * 0.45);
+        };
     }
 
     /// <summary>
@@ -134,6 +139,34 @@ public sealed partial class Omnibar : UserControl
             item.AddHandler(DragDrop.DragLeaveEvent, OnBreadcrumbDragLeave);
             item.AddHandler(DragDrop.DropEvent, OnBreadcrumbDrop);
             BreadcrumbHost.Children.Add(item);
+        }
+    }
+
+    private void OnBreadcrumbScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.ExtentDelta.X == 0 && e.ViewportDelta.X == 0)
+            return;
+
+        // Compare against the whole slot so the overflow button cannot keep itself visible.
+        Ancestors.IsVisible = BreadcrumbHost.Children.Count > 1 && BreadcrumbScroll.Extent.Width > PathArea.Bounds.Width;
+        BreadcrumbScroll.Offset = new Vector(Math.Max(0, BreadcrumbScroll.Extent.Width - BreadcrumbScroll.Viewport.Width), 0);
+    }
+
+    private void OnAncestorsOpening(object? sender, EventArgs e)
+    {
+        if (sender is not MenuFlyout menu || _pane is null)
+            return;
+
+        menu.Items.Clear();
+        foreach (var segment in _pane.Breadcrumbs)
+        {
+            if (segment.IsLast)
+                continue;
+
+            var item = new MenuItem { Header = segment.DisplayName };
+            ToolTip.SetTip(item, segment.Path);
+            item.Click += (_, _) => _pane?.NavigateTo(segment.Path);
+            menu.Items.Add(item);
         }
     }
 

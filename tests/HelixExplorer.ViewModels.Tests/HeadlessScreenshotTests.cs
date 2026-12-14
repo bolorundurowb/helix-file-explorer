@@ -65,7 +65,7 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         tab.RightPane.Entries.Any(item => item.Name == "Notes.md").Must().BeTrue();
     }
 
-    private sealed class SampleLocations : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider
+    internal sealed class SampleLocations : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider
     {
         public string GetPath(KnownFolderKind folder) => $@"C:\Studio\{folder}";
 

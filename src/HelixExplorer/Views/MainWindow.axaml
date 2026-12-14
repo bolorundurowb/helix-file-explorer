@@ -19,6 +19,12 @@
         Background="{DynamicResource HelixChromeBrush}">
 
     <Window.Styles>
+        <Style Selector="Grid#FileCommands.compact :is(Control).secondary">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid#FileCommands:not(.compact) Button#MoreCommands">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel > TextBlock">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -636,7 +642,7 @@
                         Padding="8,4"
                         BorderBrush="{DynamicResource HelixBorderColor}"
                         BorderThickness="0,0,0,1">
-                    <Grid ColumnDefinitions="*,Auto">
+                    <Grid x:Name="FileCommands" ColumnDefinitions="*,Auto" SizeChanged="OnFileCommandsSizeChanged">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
                             <controls:ToolButton Label="New folder"
                                                  Gesture="Ctrl+Shift+N"
@@ -667,22 +673,27 @@
                                 <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="14" Height="14"
                                           Foreground="{DynamicResource HelixIconPasteBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Rename"
+                            <controls:ToolButton Classes="secondary" Label="Rename"
                                                  Gesture="F2"
                                                  Command="{Binding RenameCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="14" Height="14"
                                           Foreground="{DynamicResource HelixIconRenameBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Delete"
+                            <controls:ToolButton Classes="secondary" Label="Delete"
                                                  Gesture="Delete"
                                                  Command="{Binding DeleteCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
                                           Foreground="{DynamicResource HelixIconDeleteBrush}" />
                             </controls:ToolButton>
-                            <StackPanel Orientation="Horizontal" Spacing="2"
-                                        IsVisible="{Binding IsRecycleBinActive}">
-                                <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
-                                <controls:ToolButton Label="Restore"
+                            <controls:ToolButton Classes="secondary" Label="Copy path"
+                                                 Gesture="Ctrl+Shift+C"
+                                                 Command="{Binding CopyPathCommand}">
+                                <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="14" Height="14"
+                                          Foreground="{DynamicResource HelixIconCopyBrush}" />
+                            </controls:ToolButton>
+                            <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
+                                <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" IsVisible="{Binding IsRecycleBinActive}" />
+                                <controls:ToolButton Label="Restore" IsVisible="{Binding IsRecycleBinActive}"
                                                      Command="{Binding RestoreFromRecycleBinCommand}"
                                                      Padding="6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -691,7 +702,7 @@
                                         <TextBlock Text="Restore" VerticalAlignment="Center" FontSize="12" />
                                     </StackPanel>
                                 </controls:ToolButton>
-                                <controls:ToolButton Label="Empty Recycle Bin"
+                                <controls:ToolButton Label="Empty Recycle Bin" IsVisible="{Binding IsRecycleBinActive}"
                                                      Command="{Binding EmptyRecycleBinCommand}"
                                                      Padding="6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -717,12 +728,6 @@
                                 <Button.Flyout>
                                     <controls:CommandMenuFlyout Opening="OnPaneCommandFlyoutOpening" />
                                 </Button.Flyout>
-                            </controls:ToolButton>
-                            <controls:ToolButton Label="Copy path"
-                                                 Gesture="Ctrl+Shift+C"
-                                                 Command="{Binding CopyPathCommand}">
-                                <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="14" Height="14"
-                                          Foreground="{DynamicResource HelixIconCopyBrush}" />
                             </controls:ToolButton>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
@@ -891,21 +896,43 @@
                                 </Button.Flyout>
                             </controls:ToolButton>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
-                            <controls:ToolButton Label="Dual pane"
+                            <controls:ToolButton Classes="secondary" Label="Dual pane"
                                                  Gesture="Ctrl+D"
                                                  Command="{Binding ToggleDualPaneCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Swap panes"
-                                                 Command="{Binding SelectedTab.SwapPanesCommand}"
-                                                 IsVisible="{Binding SelectedTab.IsDualPane}">
-                                <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}" Width="14" Height="14" />
-                            </controls:ToolButton>
-                            <controls:ToolButton Label="Flip split orientation"
-                                                 Command="{Binding SelectedTab.FlipOrientationCommand}"
-                                                 IsVisible="{Binding SelectedTab.IsDualPane}">
-                                <PathIcon Data="{DynamicResource HelixIconArrowAutofitHeightGeometry}" Width="14"
-                                          Height="14" />
+                            <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
+                                <controls:ToolButton Label="Swap panes"
+                                                     Command="{Binding SelectedTab.SwapPanesCommand}"
+                                                     IsVisible="{Binding SelectedTab.IsDualPane}">
+                                    <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}" Width="14" Height="14" />
+                                </controls:ToolButton>
+                                <controls:ToolButton Label="Flip split orientation"
+                                                     Command="{Binding SelectedTab.FlipOrientationCommand}"
+                                                     IsVisible="{Binding SelectedTab.IsDualPane}">
+                                    <PathIcon Data="{DynamicResource HelixIconArrowAutofitHeightGeometry}" Width="14"
+                                              Height="14" />
+                                </controls:ToolButton>
+                            </StackPanel>
+                            <controls:ToolButton x:Name="MoreCommands" Label="More commands">
+                                <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="Rename" Command="{Binding RenameCommand}" InputGesture="F2" />
+                                        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+                                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" InputGesture="Ctrl+Shift+C" />
+                                        <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}"
+                                                  IsVisible="{Binding IsRecycleBinActive}" />
+                                        <MenuItem Header="Empty Recycle Bin" Command="{Binding EmptyRecycleBinCommand}"
+                                                  IsVisible="{Binding IsRecycleBinActive}" />
+                                        <Separator />
+                                        <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" InputGesture="Ctrl+D" />
+                                        <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
+                                                  IsVisible="{Binding SelectedTab.IsDualPane}" />
+                                        <MenuItem Header="Flip split orientation" Command="{Binding SelectedTab.FlipOrientationCommand}"
+                                                  IsVisible="{Binding SelectedTab.IsDualPane}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
                             </controls:ToolButton>
                         </StackPanel>
                     </Grid>

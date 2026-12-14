@@ -2,6 +2,8 @@
 
 Thanks for your interest in contributing. This guide covers how to report issues and submit changes.
 
+For changes to layouts, commands or interactions, follow the [Helix Explorer design guidelines](docs/design-guidelines.md), including the headless verification checklist.
+
 ## Reporting issues
 
 - Search [existing issues](https://github.com/bolorundurowb/helix-file-explorer/issues) before opening a new one.

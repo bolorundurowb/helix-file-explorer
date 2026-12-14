@@ -35,6 +35,18 @@ Run tests:
 dotnet test HelixExplorer.sln
 ```
 
+## Capture headless screenshots
+
+On Windows, run this command from the repository root to capture Home at 800 × 650 and split panes at 1360 × 640 in light and dark themes.
+
+```powershell
+dotnet test tests/HelixExplorer.ViewModels.Tests -c Release --filter FullyQualifiedName~HeadlessScreenshotTests --logger "console;verbosity=detailed"
+```
+
+The test log prints each PNG path under `%TEMP%\HelixScreenshots\`. Each run uses unique filenames. Inspect the frames and embed the relevant images in the pull request.
+
+For another scenario, call `HeadlessScreenshot.Capture` from a test with a filename stem, pixel size, theme, service overrides and an asynchronous interaction callback. Use synthetic locations, await the expected state and assert the effect of the input in the callback. The helper already runs the callback on the shared headless UI thread, closes the window and restores the theme. See `HeadlessScreenshotTests.cs` for examples.
+
 ## Pull requests
 
 1. Open an issue first for larger changes so the approach can be discussed.

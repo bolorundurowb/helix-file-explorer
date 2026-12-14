@@ -641,7 +641,7 @@
                                                                   VerticalAlignment="Center"
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
                                                                   IsVisible="{Binding ShowsFolderIcon}" />
-                                                        <PathIcon Grid.Column="0" Width="16" Height="16"
+                                                        <PathIcon Grid.Column="0" Width="14" Height="14"
                                                                   Data="{DynamicResource HelixIconPinGeometry}"
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
                                                                   IsVisible="{Binding IsPinned}"

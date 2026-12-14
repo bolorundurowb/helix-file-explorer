@@ -24,14 +24,14 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="HelixChromeBrush" Color="#F9F9F9" />
-                    <SolidColorBrush x:Key="HelixSidebarBrush" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="HelixSidebarBrush" Color="#EDF0F4" />
                     <SolidColorBrush x:Key="HelixContentCardBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="HelixSurfaceBrush" Color="#FAFAFA" />
                     <SolidColorBrush x:Key="HelixFileAreaBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="HelixAddressBarBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="HelixAccentBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixSelectionFillBrush" Color="#330078D4" />
-                    <SolidColorBrush x:Key="HelixSelectionInactiveFillBrush" Color="#14000000" />
+                    <SolidColorBrush x:Key="HelixSelectionInactiveFillBrush" Color="#20000000" />
                     <SolidColorBrush x:Key="HelixSelectionBarBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixFocusBorderBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixAccentForegroundBrush" Color="#000000" />
@@ -78,15 +78,15 @@
                     <x:Boolean x:Key="HelixTabTintVisible">True</x:Boolean>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="HelixChromeBrush" Color="#202020" />
-                    <SolidColorBrush x:Key="HelixSidebarBrush" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="HelixChromeBrush" Color="#25282D" />
+                    <SolidColorBrush x:Key="HelixSidebarBrush" Color="#30343A" />
                     <SolidColorBrush x:Key="HelixContentCardBrush" Color="#1E1E1E" />
                     <SolidColorBrush x:Key="HelixSurfaceBrush" Color="#252525" />
                     <SolidColorBrush x:Key="HelixFileAreaBrush" Color="#1E1E1E" />
                     <SolidColorBrush x:Key="HelixAddressBarBrush" Color="#2A2A2A" />
                     <SolidColorBrush x:Key="HelixAccentBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixSelectionFillBrush" Color="#500078D4" />
-                    <SolidColorBrush x:Key="HelixSelectionInactiveFillBrush" Color="#18FFFFFF" />
+                    <SolidColorBrush x:Key="HelixSelectionInactiveFillBrush" Color="#26FFFFFF" />
                     <SolidColorBrush x:Key="HelixSelectionBarBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixFocusBorderBrush" Color="#0078D4" />
                     <SolidColorBrush x:Key="HelixAccentForegroundBrush" Color="#000000" />

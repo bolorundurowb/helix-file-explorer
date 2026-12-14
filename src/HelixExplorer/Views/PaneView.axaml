@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:views="using:HelixExplorer.Views"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
@@ -19,6 +20,8 @@
     <UserControl.Styles>
         <!-- Tile-local hover overlay (row ListBox hover is suppressed on VirtualizingFileGrid). -->
         <Style Selector="Border.fileTile:pointerover Border.tileHover">
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Border.groupHeader:pointerover">
@@ -32,7 +35,7 @@
         <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
         </Style>
-        <Style Selector="UserControl.inactive ListBoxItem:selected /template/ ContentPresenter">
+        <Style Selector="views|PaneView.inactive ListBoxItem:selected /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
         </Style>
         <Style Selector="controls|VirtualizingFileGrid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
@@ -43,44 +46,6 @@
         </Style>
         <Style Selector="controls|VirtualizingFileGrid ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-        </Style>
-        <Style Selector="DataGrid#DetailsGrid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="DataGrid#DetailsGrid DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="DataGrid#DetailsGrid DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="DataGrid#DetailsGrid DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="UserControl.inactive Border.selectionActive">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="UserControl:not(.inactive) Border.selectionInactive">
-            <Setter Property="Opacity" Value="0" />
         </Style>
         <Style Selector="DataGrid#DetailsGrid DataGridColumnHeader">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -346,7 +311,7 @@
                 <StaticResource ResourceKey="EntryContextMenu" />
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Width="2*" Tag="Name" SortMemberPath="Name">
+                <DataGridTemplateColumn Width="2*" MinWidth="152" Tag="Name" SortMemberPath="Name">
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
@@ -418,7 +383,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Width="168"
+                <DataGridTemplateColumn Width="168" MinWidth="146"
                                         Tag="Modified"
                                         SortMemberPath="ModifiedUtc">
                     <DataGridTemplateColumn.HeaderTemplate>
@@ -441,7 +406,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Binding="{Binding TypeLabel}"
-                                    Width="100"
+                                    Width="100" MinWidth="80"
                                     Tag="Type"
                                     SortMemberPath="Extension"
                                     FontSize="{DynamicResource HelixEntryFontSize}">
@@ -456,7 +421,7 @@
                         </DataTemplate>
                     </DataGridTextColumn.HeaderTemplate>
                 </DataGridTextColumn>
-                <DataGridTemplateColumn Width="90" Tag="Size" SortMemberPath="SizeBytes">
+                <DataGridTemplateColumn Width="90" MinWidth="70" Tag="Size" SortMemberPath="SizeBytes">
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
@@ -646,13 +611,7 @@
                                         IsVisible="False"
                                         IsHitTestVisible="False" />
                                 <Border CornerRadius="6"
-                                        Classes="selectionActive"
-                                        Background="{DynamicResource HelixSelectionFillBrush}"
-                                        IsVisible="{Binding IsSelected}"
-                                        IsHitTestVisible="False" />
-                                <Border CornerRadius="6"
-                                        BorderBrush="{DynamicResource HelixAccentBrush}"
-                                        BorderThickness="2"
+                                        Classes="tileSelection"
                                         IsVisible="{Binding IsSelected}"
                                         IsHitTestVisible="False" />
                                 <Border CornerRadius="6"

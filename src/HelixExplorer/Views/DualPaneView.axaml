@@ -11,7 +11,7 @@
         </Panel>
 
         <Panel IsVisible="{Binding IsBrowserTab}">
-            <controls:PaneContentHost IsVisible="{Binding IsSinglePane}"
+            <controls:PaneContentHost x:Name="SingleHost" IsVisible="{Binding IsSinglePane}"
                                       Pane="{Binding LeftPane}"
                                       Home="{Binding Home}" />
 

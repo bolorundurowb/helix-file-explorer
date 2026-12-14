@@ -24,7 +24,7 @@ public sealed class ApplicationStartupCoordinator(
     {
         var settings = settingsStore.Load();
 
-        themeService.ApplyTheme(settings.Theme);
+        ApplyAppearance(themeService, settings);
         uiFontService.ApplyFont(settings.UiFont);
         accentBrushes.ApplyCustomAccent(settings.AccentColorArgb);
 
@@ -35,6 +35,12 @@ public sealed class ApplicationStartupCoordinator(
 
         WireResourceConverters(application, settings);
         WireMainWindowViewModel(mainWindowViewModel);
+    }
+
+    internal static void ApplyAppearance(IThemeService themes, AppSettings settings)
+    {
+        themes.ApplyLayout(settings.Density, settings.InterfaceScale, settings.TintChrome);
+        themes.ApplyTheme(settings.Theme);
     }
 
     private void WireResourceConverters(Avalonia.Application application, Core.Settings.AppSettings settings)

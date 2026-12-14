@@ -138,6 +138,8 @@ public sealed class AppSettingsCoordinatorTests
         public IReadOnlyList<ThemeMode> Applied => _applied;
         public ThemeMode CurrentMode { get; private set; } = ThemeMode.System;
 
+        public void ApplyLayout(LayoutDensity density, int scale, bool tint) { }
+
         public void ApplyTheme(ThemeMode mode)
         {
             _applied.Add(mode);

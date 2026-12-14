@@ -19,6 +19,15 @@ public sealed partial class SettingsPage : UserControl
 
     private SettingsPageViewModel? ViewModel => DataContext as SettingsPageViewModel;
 
+    private void OnSettingsSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        var narrow = e.NewSize.Width < 620;
+        SettingsGrid.ColumnDefinitions[0].Width = new GridLength(narrow ? 52 : 220);
+        SettingsHeading.IsVisible = !narrow;
+        var available = e.NewSize.Width - SettingsGrid.ColumnDefinitions[0].Width.Value;
+        SectionContent.MaxWidth = Math.Clamp(available - SectionContent.Margin.Left - SectionContent.Margin.Right, SectionContent.MinWidth, 720);
+    }
+
     private void OnSectionClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Control { DataContext: SettingsSection section })

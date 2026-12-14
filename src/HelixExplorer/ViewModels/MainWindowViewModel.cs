@@ -99,6 +99,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         ShowFileExtensions = settings.ShowFileExtensions;
         DirectorySort = settings.DirectorySort;
         Theme = settings.Theme;
+        Density = settings.Density;
+        InterfaceScale = settings.InterfaceScale;
+        TintChrome = settings.TintChrome;
         UiFont = settings.UiFont;
         SizeDisplay = settings.SizeDisplay;
         DefaultViewMode = settings.DefaultViewMode;
@@ -551,6 +554,32 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         get => DirectorySort == DirectorySortMode.FoldersFirst;
         set => DirectorySort = value ? DirectorySortMode.FoldersFirst : DirectorySortMode.MixedWithFiles;
+    }
+
+    [ObservableProperty] private LayoutDensity _density;
+    [ObservableProperty] private int _interfaceScale = 100;
+    [ObservableProperty] private bool _tintChrome;
+
+    public static int[] ScaleOptions { get; } = [90, 100, 110, 125];
+
+    partial void OnDensityChanged(LayoutDensity value)
+        => _settingsCoordinator.ScheduleSave(settings => settings.Density = value);
+
+    partial void OnInterfaceScaleChanged(int value)
+        => _settingsCoordinator.ScheduleSave(settings => settings.InterfaceScale = value);
+
+    partial void OnTintChromeChanged(bool value)
+        => _settingsCoordinator.ScheduleSave(settings => settings.TintChrome = value);
+
+    [RelayCommand]
+    private void ResetAppearance()
+    {
+        Theme = ThemeMode.System;
+        Density = LayoutDensity.Default;
+        InterfaceScale = 100;
+        TintChrome = false;
+        UiFont = UiFontFamily.System;
+        AccentColorArgb = null;
     }
 
     partial void OnThemeChanged(ThemeMode value)
@@ -1822,7 +1851,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         Theme = _themeService.CurrentMode switch
         {
             ThemeMode.Light => ThemeMode.Dark,
-            ThemeMode.Dark => ThemeMode.System,
+            ThemeMode.Dark or ThemeMode.DarkGrey => ThemeMode.System,
             _ => ThemeMode.Light
         };
     }

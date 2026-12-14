@@ -40,14 +40,14 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </UserControl.Styles>
-    <Grid ColumnDefinitions="220,*">
+    <Grid x:Name="SettingsGrid" ColumnDefinitions="220,*" SizeChanged="OnSettingsSizeChanged">
 
         <Border Grid.Column="0"
                 Background="{DynamicResource HelixSidebarBrush}"
                 BorderBrush="{DynamicResource HelixBorderColor}"
                 BorderThickness="0,0,1,0">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top"
+                <TextBlock x:Name="SettingsHeading" DockPanel.Dock="Top"
                            Text="Settings"
                            FontSize="20"
                            FontWeight="SemiBold"
@@ -58,6 +58,7 @@
                             <DataTemplate x:DataType="vm:SettingsSection">
                                 <Button Classes="settingsNavItem"
                                         Margin="0,1"
+                                        ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}"
                                         Click="OnSectionClick">
                                     <Grid ColumnDefinitions="3,Auto,*" MinHeight="34">
                                         <Border Grid.Column="0"
@@ -90,8 +91,8 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,20" MaxWidth="720" HorizontalAlignment="Left" Spacing="8">
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <StackPanel x:Name="SectionContent" Margin="24,20" MinWidth="320" MaxWidth="720" HorizontalAlignment="Left" Spacing="8">
                 <TextBlock Text="{Binding SelectedTitle}"
                            FontSize="20"
                            FontWeight="SemiBold"
@@ -185,18 +186,50 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Theme" FontSize="14" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" MinWidth="150"
-                                      SelectedItem="{Binding Main.Theme, Mode=TwoWay}">
-                                <theme:ThemeMode>System</theme:ThemeMode>
-                                <theme:ThemeMode>Light</theme:ThemeMode>
-                                <theme:ThemeMode>Dark</theme:ThemeMode>
+                                      SelectedValue="{Binding Main.Theme, Mode=TwoWay}"
+                                      SelectedValueBinding="{Binding Tag}" x:CompileBindings="False">
+                                <ComboBoxItem Content="System" Tag="{x:Static theme:ThemeMode.System}" />
+                                <ComboBoxItem Content="Light" Tag="{x:Static theme:ThemeMode.Light}" />
+                                <ComboBoxItem Content="Dark" Tag="{x:Static theme:ThemeMode.Dark}" />
+                                <ComboBoxItem Content="Dark grey" Tag="{x:Static theme:ThemeMode.DarkGrey}" />
                             </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Layout density" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox Grid.Column="1" x:Name="DensityChoice" MinWidth="150" SelectedItem="{Binding Main.Density, Mode=TwoWay}">
+                                <theme:LayoutDensity>Compact</theme:LayoutDensity>
+                                <theme:LayoutDensity>Default</theme:LayoutDensity>
+                                <theme:LayoutDensity>Spacious</theme:LayoutDensity>
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Interface scale (%)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox Grid.Column="1" MinWidth="150"
+                                      ItemsSource="{x:Static vm:MainWindowViewModel.ScaleOptions}"
+                                      SelectedItem="{Binding Main.InterfaceScale, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                            <CheckBox Content="Blue window tint" IsChecked="{Binding Main.TintChrome, Mode=TwoWay}" />
+                            <WrapPanel Grid.Row="1">
+                                <Border Background="{DynamicResource HelixFileAreaBrush}" CornerRadius="4"
+                                        MinHeight="{DynamicResource HelixRowHeight}" Padding="10,0" Margin="0,0,8,0">
+                                    <TextBlock Text="Preview.txt" VerticalAlignment="Center" FontSize="{DynamicResource HelixEntryFontSize}" />
+                                </Border>
+                                <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
+                            </WrapPanel>
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Text="Font" FontSize="14" />
-                                <TextBlock Text="System uses the platform default UI font."
+                                <TextBlock Text="System uses the platform default UI font." TextWrapping="Wrap"
                                            FontSize="12" Opacity="0.6" />
                             </StackPanel>
                             <ComboBox Grid.Column="1"

@@ -45,12 +45,69 @@ public sealed class AvaloniaThemeService : IThemeService
 
     internal static bool IsHighContrast(ThemeVariant? variant) => Equals(variant?.Key, HighContrastKey);
 
+    private readonly Dictionary<SolidColorBrush, Color> _originalColours = [];
+    private bool _tint;
+
+    public void ApplyLayout(LayoutDensity density, int scale, bool tint)
+    {
+        if (Application.Current is not { } app)
+            return;
+
+        var offset = density switch
+        {
+            LayoutDensity.Compact => -4d,
+            LayoutDensity.Spacious => 8d,
+            _ => 0d
+        };
+        var factor = scale is >= 90 and <= 125 ? scale / 100d : 1d;
+        app.Resources["HelixInterfaceTransform"] = new ScaleTransform(factor, factor);
+        app.Resources["HelixRowHeight"] = (double)app.Resources["HelixDefaultRowHeight"]! + offset;
+        app.Resources["HelixMenuRowHeight"] = (double)app.Resources["HelixDefaultMenuRowHeight"]! + offset;
+        app.Resources["HelixToolButtonSize"] = Math.Max(28d, (double)app.Resources["HelixDefaultToolButtonSize"]! + offset);
+        _tint = tint;
+        ApplySurfaces(app);
+    }
+
+    private void ApplySurfaces(Application app)
+    {
+        foreach (var (brush, colour) in _originalColours)
+            brush.Color = colour;
+        _originalColours.Clear();
+
+        // Leave the system contrast dictionary untouched, including during live OS changes.
+        if (CurrentMode == ThemeMode.DarkGrey)
+        {
+            Recolour(ThemeVariant.Dark, "HelixFileAreaBrush", 0xFF343434);
+            Recolour(ThemeVariant.Dark, "HelixContentCardBrush", 0xFF343434);
+            Recolour(ThemeVariant.Dark, "HelixSettingsContentBrush", 0xFF343434);
+            Recolour(ThemeVariant.Dark, "HelixSurfaceBrush", 0xFF393939);
+        }
+        if (_tint)
+        {
+            Recolour(ThemeVariant.Light, "HelixChromeBrush", 0xFFEAF1FC);
+            Recolour(ThemeVariant.Light, "HelixSidebarBrush", 0xFFDCE9FB);
+            Recolour(ThemeVariant.Dark, "HelixChromeBrush", 0xFF202C40);
+            Recolour(ThemeVariant.Dark, "HelixSidebarBrush", 0xFF273950);
+        }
+
+        void Recolour(ThemeVariant variant, string key, uint colour)
+        {
+            if (app.Resources.ThemeDictionaries[variant] is ResourceDictionary dictionary
+                && dictionary.TryGetValue(key, out var value) && value is SolidColorBrush brush)
+            {
+                _originalColours.TryAdd(brush, brush.Color);
+                brush.Color = Color.FromUInt32(colour);
+            }
+        }
+    }
+
     public void ApplyTheme(ThemeMode mode)
     {
         CurrentMode = mode;
 
         if (Application.Current is { } app)
         {
+            ApplySurfaces(app);
             if (_highContrast?.TryReadActivePalette() is { } palette)
             {
                 ApplyHighContrastPalette(app, palette);
@@ -71,7 +128,7 @@ public sealed class AvaloniaThemeService : IThemeService
                 app.RequestedThemeVariant = mode switch
                 {
                     ThemeMode.Light => ThemeVariant.Light,
-                    ThemeMode.Dark => ThemeVariant.Dark,
+                    ThemeMode.Dark or ThemeMode.DarkGrey => ThemeVariant.Dark,
                     _ => ThemeVariant.Default
                 };
             }

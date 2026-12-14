@@ -928,13 +928,17 @@ public partial class MainWindow : Window
 
     private void OnChromeKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.F6 || e.KeyModifiers != KeyModifiers.None || TextInputFocus.IsActive())
+        if (e.Key != Key.F6 || e.KeyModifiers != KeyModifiers.None)
             return;
 
         if (DataContext is not MainWindowViewModel vm)
             return;
 
-        _chromeFocusIndex = ChromeFocusCycle.Next(CurrentChromeSlot(vm), vm.IsDualPaneActive);
+        var current = CurrentChromeSlot(vm);
+        if (FocusManager?.GetFocusedElement() is TextBox && current != ChromeFocusCycle.Address)
+            return;
+
+        _chromeFocusIndex = ChromeFocusCycle.Next(current, vm.IsDualPaneActive);
         ApplyChromeFocus(vm, _chromeFocusIndex);
         e.Handled = true;
     }
@@ -951,11 +955,11 @@ public partial class MainWindow : Window
         if (OmnibarFocus.IsWithin(StatusBar, focused))
             return ChromeFocusCycle.StatusBar;
 
-        var other = OtherPane(vm);
-        if (other is not null && BrowserPanes.FileSurfaceContains(other, focused))
-            return ChromeFocusCycle.OtherPane;
-        if (vm.ActivePane is { } active && BrowserPanes.FileSurfaceContains(active, focused))
-            return ChromeFocusCycle.ActivePane;
+        // Focus changes the command target. Use stable pane positions so F6 can leave the split.
+        if (vm.SelectedTab?.RightPane is { } right && BrowserPanes.FileSurfaceContains(right, focused))
+            return ChromeFocusCycle.RightPane;
+        if (vm.SelectedTab?.LeftPane is { } left && BrowserPanes.FileSurfaceContains(left, focused))
+            return ChromeFocusCycle.LeftPane;
 
         return _chromeFocusIndex;
     }
@@ -972,11 +976,11 @@ public partial class MainWindow : Window
             case ChromeFocusCycle.Address:
                 FocusAddress();
                 break;
-            case ChromeFocusCycle.ActivePane:
-                BrowserPanes.FocusFileSurface(vm.ActivePane);
+            case ChromeFocusCycle.LeftPane:
+                BrowserPanes.FocusFileSurface(vm.SelectedTab?.LeftPane);
                 break;
-            case ChromeFocusCycle.OtherPane:
-                BrowserPanes.FocusFileSurface(OtherPane(vm));
+            case ChromeFocusCycle.RightPane:
+                BrowserPanes.FocusFileSurface(vm.SelectedTab?.RightPane);
                 break;
             case ChromeFocusCycle.StatusBar:
                 if (BranchButton.IsVisible)
@@ -996,14 +1000,6 @@ public partial class MainWindow : Window
         }
 
         OmnibarFocus.Focus(AddressOmnibar);
-    }
-
-    private static PaneViewModel? OtherPane(MainWindowViewModel vm)
-    {
-        if (vm.SelectedTab is not { IsDualPane: true } tab)
-            return null;
-
-        return ReferenceEquals(tab.ActivePane, tab.LeftPane) ? tab.RightPane : tab.LeftPane;
     }
 
     private void OnPaneCommandFlyoutOpening(object? sender, EventArgs e)

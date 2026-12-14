@@ -257,7 +257,7 @@ public sealed partial class PaneView : UserControl
         {
             RebuildMiller();
         }
-        else if (e.PropertyName == nameof(PaneViewModel.IsSelectionActive))
+        else if (e.PropertyName is nameof(PaneViewModel.IsSelectionActive) or nameof(PaneViewModel.IsActive))
         {
             UpdateInactiveClass();
         }
@@ -336,7 +336,7 @@ public sealed partial class PaneView : UserControl
 
     private void UpdateInactiveClass()
     {
-        Classes.Set("inactive", _pane is not null && !_pane.IsSelectionActive);
+        Classes.Set("inactive", _pane is { IsSelectionActive: false } or { IsActive: false });
     }
 
     private static EntryItemViewModel? ExtractSelected(object? sender) => sender switch

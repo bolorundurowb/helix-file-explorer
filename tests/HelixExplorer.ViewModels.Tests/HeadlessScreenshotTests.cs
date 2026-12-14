@@ -4,7 +4,9 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Views;
 using HelixExplorer.Core.Theming;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
@@ -42,6 +44,105 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         HeadlessSession.RunOnUiThread(() => Application.Current!.RequestedThemeVariant).Must().Be(previous);
     }
 
+    [Theory]
+    [InlineData(1360)]
+    [InlineData(840)]
+    public void Capture_shouldRetainBothSelections_whenFocusAndThemeChange(int width)
+    {
+        var size = new PixelSize(width, 640);
+
+        var path = HeadlessScreenshot.Capture($"FocusDark-{width}", size, ThemeMode.Light, services =>
+        {
+            services.AddSingleton<IQuickAccessProvider, SampleLocations>();
+            services.AddSingleton<IVolumeProvider, SampleLocations>();
+            services.AddSingleton<IFileSystemProvider, SampleLocations>();
+            services.AddSingleton<IGitProvider, SampleGit>();
+        }, async (window, vm, themes) =>
+        {
+            await ShowSplitAsync(window, vm);
+            window.UpdateLayout();
+            var tab = vm.SelectedTab!;
+            var panes = window.GetVisualDescendants().OfType<PaneView>().Where(p => p.IsEffectivelyVisible).ToArray();
+            var left = panes.Single(p => p.DataContext == tab.LeftPane);
+            var right = panes.Single(p => p.DataContext == tab.RightPane);
+            var brief = tab.LeftPane.Entries.Single(item => item.Name == "Brief.txt");
+            var notes = tab.RightPane!.Entries.Single(item => item.Name == "Notes.md");
+            await Task.WhenAll(WaitForGitAsync(brief), WaitForGitAsync(notes));
+            brief.GitStatus.Must().Be(GitFileStatus.Modified);
+            notes.GitStatus.Must().Be(GitFileStatus.AddedOrStaged);
+            ClickRow(window, right, notes);
+            ClickRow(window, left, brief);
+            window.MouseMove(RowPoint(window, left, tab.LeftPane.Entries.Single(item => item.Name == "Artwork")));
+            left.Classes.Contains("inactive").Must().BeFalse();
+            right.Classes.Contains("inactive").Must().BeTrue();
+            output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"FocusLight-{width}"));
+
+            PressF6(window);
+            right.IsKeyboardFocusWithin.Must().BeTrue();
+            PressF6(window);
+            window.FindControl<Border>("StatusBar")!.IsKeyboardFocusWithin.Must().BeTrue();
+            PressF6(window);
+            window.FindControl<ListBox>("SidebarList")!.IsKeyboardFocusWithin.Must().BeTrue();
+            PressF6(window);
+            await Task.Yield();
+            tab.RightPane.IsEditingPath.Must().BeTrue();
+            PressF6(window);
+            left.IsKeyboardFocusWithin.Must().BeTrue();
+            PressF6(window);
+            themes.ApplyTheme(ThemeMode.Dark);
+            window.UpdateLayout();
+
+            right.IsKeyboardFocusWithin.Must().BeTrue();
+            vm.ActivePane.Must().Be(tab.RightPane);
+            left.Classes.Contains("inactive").Must().BeTrue();
+            right.Classes.Contains("inactive").Must().BeFalse();
+            tab.LeftPane.SelectedEntries.Single().Must().Be(brief);
+            tab.RightPane.SelectedEntries.Single().Must().Be(notes);
+        });
+
+        output.WriteLine(path);
+    }
+
+    private static async Task WaitForGitAsync(EntryItemViewModel item)
+    {
+        if (item.GitStatus != GitFileStatus.None)
+            return;
+
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(EntryItemViewModel.GitStatus))
+                ready.TrySetResult();
+        }
+
+        item.PropertyChanged += OnChanged;
+        try
+        {
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            item.PropertyChanged -= OnChanged;
+        }
+    }
+
+    private static void PressF6(Window window)
+        => window.KeyPress(Key.F6, RawInputModifiers.None, PhysicalKey.F6, null);
+
+    private static void ClickRow(Window window, PaneView pane, EntryItemViewModel item)
+    {
+        var point = RowPoint(window, pane, item);
+        window.MouseMove(point);
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+    }
+
+    private static Point RowPoint(Window window, PaneView pane, EntryItemViewModel item)
+    {
+        var row = pane.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.DataContext == item);
+        return row.TranslatePoint(new Point(45, row.Bounds.Height / 2), window)!.Value;
+    }
+
     private static Task ShowHomeAsync(Window window, MainWindowViewModel vm)
     {
         vm.ActivePane!.IsHome.Must().BeTrue();
@@ -63,6 +164,25 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         await tab.RightPane.RefreshAsync();
         tab.LeftPane.Entries.Any(item => item.Name == "Brief.txt").Must().BeTrue();
         tab.RightPane.Entries.Any(item => item.Name == "Notes.md").Must().BeTrue();
+    }
+
+    private sealed class SampleGit : IGitProvider
+    {
+        public bool IsInsideRepository(string path) => true;
+
+        public ValueTask<GitStatusSnapshot> GetStatusAsync(string path, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(new GitStatusSnapshot(new GitStatus("main", 1, 1, 0, false), @"C:\Studio",
+                new Dictionary<string, GitFileStatus>
+                {
+                    ["Projects/Brief.txt"] = GitFileStatus.Modified,
+                    ["Archive/Notes.md"] = GitFileStatus.AddedOrStaged
+                }));
+
+        public ValueTask<IReadOnlyList<string>> ListBranchesAsync(string path, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult<IReadOnlyList<string>>(["main"]);
+
+        public ValueTask<bool> CheckoutBranchAsync(string path, string branch, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(false);
     }
 
     internal sealed class SampleLocations : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider

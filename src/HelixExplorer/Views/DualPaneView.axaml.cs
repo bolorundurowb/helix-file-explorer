@@ -29,6 +29,8 @@ public sealed partial class DualPaneView : UserControl
         // immediately (before the list consumes the press), rather than lagging one click behind.
         LeftHost.AddHandler(PointerPressedEvent, OnLeftActivate, RoutingStrategies.Tunnel, handledEventsToo: true);
         RightHost.AddHandler(PointerPressedEvent, OnRightActivate, RoutingStrategies.Tunnel, handledEventsToo: true);
+        LeftHost.AddHandler(GotFocusEvent, OnLeftActivate, RoutingStrategies.Bubble, handledEventsToo: true);
+        RightHost.AddHandler(GotFocusEvent, OnRightActivate, RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -96,13 +98,13 @@ public sealed partial class DualPaneView : UserControl
         }
     }
 
-    private void OnLeftActivate(object? sender, PointerPressedEventArgs e)
+    private void OnLeftActivate(object? sender, RoutedEventArgs e)
     {
         if (_tab is not null)
             _tab.SetActivePane(_tab.LeftPane);
     }
 
-    private void OnRightActivate(object? sender, PointerPressedEventArgs e)
+    private void OnRightActivate(object? sender, RoutedEventArgs e)
     {
         if (_tab?.RightPane is { } right)
             _tab.SetActivePane(right);
@@ -129,7 +131,8 @@ public sealed partial class DualPaneView : UserControl
         => ReferenceEquals(pane, _tab?.RightPane) ? RightAddress : LeftAddress;
 
     private Control HostFor(PaneViewModel? pane)
-        => ReferenceEquals(pane, _tab?.RightPane) ? RightHost : LeftHost;
+        => _tab?.IsDualPane != true ? SingleHost
+            : ReferenceEquals(pane, _tab.RightPane) ? RightHost : LeftHost;
 }
 
 internal static class OmnibarFocus
@@ -139,8 +142,12 @@ internal static class OmnibarFocus
         if (omnibar is null)
             return false;
 
-        var box = omnibar.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(static box => box.IsVisible);
-        return box?.Focus() ?? omnibar.Focus();
+        var box = omnibar.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(static box => box.IsEffectivelyVisible);
+        if (box is not null)
+            return box.Focus(NavigationMethod.Tab);
+
+        omnibar.BeginEditPath();
+        return true;
     }
 
     public static bool FocusFileSurface(Control host)
@@ -149,10 +156,10 @@ internal static class OmnibarFocus
         if (pane is null)
             return host.Focus();
 
-        Control? target = pane.GetVisualDescendants().OfType<DataGrid>().FirstOrDefault(static control => control.IsVisible);
-        target ??= pane.GetVisualDescendants().OfType<VirtualizingFileGrid>().FirstOrDefault(static control => control.IsVisible);
-        target ??= pane.GetVisualDescendants().OfType<ListBox>().LastOrDefault(static control => control.IsVisible);
-        return target?.Focus() ?? pane.Focus();
+        Control? target = pane.GetVisualDescendants().OfType<DataGrid>().FirstOrDefault(static control => control.IsEffectivelyVisible);
+        target ??= pane.GetVisualDescendants().OfType<VirtualizingFileGrid>().FirstOrDefault(static control => control.IsEffectivelyVisible);
+        target ??= pane.GetVisualDescendants().OfType<ListBox>().LastOrDefault(static control => control.IsEffectivelyVisible);
+        return target?.Focus(NavigationMethod.Tab) == true || pane.Focus(NavigationMethod.Tab);
     }
 
     public static bool IsWithin(Visual? ancestor, object? source)

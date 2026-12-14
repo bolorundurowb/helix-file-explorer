@@ -377,9 +377,16 @@
                             </WrapPanel>
                         </StackPanel>
                     </Border>
-                    <Border Classes="settingsRow">
-                        <Button x:Name="ResetAppearance" Content="Reset appearance" Command="{Binding Main.ResetAppearanceCommand}" />
-                    </Border>
+                    <Button x:Name="ResetAppearance" Command="{Binding Main.ResetAppearanceCommand}"
+                            AutomationProperties.Name="Reset appearance"
+                            HorizontalAlignment="Right" Margin="0,4,0,0" Padding="12,6" MinHeight="36"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Foreground="{DynamicResource HelixSecondaryTextBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" Width="14" Height="14" />
+                            <TextBlock Text="Reset appearance" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Spacing="4">

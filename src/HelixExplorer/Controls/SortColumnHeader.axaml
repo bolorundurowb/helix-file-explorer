@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="using:HelixExplorer.Services"
              xmlns:vm="using:HelixExplorer.ViewModels"
               x:Class="HelixExplorer.Controls.SortColumnHeader"
               x:DataType="vm:PaneViewModel"
@@ -31,6 +32,7 @@
                         <Binding Path="SortColumn" />
                         <Binding Path="SortDescending" />
                         <Binding Path="Column" ElementName="Root" />
+                        <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
                     </MultiBinding>
                 </TextBlock.Foreground>
             </TextBlock>

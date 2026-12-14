@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:HelixExplorer.Views"
         xmlns:controls="using:HelixExplorer.Controls">
 
     <Style Selector="Button.toolButton">
@@ -29,6 +30,8 @@
 
     <!-- Details and list selection live here so later chrome work does not restyle them. -->
     <Style Selector="ListBox#ListView ListBoxItem:pointerover:not(:selected) /template/ ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Background" Value="{DynamicResource HelixHoverBrush}" />
     </Style>
     <Style Selector="ListBox#ListView ListBoxItem:selected /template/ ContentPresenter">
@@ -44,20 +47,23 @@
         <Setter Property="BorderBrush" Value="{DynamicResource HelixSelectionBarBrush}" />
         <Setter Property="BorderThickness" Value="2,0,0,0" />
     </Style>
-    <Style Selector="UserControl.inactive ListBox#ListView ListBoxItem:selected /template/ ContentPresenter">
+    <Style Selector="views|PaneView.inactive ListBox#ListView ListBoxItem:selected /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
     </Style>
-    <Style Selector="UserControl.inactive ListBox#ListView ListBoxItem:selected:pointerover /template/ ContentPresenter">
+    <Style Selector="views|PaneView.inactive ListBox#ListView ListBoxItem:selected:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
     </Style>
-    <Style Selector="UserControl.inactive ListBox#ListView ListBoxItem:selected:focus /template/ ContentPresenter">
+    <Style Selector="views|PaneView.inactive ListBox#ListView ListBoxItem:selected:focus /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
     </Style>
-    <Style Selector="UserControl.inactive ListBox#ListView ListBoxItem:selected">
-        <Setter Property="BorderThickness" Value="0" />
+    <Style Selector="views|PaneView.inactive ListBox#ListView ListBoxItem:selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style Selector="DataGrid#DetailsGrid DataGridRow:pointerover:not(:selected) /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Stroke" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Fill" Value="{DynamicResource HelixHoverBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
@@ -81,34 +87,37 @@
         <Setter Property="BorderBrush" Value="{DynamicResource HelixSelectionBarBrush}" />
         <Setter Property="BorderThickness" Value="2,0,0,0" />
     </Style>
-    <Style Selector="DataGrid#DetailsGrid DataGridCell:focus /template/ Grid#FocusVisual">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+
+    <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle">
+    <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected:focus /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
+    <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected:pointerover:focus /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="UserControl.inactive DataGrid#DetailsGrid DataGridRow:selected DataGridCell:nth-child(1)">
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
+    <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected DataGridCell:nth-child(1)">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="BorderThickness" Value="1,0,0,0" />
     </Style>
 
-    <!-- Focus ring is the tile border, separate from the selection fill. -->
-    <Style Selector="UserControl:focus-within:not(.inactive) controls|VirtualizingFileGrid ListBoxItem:selected Border.fileTile">
-        <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+    <Style Selector="Border.tileSelection">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixSelectionBarBrush}" />
         <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="views|PaneView.inactive Border.tileSelection">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <!-- Text fields use Helix accent brushes so the omnibar, filter/search boxes, rename editors,

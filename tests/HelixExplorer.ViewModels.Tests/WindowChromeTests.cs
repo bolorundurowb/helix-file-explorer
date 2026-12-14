@@ -32,13 +32,13 @@ public sealed class WindowChromeTests
     }
 
     [Fact]
-    public void FocusCycle_SkipsTheOtherPaneUntilSplit()
+    public void Next_shouldSkipTheRightPane_whenTheTabIsNotSplit()
     {
         ChromeFocusCycle.Next(-1, hasOtherPane: false).Must().Be(ChromeFocusCycle.Sidebar);
-        ChromeFocusCycle.Next(ChromeFocusCycle.ActivePane, hasOtherPane: false)
+        ChromeFocusCycle.Next(ChromeFocusCycle.LeftPane, hasOtherPane: false)
             .Must().Be(ChromeFocusCycle.StatusBar);
-        ChromeFocusCycle.Next(ChromeFocusCycle.ActivePane, hasOtherPane: true)
-            .Must().Be(ChromeFocusCycle.OtherPane);
+        ChromeFocusCycle.Next(ChromeFocusCycle.LeftPane, hasOtherPane: true)
+            .Must().Be(ChromeFocusCycle.RightPane);
         ChromeFocusCycle.Next(ChromeFocusCycle.StatusBar, hasOtherPane: true)
             .Must().Be(ChromeFocusCycle.Sidebar);
     }

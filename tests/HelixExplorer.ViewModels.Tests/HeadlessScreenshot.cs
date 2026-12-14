@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.Theming;
@@ -11,11 +12,11 @@ internal static class HeadlessScreenshot
 {
     public static string Capture(string name, PixelSize size, ThemeMode theme,
         Action<IServiceCollection> configure, Func<MainWindow, MainWindowViewModel, Task> arrange)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            throw new ArgumentException("Use a file name without a directory.", nameof(name));
+        => Capture(name, size, theme, configure, (window, vm, _) => arrange(window, vm));
 
+    public static string Capture(string name, PixelSize size, ThemeMode theme,
+        Action<IServiceCollection> configure, Func<MainWindow, MainWindowViewModel, IThemeService, Task> arrange)
+    {
         var root = Directory.CreateTempSubdirectory("helix-fixture-");
         try
         {
@@ -33,14 +34,8 @@ internal static class HeadlessScreenshot
                 try
                 {
                     window.Show();
-                    await arrange(window, vm);
-                    window.UpdateLayout();
-                    using var frame = window.CaptureRenderedFrame()
-                        ?? throw new InvalidOperationException("No frame was rendered.");
-                    var output = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "HelixScreenshots"));
-                    var path = Path.Combine(output.FullName, $"{name}-{Guid.NewGuid():N}.png");
-                    frame.Save(path, PngBitmapEncoderOptions.Default);
-                    return path;
+                    await arrange(window, vm, themes);
+                    return SaveFrame(window, name);
                 }
                 finally
                 {
@@ -52,5 +47,20 @@ internal static class HeadlessScreenshot
         {
             root.Delete(recursive: true);
         }
+    }
+
+    public static string SaveFrame(Window window, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new ArgumentException("Use a file name without a directory.", nameof(name));
+
+        window.UpdateLayout();
+        using var frame = window.CaptureRenderedFrame()
+            ?? throw new InvalidOperationException("No frame was rendered.");
+        var output = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "HelixScreenshots"));
+        var path = Path.Combine(output.FullName, $"{name}-{Guid.NewGuid():N}.png");
+        frame.Save(path, PngBitmapEncoderOptions.Default);
+        return path;
     }
 }

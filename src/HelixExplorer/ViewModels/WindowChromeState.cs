@@ -41,14 +41,14 @@ public sealed class ClosedTabHistory
 }
 
 /// <summary>
-/// F6 order: sidebar, address, active pane, the other pane when split, then the status bar.
+/// F6 visits the sidebar, address, left pane, right pane when split, then the status bar.
 /// </summary>
 public static class ChromeFocusCycle
 {
     public const int Sidebar = 0;
     public const int Address = 1;
-    public const int ActivePane = 2;
-    public const int OtherPane = 3;
+    public const int LeftPane = 2;
+    public const int RightPane = 3;
     public const int StatusBar = 4;
     public const int SlotCount = 5;
 
@@ -61,7 +61,7 @@ public static class ChromeFocusCycle
             if (slot >= SlotCount)
                 slot = 0;
 
-            if (slot == OtherPane && !hasOtherPane)
+            if (slot == RightPane && !hasOtherPane)
                 continue;
 
             return slot;

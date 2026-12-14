@@ -68,45 +68,65 @@
         <conv:EntryAutomationNameConverter x:Key="EntryAutomationNameConverter" />
         <ContextMenu x:Key="EntryContextMenu"
                      x:DataType="vm:PaneViewModel"
-                     Opening="OnEntryContextMenuOpening">
-            <MenuItem Classes="ctxToolbarHost" StaysOpenOnClick="True">
-                <MenuItem.Header>
-                    <StackPanel Classes="ctxToolbar" Orientation="Horizontal" Spacing="2" Margin="4,2">
-                        <Button Classes="ctxIcon" ToolTip.Tip="Cut" Command="{Binding CutCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconCutGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconCutBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Copy" Command="{Binding CopyCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconCopyBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Paste" Command="{Binding PasteCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconPasteBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Copy path" Command="{Binding CopyPathCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="14" Height="14" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Rename" Command="{Binding BeginRenameCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconRenameBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Delete" Command="{Binding DeleteCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Properties" Command="{Binding ShowPropertiesCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" Width="14" Height="14" />
-                        </Button>
-                    </StackPanel>
-                </MenuItem.Header>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="Open" Command="{Binding OpenCommand}">
+                     Opening="OnEntryContextMenuOpening"
+                     Opened="OnEntryContextMenuOpened"
+                     Closed="OnEntryContextMenuClosed">
+            <MenuItem Header="Open"
+                      Command="{Binding OpenCommand}"
+                      InputGesture="Enter">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <Separator />
+            <MenuItem Header="Cut"
+                      Command="{Binding CutCommand}"
+                      InputGesture="Ctrl+X">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconCutGeometry}"
+                              Foreground="{DynamicResource HelixIconCutBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Copy"
+                      Command="{Binding CopyCommand}"
+                      InputGesture="Ctrl+C">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconCopyGeometry}"
+                              Foreground="{DynamicResource HelixIconCopyBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Paste"
+                      Command="{Binding PasteCommand}"
+                      InputGesture="Ctrl+V">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconPasteGeometry}"
+                              Foreground="{DynamicResource HelixIconPasteBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Copy path"
+                      Command="{Binding CopyPathCommand}"
+                      InputGesture="Ctrl+Shift+C">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Rename"
+                      Command="{Binding BeginRenameCommand}"
+                      InputGesture="F2">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconRenameGeometry}"
+                              Foreground="{DynamicResource HelixIconRenameBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Delete"
+                      Command="{Binding DeleteCommand}"
+                      InputGesture="Delete">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}"
+                              Foreground="{DynamicResource HelixIconDeleteBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
             <MenuItem Header="Open in new tab" Command="{Binding OpenInNewTabCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconTabAddGeometry}" />
@@ -136,10 +156,35 @@
                     <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <Separator />
             <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Pin to sidebar" Command="{Binding PinToSidebarCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconPinGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Unpin from sidebar" Command="{Binding UnpinFromSidebarCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Compress to ZIP" Command="{Binding CompressToZipCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconFolderZipGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Extract here" Command="{Binding ExtractHereCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
@@ -157,40 +202,12 @@
                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <Separator />
-            <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="Pin to sidebar" Command="{Binding PinToSidebarCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconPinGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Unpin from sidebar" Command="{Binding UnpinFromSidebarCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="Compress to ZIP" Command="{Binding CompressToZipCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconFolderZipGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Extract here" Command="{Binding ExtractHereCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <Separator />
             <MenuItem Header="Layout" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGridGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <Separator />
             <MenuItem Header="Folder colour" Tag="{x:Static settings:FolderColorPalette.All}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconColorGeometry}" />
@@ -208,7 +225,16 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Show more options" Command="{Binding ShowMoreOptionsCommand}">
+            <MenuItem Header="Properties"
+                      Command="{Binding ShowPropertiesCommand}"
+                      InputGesture="Alt+Enter">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Show more options"
+                      Command="{Binding ShowMoreOptionsCommand}"
+                      InputGesture="Shift+F10">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" />
                 </MenuItem.Icon>
@@ -216,19 +242,37 @@
         </ContextMenu>
         <ContextMenu x:Key="EmptyAreaContextMenu"
                      x:DataType="vm:PaneViewModel"
-                     Opening="OnEntryContextMenuOpening">
-            <MenuItem Classes="ctxToolbarHost" StaysOpenOnClick="True">
-                <MenuItem.Header>
-                    <StackPanel Classes="ctxToolbar" Orientation="Horizontal" Spacing="2" Margin="4,2">
-                        <Button Classes="ctxIcon" ToolTip.Tip="Paste" Command="{Binding PasteCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="14" Height="14"
-                                      Foreground="{DynamicResource HelixIconPasteBrush}" />
-                        </Button>
-                        <Button Classes="ctxIcon" ToolTip.Tip="Copy path" Command="{Binding CopyPathCommand}">
-                            <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="14" Height="14" />
-                        </Button>
-                    </StackPanel>
-                </MenuItem.Header>
+                     Opening="OnEntryContextMenuOpening"
+                     Opened="OnEntryContextMenuOpened"
+                     Closed="OnEntryContextMenuClosed">
+            <MenuItem Header="New folder"
+                      Command="{Binding NewFolderCommand}"
+                      InputGesture="Ctrl+Shift+N">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Paste"
+                      Command="{Binding PasteCommand}"
+                      InputGesture="Ctrl+V">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconPasteGeometry}"
+                              Foreground="{DynamicResource HelixIconPasteBrush}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Copy path"
+                      Command="{Binding CopyPathCommand}"
+                      InputGesture="Ctrl+Shift+C">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Refresh"
+                      Command="{Binding RefreshCommand}"
+                      InputGesture="F5">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
+                </MenuItem.Icon>
             </MenuItem>
             <Separator />
             <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}">
@@ -242,16 +286,6 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="New folder" Command="{Binding NewFolderCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Refresh" Command="{Binding RefreshCommand}">
-                <MenuItem.Icon>
-                    <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
-                </MenuItem.Icon>
-            </MenuItem>
             <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
@@ -272,14 +306,22 @@
                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <Separator />
             <MenuItem Header="Layout" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGridGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Show more options" Command="{Binding ShowMoreOptionsCommand}">
+            <MenuItem Header="Properties"
+                      Command="{Binding ShowPropertiesCommand}"
+                      InputGesture="Alt+Enter">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Show more options"
+                      Command="{Binding ShowMoreOptionsCommand}"
+                      InputGesture="Shift+F10">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" />
                 </MenuItem.Icon>

@@ -306,6 +306,18 @@ public sealed partial class PaneView : UserControl
             DispatcherPriority.Loaded);
     }
 
+    private static readonly HashSet<string> CountableContextMenuHeaders = new(StringComparer.Ordinal)
+    {
+        "Cut",
+        "Copy",
+        "Copy path",
+        "Delete",
+        "Copy to other pane",
+        "Move to other pane",
+        "Compress to ZIP",
+        "Restore"
+    };
+
     private async void OnEntryContextMenuOpening(object? sender, CancelEventArgs e)
     {
         // Avalonia raises Opening before it positions the menu and only ever sets the placement target on the
@@ -319,10 +331,95 @@ public sealed partial class PaneView : UserControl
         pane.RequestActivation();
         menu.DataContext = pane;
         CommandMenuBuilder.FillTaggedSubmenus(menu.Items, pane);
+        pane.NotifyCommandsCanExecuteChanged();
+        OrganiseContextMenuItems(menu.Items, pane);
         // Resolve clipboard validity before command state is applied so Paste enablement matches
         // the current internal/OS payload (including external Explorer copies).
         await pane.RefreshPasteAvailabilityAsync().ConfigureAwait(true);
         pane.NotifyCommandsCanExecuteChanged();
+        OrganiseContextMenuItems(menu.Items, pane);
+    }
+
+    private void OnEntryContextMenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ContextMenu menu && Pane is { } pane)
+            OrganiseContextMenuItems(menu.Items, pane);
+    }
+
+    private void OnEntryContextMenuClosed(object? sender, RoutedEventArgs e)
+    {
+        FocusActiveListing();
+    }
+
+    private void FocusActiveListing()
+    {
+        Control target = Pane?.ViewMode switch
+        {
+            LayoutMode.List => ListView,
+            LayoutMode.Grid => GridView,
+            LayoutMode.Miller => MillerPanel,
+            _ => DetailsGrid
+        };
+        if (target.IsEffectivelyVisible)
+            target.Focus();
+    }
+
+    internal static void OrganiseContextMenuItems(ItemCollection items, PaneViewModel pane)
+    {
+        var count = pane.SelectedEntries.Count;
+        var canCustomiseFolder = pane.SetFolderIconCommand.CanExecute(null);
+
+        foreach (var raw in items)
+        {
+            if (raw is not MenuItem item)
+                continue;
+
+            if (item.Header is string header)
+            {
+                var baseHeader = StripCountSuffix(header);
+                if (CountableContextMenuHeaders.Contains(baseHeader))
+                    item.Header = count > 1 ? $"{baseHeader} ({count})" : baseHeader;
+            }
+
+            if (ReferenceEquals(item.Tag, HelixExplorer.Core.Settings.FolderColorPalette.All))
+            {
+                item.IsVisible = canCustomiseFolder;
+                continue;
+            }
+
+            if (item.Command is not null)
+                item.IsVisible = item.Command.CanExecute(item.CommandParameter);
+        }
+
+        // Collapse leading, trailing and consecutive separators so hidden actions leave clean groups.
+        Separator? pendingSeparator = null;
+        var sawVisibleItem = false;
+        foreach (var raw in items)
+        {
+            if (raw is Separator separator)
+            {
+                separator.IsVisible = false;
+                if (sawVisibleItem)
+                    pendingSeparator = separator;
+                continue;
+            }
+
+            if (raw is Control { IsVisible: true })
+            {
+                if (pendingSeparator is not null)
+                {
+                    pendingSeparator.IsVisible = true;
+                    pendingSeparator = null;
+                }
+                sawVisibleItem = true;
+            }
+        }
+    }
+
+    private static string StripCountSuffix(string header)
+    {
+        var open = header.LastIndexOf(" (", StringComparison.Ordinal);
+        return open > 0 && header.EndsWith(')') ? header[..open] : header;
     }
 
     private void OnDetailsContextRequested(object? sender, ContextRequestedEventArgs e)

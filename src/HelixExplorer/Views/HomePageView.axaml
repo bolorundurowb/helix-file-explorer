@@ -45,6 +45,26 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
             <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
         </Style>
+        <Style Selector="Button.homeAction, ToggleButton.homeAction">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.homeAction:pointerover /template/ ContentPresenter, ToggleButton.homeAction:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+        </Style>
+        <Style Selector="ToggleButton.homeAction:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <UserControl.DataTemplates>
@@ -116,29 +136,53 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Classes.list="{Binding IsList}"
                   Background="{DynamicResource HelixFileAreaBrush}">
         <StackPanel Margin="20,16">
-            <WrapPanel>
-                <ToggleButton Content="List view" IsChecked="{Binding IsList, Mode=TwoWay}" Margin="0,0,6,6" />
-                <ToggleButton Content="Customise" IsChecked="{Binding IsCustomising, Mode=TwoWay}" Margin="0,0,6,6" />
-                <Button Content="Clear history" Command="{Binding ClearHistoryCommand}"
-                        IsVisible="{Binding HasHistory}" Margin="0,0,0,6" />
+            <WrapPanel Margin="0,0,0,4">
+                <ToggleButton Classes="homeAction" IsChecked="{Binding IsList, Mode=TwoWay}" Margin="0,0,6,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{DynamicResource HelixIconListGeometry}" Width="14" Height="14" />
+                        <TextBlock Text="List view" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="homeAction" IsChecked="{Binding IsCustomising, Mode=TwoWay}" Margin="0,0,6,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" Width="14" Height="14" />
+                        <TextBlock Text="Customise" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+                <Button Classes="homeAction" Command="{Binding ClearHistoryCommand}"
+                        IsVisible="{Binding HasHistory}" Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="14" Height="14"
+                                  Foreground="{DynamicResource HelixIconDeleteBrush}" />
+                        <TextBlock Text="Clear history" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </WrapPanel>
-            <ItemsControl ItemsSource="{Binding Sections}" IsVisible="{Binding IsCustomising}" Margin="0,4,0,8">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:HomeSection">
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
-                            <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
-                            <Button Grid.Column="1" Content="Up"
-                                    AutomationProperties.Name="{Binding Title, StringFormat='Move {0} up'}"
-                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveUpCommand}"
-                                    CommandParameter="{Binding}" />
-                            <Button Grid.Column="2" Content="Down"
-                                    AutomationProperties.Name="{Binding Title, StringFormat='Move {0} down'}"
-                                    Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveDownCommand}"
-                                    CommandParameter="{Binding}" />
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <Border IsVisible="{Binding IsCustomising}"
+                    Background="{DynamicResource HelixHomeCardBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,10"
+                    Margin="0,4,0,8">
+                <ItemsControl ItemsSource="{Binding Sections}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HomeSection">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+                                <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                                <Button Grid.Column="1" Classes="homeAction" Content="Up" Padding="8,3"
+                                        AutomationProperties.Name="{Binding Title, StringFormat='Move {0} up'}"
+                                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveUpCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Grid.Column="2" Classes="homeAction" Content="Down" Padding="8,3"
+                                        AutomationProperties.Name="{Binding Title, StringFormat='Move {0} down'}"
+                                        Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveDownCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
             <TextBlock Text="{Binding OpenError}" IsVisible="{Binding OpenError, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
                        TextWrapping="Wrap" Margin="0,8" />
             <TextBlock Text="No items to show. Use Customise to choose sections." IsVisible="{Binding IsEmpty}"

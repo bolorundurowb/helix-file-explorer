@@ -195,6 +195,7 @@
                             <controls:ToolButton x:Name="SidebarRailToggle"
                                                  Grid.Column="2"
                                                  Classes="toolButton"
+                                                 WindowDecorationProperties.ElementRole="User"
                                                  Command="{Binding ToggleSidebarRailCommand}"
                                                  ToolTip.Tip="Toggle sidebar rail"
                                                  AutomationProperties.Name="Toggle sidebar rail">

@@ -109,6 +109,7 @@ public sealed class AppSettingsCoordinator : IDisposable
     private void Apply(Action<AppSettings> mutate)
     {
         var settings = Load();
+        var layout = (settings.Density, settings.InterfaceScale);
         var previousTheme = settings.Theme;
         var previousFont = settings.UiFont;
         var previousAccent = settings.AccentColorArgb;
@@ -116,6 +117,8 @@ public sealed class AppSettingsCoordinator : IDisposable
         mutate(settings);
         _cached = settings;
 
+        if (layout != (settings.Density, settings.InterfaceScale))
+            _themeService.ApplyLayout(settings.Density, settings.InterfaceScale);
         if (settings.Theme != previousTheme)
             _themeService.ApplyTheme(settings.Theme);
         if (settings.UiFont != previousFont)

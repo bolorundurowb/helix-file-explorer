@@ -100,7 +100,8 @@
                     Command="{Binding OpenInTerminalCommand}" />
     </Window.KeyBindings>
 
-    <Grid>
+    <LayoutTransformControl LayoutTransform="{DynamicResource HelixInterfaceTransform}">
+      <Grid>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{Binding SidebarColumnWidth, Mode=TwoWay}"
@@ -374,7 +375,7 @@
                                                 </MenuItem>
                                             </ContextMenu>
                                         </Border.ContextMenu>
-                                        <Grid ColumnDefinitions="3,Auto,*" MinHeight="32">
+                                        <Grid ColumnDefinitions="3,Auto,*" MinHeight="{DynamicResource HelixRowHeight}">
                                             <Border Grid.Column="0"
                                                     Background="{DynamicResource HelixSelectionBarBrush}"
                                                     IsVisible="{Binding IsSelected}"
@@ -1280,5 +1281,6 @@
                                      IsHitTestVisible="{Binding IsCommandPaletteOpen}"
                                      DataContext="{Binding}" />
         <views:StatusCentreFlyout x:Name="StatusCentreOverlay" DataContext="{Binding}" />
-    </Grid>
+      </Grid>
+    </LayoutTransformControl>
 </Window>

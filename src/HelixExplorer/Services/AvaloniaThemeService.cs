@@ -45,6 +45,24 @@ public sealed class AvaloniaThemeService : IThemeService
 
     internal static bool IsHighContrast(ThemeVariant? variant) => Equals(variant?.Key, HighContrastKey);
 
+    public void ApplyLayout(LayoutDensity density, int scale)
+    {
+        if (Application.Current is not { } app)
+            return;
+
+        var offset = density switch
+        {
+            LayoutDensity.Compact => -4d,
+            LayoutDensity.Spacious => 8d,
+            _ => 0d
+        };
+        var factor = scale is >= 90 and <= 125 ? scale / 100d : 1d;
+        app.Resources["HelixInterfaceTransform"] = new ScaleTransform(factor, factor);
+        app.Resources["HelixRowHeight"] = (double)app.Resources["HelixDefaultRowHeight"]! + offset;
+        app.Resources["HelixMenuRowHeight"] = (double)app.Resources["HelixDefaultMenuRowHeight"]! + offset;
+        app.Resources["HelixToolButtonSize"] = Math.Max(28d, (double)app.Resources["HelixDefaultToolButtonSize"]! + offset);
+    }
+
     public void ApplyTheme(ThemeMode mode)
     {
         CurrentMode = mode;

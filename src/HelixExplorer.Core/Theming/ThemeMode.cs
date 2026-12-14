@@ -6,3 +6,10 @@ public enum ThemeMode
     Light,
     Dark
 }
+
+public enum LayoutDensity
+{
+    Default,
+    Compact,
+    Spacious
+}

@@ -203,15 +203,19 @@
 
             <CornerRadius x:Key="HelixContentCornerRadius">8</CornerRadius>
             <CornerRadius x:Key="HelixMenuCornerRadius">8</CornerRadius>
+            <ScaleTransform x:Key="HelixInterfaceTransform" />
             <x:Double x:Key="HelixControlSpacing">8</x:Double>
-            <x:Double x:Key="HelixRowHeight">32</x:Double>
+            <x:Double x:Key="HelixDefaultRowHeight">32</x:Double>
+            <StaticResource x:Key="HelixRowHeight" ResourceKey="HelixDefaultRowHeight" />
             <x:Double x:Key="HelixEntryFontSize">14</x:Double>
             <x:Double x:Key="HelixSidebarFontSize">14</x:Double>
             <x:Double x:Key="HelixSidebarSectionFontSize">12</x:Double>
             <x:Double x:Key="HelixMenuFontSize">14</x:Double>
-            <x:Double x:Key="HelixMenuRowHeight">34</x:Double>
+            <x:Double x:Key="HelixDefaultMenuRowHeight">34</x:Double>
+            <StaticResource x:Key="HelixMenuRowHeight" ResourceKey="HelixDefaultMenuRowHeight" />
             <x:Double x:Key="HelixGlyphSize">16</x:Double>
-            <x:Double x:Key="HelixToolButtonSize">30</x:Double>
+            <x:Double x:Key="HelixDefaultToolButtonSize">30</x:Double>
+            <StaticResource x:Key="HelixToolButtonSize" ResourceKey="HelixDefaultToolButtonSize" />
             <x:Double x:Key="HelixSidebarDefaultWidth">200</x:Double>
             <x:Double x:Key="HelixContextPrimaryRowHeight">48</x:Double>
             <x:Double x:Key="HelixContextSecondaryRowHeight">36</x:Double>

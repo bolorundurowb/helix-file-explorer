@@ -69,6 +69,8 @@ public static class HeadlessSession
             }
             finally
             {
+                themes.ApplyLayout(LayoutDensity.Default, 100);
+                themes.ApplyTheme(ThemeMode.System);
                 app.RequestedThemeVariant = previous;
                 // Name brushes also cache the effective variant outside Avalonia's resource lookup.
                 _ = new AvaloniaThemeService();

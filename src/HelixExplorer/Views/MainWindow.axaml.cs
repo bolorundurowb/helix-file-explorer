@@ -1156,6 +1156,12 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.None && TryOpenFilePreview())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.F6 || e.KeyModifiers != KeyModifiers.None)
             return;
 
@@ -1169,6 +1175,42 @@ public partial class MainWindow : Window
         _chromeFocusIndex = ChromeFocusCycle.Next(current, vm.IsDualPaneActive);
         ApplyChromeFocus(vm, _chromeFocusIndex);
         e.Handled = true;
+    }
+
+    private FilePreviewWindow? _filePreviewWindow;
+
+    private bool TryOpenFilePreview()
+    {
+        if (DataContext is not MainWindowViewModel vm
+            || FocusManager?.GetFocusedElement() is not Control focused
+            || focused is TextBox or Button
+            || focused.GetVisualAncestors().OfType<PaneView>().FirstOrDefault()?.DataContext is not PaneViewModel pane
+            || !ReferenceEquals(pane, vm.ActivePane)
+            || pane.IsRenaming || pane.IsArchive || pane.IsShellNamespace
+            || pane.SelectedEntry is not { IsDirectory: false } selected)
+            return false;
+
+        if (_filePreviewWindow is not null)
+        {
+            _filePreviewWindow.Activate();
+            return true;
+        }
+
+        var paths = pane.Entries.Where(entry => !entry.IsDirectory).Select(entry => entry.FullPath).ToArray();
+        var index = Array.IndexOf(paths, selected.FullPath);
+        if (index < 0)
+            return false;
+
+        var preview = new FilePreviewWindow(vm.FilePreview, paths, index);
+        preview.Closed += (_, _) =>
+        {
+            _filePreviewWindow = null;
+            focused.Focus();
+        };
+
+        _filePreviewWindow = preview;
+        preview.Show(this);
+        return true;
     }
 
     private int CurrentChromeSlot(MainWindowViewModel vm)

@@ -8,6 +8,7 @@ using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Windows.FileSystem;
+using Avalonia.Threading;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Views;
 using HelixExplorer.Core.Theming;
@@ -276,6 +277,67 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
     [Theory]
     [InlineData(ThemeMode.Light)]
     [InlineData(ThemeMode.Dark)]
+    public void Space_shouldKeepTheLatestPreview_whenReadsCompleteOutOfOrder(ThemeMode theme)
+    {
+        var root = Directory.CreateTempSubdirectory("helix-preview-");
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "A brief.txt"), "Synthetic brief");
+            File.WriteAllText(Path.Combine(root.FullName, "B artwork.png"), string.Empty);
+            File.WriteAllText(Path.Combine(root.FullName, "C unavailable.bin"), string.Empty);
+            var previewSource = new DelayedPreviewSource();
+            var path = HeadlessScreenshot.Capture($"PreviewReturned-{theme}", new PixelSize(840, 650), theme, services =>
+            {
+                services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>();
+                services.AddSingleton<IFilePreviewSource>(previewSource);
+            }, async (window, vm) =>
+            {
+                var pane = vm.ActivePane!;
+                pane.NavigateTo(root.FullName);
+                await pane.RefreshAsync();
+                window.UpdateLayout();
+                var view = window.GetVisualDescendants().OfType<PaneView>().Single(item => item.IsEffectivelyVisible);
+                ClickRow(window, view, pane.Entries.Single(item => item.Name == "A brief.txt"));
+                window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, null);
+                var preview = window.OwnedWindows.OfType<FilePreviewWindow>().Single();
+                var status = preview.FindControl<TextBlock>("PreviewStatus")!;
+                status.Text.Must().Be("Loading preview…");
+                output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewLoading-{theme}"));
+
+                preview.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+                using var bitmap = new SKBitmap(240, 150);
+                using var canvas = new SKCanvas(bitmap);
+                canvas.Clear(SKColor.Parse("#769FA7"));
+                using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+                previewSource.Image.SetResult(encoded.ToArray());
+                await WaitUntilAsync(() => preview.FindControl<Image>("PreviewImage")!.Source is not null);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewImage-{theme}"));
+
+                previewSource.Text.SetResult("Synthetic brief"u8.ToArray());
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
+                status.Text.Must().Be("B artwork.png");
+                preview.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+                await WaitUntilAsync(() => status.Text == "Preview unavailable");
+                output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewUnavailable-{theme}"));
+                preview.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+                preview.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+                await WaitUntilAsync(() => status.Text == "A brief.txt");
+                output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewText-{theme}"));
+                preview.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+                window.OwnedWindows.Count().Must().Be(0);
+                view.IsKeyboardFocusWithin.Must().BeTrue();
+            });
+            output.WriteLine(path);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
     public void MoveHere_shouldKeepFailedSourcesOnTheShelfAndUndoMovedFiles(ThemeMode theme)
     {
         var root = Directory.CreateTempSubdirectory("helix-shelf-transfer-");
@@ -359,6 +421,22 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
             => Task.FromResult<FileConflictResolution?>(new(FileConflictChoice.KeepBoth, false));
 
         public Task<string?> PickFolderIconAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (!condition())
+            await Task.Delay(10, timeout.Token);
+    }
+
+    private sealed class DelayedPreviewSource : IFilePreviewSource
+    {
+        public TaskCompletionSource<byte[]?> Text { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<byte[]?> Image { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<byte[]?> ReadAsync(string path, int maximumBytes, CancellationToken cancellationToken)
+            => Path.GetExtension(path) == ".txt" ? Text.Task : Image.Task;
     }
 
     private static async Task WaitForGitAsync(EntryItemViewModel item)

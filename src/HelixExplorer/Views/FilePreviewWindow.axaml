@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:HelixExplorer.Views"
+        x:Class="HelixExplorer.Views.FilePreviewWindow"
+        x:DataType="views:FilePreviewWindow"
+        Width="680" Height="500" MinWidth="320" MinHeight="220"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <TextBlock x:Name="PreviewStatus" AutomationProperties.LiveSetting="Polite" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+            <Grid>
+                <Image x:Name="PreviewImage" Stretch="Uniform" HorizontalAlignment="Center"
+                       VerticalAlignment="Top" />
+                <SelectableTextBlock x:Name="PreviewText" TextWrapping="Wrap" />
+            </Grid>
+        </ScrollViewer>
+        <WrapPanel Grid.Row="2">
+            <Button Content="Previous" Click="OnPrevious" />
+            <Button Content="Next" Click="OnNext" />
+            <Button x:Name="ZoomOut" Content="Zoom out" Click="OnZoomOut" />
+            <Button x:Name="ZoomIn" Content="Zoom in" Click="OnZoomIn" />
+            <Button x:Name="CopyText" Content="Copy text" Click="OnCopyText" />
+            <Button Content="Close" Click="OnClose" />
+        </WrapPanel>
+    </Grid>
+</Window>

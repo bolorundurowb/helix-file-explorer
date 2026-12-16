@@ -53,6 +53,7 @@ public static class HelixServiceRegistration
         services.AddSingleton<IFolderIconService, FolderIconService>();
         services.AddSingleton<IFolderViewPreferencesService, FolderViewPreferencesService>();
         services.AddSingleton<FileVisualService>();
+        services.AddSingleton<AvaloniaFilePreviewProvider>();
         services.AddSingleton(sp =>
         {
             var themes = sp.GetRequiredService<IThemeService>();

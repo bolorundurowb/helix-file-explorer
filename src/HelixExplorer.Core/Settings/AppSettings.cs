@@ -38,6 +38,7 @@ public sealed class AppSettings
     public bool RestoreSessionOnStartup { get; set; } = true;
     public List<HelixExplorer.Core.Session.SavedWorkspace> Workspaces { get; set; } = [];
     public Guid? StartupWorkspaceId { get; set; }
+    public List<HelixExplorer.Core.FileSystem.BatchRenamePreset> BatchRenamePresets { get; set; } = [];
 
     public uint? AccentColorArgb { get; set; }
     public bool HomeListView { get; set; }

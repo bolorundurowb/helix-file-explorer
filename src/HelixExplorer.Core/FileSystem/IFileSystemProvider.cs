@@ -14,6 +14,10 @@ public interface IFileSystemProvider
 
     StringComparer PathComparer => StringComparer.Ordinal;
 
+    bool IsValidFileName(string name)
+        => !string.IsNullOrWhiteSpace(name) && name != "." && name != ".."
+           && name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
     string ResolvePath(string path);
 
     string ExpandPathVariables(string path) => path;

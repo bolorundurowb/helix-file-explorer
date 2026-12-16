@@ -19,7 +19,8 @@ public enum UndoableOperationKind
     CreateFolder,
     CreateFile,
     Extract,
-    Compress
+    Compress,
+    BatchRename
 }
 
 /// <summary>

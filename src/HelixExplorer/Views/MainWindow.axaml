@@ -6,7 +6,7 @@
         xmlns:models="using:HelixExplorer.Core.Models"
         xmlns:session="using:HelixExplorer.Core.Session"
         xmlns:settings="using:HelixExplorer.Core.Settings"
-        xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
+        xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure" xmlns:fileSystem="using:HelixExplorer.Core.FileSystem"
         xmlns:loc="using:HelixExplorer.Localization"
         x:Class="HelixExplorer.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -1358,6 +1358,48 @@
                     </WrapPanel>
                     <TextBlock Grid.Row="5" Text="{Binding WorkspaceMessage}" TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </Border>
+        </Border>
+        <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
+            <Border Width="630" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="18" CornerRadius="8" Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,250,Auto,Auto" RowSpacing="8">
+                    <TextBlock Text="Batch rename" FontSize="18" FontWeight="SemiBold" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <ComboBox x:Name="BatchRuleField" ItemsSource="{Binding BatchRules}" SelectedItem="{Binding BatchRule}"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="Rename rule" />
+                        <TextBox Grid.Column="1" PlaceholderText="Find or regular expression" Text="{Binding BatchPattern}" />
+                        <TextBox Grid.Column="2" PlaceholderText="Replacement or value" Text="{Binding BatchValue}" />
+                    </Grid>
+                    <CheckBox Grid.Row="2" Content="Preserve extension" IsChecked="{Binding BatchPreserveExtension}" />
+                    <Grid Grid.Row="3" ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                        <ComboBox ItemsSource="{Binding BatchPresets}" SelectedItem="{Binding SelectedBatchPreset}"
+                                  PlaceholderText="Choose a preset" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="fileSystem:BatchRenamePreset">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Grid.Column="1" PlaceholderText="Preset name" Text="{Binding BatchPresetName}" />
+                        <Button Grid.Column="2" Content="Save preset" Command="{Binding SaveBatchPresetCommand}" />
+                    </Grid>
+                    <DataGrid Grid.Row="4" ItemsSource="{Binding BatchRows}" AutoGenerateColumns="False" IsReadOnly="True"
+                              x:DataType="vm:MainWindowViewModel">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Original name" Width="*" Binding="{Binding OriginalName, DataType=fileSystem:BatchRenameRow}" />
+                            <DataGridTextColumn Header="Proposed name" Width="*" Binding="{Binding ProposedName, DataType=fileSystem:BatchRenameRow}" />
+                            <DataGridTextColumn Header="Status" Width="*" Binding="{Binding Error, DataType=fileSystem:BatchRenameRow}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="5" Text="{Binding BatchRenameMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <WrapPanel Grid.Row="6">
+                        <Button Content="Preview" Command="{Binding PreviewBatchRenameCommand}" />
+                        <Button Content="Apply" Command="{Binding ApplyBatchRenameCommand}" />
+                        <Button Content="Cancel" Command="{Binding CloseBatchRenameCommand}" />
+                    </WrapPanel>
                 </Grid>
             </Border>
         </Border>

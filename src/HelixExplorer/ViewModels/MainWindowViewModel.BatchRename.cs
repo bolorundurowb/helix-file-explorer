@@ -1,0 +1,204 @@
+using System.Text.RegularExpressions;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.FileSystem.Undo;
+using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Models;
+using HelixExplorer.Services;
+
+namespace HelixExplorer.ViewModels;
+
+public partial class MainWindowViewModel
+{
+    private readonly IFileSystemProvider _batchFileSystem;
+    private readonly IFileOperationService _batchOperations;
+    private readonly IFileOperationHistory _batchHistory;
+    private FileSystemEntry[] _batchSources = [];
+    private PaneViewModel? _batchPane;
+    private BatchRenamePreset? _previewedRule;
+
+    public IReadOnlyList<BatchRenameRule> BatchRules { get; } = Enum.GetValues<BatchRenameRule>();
+
+    [ObservableProperty]
+    private BatchRenamePreset? _selectedBatchPreset;
+
+    [ObservableProperty]
+    private IReadOnlyList<BatchRenamePreset> _batchPresets = [];
+
+    [ObservableProperty]
+    private string _batchPresetName = string.Empty;
+
+    [ObservableProperty]
+    private string _batchPattern = string.Empty;
+
+    [ObservableProperty]
+    private string _batchValue = string.Empty;
+
+    [ObservableProperty]
+    private bool _batchPreserveExtension = true;
+
+    [ObservableProperty]
+    private BatchRenameRule _batchRule;
+
+    [ObservableProperty]
+    private IReadOnlyList<BatchRenameRow> _batchRows = [];
+
+    [ObservableProperty]
+    private string _batchRenameMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _isBatchRenameOpen;
+
+    partial void OnSelectedBatchPresetChanged(BatchRenamePreset? value)
+    {
+        if (value is null)
+            return;
+
+        BatchRule = value.Rule;
+        BatchPattern = value.Pattern;
+        BatchValue = value.Value;
+        BatchPreserveExtension = value.PreserveExtension;
+        BatchPresetName = value.Name;
+    }
+
+    internal bool TryBeginBatchRename()
+    {
+        if (ActivePane is not { HasSelectionForOps: true, SelectedCount: > 1, IsSearchMode: false } pane
+            || !CanUseGlobalFileShortcuts())
+            return false;
+
+        _batchPane = pane;
+        _batchSources = pane.SelectedEntries.Select(entry => entry.Entry).ToArray();
+        _previewedRule = null;
+        BatchRows = [];
+        BatchRenameMessage = "Preview the rule before applying it.";
+        IsBatchRenameOpen = true;
+        LoadBatchPresetsCommand.Execute(null);
+        return true;
+    }
+
+    [RelayCommand]
+    private async Task LoadBatchPresetsAsync()
+        => BatchPresets = (await Task.Run(_workspaceSettings.Load)).BatchRenamePresets;
+
+    [RelayCommand]
+    private async Task SaveBatchPresetAsync()
+    {
+        var name = BatchPresetName.Trim();
+        if (name.Length == 0)
+        {
+            BatchRenameMessage = "Enter a preset name.";
+            return;
+        }
+
+        var preset = CurrentBatchRule() with { Name = name };
+        try
+        {
+            await Task.Run(() => _workspaceSettings.Update(settings =>
+            {
+                settings.BatchRenamePresets.RemoveAll(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+                settings.BatchRenamePresets.Add(preset);
+            }));
+            await LoadBatchPresetsAsync();
+            BatchRenameMessage = "Preset saved.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            BatchRenameMessage = "The preset could not be saved.";
+        }
+    }
+
+    [RelayCommand]
+    private void CloseBatchRename()
+    {
+        if (ApplyBatchRenameCommand.IsRunning)
+        {
+            ApplyBatchRenameCommand.Cancel();
+            return;
+        }
+
+        IsBatchRenameOpen = false;
+    }
+
+    private BatchRenamePreset CurrentBatchRule()
+        => new(string.Empty, BatchRule, BatchPattern, BatchValue, BatchPreserveExtension);
+
+    private Task<IReadOnlyList<BatchRenameRow>> PlanBatchAsync(FileSystemEntry[] sources, BatchRenamePreset rule)
+        => Task.Run(() => BatchRenamePlanner.Plan(sources, rule, _batchFileSystem.PathComparer,
+            _batchFileSystem.IsValidFileName, path => _batchFileSystem.FileExists(path) || _batchFileSystem.DirectoryExists(path)));
+
+    [RelayCommand]
+    private async Task PreviewBatchRenameAsync()
+    {
+        var sources = _batchSources;
+        var rule = CurrentBatchRule();
+        _previewedRule = null;
+        try
+        {
+            var rows = await PlanBatchAsync(sources, rule);
+            if (!IsBatchRenameOpen || !ReferenceEquals(sources, _batchSources))
+                return;
+
+            BatchRows = rows;
+            _previewedRule = rule;
+            BatchRenameMessage = rows.Any(row => row.Error is not null)
+                ? "Resolve the errors before applying this rule."
+                : $"{rows.Count(row => row.OriginalName != row.ProposedName)} names will change.";
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or RegexMatchTimeoutException)
+        {
+            BatchRows = [];
+            BatchRenameMessage = "This rename rule is invalid or too complex.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ApplyBatchRenameAsync(CancellationToken cancellationToken)
+    {
+        var rule = CurrentBatchRule();
+        if (_batchPane is not { } pane || _previewedRule != rule || _operationReporter.HasActive)
+        {
+            BatchRenameMessage = "Preview the current rule before applying it.";
+            return;
+        }
+
+        var rows = await PlanBatchAsync(_batchSources, rule);
+        if (!IsBatchRenameOpen || rows.Any(row => row.Error is not null) || !rows.SequenceEqual(BatchRows))
+        {
+            BatchRenameMessage = "The destination changed. Preview the rule again.";
+            return;
+        }
+
+        var changed = rows.Where(row => row.OriginalName != row.ProposedName).ToArray();
+        if (changed.Length == 0 || cancellationToken.IsCancellationRequested)
+            return;
+
+        // Staging all sources first makes swaps and case-only renames use the same non-overwriting path.
+        var stages = changed.Select(row => new FileOperationChange(row.Change.SourcePath,
+            Path.Combine(Path.GetDirectoryName(row.Change.SourcePath)!, $".helix-rename-{Guid.NewGuid():N}"))).ToArray();
+        var steps = stages.Concat(changed.Select((row, index) =>
+            new FileOperationChange(stages[index].DestinationPath, row.Change.DestinationPath))).ToArray();
+
+        _operationReporter.Begin(FileOperationKind.Move, totalItems: 0, "Renaming files");
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _operationReporter.CancellationToken);
+        var completed = await BatchRenameExecutor.RunStepsAsync(_batchOperations, steps, linked.Token);
+        if (completed.Count > 0)
+            _batchHistory.Push(new FileOperationBatch(UndoableOperationKind.BatchRename, "batch rename", completed));
+
+        if (completed.Count == steps.Length)
+        {
+            _operationReporter.Complete(FileOperationKind.Move, changed.Length, $"Renamed {changed.Length} items.");
+            IsBatchRenameOpen = false;
+        }
+        else
+        {
+            BatchRenameMessage = completed.Count > 0
+                ? "The rename was interrupted. Undo can recover the remaining changes."
+                : "The rename was interrupted and the original names were restored.";
+            _operationReporter.Fail(BatchRenameMessage);
+        }
+
+        await pane.RefreshAsync(showLoading: false);
+    }
+}

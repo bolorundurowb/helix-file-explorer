@@ -171,6 +171,8 @@ public partial class MainWindow : Window
         {
             if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
                 UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspaceNameField);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
+                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
@@ -1126,15 +1128,25 @@ public partial class MainWindow : Window
     private void OnChromeKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is MainWindowViewModel editorWindow
-            && editorWindow.IsWorkspaceManagerOpen)
+            && (editorWindow.IsWorkspaceManagerOpen || editorWindow.IsBatchRenameOpen))
         {
             if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
             {
-                editorWindow.CloseWorkspacesCommand.Execute(null);
+                if (editorWindow.IsBatchRenameOpen)
+                    editorWindow.CloseBatchRenameCommand.Execute(null);
+                else
+                    editorWindow.CloseWorkspacesCommand.Execute(null);
 
                 e.Handled = true;
             }
 
+            return;
+        }
+
+        if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None
+            && DataContext is MainWindowViewModel batchWindow && batchWindow.TryBeginBatchRename())
+        {
+            e.Handled = true;
             return;
         }
 

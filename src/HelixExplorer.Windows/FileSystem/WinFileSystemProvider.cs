@@ -115,6 +115,21 @@ public sealed class WinFileSystemProvider(
 
     public StringComparer PathComparer => StringComparer.OrdinalIgnoreCase;
 
+    public bool IsValidFileName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 255 || name.EndsWith('.') || name.EndsWith(' ')
+            || name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            return false;
+
+        var dot = name.IndexOf('.');
+        var device = (dot < 0 ? name : name[..dot]).TrimEnd().ToUpperInvariant();
+        if (device is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$")
+            return false;
+
+        return device.Length != 4 || !(device.StartsWith("COM", StringComparison.Ordinal)
+            || device.StartsWith("LPT", StringComparison.Ordinal)) || !"123456789¹²³".Contains(device[3]);
+    }
+
     public string ResolvePath(string path)
     {
         if (string.IsNullOrWhiteSpace(path))

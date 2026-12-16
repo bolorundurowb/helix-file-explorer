@@ -49,7 +49,7 @@ public sealed class SettingsLayoutTests
     }
 
     [Fact]
-    public void SettingsPage_FramesMatchAcrossSections_HeightFollowsActiveSection()
+    public void Measure_shouldKeepSectionWidthsEqualAndFitTheActiveSection()
     {
         HeadlessSession.RunOnUiThread(() =>
         {
@@ -71,7 +71,7 @@ public sealed class SettingsLayoutTests
                     heights[i] = host.Bounds.Height;
                 }
 
-                host.Children.Count.Must().Be(5);
+                host.Children.Count.Must().Be(6);
 
                 // Only the selected section may paint or take input; the others stay in
                 // the tree purely so their width is measured.
@@ -92,9 +92,8 @@ public sealed class SettingsLayoutTests
                     width.Must().BeLessThanOrEqualTo(720);
                 }
 
-                // General is several groups; Layout is two rows. Shared width must not
-                // also pin every section to the tallest page.
-                heights[0].Must().BeGreaterThan(heights[2] + 40);
+                // The toolbar editor needs more room than the single keyboard shortcut row.
+                heights[2].Must().BeGreaterThan(heights[4] + 40);
             }
             finally
             {

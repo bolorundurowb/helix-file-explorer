@@ -215,6 +215,67 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
     [Theory]
     [InlineData(ThemeMode.Light)]
     [InlineData(ThemeMode.Dark)]
+    public void ApplyBatchRename_shouldSwapNamesAndUndoWithoutTouchingOtherFiles(ThemeMode theme)
+    {
+        var root = Directory.CreateTempSubdirectory("helix-rename-");
+        try
+        {
+            var first = Path.Combine(root.FullName, "AB.txt");
+            var second = Path.Combine(root.FullName, "BA.txt");
+            var unrelated = Path.Combine(root.FullName, "Other.txt");
+            File.WriteAllText(first, "first");
+            File.WriteAllText(second, "second");
+            File.WriteAllText(unrelated, "unrelated");
+            var path = HeadlessScreenshot.Capture($"BatchRenameFinished-{theme}", new PixelSize(840, 650), theme,
+                services => services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>(), async (window, vm) =>
+                {
+                    var pane = vm.ActivePane!;
+                    pane.NavigateTo(root.FullName);
+                    await pane.RefreshAsync();
+                    pane.UpdateSelection(pane.Entries.Where(item => item.FullPath == first || item.FullPath == second).ToArray());
+
+                    window.KeyPress(Key.F2, RawInputModifiers.None, PhysicalKey.F2, null);
+                    vm.IsBatchRenameOpen.Must().BeTrue();
+                    vm.BatchRule = BatchRenameRule.Regex;
+                    vm.BatchPattern = "^(.)(.)$";
+                    vm.BatchValue = "same";
+                    await vm.PreviewBatchRenameCommand.ExecuteAsync(null);
+                    vm.BatchRows.All(row => row.Error == "Duplicate destination").Must().BeTrue();
+                    output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"BatchRenameConflict-{theme}"));
+
+                    vm.CloseBatchRenameCommand.Execute(null);
+                    File.ReadAllText(first).Must().Be("first");
+                    File.ReadAllText(second).Must().Be("second");
+
+                    vm.TryBeginBatchRename().Must().BeTrue();
+                    vm.BatchValue = "$2$1";
+                    await vm.PreviewBatchRenameCommand.ExecuteAsync(null);
+                    vm.BatchRows.Single(row => row.OriginalName == "AB.txt").ProposedName.Must().Be("BA.txt");
+                    output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"BatchRename-{theme}"));
+                    using (File.Open(second, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        await vm.ApplyBatchRenameCommand.ExecuteAsync(null);
+                    File.ReadAllText(first).Must().Be("first");
+                    File.ReadAllText(second).Must().Be("second");
+
+                    await vm.ApplyBatchRenameCommand.ExecuteAsync(null);
+                    File.ReadAllText(first).Must().Be("second");
+                    File.ReadAllText(second).Must().Be("first");
+                    await vm.UndoCommand.ExecuteAsync(null);
+                    File.ReadAllText(first).Must().Be("first");
+                    File.ReadAllText(second).Must().Be("second");
+                    File.ReadAllText(unrelated).Must().Be("unrelated");
+                });
+            output.WriteLine(path);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
     public void MoveHere_shouldKeepFailedSourcesOnTheShelfAndUndoMovedFiles(ThemeMode theme)
     {
         var root = Directory.CreateTempSubdirectory("helix-shelf-transfer-");

@@ -125,6 +125,7 @@ public sealed class FileOperationUndoService(
                 ? await MoveWithFolderAsync(batch, folder, isUndo, ct).ConfigureAwait(true)
                 : await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
+            UndoableOperationKind.BatchRename => await ApplyBatchRenameAsync(batch, isUndo, ct).ConfigureAwait(true),
             UndoableOperationKind.Rename => await RenameBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
             UndoableOperationKind.RecycleDelete => isUndo
@@ -281,6 +282,15 @@ public sealed class FileOperationUndoService(
         return batch;
     }
 
+    private async Task<FileOperationBatch?> ApplyBatchRenameAsync(FileOperationBatch batch, bool isUndo, CancellationToken ct)
+    {
+        var steps = isUndo
+            ? batch.Changes.Reverse().Select(change => new FileOperationChange(change.DestinationPath, change.SourcePath)).ToArray()
+            : batch.Changes;
+        var applied = await BatchRenameExecutor.RunStepsAsync(fileOps, steps, ct).ConfigureAwait(true);
+        return applied.Count == steps.Count ? batch : null;
+    }
+
     private async Task<FileOperationBatch?> RenameBackAsync(FileOperationBatch batch, bool isUndo, CancellationToken ct)
     {
         var applied = new List<FileOperationChange>(batch.Changes.Count);
@@ -431,7 +441,7 @@ public sealed class FileOperationUndoService(
     private static FileOperationKind ReporterKindFor(FileOperationBatch batch, bool isUndo) => batch.Kind switch
     {
         UndoableOperationKind.Move => FileOperationKind.Move,
-        UndoableOperationKind.Rename => FileOperationKind.Move,
+        UndoableOperationKind.Rename or UndoableOperationKind.BatchRename => FileOperationKind.Move,
         UndoableOperationKind.RecycleDelete => isUndo ? FileOperationKind.Copy : FileOperationKind.Delete,
         _ => isUndo ? FileOperationKind.Delete : FileOperationKind.Copy
     };

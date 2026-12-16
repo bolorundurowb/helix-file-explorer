@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
@@ -32,4 +33,7 @@ public sealed record MainWindowViewModelDependencies(
     IWindowHostService WindowHost,
     IAttentionService Attention,
     FileShelfViewModel FileShelf,
-    ISettingsStore SettingsStore);
+    ISettingsStore SettingsStore,
+    IFileSystemProvider FileSystem,
+    IFileOperationService FileOperations,
+    IFileOperationHistory FileHistory);

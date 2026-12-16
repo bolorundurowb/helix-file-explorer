@@ -54,6 +54,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         FileShelf = dependencies.FileShelf;
         _workspaceSettings = dependencies.SettingsStore;
+        _batchFileSystem = dependencies.FileSystem;
+        _batchOperations = dependencies.FileOperations;
+        _batchHistory = dependencies.FileHistory;
         _themeService = dependencies.ThemeService;
         _accentBrushes = dependencies.AccentBrushes;
         _quickAccess = dependencies.QuickAccess;
@@ -1531,7 +1534,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     private bool CanDeletePermanentlySelection() => CanUseGlobalFileShortcuts() && ActivePane?.HasSelectionForDeletePerm == true;
 
-    private bool CanRenameSelection() => CanUseGlobalFileShortcuts() && ActivePane?.HasSingleSelectionForOps == true;
+    private bool CanRenameSelection() => CanUseGlobalFileShortcuts() && ActivePane?.HasSelectionForOps == true;
 
     private bool CanPasteSelection() => CanUseGlobalFileShortcuts() && ActivePane?.CanCreateFolderHere == true;
 
@@ -1673,7 +1676,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     }
 
     [RelayCommand(CanExecute = nameof(CanRenameSelection))]
-    private void Rename() => SelectedTab?.ActivePane?.BeginRenameCommand.Execute(null);
+    private void Rename()
+    {
+        if (!TryBeginBatchRename())
+            ActivePane?.BeginRenameCommand.Execute(null);
+    }
 
     [RelayCommand(CanExecute = nameof(CanCreateFolder))]
     private void NewFolder() => SelectedTab?.ActivePane?.NewFolderCommand.Execute(null);

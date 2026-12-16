@@ -14,6 +14,8 @@ public interface IFileSystemProvider
 
     string ResolvePath(string path);
 
+    string ExpandPathVariables(string path) => path;
+
     bool DirectoryExists(string path);
 
     bool FileExists(string path);

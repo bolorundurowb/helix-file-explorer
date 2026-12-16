@@ -247,7 +247,7 @@ public sealed partial class PaneView : UserControl
 
         if (e.PropertyName == nameof(PaneViewModel.IsRenaming) && _pane.IsRenaming)
         {
-            Dispatcher.UIThread.Post(FocusRenameEditor);
+            Dispatcher.UIThread.Post(FocusRenameEditor, DispatcherPriority.Loaded);
         }
         else if (_pane.IsMillerView
                  && e.PropertyName is nameof(PaneViewModel.ViewMode)
@@ -586,7 +586,7 @@ public sealed partial class PaneView : UserControl
     private void OnRenameTextBoxLoaded(object? sender, RoutedEventArgs e)
     {
         if (sender is TextBox { DataContext: EntryItemViewModel { IsRenaming: true } } textBox)
-            Dispatcher.UIThread.Post(() => FocusRenameEditor(textBox));
+            Dispatcher.UIThread.Post(() => FocusRenameEditor(textBox), DispatcherPriority.Loaded);
     }
 
     private void OnRenameTextBoxLostFocus(object? sender, RoutedEventArgs e)
@@ -1880,9 +1880,11 @@ public sealed partial class PaneView : UserControl
 
     private void FocusRenameEditor()
     {
-        var editor = this.GetVisualDescendants()
+        // Inactive layouts can still have realised editors bound to the same entry.
+        var editor = GetVisibleControl()?.GetVisualDescendants()
             .OfType<TextBox>()
-            .FirstOrDefault(x => x.DataContext is EntryItemViewModel { IsRenaming: true });
+            .FirstOrDefault(x => x.IsEffectivelyVisible
+                                 && x.DataContext is EntryItemViewModel { IsRenaming: true });
 
         if (editor is not null)
             FocusRenameEditor(editor);
@@ -1890,10 +1892,14 @@ public sealed partial class PaneView : UserControl
 
     private void FocusRenameEditor(TextBox editor)
     {
-        if (editor.DataContext is not EntryItemViewModel entry || !entry.IsRenaming)
+        if (Pane is not { IsRenaming: true } pane
+            || editor.DataContext is not EntryItemViewModel { IsRenaming: true } entry
+            || !ReferenceEquals(pane.SelectedEntry, entry)
+            || !editor.IsEffectivelyVisible
+            || editor.IsKeyboardFocusWithin
+            || !editor.Focus())
             return;
 
-        editor.Focus();
         var length = PaneViewModel.GetRenameBaseNameLength(entry.Name, entry.IsDirectory);
         editor.SelectionStart = 0;
         editor.SelectionEnd = length;

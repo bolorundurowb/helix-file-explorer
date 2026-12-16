@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -41,8 +42,13 @@ public sealed partial class FilePreviewWindow : Window
         var token = _loads.Renew();
         ClearPreview();
         var path = _paths[_index];
-        Title = Path.GetFileName(path);
-        PreviewStatus.Text = "Loading preview…";
+        FileName.Text = Path.GetFileName(path);
+        Title = $"{FileName.Text} - Quick preview";
+        FileDetail.Text = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
+        FilePosition.Text = $"{_index + 1} / {_paths.Length}";
+        PreviousFile.IsEnabled = _index > 0;
+        NextFile.IsEnabled = _index + 1 < _paths.Length;
+        SetNotice("Loading preview…", loading: true);
         var result = await _provider.LoadAsync(path, token);
         if (token.IsCancellationRequested)
         {
@@ -51,20 +57,52 @@ public sealed partial class FilePreviewWindow : Window
         }
 
         _preview = result;
-        PreviewStatus.Text = result is null ? "Preview unavailable" : Title;
-        PreviewText.Text = result?.Text;
-        CopyText.IsEnabled = result?.Text is not null;
-        PreviewImage.Source = result?.Image;
-        ZoomIn.IsEnabled = ZoomOut.IsEnabled = result?.Image is not null;
+        if (result is null)
+        {
+            SetNotice("Preview unavailable", loading: false);
+            return;
+        }
+
+        ShowPreview(result);
+    }
+
+    private void SetNotice(string message, bool loading)
+    {
+        PreviewNotice.IsVisible = true;
+        PreviewStatus.Text = message;
+        PreviewProgress.IsVisible = loading;
+        LoadingGlyph.IsVisible = loading;
+        UnavailableGlyph.IsVisible = !loading;
+        FileGlyph.IsVisible = true;
+        ImageGlyph.IsVisible = false;
+    }
+
+    private void ShowPreview(FilePreview result)
+    {
+        PreviewNotice.IsVisible = false;
+        PreviewStatus.Text = FileName.Text;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.Text = result.Text;
+        PreviewText.IsVisible = CopyText.IsVisible = result.Text is not null;
+        PreviewImage.Source = result.Image;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = result.Image is not null;
         _zoom = 1;
-        ApplyZoom();
+        if (result.Image is { } image)
+        {
+            FileGlyph.IsVisible = false;
+            ImageGlyph.IsVisible = true;
+            FileDetail.Text = $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
+            ApplyZoom();
+        }
     }
 
     private void ClearPreview()
     {
+        PreviewScroll.IsVisible = false;
         PreviewImage.Source = null;
         PreviewText.Text = null;
-        CopyText.IsEnabled = ZoomIn.IsEnabled = ZoomOut.IsEnabled = false;
+        CopyText.IsVisible = ZoomTools.IsVisible = false;
         _preview?.Dispose();
         _preview = null;
     }
@@ -116,8 +154,29 @@ public sealed partial class FilePreviewWindow : Window
         if (_preview?.Image is not { } image)
             return;
 
-        var width = Math.Min(image.Size.Width, Math.Max(1, ClientSize.Width - 48));
-        PreviewImage.Width = width * _zoom;
+        const double inset = 34;
+        var fitWidth = Math.Max(1, PreviewStage.Bounds.Width - inset) / image.Size.Width;
+        var fitHeight = Math.Max(1, PreviewStage.Bounds.Height - inset) / image.Size.Height;
+        var scale = Math.Min(1, Math.Min(fitWidth, fitHeight));
+        PreviewImage.Width = image.Size.Width * scale * _zoom;
+        PreviewImage.Height = image.Size.Height * scale * _zoom;
+        ZoomLevel.Content = _zoom == 1 ? "Fit" : $"{scale * _zoom:P0}";
+        ZoomOut.IsEnabled = _zoom > 0.1;
+        ZoomIn.IsEnabled = _zoom < 4;
+    }
+
+    private void OnHeaderPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            BeginMoveDrag(e);
+    }
+
+    private void OnStageSizeChanged(object? sender, SizeChangedEventArgs e) => ApplyZoom();
+
+    private void OnFit(object? sender, RoutedEventArgs e)
+    {
+        _zoom = 1;
+        ApplyZoom();
     }
 
     private void OnNext(object? sender, RoutedEventArgs e) => Move(1);

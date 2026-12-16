@@ -305,13 +305,25 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
                 output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewLoading-{theme}"));
 
                 preview.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
-                using var bitmap = new SKBitmap(240, 150);
-                using var canvas = new SKCanvas(bitmap);
-                canvas.Clear(SKColor.Parse("#769FA7"));
-                using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-                previewSource.Image.SetResult(encoded.ToArray());
-                await WaitUntilAsync(() => preview.FindControl<Image>("PreviewImage")!.Source is not null);
+                previewSource.Image.SetResult(CreatePreviewArtwork());
+                var picture = preview.FindControl<Image>("PreviewImage")!;
+                await WaitUntilAsync(() => picture.Source is not null);
+                var zoomIn = preview.FindControl<Button>("ZoomIn")!;
+                var fit = preview.FindControl<Button>("ZoomLevel")!;
+                var fittedWidth = picture.Width;
+                zoomIn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                picture.Width.Must().BeGreaterThan(fittedWidth);
+                fit.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                picture.Width.Must().Be(fittedWidth);
                 output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewImage-{theme}"));
+                preview.Width = 460;
+                preview.Height = 360;
+                preview.UpdateLayout();
+                await WaitUntilAsync(() => picture.Width < fittedWidth);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(preview, $"PreviewCompact-{theme}"));
+                preview.Width = 680;
+                preview.Height = 500;
+                await WaitUntilAsync(() => preview.ClientSize.Width >= 679);
 
                 previewSource.Text.SetResult("Synthetic brief"u8.ToArray());
                 await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
@@ -428,6 +440,28 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while (!condition())
             await Task.Delay(10, timeout.Token);
+    }
+
+    private static byte[] CreatePreviewArtwork()
+    {
+        using var bitmap = new SKBitmap(720, 480);
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { IsAntialias = true };
+        using var sky = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(0, 480),
+            [SKColor.Parse("#355477"), SKColor.Parse("#DEAA91")], null, SKShaderTileMode.Clamp);
+        paint.Shader = sky;
+        canvas.DrawRect(0, 0, 720, 480, paint);
+        paint.Shader = null;
+        paint.Color = SKColor.Parse("#F4D1A5");
+        canvas.DrawCircle(528, 149, 52, paint);
+        using var ridge = SKPath.ParseSvgPathData("M0 385 L112 264 182 300 313 173 416 282 484 247 617 363 720 306 V480 H0 Z");
+        paint.Color = SKColor.Parse("#344C62");
+        canvas.DrawPath(ridge, paint);
+        using var foreground = SKPath.ParseSvgPathData("M0 385 L105 347 225 383 334 350 461 412 603 380 720 415 V480 H0 Z");
+        paint.Color = SKColor.Parse("#152A39");
+        canvas.DrawPath(foreground, paint);
+        using var encoded = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        return encoded.ToArray();
     }
 
     private sealed class DelayedPreviewSource : IFilePreviewSource

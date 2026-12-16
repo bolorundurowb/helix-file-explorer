@@ -175,19 +175,19 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
                 vm.FileShelf.AddReference(second, "Summary.txt", false);
                 vm.FileShelf.AddReference(missing, "Missing.txt", false);
 
+                var statusFlyout = window.FindControl<StatusCentreFlyout>("StatusCentreOverlay")!;
+                statusFlyout.Transitions = null;
+                if (statusFlyout.RenderTransform is Avalonia.Media.TranslateTransform slide)
+                    slide.Transitions = null;
                 await vm.FileShelf.MoveHereCommand.ExecuteAsync(pane);
                 dialogs.Result!.Failed.Must().Be(1);
                 dialogs.Result.Succeeded.Must().Be(2);
                 destination.EnumerateFiles().Select(file => File.ReadAllText(file.FullName)).Order().SequenceEqual(new[] { "brief", "notes" }).Must().BeTrue();
                 vm.FileShelf.Items.Single().Path.Must().Be(missing);
                 vm.OperationReporter.Completed.First().Failed.Must().BeTrue();
-                var statusFlyout = window.FindControl<StatusCentreFlyout>("StatusCentreOverlay")!;
-                statusFlyout.Transitions = null;
-                if (statusFlyout.RenderTransform is Avalonia.Media.TranslateTransform slide)
-                    slide.Transitions = null;
-                vm.ToggleStatusCentreCommand.Execute(null);
+                vm.IsStatusCentreOpen.Must().BeTrue();
                 output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"ShelfPartialTransfer-{theme}"));
-                vm.ToggleStatusCentreCommand.Execute(null);
+                vm.CloseStatusCentreCommand.Execute(null);
 
                 await vm.UndoCommand.ExecuteAsync(null);
                 File.ReadAllText(first).Must().Be("brief");

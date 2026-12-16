@@ -593,8 +593,19 @@ public sealed partial class PaneView : UserControl
 
     private void OnRenameTextBoxLoaded(object? sender, RoutedEventArgs e)
     {
-        if (sender is TextBox { DataContext: EntryItemViewModel { IsRenaming: true } } textBox)
-            Dispatcher.UIThread.Post(() => FocusRenameEditor(textBox), DispatcherPriority.Loaded);
+        if (sender is not TextBox textBox)
+            return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (textBox.DataContext is EntryItemViewModel { IsRenaming: true })
+                FocusRenameEditor(textBox);
+            else if (textBox.DataContext is PaneViewModel { MoveFolderEditor: not null } && textBox.IsEffectivelyVisible)
+            {
+                textBox.Focus();
+                textBox.SelectAll();
+            }
+        }, DispatcherPriority.Loaded);
     }
 
     private void OnRenameTextBoxLostFocus(object? sender, RoutedEventArgs e)

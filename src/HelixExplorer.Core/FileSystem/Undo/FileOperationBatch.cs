@@ -44,6 +44,8 @@ public sealed record FileOperationBatch(
     /// </summary>
     public IReadOnlyList<string> Sources { get; init; } = [];
 
+    public string? CreatedFolderPath { get; init; }
+
     /// <summary>
     /// True when the destination the batch replaced was recycled rather than permanently deleted, so
     /// undo may honestly claim the displaced data is recoverable from the bin.

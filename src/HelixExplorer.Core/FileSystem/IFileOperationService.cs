@@ -34,6 +34,11 @@ public interface IFileOperationService
 
     ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default);
 
+    /// <summary>Returns null if the requested name is already taken.</summary>
+    ValueTask<string?> CreateExactFolderAsync(string parentPath, string name, CancellationToken ct = default);
+
+    ValueTask<bool> TryRemoveEmptyFolderAsync(string path, CancellationToken ct = default);
+
     /// <summary>
     /// Dry-run via the Shell file operation engine; does not modify the item.
     /// </summary>

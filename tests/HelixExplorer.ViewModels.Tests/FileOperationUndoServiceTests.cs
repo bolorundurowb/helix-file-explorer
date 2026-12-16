@@ -440,6 +440,12 @@ public class FileOperationUndoServiceTests
         public ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default)
             => ValueTask.FromResult(Path.Combine(parentPath, name));
 
+        public ValueTask<string?> CreateExactFolderAsync(string parentPath, string name, CancellationToken ct = default)
+            => throw new NotSupportedException();
+
+        public ValueTask<bool> TryRemoveEmptyFolderAsync(string path, CancellationToken ct = default)
+            => throw new NotSupportedException();
+
         public ValueTask<bool> CanMoveToRecycleBinAsync(string path, CancellationToken ct = default)
             => ValueTask.FromResult(true);
 

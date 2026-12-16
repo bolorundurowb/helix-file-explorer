@@ -121,7 +121,9 @@ public sealed class FileOperationUndoService(
                 ? await RecycleCreatedAsync(batch, ct).ConfigureAwait(true)
                 : await RecopyAsync(batch, ct).ConfigureAwait(true),
 
-            UndoableOperationKind.Move => await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true),
+            UndoableOperationKind.Move => batch.CreatedFolderPath is { } folder
+                ? await MoveWithFolderAsync(batch, folder, isUndo, ct).ConfigureAwait(true)
+                : await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
             UndoableOperationKind.Rename => await RenameBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
@@ -203,6 +205,45 @@ public sealed class FileOperationUndoService(
         }
 
         return changes.Count == 0 ? null : batch with { Changes = changes };
+    }
+
+    private async Task<FileOperationBatch?> MoveWithFolderAsync(
+        FileOperationBatch batch, string folder, bool isUndo, CancellationToken ct)
+    {
+        if (!batch.Changes.All(change => CanMoveRecordedItem(change, isUndo)))
+            return null;
+
+        if (isUndo)
+        {
+            var inverse = await MoveBackAsync(batch, isUndo: true, ct).ConfigureAwait(true);
+            if (inverse is not null)
+                await fileOps.TryRemoveEmptyFolderAsync(folder, CancellationToken.None).ConfigureAwait(true);
+            return inverse;
+        }
+
+        if (Directory.Exists(folder))
+            return await MoveBackAsync(batch, isUndo: false, ct).ConfigureAwait(true);
+
+        var created = await fileOps.CreateExactFolderAsync(Path.GetDirectoryName(folder)!, Path.GetFileName(folder), ct)
+            .ConfigureAwait(true);
+        if (created is null)
+            return null;
+
+        try
+        {
+            return await MoveBackAsync(batch, isUndo: false, ct).ConfigureAwait(true);
+        }
+        finally
+        {
+            await fileOps.TryRemoveEmptyFolderAsync(folder, CancellationToken.None).ConfigureAwait(true);
+        }
+    }
+
+    private static bool CanMoveRecordedItem(FileOperationChange change, bool isUndo)
+    {
+        var from = isUndo ? change.DestinationPath : change.SourcePath;
+        var to = isUndo ? change.SourcePath : change.DestinationPath;
+        return Exists(from) && !Exists(to);
     }
 
     private async Task<FileOperationBatch?> MoveBackAsync(FileOperationBatch batch, bool isUndo, CancellationToken ct)

@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
@@ -17,7 +19,7 @@ public sealed partial class SettingsPage : UserControl
             RoutingStrategies.Tunnel);
     }
 
-    private string? _draggingToolbarCommandId;
+    private (bool Sidebar, string Id)? _draggedLayoutItem;
 
     private SettingsPageViewModel? ViewModel => DataContext as SettingsPageViewModel;
 
@@ -63,52 +65,67 @@ public sealed partial class SettingsPage : UserControl
         e.Handled = true;
     }
 
-    private void OnToolbarItemKeyDown(object? sender, KeyEventArgs e)
+    private void OnLayoutItemKeyDown(object? sender, KeyEventArgs e)
     {
-        if (sender is not Control { DataContext: ToolbarCommandEditorItem item })
+        if (e.KeyModifiers != KeyModifiers.Alt || sender is not Control row || GetLayoutItem(row) is not { } id)
             return;
 
-        if (e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Up && item.MoveUpCommand.CanExecute(null))
+        var command = (row.DataContext, e.Key) switch
         {
-            item.MoveUpCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Down && item.MoveDownCommand.CanExecute(null))
-        {
-            item.MoveDownCommand.Execute(null);
-            e.Handled = true;
-        }
-    }
-
-    private void OnToolbarItemPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
-            && sender is Control { DataContext: ToolbarCommandEditorItem item })
-        {
-            _draggingToolbarCommandId = item.CommandId;
-        }
-    }
-
-    private void OnToolbarItemPointerEntered(object? sender, PointerEventArgs e)
-    {
-        if (_draggingToolbarCommandId is null
-            || sender is not Control { DataContext: ToolbarCommandEditorItem target }
-            || string.Equals(_draggingToolbarCommandId, target.CommandId, StringComparison.Ordinal))
-        {
+            (ToolbarCommandEditorItem item, Key.Up) => item.MoveUpCommand,
+            (ToolbarCommandEditorItem item, Key.Down) => item.MoveDownCommand,
+            (SidebarSectionEditorItem item, Key.Up) => item.MoveUpCommand,
+            (SidebarSectionEditorItem item, Key.Down) => item.MoveDownCommand,
+            _ => null
+        };
+        if (command?.CanExecute(null) != true)
             return;
-        }
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-        {
-            _draggingToolbarCommandId = null;
-            return;
-        }
+        command.Execute(null);
+        e.Handled = true;
 
-        ViewModel?.ReorderToolbarCommand(_draggingToolbarCommandId, target.CommandId);
+        UpdateLayout();
+        var list = id.Sidebar ? SidebarSectionEditorList : ToolbarEditorList;
+        var movedRow = list.GetVisualDescendants().OfType<Border>()
+            .FirstOrDefault(candidate => candidate.Classes.Contains("settingsRow") && GetLayoutItem(candidate) == id);
+        movedRow?.GetVisualDescendants().OfType<CheckBox>().FirstOrDefault()?.Focus(NavigationMethod.Tab);
     }
 
-    private void OnToolbarItemPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnLayoutHandlePointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        _draggingToolbarCommandId = null;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || GetLayoutItem(sender) is not { } source)
+            return;
+
+        _draggedLayoutItem = source;
+        e.Pointer.Capture(this);
+        e.Handled = true;
     }
+
+    private void OnLayoutPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_draggedLayoutItem is not { } source || e.Pointer.Captured != this)
+            return;
+
+        _draggedLayoutItem = null;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+
+        // The pointer is captured by the page, so hit-test the visible row beneath it.
+        var targetRow = (this.InputHitTest(e.GetPosition(this)) as Visual)?.GetSelfAndVisualAncestors()
+            .OfType<Border>().FirstOrDefault(row => row.Classes.Contains("settingsRow"));
+        if (GetLayoutItem(targetRow) is not { } target || source.Sidebar != target.Sidebar || source.Id == target.Id)
+            return;
+
+        if (source.Sidebar)
+            ViewModel?.ReorderSidebarSection(source.Id, target.Id);
+        else
+            ViewModel?.ReorderToolbarCommand(source.Id, target.Id);
+    }
+
+    private static (bool Sidebar, string Id)? GetLayoutItem(object? sender) => (sender as Control)?.DataContext switch
+    {
+        ToolbarCommandEditorItem item => (false, item.CommandId),
+        SidebarSectionEditorItem item => (true, item.SectionId),
+        _ => null
+    };
 }

@@ -7,7 +7,7 @@
              xmlns:controls="using:HelixExplorer.Controls"
              xmlns:views="using:HelixExplorer.Views"
              x:Class="HelixExplorer.Views.SettingsPage"
-             x:DataType="vm:SettingsPageViewModel"
+             x:DataType="vm:SettingsPageViewModel" PointerReleased="OnLayoutPointerReleased"
              Background="{DynamicResource HelixSettingsContentBrush}">
     <UserControl.Resources>
         <views:AccentSwatchSelectedConverter x:Key="AccentSwatchSelectedConverter" />
@@ -99,7 +99,7 @@
                            Margin="0,0,0,12" />
                 <controls:WidestChildPanel ActiveIndex="{Binding SelectedSectionIndex}">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Dual pane mode"
+                    <TextBlock Text="Split panes"
                                FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
@@ -147,36 +147,6 @@
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1"
                                           IsChecked="{Binding Main.RestoreSessionOnStartup, Mode=TwoWay}" />
-                        </Grid>
-                    </Border>
-                    <Border Classes="settingsRow">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Open in Terminal shortcut" FontSize="14" />
-                                <TextBlock Text="Focus the field and press a key combination."
-                                           FontSize="12" Opacity="0.6" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Border x:Name="TerminalGestureCapture"
-                                            Classes="gestureCapture"
-                                            ToolTip.Tip="Press a key combination. The stored value is an Avalonia key gesture.">
-                                        <TextBlock Text="{Binding Main.OpenInTerminalGesture}"
-                                                   VerticalAlignment="Center" />
-                                    </Border>
-                                    <Button Content="Reset"
-                                            Click="OnResetTerminalGestureClick"
-                                            Padding="10,4"
-                                            VerticalAlignment="Center"
-                                            ToolTip.Tip="Reset to default (Ctrl+`)" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}}"
-                                           Foreground="{DynamicResource HelixDangerBrush}"
-                                           FontSize="12"
-                                           TextWrapping="Wrap"
-                                           MaxWidth="260"
-                                           IsVisible="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}, ConverterParameter=visible}" />
-                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>
@@ -390,29 +360,6 @@
                 </StackPanel>
 
                 <StackPanel Spacing="4">
-                    <Border Classes="settingsRow">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Default view mode" FontSize="14" VerticalAlignment="Center" />
-                            <ComboBox Grid.Column="1" MinWidth="150"
-                                      x:CompileBindings="False"
-                                      SelectedValue="{Binding Main.DefaultViewMode, Mode=TwoWay}"
-                                      SelectedValueBinding="{Binding Tag}">
-                                <ComboBoxItem Content="Details" Tag="{x:Static models:LayoutMode.Details}" />
-                                <ComboBoxItem Content="List" Tag="{x:Static models:LayoutMode.List}" />
-                                <ComboBoxItem Content="Grid" Tag="{x:Static models:LayoutMode.Grid}" />
-                                <ComboBoxItem Content="Columns" Tag="{x:Static models:LayoutMode.Miller}" />
-                            </ComboBox>
-                        </Grid>
-                    </Border>
-                    <Border Classes="settingsRow">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Default thumbnail size (grid view)" FontSize="14" />
-                            <Slider Minimum="32" Maximum="256"
-                                    Value="{Binding Main.DefaultThumbnailSize, Mode=TwoWay}"
-                                    TickFrequency="16" IsSnapToTickEnabled="True" />
-                        </StackPanel>
-                    </Border>
-
                     <Grid ColumnDefinitions="*,Auto" Margin="2,14,0,4">
                         <TextBlock Grid.Column="0" Text="Toolbar"
                                    FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -429,17 +376,14 @@
                             <DataTemplate x:DataType="vm:ToolbarCommandEditorItem">
                                 <Border Classes="settingsRow"
                                         Margin="0,2"
-                                        KeyDown="OnToolbarItemKeyDown"
-                                        PointerPressed="OnToolbarItemPointerPressed"
-                                        PointerEntered="OnToolbarItemPointerEntered"
-                                        PointerReleased="OnToolbarItemPointerReleased">
+                                        KeyDown="OnLayoutItemKeyDown">
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                                         <TextBlock Grid.Column="0"
                                                    Text="⋮⋮"
                                                    Opacity="0.5"
                                                    VerticalAlignment="Center"
                                                    Cursor="SizeAll"
-                                                   ToolTip.Tip="Drag to reorder" />
+                                                   ToolTip.Tip="Drag to reorder" PointerPressed="OnLayoutHandlePointerPressed" />
                                         <CheckBox Grid.Column="1"
                                                   IsChecked="{Binding IsVisible, Mode=TwoWay}"
                                                   AutomationProperties.Name="{Binding VisibilityAutomationName}"
@@ -486,28 +430,31 @@
                     <ItemsControl x:Name="SidebarSectionEditorList" ItemsSource="{Binding SidebarSectionItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SidebarSectionEditorItem">
-                                <Border Classes="settingsRow" Margin="0,2">
-                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                                        <CheckBox Grid.Column="0"
+                                <Border Classes="settingsRow" Margin="0,2" KeyDown="OnLayoutItemKeyDown">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock Grid.Column="0" Text="⋮⋮" Opacity="0.5" VerticalAlignment="Center"
+                                                   Cursor="SizeAll" ToolTip.Tip="Drag to reorder"
+                                                   PointerPressed="OnLayoutHandlePointerPressed" />
+                                        <CheckBox Grid.Column="1"
                                                   IsChecked="{Binding IsVisible, Mode=TwoWay}"
                                                   AutomationProperties.Name="{Binding VisibilityAutomationName}"
                                                   VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1"
+                                        <TextBlock Grid.Column="2"
                                                    Text="{Binding Label}"
                                                    FontSize="14"
                                                    VerticalAlignment="Center" />
-                                        <Button Grid.Column="2"
+                                        <Button Grid.Column="3"
                                                 Content="↑"
                                                 Command="{Binding MoveUpCommand}"
                                                 AutomationProperties.Name="{Binding MoveUpAutomationName}"
-                                                ToolTip.Tip="Move up"
+                                                ToolTip.Tip="Move up (Alt+Up)"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
-                                        <Button Grid.Column="3"
+                                        <Button Grid.Column="4"
                                                 Content="↓"
                                                 Command="{Binding MoveDownCommand}"
                                                 AutomationProperties.Name="{Binding MoveDownAutomationName}"
-                                                ToolTip.Tip="Move down"
+                                                ToolTip.Tip="Move down (Alt+Down)"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
                                     </Grid>
@@ -518,6 +465,31 @@
                 </StackPanel>
 
                 <StackPanel Spacing="4">
+                    <TextBlock Text="Folder views" FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
+                    <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Default view mode" FontSize="14" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" MinWidth="150"
+                                      x:CompileBindings="False"
+                                      SelectedValue="{Binding Main.DefaultViewMode, Mode=TwoWay}"
+                                      SelectedValueBinding="{Binding Tag}">
+                                <ComboBoxItem Content="Details" Tag="{x:Static models:LayoutMode.Details}" />
+                                <ComboBoxItem Content="List" Tag="{x:Static models:LayoutMode.List}" />
+                                <ComboBoxItem Content="Grid" Tag="{x:Static models:LayoutMode.Grid}" />
+                                <ComboBoxItem Content="Columns" Tag="{x:Static models:LayoutMode.Miller}" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Default thumbnail size (grid view)" FontSize="14" />
+                            <Slider Minimum="32" Maximum="256"
+                                    Value="{Binding Main.DefaultThumbnailSize, Mode=TwoWay}"
+                                    TickFrequency="16" IsSnapToTickEnabled="True" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="File display" FontSize="14" FontWeight="SemiBold" Margin="2,12,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Grid.Column="0" Text="Show hidden items" FontSize="14" VerticalAlignment="Center" />
@@ -562,6 +534,39 @@
                                 <settings:SizeDisplayMode>Binary</settings:SizeDisplayMode>
                                 <settings:SizeDisplayMode>Decimal</settings:SizeDisplayMode>
                             </ComboBox>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="Open in Terminal shortcut" FontSize="14" />
+                                <TextBlock Text="Focus the field and press a key combination."
+                                           FontSize="12" Opacity="0.6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Border x:Name="TerminalGestureCapture"
+                                            Classes="gestureCapture"
+                                            ToolTip.Tip="Press a key combination. The stored value is an Avalonia key gesture.">
+                                        <TextBlock Text="{Binding Main.OpenInTerminalGesture}"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <Button Content="Reset"
+                                            Click="OnResetTerminalGestureClick"
+                                            Padding="10,4"
+                                            VerticalAlignment="Center"
+                                            ToolTip.Tip="Reset to default (Ctrl+`)" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}}"
+                                           Foreground="{DynamicResource HelixDangerBrush}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="260"
+                                           IsVisible="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}, ConverterParameter=visible}" />
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>

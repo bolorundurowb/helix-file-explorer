@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Controls;
 
@@ -11,6 +13,11 @@ public sealed class ToolButton : Button
 
     public static readonly StyledProperty<string?> GestureProperty =
         AvaloniaProperty.Register<ToolButton, string?>(nameof(Gesture));
+
+    public static readonly StyledProperty<string?> CommandIdProperty =
+        AvaloniaProperty.Register<ToolButton, string?>(nameof(CommandId));
+
+    private MainWindowViewModel? _subscribedWindow;
 
     // Without this, Avalonia keys styles on ToolButton and Button.toolButton (padding, hover, disabled) never applies.
     protected override Type StyleKeyOverride => typeof(Button);
@@ -27,10 +34,17 @@ public sealed class ToolButton : Button
         set => SetValue(GestureProperty, value);
     }
 
+    public string? CommandId
+    {
+        get => GetValue(CommandIdProperty);
+        set => SetValue(CommandIdProperty, value);
+    }
+
     static ToolButton()
     {
         LabelProperty.Changed.AddClassHandler<ToolButton>((button, _) => button.ApplyAccessibility());
         GestureProperty.Changed.AddClassHandler<ToolButton>((button, _) => button.ApplyAccessibility());
+        CommandIdProperty.Changed.AddClassHandler<ToolButton>((button, _) => button.ApplyAccessibility());
     }
 
     public ToolButton()
@@ -40,6 +54,58 @@ public sealed class ToolButton : Button
             Classes.Add("toolButton");
     }
 
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        UpdateWindowSubscription();
+        ApplyAccessibility();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateWindowSubscription();
+        ApplyAccessibility();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        UnsubscribeWindow();
+    }
+
+    private void UpdateWindowSubscription()
+    {
+        var window = DataContext as MainWindowViewModel;
+        if (ReferenceEquals(window, _subscribedWindow))
+            return;
+
+        UnsubscribeWindow();
+        if (window is not null)
+        {
+            _subscribedWindow = window;
+            _subscribedWindow.PropertyChanged += OnWindowPropertyChanged;
+        }
+    }
+
+    private void UnsubscribeWindow()
+    {
+        if (_subscribedWindow is null)
+            return;
+
+        _subscribedWindow.PropertyChanged -= OnWindowPropertyChanged;
+        _subscribedWindow = null;
+    }
+
+    private void OnWindowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
+            && string.Equals(CommandId, CommandRegistry.OpenInTerminalId, StringComparison.Ordinal))
+        {
+            ApplyAccessibility();
+        }
+    }
+
     private void ApplyAccessibility()
     {
         if (string.IsNullOrEmpty(Label))
@@ -47,14 +113,18 @@ public sealed class ToolButton : Button
         else
             AutomationProperties.SetName(this, Label);
 
-        if (string.IsNullOrEmpty(Gesture))
+        var gesture = !string.IsNullOrEmpty(Gesture)
+            ? Gesture
+            : CommandRegistry.ResolveGesture(CommandId, DataContext as MainWindowViewModel);
+
+        if (string.IsNullOrEmpty(gesture))
         {
             ClearValue(AutomationProperties.AcceleratorKeyProperty);
             ToolTip.SetTip(this, string.IsNullOrEmpty(Label) ? null : Label);
             return;
         }
 
-        AutomationProperties.SetAcceleratorKey(this, Gesture);
-        ToolTip.SetTip(this, string.IsNullOrEmpty(Label) ? Gesture : $"{Label} ({Gesture})");
+        AutomationProperties.SetAcceleratorKey(this, gesture);
+        ToolTip.SetTip(this, string.IsNullOrEmpty(Label) ? gesture : CommandRegistry.FormatTooltip(Label, gesture));
     }
 }

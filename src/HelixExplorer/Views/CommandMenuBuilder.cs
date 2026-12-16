@@ -8,6 +8,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using HelixExplorer.Controls;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.ViewModels;
 
@@ -63,6 +64,31 @@ internal static class CommandMenuBuilder
         {
             if (item is MenuItem { Tag: IReadOnlyList<TabTintOption> } menuItem)
                 FillTintGrid(menuItem, command);
+        }
+    }
+
+    /// <summary>
+    /// Updates <see cref="MenuItem.InputGesture"/> on every item tagged with <see cref="CommandShortcut.CommandIdProperty"/>
+    /// from <see cref="CommandRegistry"/>, clearing any stale hint when a command has no shortcut.
+    /// </summary>
+    public static void ApplyCommandShortcuts(ItemCollection items, MainWindowViewModel? window = null)
+    {
+        foreach (var raw in items)
+        {
+            if (raw is not MenuItem item)
+                continue;
+
+            var commandId = CommandShortcut.GetCommandId(item);
+            if (!string.IsNullOrEmpty(commandId))
+            {
+                var gesture = CommandRegistry.ResolveGesture(commandId, window);
+                item.InputGesture = CommandRegistry.TryParseGesture(gesture, out var parsed)
+                    ? parsed
+                    : null;
+            }
+
+            if (item.Items.Count > 0)
+                ApplyCommandShortcuts(item.Items, window);
         }
     }
 

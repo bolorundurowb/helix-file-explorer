@@ -21,6 +21,7 @@ public static class CommandRegistry
     public static IReadOnlyList<CommandDefinition<MainWindowViewModel>> Palette { get; } =
     [
         Window("file.newTab", "New Tab", "File", vm => vm.NewTabCommand.Execute(null), "Ctrl+T"),
+        Window("settings.resetToolbarLayout", "Reset Toolbar Layout", "Settings", vm => vm.ResetToolbarLayoutCommand.Execute(null), ""),
         Window("file.closeTab", "Close Tab", "File", vm => vm.CloseSelectedTabCommand.Execute(null), "Ctrl+W"),
         Window("appearance.toggleTheme", "Toggle Theme", "Appearance", vm => vm.ToggleThemeCommand.Execute(null)),
         Window("file.newWindow", "New Window", "File", vm => vm.NewWindowCommand.Execute(null), "Ctrl+N"),

@@ -850,6 +850,7 @@
                         BorderThickness="0,0,0,1">
                     <Grid x:Name="FileCommands" ColumnDefinitions="*,Auto" SizeChanged="OnFileCommandsSizeChanged">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
+                            <StackPanel x:Name="CustomizableFileCommands" Orientation="Horizontal" Spacing="2">
                             <controls:ToolButton Label="New folder"
                                                  CommandId="file.newFolder"
                                                  Command="{Binding NewFolderCommand}"
@@ -860,7 +861,6 @@
                                     <TextBlock Text="New" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                 </StackPanel>
                             </controls:ToolButton>
-                            <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
                             <controls:ToolButton Label="Cut"
                                                  CommandId="file.cut"
                                                  Command="{Binding CutCommand}">
@@ -904,6 +904,7 @@
                                                  Command="{Binding OpenInTerminalCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
+                            </StackPanel>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" IsVisible="{Binding IsRecycleBinActive}" />
                                 <controls:ToolButton Label="Restore" IsVisible="{Binding IsRecycleBinActive}"

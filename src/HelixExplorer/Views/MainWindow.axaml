@@ -358,21 +358,6 @@
                                                 <Separator Tag="PinnedActionsSeparator" />
                                                 <MenuItem Header="{x:Static loc:UiStrings.AddToFavourites}" Click="OnSidebarPinClick" />
                                                 <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}" Click="OnSidebarUnpinClick" />
-                                                <Separator />
-                                                <MenuItem Header="Color"
-                                                          Tag="{x:Static settings:FolderColorPalette.All}" />
-                                                <MenuItem Header="Clear color" Click="OnSidebarClearColorClick" />
-                                                <Separator />
-                                                <MenuItem Header="Change icon…" Click="OnSidebarSetIconClick">
-                                                    <MenuItem.Icon>
-                                                        <PathIcon Data="{DynamicResource HelixIconImageGeometry}" />
-                                                    </MenuItem.Icon>
-                                                </MenuItem>
-                                                <MenuItem Header="Clear icon" Click="OnSidebarClearIconClick">
-                                                    <MenuItem.Icon>
-                                                        <PathIcon Data="{DynamicResource HelixIconImageOffGeometry}" />
-                                                    </MenuItem.Icon>
-                                                </MenuItem>
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid ColumnDefinitions="3,Auto,*" MinHeight="{DynamicResource HelixRowHeight}">
@@ -704,14 +689,14 @@
                                                         <MenuItem Header="Reset tab label" IsVisible="{Binding HasLabel}"
                                                                   Command="{Binding ResetLabelCommand}" />
                                                         <Separator />
-                                                        <MenuItem Header="Change tab color"
+                                                        <MenuItem Header="Change tab colour"
                                                                   Tag="{x:Static settings:TabTintPalette.All}">
                                                             <MenuItem.Icon>
                                                                 <PathIcon
                                                                     Data="{DynamicResource HelixIconColorGeometry}" />
                                                             </MenuItem.Icon>
                                                         </MenuItem>
-                                                        <MenuItem Header="Clear tab color"
+                                                        <MenuItem Header="Clear tab colour"
                                                                   Command="{Binding ClearTintCommand}" />
                                                         <Separator />
                                                         <MenuItem Header="Close tabs to the right"

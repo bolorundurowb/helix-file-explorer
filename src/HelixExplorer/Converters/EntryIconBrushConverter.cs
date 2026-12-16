@@ -7,7 +7,7 @@ using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Converters;
 
-/// <summary>Distinctive icon tint colors, separate from git text coloring.</summary>
+/// <summary>Distinctive icon tint colours, separate from git text colouring.</summary>
 public sealed class EntryIconBrushConverter : IValueConverter
 {
     public IFolderColorService? FolderColors { get; set; }
@@ -17,7 +17,7 @@ public sealed class EntryIconBrushConverter : IValueConverter
     private static readonly IBrush NoColorBrush = Solid("#5C5C5C");
 
     // Precomputed so the hot binding path (one evaluation per row/tile on every recycle during
-    // scroll) never allocates a brush or parses a color. Keyed case-insensitively to match the
+    // scroll) never allocates a brush or parses a colour. Keyed case-insensitively to match the
     // extension strings produced by enumeration.
     private static readonly IReadOnlyDictionary<string, IBrush> FileBrushes =
         new Dictionary<string, IBrush>(StringComparer.OrdinalIgnoreCase)

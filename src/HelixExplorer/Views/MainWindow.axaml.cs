@@ -1142,39 +1142,6 @@ public partial class MainWindow : Window
             new RelayCommand<string>(hex => (menu.DataContext as TabViewModel)?.SetTintCommand.Execute(hex)));
     }
 
-    private void OnSidebarClearColorClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-            return;
-
-        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel item)
-            return;
-
-        vm.ClearSidebarFolderColor(item);
-    }
-
-    private async void OnSidebarSetIconClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-            return;
-
-        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel item)
-            return;
-
-        await vm.SetSidebarFolderIconAsync(item).ConfigureAwait(true);
-    }
-
-    private void OnSidebarClearIconClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-            return;
-
-        if (GetSidebarItemFromMenu(sender) is not SidebarItemViewModel item)
-            return;
-
-        vm.ClearSidebarFolderIcon(item);
-    }
-
     private void OnSidebarRenameLabelClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm)
@@ -1280,17 +1247,6 @@ public partial class MainWindow : Window
                     menuItem.IsVisible = item is not null && vm.CanUnpinSidebarItem(item);
                     break;
             }
-        }
-
-        if (item is not null)
-        {
-            CommandMenuBuilder.FillColorSubmenus(
-                menu.Items,
-                new RelayCommand<string>(hex =>
-                {
-                    if (hex is not null)
-                        vm.SetSidebarFolderColor(item, hex);
-                }));
         }
     }
 

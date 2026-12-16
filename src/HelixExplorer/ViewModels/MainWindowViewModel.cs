@@ -28,7 +28,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private readonly IClipboardService _clipboard;
     private readonly FileOpenCoordinator _fileOpen;
     private readonly IFolderColorService _folderColors;
-    private readonly IFolderIconService _folderIcons;
     private readonly IVolumeChangeWatcher _volumeWatcher;
     private readonly IPaneViewModelFactory _paneFactory;
     private readonly AppSettingsCoordinator _settingsCoordinator;
@@ -59,7 +58,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _clipboard = dependencies.Clipboard;
         _fileOpen = dependencies.FileOpen;
         _folderColors = dependencies.FolderColors;
-        _folderIcons = dependencies.FolderIcons;
         _volumeWatcher = dependencies.VolumeWatcher;
         _paneFactory = dependencies.PaneFactory;
         _settingsCoordinator = dependencies.SettingsCoordinator;
@@ -1089,71 +1087,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         IsCommandPaletteOpen = false;
     }
 
-    public void SetSidebarFolderColor(SidebarItemViewModel item, string hex)
-    {
-        if (string.IsNullOrEmpty(item.Path))
-            return;
-
-        _folderColors.SetColor(item.Path, ParseColorHex(hex));
-    }
-
-    public void ClearSidebarFolderColor(SidebarItemViewModel item)
-    {
-        if (string.IsNullOrEmpty(item.Path))
-            return;
-
-        _folderColors.RemoveColor(item.Path);
-    }
-
-    public async Task SetSidebarFolderIconAsync(SidebarItemViewModel item)
-    {
-        if (string.IsNullOrEmpty(item.Path))
-            return;
-
-        var sourcePath = await _dialogs.PickFolderIconAsync().ConfigureAwait(true);
-        if (string.IsNullOrEmpty(sourcePath))
-            return;
-
-        string? created = null;
-        try
-        {
-            _folderIcons.TryGetIconFile(item.Path, out var oldIconFile);
-            created = await FolderIconFiles.CopyAsPngAsync(sourcePath).ConfigureAwait(true);
-            _folderIcons.SetIcon(item.Path, created);
-            created = null;
-            FolderIconFiles.Delete(oldIconFile);
-            await _sidebar.LoadIconsAsync().ConfigureAwait(true);
-        }
-        catch (Exception ex)
-        {
-            FolderIconFiles.Delete(created);
-            await _dialogs.ShowErrorAsync(UiStrings.SetFolderIconFailed, ex.Message).ConfigureAwait(true);
-        }
-    }
-
-    public void ClearSidebarFolderIcon(SidebarItemViewModel item)
-    {
-        if (string.IsNullOrEmpty(item.Path))
-            return;
-
-        _folderIcons.TryGetIconFile(item.Path, out var oldIconFile);
-        _folderIcons.RemoveIcon(item.Path);
-        FolderIconFiles.Delete(oldIconFile);
-        _ = _sidebar.LoadIconsAsync();
-    }
-
     private void OnFolderColorsChanged(object? sender, EventArgs e)
     {
         _sidebar.NotifyFolderColorsChanged();
 
         foreach (var tab in Tabs)
             tab.RefreshFolderColorBindings();
-    }
-
-    private static uint ParseColorHex(string hex)
-    {
-        var color = Avalonia.Media.Color.Parse(hex);
-        return color.ToUInt32();
     }
 
     private void UpdateWindowTitle()

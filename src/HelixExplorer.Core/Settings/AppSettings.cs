@@ -51,7 +51,7 @@ public sealed class AppSettings
     public List<string> PinnedPaths { get; set; } = [];
     public List<string> UnpinnedPaths { get; set; } = [];
 
-    // Per-folder view preferences and folder colors have moved to the SQLite app database
+    // Per-folder view preferences and folder colours have moved to the SQLite app database
     // (helix.db). A one-time migration in SqliteAppDatabase.Initialize() copies legacy JSON
     // entries before this class ever loads.
 

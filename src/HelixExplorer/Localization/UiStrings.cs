@@ -103,9 +103,9 @@ public static class UiStrings
 
     public static string CreatedArchive(string name) => $"Created {name}";
 
-    public static string FolderColored(string name) => $"Colored {name}";
+    public static string FolderColored(string name) => $"Coloured {name}";
 
-    public static string FolderColorCleared(string name) => $"Cleared color for {name}";
+    public static string FolderColorCleared(string name) => $"Cleared colour for {name}";
 
     public static string PathIsNotADirectory => "The path is not a directory";
 

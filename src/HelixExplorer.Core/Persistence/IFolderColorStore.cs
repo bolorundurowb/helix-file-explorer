@@ -1,7 +1,7 @@
 namespace HelixExplorer.Core.Persistence;
 
 /// <summary>
-/// Store for per-folder color overrides, backed by SQLite.
+/// Store for per-folder colour overrides, backed by SQLite.
 /// Paths are pre-normalized by the caller (trimmed of trailing separators).
 /// </summary>
 public interface IFolderColorStore

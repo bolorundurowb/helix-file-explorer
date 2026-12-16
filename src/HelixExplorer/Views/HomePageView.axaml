@@ -56,11 +56,6 @@
             <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="Padding" Value="10,4" />
         </Style>
-        <Style Selector="TextBlock.sectionTitle">
-            <Setter Property="FontSize" Value="17" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,12,0,8" />
-        </Style>
         <Style Selector="TextBlock.itemTitle">
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -287,13 +282,18 @@
                        TextWrapping="Wrap" Margin="0,8" />
             <TextBlock Text="No items to show. Use Customise to choose sections." IsVisible="{Binding IsEmpty}"
                        TextWrapping="Wrap" Margin="0,16" />
-            <ItemsControl ItemsSource="{Binding Sections}">
+            <ItemsControl ItemsSource="{Binding Sections}" Margin="0,8,0,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HomeSection">
-                        <StackPanel IsVisible="{Binding IsVisible}">
-                            <TextBlock Classes="sectionTitle" Text="{Binding Title}" />
-                            <ItemsControl Classes="tiles" ItemsSource="{Binding Items}" />
-                        </StackPanel>
+                        <Expander IsExpanded="True"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,0,0,12"
+                                  IsVisible="{Binding IsVisible}">
+                            <Expander.Header>
+                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+                            </Expander.Header>
+                            <ItemsControl Classes="tiles" ItemsSource="{Binding Items}" Margin="0,4,0,0" />
+                        </Expander>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

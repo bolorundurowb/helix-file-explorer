@@ -210,7 +210,7 @@ public sealed class CommandRegistryTests : IDisposable
     {
         var (count, parameters, anyTextHeader, columns) = HeadlessSession.RunOnUiThread(() =>
         {
-            var submenu = new MenuItem { Header = "Change tab color", Tag = TabTintPalette.All };
+            var submenu = new MenuItem { Header = "Change tab colour", Tag = TabTintPalette.All };
             var menu = new ContextMenu();
             menu.Items.Add(submenu);
 

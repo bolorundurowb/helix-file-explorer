@@ -16,7 +16,6 @@ public sealed record MainWindowViewModelDependencies(
     IClipboardService Clipboard,
     FileOpenCoordinator FileOpen,
     IFolderColorService FolderColors,
-    IFolderIconService FolderIcons,
     IVolumeChangeWatcher VolumeWatcher,
     IPaneViewModelFactory PaneFactory,
     AppSettingsCoordinator SettingsCoordinator,

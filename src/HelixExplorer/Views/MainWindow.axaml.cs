@@ -1156,6 +1156,12 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.None && TryOpenFilePreview())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key != Key.F6 || e.KeyModifiers != KeyModifiers.None)
             return;
 
@@ -1169,6 +1175,50 @@ public partial class MainWindow : Window
         _chromeFocusIndex = ChromeFocusCycle.Next(current, vm.IsDualPaneActive);
         ApplyChromeFocus(vm, _chromeFocusIndex);
         e.Handled = true;
+    }
+
+    private FilePreviewWindow? _filePreviewWindow;
+
+    private bool TryOpenFilePreview()
+    {
+        if (DataContext is not MainWindowViewModel vm
+            || FocusManager?.GetFocusedElement() is not Control focused
+            || FindPreviewPane(focused, vm) is not { SelectedEntry: { IsDirectory: false } selected } pane)
+            return false;
+
+        if (_filePreviewWindow is not null)
+        {
+            _filePreviewWindow.Activate();
+            return true;
+        }
+
+        var paths = pane.Entries.Where(entry => !entry.IsDirectory).Select(entry => entry.FullPath).ToArray();
+        var index = Array.IndexOf(paths, selected.FullPath);
+        if (index < 0)
+            return false;
+
+        var preview = new FilePreviewWindow(vm.FilePreview, paths, index);
+        preview.Closed += (_, _) =>
+        {
+            _filePreviewWindow = null;
+            focused.Focus();
+        };
+
+        _filePreviewWindow = preview;
+        preview.Show(this);
+        return true;
+    }
+
+    private static PaneViewModel? FindPreviewPane(Control focused, MainWindowViewModel window)
+    {
+        if (focused is TextBox or Button)
+            return null;
+
+        var view = focused.GetVisualAncestors().OfType<PaneView>().FirstOrDefault();
+        return view?.DataContext is PaneViewModel { IsRenaming: false, IsArchive: false, IsShellNamespace: false } pane
+            && ReferenceEquals(pane, window.ActivePane)
+            ? pane
+            : null;
     }
 
     private int CurrentChromeSlot(MainWindowViewModel vm)

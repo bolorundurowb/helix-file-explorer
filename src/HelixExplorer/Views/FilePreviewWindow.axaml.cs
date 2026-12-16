@@ -1,0 +1,193 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Services;
+
+namespace HelixExplorer.Views;
+
+public sealed partial class FilePreviewWindow : Window
+{
+    private readonly AvaloniaFilePreviewProvider _provider;
+    private readonly string[] _paths;
+    private readonly CancellationTokenScope _loads = new();
+    private FilePreview? _preview;
+    private int _index;
+    private double _zoom = 1;
+
+    public FilePreviewWindow() : this(null!, [], 0) { }
+
+    internal FilePreviewWindow(AvaloniaFilePreviewProvider provider, string[] paths, int index)
+    {
+        _provider = provider;
+        _paths = paths;
+        _index = index;
+        InitializeComponent();
+        AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        if (_paths.Length > 0)
+            Opened += (_, _) => RequestPreview();
+        Closed += (_, _) =>
+        {
+            _loads.Dispose();
+            ClearPreview();
+        };
+    }
+
+    private void RequestPreview() => _provider.Run(LoadAsync());
+
+    private async Task LoadAsync()
+    {
+        var token = _loads.Renew();
+        ClearPreview();
+        var path = _paths[_index];
+        FileName.Text = Path.GetFileName(path);
+        Title = $"{FileName.Text} - Quick preview";
+        FileDetail.Text = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
+        FilePosition.Text = $"{_index + 1} / {_paths.Length}";
+        PreviousFile.IsEnabled = _index > 0;
+        NextFile.IsEnabled = _index + 1 < _paths.Length;
+        SetNotice("Loading preview…", loading: true);
+        var result = await _provider.LoadAsync(path, token);
+        if (token.IsCancellationRequested)
+        {
+            result?.Dispose();
+            return;
+        }
+
+        _preview = result;
+        if (result is null)
+        {
+            SetNotice("Preview unavailable", loading: false);
+            return;
+        }
+
+        ShowPreview(result);
+    }
+
+    private void SetNotice(string message, bool loading)
+    {
+        PreviewNotice.IsVisible = true;
+        PreviewStatus.Text = message;
+        PreviewProgress.IsVisible = loading;
+        LoadingGlyph.IsVisible = loading;
+        UnavailableGlyph.IsVisible = !loading;
+        FileGlyph.IsVisible = true;
+        ImageGlyph.IsVisible = false;
+    }
+
+    private void ShowPreview(FilePreview result)
+    {
+        PreviewNotice.IsVisible = false;
+        PreviewStatus.Text = FileName.Text;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.Text = result.Text;
+        PreviewText.IsVisible = CopyText.IsVisible = result.Text is not null;
+        PreviewImage.Source = result.Image;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = result.Image is not null;
+        _zoom = 1;
+        if (result.Image is { } image)
+        {
+            FileGlyph.IsVisible = false;
+            ImageGlyph.IsVisible = true;
+            FileDetail.Text = $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
+            ApplyZoom();
+        }
+    }
+
+    private void ClearPreview()
+    {
+        PreviewScroll.IsVisible = false;
+        PreviewImage.Source = null;
+        PreviewText.Text = null;
+        CopyText.IsVisible = ZoomTools.IsVisible = false;
+        _preview?.Dispose();
+        _preview = null;
+    }
+
+    private void Move(int offset)
+    {
+        var next = Math.Clamp(_index + offset, 0, _paths.Length - 1);
+        if (next == _index)
+            return;
+
+        _index = next;
+        RequestPreview();
+    }
+
+    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.Escape:
+            case Key.Space:
+                Close();
+                break;
+            case Key.Left:
+            case Key.Up:
+                Move(-1);
+                break;
+            case Key.Right:
+            case Key.Down:
+                Move(1);
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+
+    private void ChangeZoom(double factor)
+    {
+        _zoom = Math.Clamp(_zoom * factor, 0.1, 4);
+        ApplyZoom();
+    }
+
+    private void ApplyZoom()
+    {
+        if (_preview?.Image is not { } image)
+            return;
+
+        const double inset = 34;
+        var fitWidth = Math.Max(1, PreviewStage.Bounds.Width - inset) / image.Size.Width;
+        var fitHeight = Math.Max(1, PreviewStage.Bounds.Height - inset) / image.Size.Height;
+        var scale = Math.Min(1, Math.Min(fitWidth, fitHeight));
+        PreviewImage.Width = image.Size.Width * scale * _zoom;
+        PreviewImage.Height = image.Size.Height * scale * _zoom;
+        ZoomLevel.Content = _zoom == 1 ? "Fit" : $"{scale * _zoom:P0}";
+        ZoomOut.IsEnabled = _zoom > 0.1;
+        ZoomIn.IsEnabled = _zoom < 4;
+    }
+
+    private void OnHeaderPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            BeginMoveDrag(e);
+    }
+
+    private void OnStageSizeChanged(object? sender, SizeChangedEventArgs e) => ApplyZoom();
+
+    private void OnFit(object? sender, RoutedEventArgs e)
+    {
+        _zoom = 1;
+        ApplyZoom();
+    }
+
+    private void OnNext(object? sender, RoutedEventArgs e) => Move(1);
+    private void OnPrevious(object? sender, RoutedEventArgs e) => Move(-1);
+    private void OnZoomOut(object? sender, RoutedEventArgs e) => ChangeZoom(0.8);
+    private void OnZoomIn(object? sender, RoutedEventArgs e) => ChangeZoom(1.25);
+    private void OnClose(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnCopyText(object? sender, RoutedEventArgs e)
+    {
+        if (_preview?.Text is { } text && Clipboard is { } clipboard)
+            _provider.Run(clipboard.SetTextAsync(text));
+    }
+}

@@ -33,6 +33,7 @@ public sealed record MainWindowViewModelDependencies(
     IWindowHostService WindowHost,
     IAttentionService Attention,
     FileShelfViewModel FileShelf,
+    AvaloniaFilePreviewProvider FilePreview,
     ISettingsStore SettingsStore,
     IFileSystemProvider FileSystem,
     IFileOperationService FileOperations,

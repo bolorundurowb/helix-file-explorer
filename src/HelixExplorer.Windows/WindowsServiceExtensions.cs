@@ -13,6 +13,7 @@ public static class WindowsServiceExtensions
     {
         services.AddSingleton<IShellFolderEnumerator, Shell.WinShellFolderEnumerator>();
         services.AddSingleton<IFileSystemProvider, FileSystem.WinFileSystemProvider>();
+        services.AddSingleton<IFilePreviewSource, FileSystem.WinFilePreviewSource>();
         services.AddSingleton<IQuickAccessProvider, FileSystem.WinQuickAccessProvider>();
         services.AddSingleton<IVolumeProvider, FileSystem.WinVolumeProvider>();
         services.AddSingleton<IVolumeChangeWatcher, FileSystem.WinVolumeChangeWatcher>();

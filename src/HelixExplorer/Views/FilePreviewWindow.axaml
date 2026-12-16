@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:HelixExplorer.Views"
+        x:Class="HelixExplorer.Views.FilePreviewWindow"
+        x:DataType="views:FilePreviewWindow"
+        Title="Quick preview" Width="680" Height="500" MinWidth="360" MinHeight="280"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowDecorations="BorderOnly"
+        Background="{DynamicResource HelixChromeBrush}">
+    <Window.Styles>
+        <Style Selector="Button.previewTool">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+    </Window.Styles>
+    <Border BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
+        <Grid RowDefinitions="58,*,58">
+            <Border BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto" Margin="14,0,12,0">
+                    <Grid ColumnDefinitions="36,*" ColumnSpacing="11" Background="Transparent"
+                          PointerPressed="OnHeaderPressed">
+                        <Border Width="34" Height="34" CornerRadius="9" VerticalAlignment="Center"
+                                Background="{DynamicResource HelixSelectionFillBrush}">
+                            <Grid>
+                                <PathIcon x:Name="FileGlyph" Width="17" Height="17"
+                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                          Data="{DynamicResource HelixIconDocumentGeometry}" />
+                                <PathIcon x:Name="ImageGlyph" IsVisible="False" Width="17" Height="17"
+                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                          Data="{DynamicResource HelixIconImageGeometry}" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="FileName" FontSize="15" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="FileDetail" FontSize="11"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                    <Button Grid.Column="1" Classes="toolButton previewTool" VerticalAlignment="Center"
+                            Click="OnClose" ToolTip.Tip="Close preview (Esc)" AutomationProperties.Name="Close preview">
+                        <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" x:Name="PreviewStage" Margin="14,12"
+                    Background="{DynamicResource HelixContentCardBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+                    CornerRadius="10" ClipToBounds="True" SizeChanged="OnStageSizeChanged">
+                <Grid>
+                    <ScrollViewer x:Name="PreviewScroll" IsVisible="False"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Image x:Name="PreviewImage" IsVisible="False" Stretch="Uniform"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <SelectableTextBlock x:Name="PreviewText" IsVisible="False" Margin="20,16"
+                                                 FontFamily="Cascadia Mono, Consolas, monospace"
+                                                 FontSize="13" LineHeight="22" TextWrapping="Wrap" />
+                        </Grid>
+                    </ScrollViewer>
+                    <StackPanel x:Name="PreviewNotice" Spacing="12" HorizontalAlignment="Center"
+                                VerticalAlignment="Center" Margin="20">
+                        <Border Width="46" Height="46" CornerRadius="13" HorizontalAlignment="Center"
+                                Background="{DynamicResource HelixSelectionFillBrush}">
+                            <Grid>
+                                <PathIcon x:Name="LoadingGlyph" Data="{DynamicResource HelixIconDocumentGeometry}"
+                                          Width="22" Height="22" Foreground="{DynamicResource HelixAccentBrush}" />
+                                <PathIcon x:Name="UnavailableGlyph" IsVisible="False"
+                                          Data="{DynamicResource HelixIconImageOffGeometry}"
+                                          Width="22" Height="22" Foreground="{DynamicResource HelixAccentBrush}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="PreviewStatus" FontSize="14" FontWeight="Medium"
+                                   HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                        <ProgressBar x:Name="PreviewProgress" IsIndeterminate="True" Width="88" Height="3" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*,Auto,*" Margin="14,0">
+                    <TextBlock Text="Esc to close" FontSize="11" VerticalAlignment="Center"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    <Border Grid.Column="1" Background="{DynamicResource HelixContentCardBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+                            CornerRadius="9" Padding="3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="PreviousFile" Classes="toolButton previewTool" Click="OnPrevious"
+                                    ToolTip.Tip="Previous file (←)" AutomationProperties.Name="Previous file">
+                                <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="16" Height="16" />
+                            </Button>
+                            <TextBlock x:Name="FilePosition" MinWidth="44" TextAlignment="Center" FontSize="12"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                            <Button x:Name="NextFile" Classes="toolButton previewTool" Click="OnNext"
+                                    ToolTip.Tip="Next file (→)" AutomationProperties.Name="Next file">
+                                <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="16" Height="16" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" Spacing="4">
+                        <Border x:Name="ZoomTools" IsVisible="False" Background="{DynamicResource HelixContentCardBrush}"
+                                BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+                                CornerRadius="9" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="ZoomOut" Classes="toolButton previewTool" Content="−" FontSize="18"
+                                        Click="OnZoomOut" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
+                                <Button x:Name="ZoomLevel" Classes="toolButton" MinWidth="42" FontSize="11"
+                                        Click="OnFit" ToolTip.Tip="Fit image to window" AutomationProperties.Name="Fit image to window" />
+                                <Button x:Name="ZoomIn" Classes="toolButton previewTool" Click="OnZoomIn"
+                                        ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">
+                                    <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="15" Height="15" />
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="CopyText" IsVisible="False" Classes="toolButton" Click="OnCopyText"
+                                ToolTip.Tip="Copy preview text" AutomationProperties.Name="Copy preview text">
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0">
+                                <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="15" Height="15" />
+                                <TextBlock Text="Copy text" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -53,6 +53,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     public MainWindowViewModel(MainWindowViewModelDependencies dependencies)
     {
         FileShelf = dependencies.FileShelf;
+        FilePreview = dependencies.FilePreview;
         _workspaceSettings = dependencies.SettingsStore;
         _batchFileSystem = dependencies.FileSystem;
         _batchOperations = dependencies.FileOperations;

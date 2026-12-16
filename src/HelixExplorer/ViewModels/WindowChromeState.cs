@@ -1,12 +1,7 @@
 using HelixExplorer.Core.Formatting;
-using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Session;
 
 namespace HelixExplorer.ViewModels;
-
-/// <summary>
-/// Path and view mode for a browser tab that was closed, so it can be reopened.
-/// </summary>
-public sealed record ClosedTabSnapshot(string Path, LayoutMode ViewMode);
 
 /// <summary>
 /// Most-recently-closed tabs. Capped so a long session cannot grow the stack without bound.
@@ -15,21 +10,18 @@ public sealed class ClosedTabHistory
 {
     public const int Capacity = 10;
 
-    private readonly List<ClosedTabSnapshot> _items = new();
+    private readonly List<TabSnapshot> _items = new();
 
     public int Count => _items.Count;
 
-    public void Push(ClosedTabSnapshot snapshot)
+    public void Push(TabSnapshot snapshot)
     {
-        if (string.IsNullOrWhiteSpace(snapshot.Path))
-            return;
-
         _items.Insert(0, snapshot);
         if (_items.Count > Capacity)
             _items.RemoveAt(_items.Count - 1);
     }
 
-    public ClosedTabSnapshot? TryPop()
+    public TabSnapshot? TryPop()
     {
         if (_items.Count == 0)
             return null;

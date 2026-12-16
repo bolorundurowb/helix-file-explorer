@@ -31,6 +31,7 @@ public sealed class PaneViewModelFactory(IServiceProvider serviceProvider) : IPa
             serviceProvider.GetRequiredService<IUiHost>(),
             serviceProvider.GetRequiredService<IGitProvider>(),
             watcherFactory(),
+            serviceProvider.GetRequiredService<IUiThreadDispatcher>(),
             serviceProvider.GetRequiredService<ISettingsStore>(),
             serviceProvider.GetRequiredService<IQuickAccessProvider>(),
             serviceProvider.GetRequiredService<IUserDialogService>(),

@@ -664,7 +664,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _tabSession.Restore(
             _recentPaths,
             _homePage.SetRecentFiles,
-            () => CreateTab(),
+            () => CreateTab(applyDefaults: false),
             CreateDefaultTab,
             AddTab,
             tab => SelectedTab = tab,
@@ -674,7 +674,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     public void SaveSession()
         => _tabSession.Save(Tabs, SelectedTab, _recentPaths, _homePage.RecentFilePaths);
 
-    private TabViewModel CreateTab(TabKind kind = TabKind.Browser)
+    private TabViewModel CreateTab(TabKind kind = TabKind.Browser, bool applyDefaults = true)
     {
         var tab = new TabViewModel(
             _clipboard,
@@ -688,13 +688,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.CloseTabsToRightRequested += OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested += OnCloseTabsToLeftRequested;
         tab.CloseOtherTabsRequested += OnCloseOtherTabsRequested;
+        tab.DuplicateRequested += OnDuplicateTabRequested;
         tab.LayoutChanged += OnTabLayoutChanged;
         tab.Navigated += OnTabNavigated;
         tab.OpenInNewTabRequested += OnOpenInNewTabRequested;
         tab.PinPathRequested += OnPinPathRequested;
         tab.SelectionChanged += OnTabSelectionChanged;
         tab.SetSelectionActive(IsWindowActive);
-        ApplyDefaultTabLayout(tab);
+        if (applyDefaults)
+            ApplyDefaultTabLayout(tab);
         return tab;
     }
 
@@ -757,7 +759,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private void CloseTab(TabViewModel? tab)
     {
         tab ??= SelectedTab;
-        RememberClosedTab(tab);
+        if (tab is not null && Tabs.Contains(tab))
+            RememberClosedTab(tab);
         SelectedTab = _tabSession.CloseTab(
             Tabs,
             tab,
@@ -779,11 +782,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             return;
         }
 
-        var tab = CreateTab();
-        tab.LeftPane.NavigateTo(snapshot.Path);
-        tab.LeftPane.SetViewMode(snapshot.ViewMode);
-        AddTab(tab);
-        SelectedTab = tab;
+        OpenTabSnapshot(snapshot);
         NotifyClosedTabsChanged();
     }
 
@@ -791,14 +790,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     private void RememberClosedTab(TabViewModel? tab)
     {
-        if (tab is not { IsBrowserTab: true })
-            return;
+        if (tab is { IsBrowserTab: true })
+            _closedTabs.Push(tab.CreateSnapshot());
+    }
 
-        var pane = tab.ActivePane;
-        if (pane.IsHome || string.IsNullOrWhiteSpace(pane.CurrentPath))
-            return;
+    private void OpenTabSnapshot(HelixExplorer.Core.Session.TabSnapshot snapshot)
+    {
+        var tab = CreateTab(applyDefaults: false);
+        AddTab(tab);
+        tab.RestoreFrom(snapshot);
+        SelectedTab = tab;
+    }
 
-        _closedTabs.Push(new ClosedTabSnapshot(pane.CurrentPath, pane.ViewMode));
+    private void OnDuplicateTabRequested(object? sender, EventArgs e)
+    {
+        if (sender is TabViewModel { IsBrowserTab: true } tab && Tabs.Contains(tab))
+            OpenTabSnapshot(tab.CreateSnapshot());
     }
 
     private void NotifyClosedTabsChanged()
@@ -814,6 +821,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.CloseTabsToRightRequested -= OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested -= OnCloseTabsToLeftRequested;
         tab.CloseOtherTabsRequested -= OnCloseOtherTabsRequested;
+        tab.DuplicateRequested -= OnDuplicateTabRequested;
         tab.LayoutChanged -= OnTabLayoutChanged;
         tab.Navigated -= OnTabNavigated;
         tab.OpenInNewTabRequested -= OnOpenInNewTabRequested;

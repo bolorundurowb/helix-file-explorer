@@ -78,14 +78,20 @@ public partial class App : Application
 
         var windowHost = _host.Services.GetRequiredService<IWindowHostService>();
         var initialPath = ParseInitialPath(Program.StartupArgs);
-        var restoreSession = initialPath is null
-            && _host.Services.GetRequiredService<ISettingsStore>().Load().RestoreSessionOnStartup;
+        var startupSettings = _host.Services.GetRequiredService<ISettingsStore>().Load();
+        var workspace = initialPath is null
+            ? startupSettings.Workspaces.FirstOrDefault(item => item.Id == startupSettings.StartupWorkspaceId)
+            : null;
+        var restoreSession = initialPath is null && workspace is null && startupSettings.RestoreSessionOnStartup;
         var mainWindow = windowHost.OpenWindowAsync(
             initialPath: initialPath,
             restoreSession: restoreSession).GetAwaiter().GetResult();
         desktop.MainWindow = mainWindow;
 
         var mainWindowViewModel = (MainWindowViewModel)mainWindow.DataContext!;
+        if (workspace is not null)
+            mainWindowViewModel.RestoreWorkspace(workspace);
+
         var startupCoordinator = _host.Services.GetRequiredService<ApplicationStartupCoordinator>();
         startupCoordinator.Initialize(this, mainWindowViewModel);
 

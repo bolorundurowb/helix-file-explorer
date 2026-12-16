@@ -26,6 +26,7 @@ public static class CommandRegistry
         Window("appearance.toggleTheme", "Toggle Theme", "Appearance", vm => vm.ToggleThemeCommand.Execute(null)),
         Window("file.newWindow", "New Window", "File", vm => vm.NewWindowCommand.Execute(null), "Ctrl+N"),
         Window("file.reopenClosedTab", "Reopen Closed Tab", "File", vm => vm.ReopenClosedTabCommand.Execute(null), "Ctrl+Shift+T", CanReopenClosedTab),
+        Window("view.workspaces", "Workspaces", "View", vm => vm.ShowWorkspacesCommand.Execute(null)),
         Window("view.toggleSidebar", "Toggle Sidebar", "View", vm => vm.ToggleSidebarCommand.Execute(null)),
         Window("view.toggleDualPane", "Toggle Dual Pane", "View", vm => vm.ToggleDualPaneCommand.Execute(null), "Ctrl+D"),
         Window("view.filter", "Filter", "View", vm => vm.FocusFilterCommand.Execute(null), "Ctrl+F"),

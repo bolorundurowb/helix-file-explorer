@@ -31,4 +31,5 @@ public sealed record MainWindowViewModelDependencies(
     IMessenger Messenger,
     IWindowHostService WindowHost,
     IAttentionService Attention,
-    FileShelfViewModel FileShelf);
+    FileShelfViewModel FileShelf,
+    ISettingsStore SettingsStore);

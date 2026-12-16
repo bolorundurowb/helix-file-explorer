@@ -243,6 +243,7 @@
                         <TextBlock Text="Customise" VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
+                <Button Classes="homeAction" Content="Workspaces" Click="OnWorkspaces" Margin="0,0,6,6" />
                 <Button Classes="homeAction" ToolTip.Tip="More options" AutomationProperties.Name="More options"
                         IsVisible="{Binding HasHistory}" Margin="0,0,0,6">
                     <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />

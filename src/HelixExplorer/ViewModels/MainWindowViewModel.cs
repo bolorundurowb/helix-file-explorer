@@ -53,6 +53,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     public MainWindowViewModel(MainWindowViewModelDependencies dependencies)
     {
         FileShelf = dependencies.FileShelf;
+        _workspaceSettings = dependencies.SettingsStore;
         _themeService = dependencies.ThemeService;
         _accentBrushes = dependencies.AccentBrushes;
         _quickAccess = dependencies.QuickAccess;

@@ -134,10 +134,11 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 Directory.CreateDirectory(directory);
 
             using var archive = ZipArchive.CreateArchive();
+            var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in sourcePaths)
             {
                 token.ThrowIfCancellationRequested();
-                AddSourceToArchive(archive, source);
+                AddSourceToArchive(archive, source, entryNames, token);
             }
 
             archive.SaveTo(destinationZipPath, CompressionType.Deflate);
@@ -253,21 +254,33 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         return $"{hash}_{fileName}";
     }
 
-    private static void AddSourceToArchive(IWritableArchive<ZipWriterOptions> archive, string source)
+    private static void AddSourceToArchive(IWritableArchive<ZipWriterOptions> archive, string source,
+        HashSet<string> entryNames, CancellationToken cancellationToken)
     {
-        if (File.Exists(source))
+        var isFile = File.Exists(source);
+        if (!isFile && !Directory.Exists(source))
+            throw new FileNotFoundException("An archive source is unavailable.", source);
+
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(source));
+        if (string.IsNullOrEmpty(name))
+            name = "Volume";
+
+        var extension = isFile ? Path.GetExtension(name) : string.Empty;
+        var stem = name[..(name.Length - extension.Length)];
+        var rootName = name;
+        for (var suffix = 2; !entryNames.Add(rootName); suffix++)
+            rootName = $"{stem} ({suffix}){extension}";
+
+        if (isFile)
         {
-            archive.AddEntry(Path.GetFileName(source), source);
+            archive.AddEntry(rootName, source);
             return;
         }
 
-        if (!Directory.Exists(source))
-            return;
-
-        var rootName = Path.GetFileName(source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
-            var relative = Path.GetRelativePath(source, file).Replace('\\', '/');
+            cancellationToken.ThrowIfCancellationRequested();
+            var relative = Path.GetRelativePath(source, file).Replace(Path.DirectorySeparatorChar, '/');
             archive.AddEntry($"{rootName}/{relative}", file);
         }
     }

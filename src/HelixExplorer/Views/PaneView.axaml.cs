@@ -27,6 +27,12 @@ namespace HelixExplorer.Views;
 
 public sealed partial class PaneView : UserControl
 {
+    private void OnAddToShelf(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is PaneViewModel pane && TopLevel.GetTopLevel(this)?.DataContext is MainWindowViewModel window)
+            window.AddPaneSelectionToShelf(pane);
+    }
+
     private const double WheelThumbnailStep = 16;
     private const double DragThreshold = 4;
 

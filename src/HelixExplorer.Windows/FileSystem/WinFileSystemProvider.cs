@@ -113,6 +113,8 @@ public sealed class WinFileSystemProvider(
 
     public string ExpandPathVariables(string path) => Environment.ExpandEnvironmentVariables(path);
 
+    public StringComparer PathComparer => StringComparer.OrdinalIgnoreCase;
+
     public string ResolvePath(string path)
     {
         if (string.IsNullOrWhiteSpace(path))

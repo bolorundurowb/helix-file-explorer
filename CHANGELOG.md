@@ -4,6 +4,11 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Collect selections from different folders on a window's file shelf and remove references without deleting the sources.
+- Copy, move or compress files from the shelf into the active folder.
+
 ## [2.0.3-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.2) (2026-12-16)
 
 ### Added

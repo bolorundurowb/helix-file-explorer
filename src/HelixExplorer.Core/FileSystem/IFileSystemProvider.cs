@@ -12,6 +12,8 @@ public interface IFileSystemProvider
         SearchOptions options,
         CancellationToken cancellationToken = default);
 
+    StringComparer PathComparer => StringComparer.Ordinal;
+
     string ResolvePath(string path);
 
     string ExpandPathVariables(string path) => path;

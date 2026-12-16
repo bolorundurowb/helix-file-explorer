@@ -43,9 +43,41 @@ public partial class MainWindow : Window
         AttachTabOverflowHandlers();
         SidebarList.AddHandler(KeyDownEvent, OnSidebarKeyDown, RoutingStrategies.Tunnel);
         SidebarList.ContainerPrepared += OnSidebarContainerPrepared;
+        DragDrop.SetAllowDrop(FileShelfButton, true);
+        FileShelfButton.AddHandler(DragDrop.DragOverEvent, OnFileShelfDragOver);
+        FileShelfButton.AddHandler(DragDrop.DropEvent, OnFileShelfDrop);
         BranchList.ItemsSource = _branchChoices;
         AddHandler(PointerPressedEvent, OnWindowPointerPressed, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnChromeKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private static void OnFileShelfDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.Contains(DataFormat.File))
+        {
+            e.DragEffects &= DragDropEffects.Copy;
+            e.Handled = true;
+        }
+    }
+
+    private void OnFileShelfDrop(object? sender, DragEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || e.DataTransfer.TryGetFiles() is not { } files)
+            return;
+
+        foreach (var file in files)
+        {
+            if (file.TryGetLocalPath() is { Length: > 0 } path)
+                vm.FileShelf.AddReference(path, file.Name, file is IStorageFolder);
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnFileShelfOpened(object? sender, EventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm && vm.FileShelf.RefreshCommand.CanExecute(null))
+            vm.FileShelf.RefreshCommand.Execute(null);
     }
 
     private void OnFileCommandsSizeChanged(object? sender, SizeChangedEventArgs e)

@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Git;
+using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Windows.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Views;
 using HelixExplorer.Core.Theming;
@@ -103,6 +105,130 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         output.WriteLine(path);
     }
 
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public void AddSelectionToShelf_shouldKeepUniqueReferencesAcrossPanes(ThemeMode theme)
+    {
+        var path = HeadlessScreenshot.Capture($"FileShelf-{theme}", new PixelSize(840, 650), theme, services =>
+        {
+            services.AddSingleton<IQuickAccessProvider, SampleLocations>();
+            services.AddSingleton<IVolumeProvider, SampleLocations>();
+            services.AddSingleton<IFileSystemProvider, SampleLocations>();
+        }, async (window, vm) =>
+        {
+            await ShowSplitAsync(window, vm);
+            window.UpdateLayout();
+            var tab = vm.SelectedTab!;
+            var panes = window.GetVisualDescendants().OfType<PaneView>().Where(pane => pane.IsEffectivelyVisible).ToArray();
+            var left = panes.Single(pane => pane.DataContext == tab.LeftPane);
+            var right = panes.Single(pane => pane.DataContext == tab.RightPane);
+            ClickRow(window, left, tab.LeftPane.Entries.Single(item => item.Name == "Brief.txt"));
+            window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
+            window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
+            ClickRow(window, right, tab.RightPane!.Entries.Single(item => item.Name == "Notes.md"));
+            window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
+
+            vm.FileShelf.Items.Count.Must().Be(2);
+            vm.FileShelf.Summary.Must().Be("2 items · 4.0 KiB known");
+            await vm.FileShelf.RefreshCommand.ExecuteAsync(null);
+            vm.FileShelf.Items[0].IsMissing.Must().BeTrue();
+            vm.FileShelf.SelectedItem = vm.FileShelf.Items[0];
+            vm.FileShelf.RemoveSelectedCommand.Execute(null);
+            vm.FileShelf.SelectedItem!.Name.Must().Be("Notes.md");
+
+            var button = window.FindControl<Button>("FileShelfButton")!;
+            button.Focus(NavigationMethod.Tab).Must().BeTrue();
+            button.Flyout!.ShowAt(button);
+        });
+
+        output.WriteLine(path);
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public void MoveHere_shouldKeepFailedSourcesOnTheShelfAndUndoMovedFiles(ThemeMode theme)
+    {
+        var root = Directory.CreateTempSubdirectory("helix-shelf-transfer-");
+        try
+        {
+            var firstFolder = root.CreateSubdirectory("Briefs");
+            var secondFolder = root.CreateSubdirectory("Notes");
+            var destination = root.CreateSubdirectory("Delivery");
+            var first = Path.Combine(firstFolder.FullName, "Summary.txt");
+            var second = Path.Combine(secondFolder.FullName, "Summary.txt");
+            var missing = Path.Combine(firstFolder.FullName, "Missing.txt");
+            File.WriteAllText(first, "brief");
+            File.WriteAllText(second, "notes");
+            var dialogs = new ShelfDialogs();
+            var path = HeadlessScreenshot.Capture($"ShelfUndo-{theme}", new PixelSize(840, 650), theme, services =>
+            {
+                services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>();
+                services.AddSingleton<IUserDialogService>(dialogs);
+            }, async (window, vm) =>
+            {
+                var pane = vm.ActivePane!;
+                pane.NavigateTo(destination.FullName);
+                await pane.RefreshAsync();
+                vm.FileShelf.AddReference(first, "Summary.txt", false);
+                vm.FileShelf.AddReference(second, "Summary.txt", false);
+                vm.FileShelf.AddReference(missing, "Missing.txt", false);
+
+                await vm.FileShelf.MoveHereCommand.ExecuteAsync(pane);
+                dialogs.Result!.Failed.Must().Be(1);
+                dialogs.Result.Succeeded.Must().Be(2);
+                destination.EnumerateFiles().Select(file => File.ReadAllText(file.FullName)).Order().SequenceEqual(new[] { "brief", "notes" }).Must().BeTrue();
+                vm.FileShelf.Items.Single().Path.Must().Be(missing);
+                vm.OperationReporter.Completed.First().Failed.Must().BeTrue();
+                vm.ToggleStatusCentreCommand.Execute(null);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"ShelfPartialTransfer-{theme}"));
+                vm.ToggleStatusCentreCommand.Execute(null);
+
+                await vm.UndoCommand.ExecuteAsync(null);
+                File.ReadAllText(first).Must().Be("brief");
+                File.ReadAllText(second).Must().Be("notes");
+                destination.EnumerateFiles().Any().Must().BeFalse();
+
+                await vm.RedoCommand.ExecuteAsync(null);
+                destination.EnumerateFiles().Count().Must().Be(2);
+                await vm.UndoCommand.ExecuteAsync(null);
+                File.ReadAllText(second).Must().Be("notes");
+
+                File.WriteAllText(missing, "restored");
+                await vm.FileShelf.MoveHereCommand.ExecuteAsync(pane);
+                File.ReadAllText(Path.Combine(destination.FullName, "Missing.txt")).Must().Be("restored");
+                vm.FileShelf.Items.Count.Must().Be(0);
+            });
+            output.WriteLine(path);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    private sealed class ShelfDialogs : IUserDialogService
+    {
+        public FileOperationResult? Result { get; private set; }
+
+        public Task ShowErrorAsync(string title, string message) => Task.CompletedTask;
+        public Task<bool?> ChoosePasteFormatAsync(string extension) => throw new NotSupportedException();
+        public Task<bool> ConfirmAsync(string title, string message, string? confirmLabel = null,
+            string? cancelLabel = null, bool destructive = false) => throw new NotSupportedException();
+
+        public Task ShowOperationSummaryAsync(FileOperationResult result, string operationName)
+        {
+            Result = result;
+            return Task.CompletedTask;
+        }
+
+        public Task<FileConflictResolution?> ResolveConflictAsync(FileConflictInfo conflict, bool canApplyToAll)
+            => Task.FromResult<FileConflictResolution?>(new(FileConflictChoice.KeepBoth, false));
+
+        public Task<string?> PickFolderIconAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
     private static async Task WaitForGitAsync(EntryItemViewModel item)
     {
         if (item.GitStatus != GitFileStatus.None)
@@ -139,7 +265,7 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
 
     private static Point RowPoint(Window window, PaneView pane, EntryItemViewModel item)
     {
-        var row = pane.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.DataContext == item);
+        var row = pane.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.IsEffectivelyVisible && r.DataContext == item);
         return row.TranslatePoint(new Point(45, row.Bounds.Height / 2), window)!.Value;
     }
 

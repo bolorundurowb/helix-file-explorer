@@ -158,19 +158,20 @@ public sealed class PaneFileOperationCoordinator(
             setStatusText).ConfigureAwait(true);
     }
 
-    public async Task HandleDropAsync(
+    public async Task<FileOperationResult> HandleDropAsync(
         string destinationPath,
         IReadOnlyList<string> paths,
         bool isCopy,
         Func<Task> refreshAsync,
-        Action<string> setStatusText)
+        Action<string> setStatusText,
+        bool reportPartialFailure = false)
     {
         if (string.IsNullOrEmpty(destinationPath) || paths.Count == 0)
-            return;
+            return FileOperationResult.Empty;
 
         var filtered = GetDroppablePaths(destinationPath, paths, isCopy);
         if (filtered.Count == 0)
-            return;
+            return FileOperationResult.Empty;
 
         try
         {
@@ -207,8 +208,10 @@ public sealed class PaneFileOperationCoordinator(
                     ? UiStrings.UndoCopyDescription(result.Changes.Count)
                     : UiStrings.UndoMoveDescription(result.Changes.Count));
 
-            await refreshAsync().ConfigureAwait(true);
-            operationReporter.Complete(
+            if (reportPartialFailure && result.Failed > 0)
+                operationReporter.Fail($"{result.Succeeded} completed, {result.Failed} failed.");
+            else
+                operationReporter.Complete(
                 kind,
                 result.Succeeded,
                 isCopy ? UiStrings.CopiedItems(result.Succeeded) : UiStrings.MovedItems(result.Succeeded));
@@ -218,6 +221,8 @@ public sealed class PaneFileOperationCoordinator(
                 result,
                 isCopy ? "Copy" : "Move",
                 setStatusText).ConfigureAwait(true);
+            await refreshAsync().ConfigureAwait(true);
+            return result;
         }
         catch (Exception ex)
         {
@@ -225,13 +230,14 @@ public sealed class PaneFileOperationCoordinator(
             {
                 setStatusText(UiStrings.OperationCancelled);
                 operationReporter.Cancelled(UiStrings.OperationCancelled);
-                return;
+                return FileOperationResult.Empty;
             }
 
             logger.LogError(ex, "Drop failed");
             await dialogs.ShowErrorAsync(UiStrings.DropFailed, ex.Message).ConfigureAwait(true);
             setStatusText(UiStrings.DropFailed);
             operationReporter.Fail(UiStrings.DropFailed);
+            return FileOperationResult.Empty;
         }
     }
 

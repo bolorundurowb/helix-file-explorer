@@ -454,6 +454,101 @@ public sealed class PaneFileOperationCoordinator(
         }
     }
 
+    public async Task<(string? Folder, string? Error, string? Status)> MoveToNewFolderAsync(
+        string parent, string name, IReadOnlyList<string> sources)
+    {
+        if (operationReporter.IsBusy)
+            return (null, UiStrings.UndoBusy, null);
+
+        operationReporter.Begin(FileOperationKind.Move, sources.Count, UiStrings.MovingItems);
+        string? folder;
+        try
+        {
+            folder = await fileOps.CreateExactFolderAsync(parent, name).ConfigureAwait(true);
+        }
+        catch (ArgumentException)
+        {
+            const string error = "Enter a valid folder name.";
+            operationReporter.Fail(error);
+            return (null, error, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not create move destination in '{Path}'", parent);
+            var error = FileSystemErrorMessages.DescribeFileOperation(ex);
+            operationReporter.Fail(error);
+            return (null, error, null);
+        }
+
+        if (folder is null)
+        {
+            const string error = "An item with that name already exists.";
+            operationReporter.Fail(error);
+            return (null, error, null);
+        }
+
+        var changes = new List<FileOperationChange>(sources.Count);
+        var failures = new List<string>();
+        var cancellation = operationReporter.CancellationToken;
+        foreach (var source in sources)
+        {
+            if (cancellation.IsCancellationRequested)
+                break;
+
+            operationReporter.Report(new FileOperationProgress(changes.Count + failures.Count, sources.Count,
+                source, FileOperationKind.Move));
+            try
+            {
+                // Each item is a same-folder move. Observe cancellation between items so every applied
+                // move is recorded even when the batch is cancelled.
+                var result = await fileOps.MoveAsync([source], folder, ct: cancellation, control: operationReporter)
+                    .ConfigureAwait(true);
+                if (result.Changes.Count > 0)
+                    changes.AddRange(result.Changes);
+                else
+                    failures.Add($"{Path.GetFileName(source)}: {result.Failures.FirstOrDefault()?.Message ?? "Item unavailable"}");
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Could not move '{Path}' into the new folder", source);
+                failures.Add($"{Path.GetFileName(source)}: {FileSystemErrorMessages.DescribeFileOperation(ex)}");
+            }
+        }
+
+        if (changes.Count > 0)
+        {
+            history.Push(new FileOperationBatch(UndoableOperationKind.Move,
+                UiStrings.UndoMoveDescription(changes.Count), changes) { CreatedFolderPath = folder });
+        }
+        else if (await fileOps.TryRemoveEmptyFolderAsync(folder).ConfigureAwait(true))
+        {
+            folder = null;
+        }
+
+        var status = $"Moved {changes.Count} of {sources.Count} items";
+        if (cancellation.IsCancellationRequested)
+            operationReporter.Cancelled(status);
+        else if (changes.Count == 0)
+            operationReporter.Fail(status);
+        else
+            operationReporter.Complete(FileOperationKind.Move, changes.Count, status);
+
+        if (changes.Count != sources.Count)
+        {
+            var moved = changes.Count == 0 ? "No items moved." : "Moved:" + Environment.NewLine
+                + string.Join(Environment.NewLine, changes.Select(change => Path.GetFileName(change.SourcePath)));
+            var detail = failures.Count == 0 ? moved : moved + Environment.NewLine + Environment.NewLine
+                + "Could not move:" + Environment.NewLine + string.Join(Environment.NewLine, failures);
+            await dialogs.ShowErrorAsync(status, detail).ConfigureAwait(true);
+        }
+
+        return (folder, null, status);
+    }
+
     public async Task<string?> CreateFolderAsync(
         string currentPath,
         Func<Task> refreshAsync,

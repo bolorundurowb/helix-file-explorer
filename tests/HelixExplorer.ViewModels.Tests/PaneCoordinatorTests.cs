@@ -703,6 +703,12 @@ public class PaneFileOperationPasteAvailabilityTests
         public ValueTask<string> CreateFolderAsync(string parentPath, string name, CancellationToken ct = default)
             => throw new NotSupportedException();
 
+        public ValueTask<string?> CreateExactFolderAsync(string parentPath, string name, CancellationToken ct = default)
+            => throw new NotSupportedException();
+
+        public ValueTask<bool> TryRemoveEmptyFolderAsync(string path, CancellationToken ct = default)
+            => throw new NotSupportedException();
+
         public ValueTask<bool> CanMoveToRecycleBinAsync(string path, CancellationToken ct = default)
             => throw new NotSupportedException();
     }

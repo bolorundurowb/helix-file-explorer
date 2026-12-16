@@ -123,6 +123,7 @@ public static class UiStrings
 
     public static string NetworkDiscoveryFailed => "Network discovery unavailable";
 
+    public const string MoveToNewFolder = "Move to new folder";
     public static string NewFolderDefaultName => "New Folder";
 
     public static string ExtractLocationUnknown => "Could not determine extract location";

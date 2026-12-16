@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
@@ -336,6 +337,48 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
             fullPath = FileOperationPathHelper.EnsureUniqueDirectoryPath(fullPath);
             Directory.CreateDirectory(fullPath);
             return fullPath;
+        }, ct).ConfigureAwait(false);
+    }
+
+    public async ValueTask<string?> CreateExactFolderAsync(string parentPath, string name, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.EndsWith('.') || name.EndsWith(' ')
+            || name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new ArgumentException("Invalid folder name.", nameof(name));
+
+        var path = Path.Combine(parentPath, name);
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            // A check followed by Directory.CreateDirectory could adopt a folder created by another process.
+            if (Vanara.PInvoke.Kernel32.CreateDirectory(path, default))
+                return path;
+
+            var error = Marshal.GetHRForLastWin32Error();
+            if (error is unchecked((int)0x80070050) or unchecked((int)0x800700B7))
+                return null;
+            throw new IOException("Could not create the folder.", error);
+        }, ct).ConfigureAwait(false);
+    }
+
+    public async ValueTask<bool> TryRemoveEmptyFolderAsync(string path, CancellationToken ct = default)
+    {
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                Directory.Delete(path, recursive: false);
+                return true;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
         }, ct).ConfigureAwait(false);
     }
 

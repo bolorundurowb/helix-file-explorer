@@ -211,6 +211,8 @@ public sealed partial class PaneViewModel :
     [NotifyPropertyChangedFor(nameof(IsPathMode))]
     [NotifyPropertyChangedFor(nameof(IsFilterMode))]
     [NotifyPropertyChangedFor(nameof(IsSearchMode))]
+    [NotifyPropertyChangedFor(nameof(CanMoveToNewFolder))]
+    [NotifyCanExecuteChangedFor(nameof(BeginMoveToNewFolderCommand))]
     [NotifyPropertyChangedFor(nameof(IsHomeMode))]
     [NotifyPropertyChangedFor(nameof(IsQueryMode))]
     [NotifyPropertyChangedFor(nameof(IsFilterActive))]
@@ -376,6 +378,7 @@ public sealed partial class PaneViewModel :
     partial void OnCurrentPathChanged(string value)
     {
         ClearRenameState();
+        ClearMoveToNewFolder();
         _typeAhead.Reset();
         var isHomeRoute = string.Equals(value, PaneConstants.HomeRoute, StringComparison.Ordinal);
         LocationKind = isHomeRoute
@@ -1557,6 +1560,79 @@ public sealed partial class PaneViewModel :
         RenameCreatedItem(createdPath);
     }
 
+    private string[]? _moveToNewFolderSources;
+    [ObservableProperty] private string _moveFolderName = string.Empty;
+    [ObservableProperty] private string? _moveFolderError;
+
+    public PaneViewModel? MoveFolderEditor => _moveToNewFolderSources is null ? null : this;
+
+    public bool CanMoveToNewFolder => CanCreateFolderHere && !IsSearchMode && SelectedEntries.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanMoveToNewFolder))]
+    private void BeginMoveToNewFolder()
+    {
+        if (!CanMoveToNewFolder || IsRenaming || MoveFolderEditor is not null || ConfirmMoveToNewFolderCommand.IsRunning)
+            return;
+
+        if (SelectedEntries.Any(entry => !PathUtilities.PathsEqual(
+            Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(entry.FullPath)), CurrentPath)))
+            return;
+
+        _moveToNewFolderSources = SelectedEntries.Select(entry => Path.TrimEndingDirectorySeparator(entry.FullPath)).ToArray();
+        MoveFolderName = UiStrings.NewFolderDefaultName;
+        MoveFolderError = null;
+        OnPropertyChanged(nameof(MoveFolderEditor));
+    }
+
+    [RelayCommand]
+    private void CancelMoveToNewFolder()
+    {
+        if (!ConfirmMoveToNewFolderCommand.IsRunning)
+            ClearMoveToNewFolder();
+    }
+
+    private void ClearMoveToNewFolder()
+    {
+        if (_moveToNewFolderSources is null)
+            return;
+
+        _moveToNewFolderSources = null;
+        OnPropertyChanged(nameof(MoveFolderEditor));
+    }
+
+    [RelayCommand]
+    private async Task ConfirmMoveToNewFolder()
+    {
+        if (_moveToNewFolderSources is not { } sources)
+            return;
+
+        var parent = CurrentPath;
+        var result = await _fileOperations.MoveToNewFolderAsync(parent, MoveFolderName, sources).ConfigureAwait(true);
+        if (_disposed || !ReferenceEquals(_moveToNewFolderSources, sources))
+            return;
+
+        if (result.Error is not null)
+        {
+            MoveFolderError = result.Error;
+            return;
+        }
+
+        ClearMoveToNewFolder();
+        await RefreshAsync(showLoading: false).ConfigureAwait(true);
+        if (_disposed || !PathUtilities.PathsEqual(CurrentPath, parent))
+            return;
+
+        if (result.Status is not null)
+            StatusText = result.Status;
+        var entry = Entries.FirstOrDefault(item => PathUtilities.PathsEqual(item.FullPath, result.Folder ?? string.Empty));
+        if (entry is not null)
+        {
+            UpdateSelection([entry]);
+            RequestBringIntoView(entry);
+        }
+        DirectoryContentsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     private void RenameCreatedItem(string? createdPath)
     {
         if (_disposed || IsRenaming || string.IsNullOrEmpty(createdPath))
@@ -2221,6 +2297,8 @@ public sealed partial class PaneViewModel :
         CompressToZipCommand.NotifyCanExecuteChanged();
         ExtractHereCommand.NotifyCanExecuteChanged();
         NewFolderCommand.NotifyCanExecuteChanged();
+        BeginMoveToNewFolderCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanMoveToNewFolder));
         SetFolderColorCommand.NotifyCanExecuteChanged();
         ClearFolderColorCommand.NotifyCanExecuteChanged();
         SetFolderIconCommand.NotifyCanExecuteChanged();

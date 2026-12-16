@@ -121,7 +121,9 @@ public sealed class FileOperationUndoService(
                 ? await RecycleCreatedAsync(batch, ct).ConfigureAwait(true)
                 : await RecopyAsync(batch, ct).ConfigureAwait(true),
 
-            UndoableOperationKind.Move => await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true),
+            UndoableOperationKind.Move => batch.CreatedFolderPath is { } folder
+                ? await MoveWithFolderAsync(batch, folder, isUndo, ct).ConfigureAwait(true)
+                : await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
             UndoableOperationKind.Rename => await RenameBackAsync(batch, isUndo, ct).ConfigureAwait(true),
 
@@ -203,6 +205,41 @@ public sealed class FileOperationUndoService(
         }
 
         return changes.Count == 0 ? null : batch with { Changes = changes };
+    }
+
+    private async Task<FileOperationBatch?> MoveWithFolderAsync(
+        FileOperationBatch batch, string folder, bool isUndo, CancellationToken ct)
+    {
+        foreach (var change in batch.Changes)
+        {
+            var from = isUndo ? change.DestinationPath : change.SourcePath;
+            var to = isUndo ? change.SourcePath : change.DestinationPath;
+            if (!Exists(from) || Exists(to))
+                return null;
+        }
+
+        var createdForRedo = false;
+        if (!isUndo && !Directory.Exists(folder))
+        {
+            var created = await fileOps.CreateExactFolderAsync(Path.GetDirectoryName(folder)!, Path.GetFileName(folder), ct)
+                .ConfigureAwait(true);
+            if (created is null)
+                return null;
+            createdForRedo = true;
+        }
+
+        try
+        {
+            var inverse = await MoveBackAsync(batch, isUndo, ct).ConfigureAwait(true);
+            if (isUndo && inverse is not null)
+                await fileOps.TryRemoveEmptyFolderAsync(folder, CancellationToken.None).ConfigureAwait(true);
+            return inverse;
+        }
+        finally
+        {
+            if (createdForRedo)
+                await fileOps.TryRemoveEmptyFolderAsync(folder, CancellationToken.None).ConfigureAwait(true);
+        }
     }
 
     private async Task<FileOperationBatch?> MoveBackAsync(FileOperationBatch batch, bool isUndo, CancellationToken ct)

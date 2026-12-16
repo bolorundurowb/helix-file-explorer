@@ -14,8 +14,10 @@ public sealed class CommandItem : ObservableObject
         string category,
         Action<MainWindowViewModel> execute,
         string shortcut = "",
-        Func<MainWindowViewModel, bool>? canExecute = null)
+        Func<MainWindowViewModel, bool>? canExecute = null,
+        string? commandId = null)
     {
+        CommandId = commandId;
         Title = title;
         Category = category;
         Shortcut = shortcut;
@@ -23,9 +25,10 @@ public sealed class CommandItem : ObservableObject
         _canExecute = canExecute;
     }
 
+    public string? CommandId { get; }
     public string Title { get; }
     public string Category { get; }
-    public string Shortcut { get; }
+    public string Shortcut { get; private set; }
     public Action<MainWindowViewModel>? Execute { get; }
 
     public string SearchText => $"{Title} {Category} {Shortcut}";
@@ -48,5 +51,18 @@ public sealed class CommandItem : ObservableObject
         RowOpacity = available ? 1 : DisabledRowOpacity;
         OnPropertyChanged(nameof(IsAvailable));
         OnPropertyChanged(nameof(RowOpacity));
+    }
+
+    public void RefreshShortcut(MainWindowViewModel vm)
+    {
+        if (string.IsNullOrEmpty(CommandId))
+            return;
+
+        var resolved = CommandRegistry.ResolveGesture(CommandId, vm);
+        if (string.Equals(resolved, Shortcut, StringComparison.Ordinal))
+            return;
+
+        Shortcut = resolved;
+        OnPropertyChanged(nameof(Shortcut));
     }
 }

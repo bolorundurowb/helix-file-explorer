@@ -26,16 +26,24 @@ public sealed class CommandPaletteService
                 definition.Category,
                 definition.Execute,
                 definition.Gesture,
-                definition.CanExecute));
+                definition.CanExecute,
+                definition.Id));
         }
     }
 
     public void FilterInto(
         ObservableCollection<CommandItem> target,
         string query,
-        IReadOnlyList<string> recentPaths)
+        IReadOnlyList<string> recentPaths,
+        MainWindowViewModel? window = null)
     {
         EnsureBuilt();
+        if (window is not null)
+        {
+            foreach (var command in _allCommands)
+                command.RefreshShortcut(window);
+        }
+
         target.Clear();
 
         if (string.IsNullOrWhiteSpace(query))

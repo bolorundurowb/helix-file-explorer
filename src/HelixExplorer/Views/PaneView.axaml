@@ -79,7 +79,7 @@
             <MenuItem Tag="SelectionCount" IsEnabled="False" IsVisible="False" />
             <MenuItem Header="Open"
                       Command="{Binding OpenCommand}"
-                      InputGesture="Enter">
+                      controls:CommandShortcut.CommandId="file.open">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" />
                 </MenuItem.Icon>
@@ -87,7 +87,7 @@
             <Separator />
             <MenuItem Header="Cut"
                       Command="{Binding CutCommand}"
-                      InputGesture="Ctrl+X">
+                      controls:CommandShortcut.CommandId="file.cut">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconCutGeometry}"
                               Foreground="{DynamicResource HelixIconCutBrush}" />
@@ -95,7 +95,7 @@
             </MenuItem>
             <MenuItem Header="Copy"
                       Command="{Binding CopyCommand}"
-                      InputGesture="Ctrl+C">
+                      controls:CommandShortcut.CommandId="file.copy">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconCopyGeometry}"
                               Foreground="{DynamicResource HelixIconCopyBrush}" />
@@ -103,7 +103,7 @@
             </MenuItem>
             <MenuItem Header="Paste"
                       Command="{Binding PasteCommand}"
-                      InputGesture="Ctrl+V">
+                      controls:CommandShortcut.CommandId="file.paste">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconPasteGeometry}"
                               Foreground="{DynamicResource HelixIconPasteBrush}" />
@@ -111,14 +111,14 @@
             </MenuItem>
             <MenuItem Header="Copy path"
                       Command="{Binding CopyPathCommand}"
-                      InputGesture="Ctrl+Shift+C">
+                      controls:CommandShortcut.CommandId="file.copyPath">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Rename"
                       Command="{Binding BeginRenameCommand}"
-                      InputGesture="F2">
+                      controls:CommandShortcut.CommandId="file.rename">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconRenameGeometry}"
                               Foreground="{DynamicResource HelixIconRenameBrush}" />
@@ -126,7 +126,7 @@
             </MenuItem>
             <MenuItem Header="Delete"
                       Command="{Binding DeleteCommand}"
-                      InputGesture="Delete">
+                      controls:CommandShortcut.CommandId="file.delete">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}"
                               Foreground="{DynamicResource HelixIconDeleteBrush}" />
@@ -150,19 +150,21 @@
             </MenuItem>
             <MenuItem Header="Copy to other pane"
                       Command="{Binding CopyToOtherPaneCommand}"
-                      InputGesture="Alt+F5">
+                      controls:CommandShortcut.CommandId="file.copyToOtherPane">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Move to other pane"
                       Command="{Binding MoveToOtherPaneCommand}"
-                      InputGesture="Alt+F6">
+                      controls:CommandShortcut.CommandId="file.moveToOtherPane">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
+            <MenuItem Header="Open in Terminal"
+                      Command="{Binding OpenInTerminalCommand}"
+                      controls:CommandShortcut.CommandId="file.openInTerminal">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
                 </MenuItem.Icon>
@@ -233,14 +235,14 @@
             <Separator />
             <MenuItem Header="Properties"
                       Command="{Binding ShowPropertiesCommand}"
-                      InputGesture="Alt+Enter">
+                      controls:CommandShortcut.CommandId="file.properties">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Show more options"
                       Command="{Binding ShowMoreOptionsCommand}"
-                      InputGesture="Shift+F10">
+                      controls:CommandShortcut.CommandId="file.showMoreOptions">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" />
                 </MenuItem.Icon>
@@ -253,14 +255,14 @@
                      Closed="OnEntryContextMenuClosed">
             <MenuItem Header="New folder"
                       Command="{Binding NewFolderCommand}"
-                      InputGesture="Ctrl+Shift+N">
+                      controls:CommandShortcut.CommandId="file.newFolder">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Paste"
                       Command="{Binding PasteCommand}"
-                      InputGesture="Ctrl+V">
+                      controls:CommandShortcut.CommandId="file.paste">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconPasteGeometry}"
                               Foreground="{DynamicResource HelixIconPasteBrush}" />
@@ -268,14 +270,14 @@
             </MenuItem>
             <MenuItem Header="Copy path"
                       Command="{Binding CopyPathCommand}"
-                      InputGesture="Ctrl+Shift+C">
+                      controls:CommandShortcut.CommandId="file.copyPath">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Refresh"
                       Command="{Binding RefreshCommand}"
-                      InputGesture="F5">
+                      controls:CommandShortcut.CommandId="navigation.refresh">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
                 </MenuItem.Icon>
@@ -292,7 +294,9 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}">
+            <MenuItem Header="Open in Terminal"
+                      Command="{Binding OpenInTerminalCommand}"
+                      controls:CommandShortcut.CommandId="file.openInTerminal">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
                 </MenuItem.Icon>
@@ -320,14 +324,14 @@
             <Separator />
             <MenuItem Header="Properties"
                       Command="{Binding ShowPropertiesCommand}"
-                      InputGesture="Alt+Enter">
+                      controls:CommandShortcut.CommandId="file.properties">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="Show more options"
                       Command="{Binding ShowMoreOptionsCommand}"
-                      InputGesture="Shift+F10">
+                      controls:CommandShortcut.CommandId="file.showMoreOptions">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" />
                 </MenuItem.Icon>

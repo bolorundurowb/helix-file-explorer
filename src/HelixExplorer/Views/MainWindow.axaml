@@ -88,7 +88,7 @@
         <KeyBinding Gesture="Ctrl+Tab" Command="{Binding SelectNextTabCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding SelectPreviousTabCommand}" />
         <KeyBinding Gesture="F2" Command="{Binding RenameCommand}" />
-        <KeyBinding Gesture="Alt+Up" Command="{Binding SelectedTab.ActivePane.GoUpCommand}" />
+        <KeyBinding Gesture="Alt+Up" Command="{Binding GoUpCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewFolderCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding CopyPathCommand}" />
         <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
@@ -511,6 +511,7 @@
                                 IsVisible="False"
                                 IsEnabled="False"
                                 ToolTip.Tip="Scroll tabs left"
+                                AutomationProperties.Name="Scroll tabs left"
                                 WindowDecorationProperties.ElementRole="User">
                             <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}"
                                       Width="14" Height="14"
@@ -735,6 +736,8 @@
                                         VerticalAlignment="Center"
                                         Cursor="Hand"
                                         ToolTip.Tip="New Tab (Ctrl+T)"
+                                        AutomationProperties.Name="New Tab"
+                                        AutomationProperties.AcceleratorKey="Ctrl+T"
                                         WindowDecorationProperties.ElementRole="User">
                                     <PathIcon Data="{DynamicResource HelixIconAddGeometry}"
                                               Width="12" Height="12"
@@ -754,6 +757,7 @@
                                 IsVisible="False"
                                 IsEnabled="False"
                                 ToolTip.Tip="Scroll tabs right"
+                                AutomationProperties.Name="Scroll tabs right"
                                 WindowDecorationProperties.ElementRole="User">
                             <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}"
                                       Width="14" Height="14"
@@ -770,22 +774,22 @@
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
                             <controls:ToolButton Label="Back"
-                                                 Gesture="Alt+Left"
+                                                 CommandId="navigation.back"
                                                  Command="{Binding SelectedTab.ActivePane.GoBackCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Forward"
-                                                 Gesture="Alt+Right"
+                                                 CommandId="navigation.forward"
                                                  Command="{Binding SelectedTab.ActivePane.GoForwardCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Up"
-                                                 Gesture="Alt+Up"
+                                                 CommandId="navigation.up"
                                                  Command="{Binding SelectedTab.ActivePane.GoUpCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Refresh"
-                                                 Gesture="F5"
+                                                 CommandId="navigation.refresh"
                                                  Command="{Binding SelectedTab.ActivePane.RefreshCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" Width="16"
                                           Height="16" />
@@ -826,7 +830,7 @@
                             <!-- The omnibar query field carries its own magnifier, so this entry point hides while it is open. -->
                             <Panel IsVisible="{Binding IsBrowserTab}">
                                 <controls:ToolButton Label="Filter"
-                                                     Gesture="Ctrl+F"
+                                                     CommandId="view.filter"
                                                      Command="{Binding FocusFilterCommand}"
                                                      IsVisible="{Binding !SelectedTab.ActivePane.IsQueryMode, FallbackValue=True}"
                                                      Padding="8,4">
@@ -847,7 +851,7 @@
                     <Grid x:Name="FileCommands" ColumnDefinitions="*,Auto" SizeChanged="OnFileCommandsSizeChanged">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
                             <controls:ToolButton Label="New folder"
-                                                 Gesture="Ctrl+Shift+N"
+                                                 CommandId="file.newFolder"
                                                  Command="{Binding NewFolderCommand}"
                                                  Padding="6,4">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
@@ -858,40 +862,47 @@
                             </controls:ToolButton>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
                             <controls:ToolButton Label="Cut"
-                                                 Gesture="Ctrl+X"
+                                                 CommandId="file.cut"
                                                  Command="{Binding CutCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconCutGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCutBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Copy"
-                                                 Gesture="Ctrl+C"
+                                                 CommandId="file.copy"
                                                  Command="{Binding CopyCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCopyBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Label="Paste"
-                                                 Gesture="Ctrl+V"
+                                                 CommandId="file.paste"
                                                  Command="{Binding PasteCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconPasteBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Rename"
-                                                 Gesture="F2"
+                                                 CommandId="file.rename"
                                                  Command="{Binding RenameCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconRenameBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Delete"
-                                                 Gesture="Delete"
+                                                 CommandId="file.delete"
                                                  Command="{Binding DeleteCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconDeleteBrush}" />
                             </controls:ToolButton>
                             <controls:ToolButton Classes="secondary" Label="Copy path"
-                                                 Gesture="Ctrl+Shift+C"
+                                                 CommandId="file.copyPath"
                                                  Command="{Binding CopyPathCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCopyBrush}" />
+                            </controls:ToolButton>
+                            <controls:ToolButton x:Name="OpenInTerminalButton"
+                                                 Classes="secondary"
+                                                 Label="Open in Terminal"
+                                                 CommandId="file.openInTerminal"
+                                                 Command="{Binding OpenInTerminalCommand}">
+                                <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" IsVisible="{Binding IsRecycleBinActive}" />
@@ -943,10 +954,11 @@
                                               VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Button.Flyout>
-                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight"
+                                                Opening="OnWindowCommandFlyoutOpening">
                                         <MenuItem Header="Select all"
                                                   Command="{Binding SelectAllCommand}"
-                                                  InputGesture="Ctrl+A">
+                                                  controls:CommandShortcut.CommandId="selection.all">
                                             <MenuItem.Icon>
                                                 <PathIcon Data="{DynamicResource HelixIconSelectAllGeometry}"
                                                           Width="16" Height="16" />
@@ -954,7 +966,7 @@
                                         </MenuItem>
                                         <MenuItem Header="Invert selection"
                                                   Command="{Binding InvertSelectionCommand}"
-                                                  InputGesture="Ctrl+Shift+A">
+                                                  controls:CommandShortcut.CommandId="selection.invert">
                                             <MenuItem.Icon>
                                                 <PathIcon Data="{DynamicResource HelixIconInvertSelectionGeometry}"
                                                           Width="16" Height="16" />
@@ -962,7 +974,7 @@
                                         </MenuItem>
                                         <MenuItem Header="Clear selection"
                                                   Command="{Binding ClearSelectionCommand}"
-                                                  InputGesture="Escape">
+                                                  controls:CommandShortcut.CommandId="selection.clear">
                                             <MenuItem.Icon>
                                                 <PathIcon Data="{DynamicResource HelixIconClearSelectionGeometry}"
                                                           Width="16" Height="16" />
@@ -1099,7 +1111,7 @@
                             </controls:ToolButton>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
                             <controls:ToolButton Classes="secondary" Label="Dual pane"
-                                                 Gesture="Ctrl+D"
+                                                 CommandId="view.toggleDualPane"
                                                  Command="{Binding ToggleDualPaneCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
@@ -1119,16 +1131,18 @@
                             <controls:ToolButton x:Name="MoreCommands" Label="More commands">
                                 <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
-                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                        <MenuItem Header="Rename" Command="{Binding RenameCommand}" InputGesture="F2" />
-                                        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" InputGesture="Delete" />
-                                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" InputGesture="Ctrl+Shift+C" />
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight"
+                                                Opening="OnWindowCommandFlyoutOpening">
+                                        <MenuItem Header="Rename" Command="{Binding RenameCommand}" controls:CommandShortcut.CommandId="file.rename" />
+                                        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" controls:CommandShortcut.CommandId="file.delete" />
+                                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" controls:CommandShortcut.CommandId="file.copyPath" />
+                                        <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}" controls:CommandShortcut.CommandId="file.openInTerminal" />
                                         <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <MenuItem Header="Empty Recycle Bin" Command="{Binding EmptyRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <Separator />
-                                        <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" InputGesture="Ctrl+D" />
+                                        <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
                                         <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
                                         <MenuItem Header="Flip split orientation" Command="{Binding SelectedTab.FlipOrientationCommand}"
@@ -1157,6 +1171,7 @@
                                 BorderThickness="0"
                                 Cursor="Hand"
                                 IsVisible="{Binding SelectedTab.ActivePane.RepositoryStatus.IsRepository, FallbackValue=False}"
+                                AutomationProperties.Name="Switch branch"
                                 ToolTip.Tip="Switch branch">
                             <TextBlock Text="{Binding SelectedTab.ActivePane.RepositoryStatus.Display}"
                                        Foreground="{DynamicResource HelixAccentBrush}"
@@ -1215,7 +1230,9 @@
                             <Button x:Name="StatusCentreChip"
                                     Classes="toolButton"
                                     Command="{Binding ToggleStatusCentreCommand}"
-                                    ToolTip.Tip="Status centre"
+                                    AutomationProperties.Name="Status centre"
+                                    AutomationProperties.AcceleratorKey="Ctrl+Shift+J"
+                                    ToolTip.Tip="Status centre (Ctrl+Shift+J)"
                                     Padding="6,2"
                                     Cursor="Hand">
                                 <StackPanel Orientation="Horizontal" Spacing="8">

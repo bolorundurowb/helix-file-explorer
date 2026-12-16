@@ -1124,6 +1124,12 @@ public partial class MainWindow : Window
             CommandMenuBuilder.Fill(flyout.Items, groups, pane);
     }
 
+    private void OnWindowCommandFlyoutOpening(object? sender, EventArgs e)
+    {
+        if (sender is MenuFlyout flyout)
+            CommandMenuBuilder.ApplyCommandShortcuts(flyout.Items, DataContext as MainWindowViewModel);
+    }
+
     private void OnTabChipLoaded(object? sender, RoutedEventArgs e)
     {
         if (sender is not Control { ContextMenu: { } menu })

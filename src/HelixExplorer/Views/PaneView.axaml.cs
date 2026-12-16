@@ -219,11 +219,18 @@ public sealed partial class PaneView : UserControl
     /// </summary>
     private void PrefillContextMenus(PaneViewModel pane)
     {
+        var window = TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel;
         if (this.TryFindResource("EntryContextMenu", out var entryMenu) && entryMenu is ContextMenu entry)
+        {
             CommandMenuBuilder.FillTaggedSubmenus(entry.Items, pane);
+            CommandMenuBuilder.ApplyCommandShortcuts(entry.Items, window);
+        }
 
         if (this.TryFindResource("EmptyAreaContextMenu", out var emptyMenu) && emptyMenu is ContextMenu empty)
+        {
             CommandMenuBuilder.FillTaggedSubmenus(empty.Items, pane);
+            CommandMenuBuilder.ApplyCommandShortcuts(empty.Items, window);
+        }
     }
 
     private void OnPaneNavigated(object? sender, EventArgs e)
@@ -319,6 +326,7 @@ public sealed partial class PaneView : UserControl
         pane.RequestActivation();
         menu.DataContext = pane;
         CommandMenuBuilder.FillTaggedSubmenus(menu.Items, pane);
+        CommandMenuBuilder.ApplyCommandShortcuts(menu.Items, TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel);
         pane.NotifyCommandsCanExecuteChanged();
         OrganiseContextMenuItems(menu.Items, pane);
         // Resolve clipboard validity before command state is applied so Paste enablement matches

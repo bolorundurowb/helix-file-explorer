@@ -1,3 +1,4 @@
+using Avalonia.Input;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.ViewModels;
@@ -8,6 +9,15 @@ namespace HelixExplorer.ViewModels;
 /// </summary>
 public static class CommandRegistry
 {
+    public const string OpenInTerminalId = "file.openInTerminal";
+
+    private static readonly Dictionary<string, string> ContextOnlyGestures = new(StringComparer.Ordinal)
+    {
+        ["file.open"] = "Enter",
+        ["file.properties"] = "Alt+Enter",
+        ["file.showMoreOptions"] = "Shift+F10",
+    };
+
     public static IReadOnlyList<CommandDefinition<MainWindowViewModel>> Palette { get; } =
     [
         Window("file.newTab", "New Tab", "File", vm => vm.NewTabCommand.Execute(null), "Ctrl+T"),
@@ -21,9 +31,9 @@ public static class CommandRegistry
         Window("view.search", "Search", "View", vm => vm.FocusSearchCommand.Execute(null), "Ctrl+Shift+F"),
         Window("view.settings", "Settings", "View", vm => vm.OpenSettingsCommand.Execute(null)),
         Window("view.toggleStatusCentre", "Toggle Status Centre", "View", vm => vm.ToggleStatusCentreCommand.Execute(null), "Ctrl+Shift+J"),
-        Window("navigation.back", "Go Back", "Navigation", vm => vm.ActivePane?.GoBackCommand.Execute(null), canExecute: CanGoBack),
-        Window("navigation.forward", "Go Forward", "Navigation", vm => vm.ActivePane?.GoForwardCommand.Execute(null), canExecute: CanGoForward),
-        Window("navigation.up", "Go Up", "Navigation", vm => vm.ActivePane?.GoUpCommand.Execute(null), canExecute: CanGoUp),
+        Window("navigation.back", "Go Back", "Navigation", vm => vm.ActivePane?.GoBackCommand.Execute(null), "Alt+Left", CanGoBack),
+        Window("navigation.forward", "Go Forward", "Navigation", vm => vm.ActivePane?.GoForwardCommand.Execute(null), "Alt+Right", CanGoForward),
+        Window("navigation.up", "Go Up", "Navigation", vm => vm.ActivePane?.GoUpCommand.Execute(null), "Alt+Up", CanGoUp),
         Window("navigation.goToFolder", "Go to Folder", "Navigation", vm => vm.EditPathCommand.Execute(null), "Ctrl+L", CanEditPath),
         Window("navigation.refresh", "Refresh", "Navigation", vm => vm.ActivePane?.RefreshCommand.Execute(null), "F5"),
         Window("file.newFolder", "New Folder", "File", vm => vm.NewFolderCommand.Execute(null), "Ctrl+Shift+N", CanCreateFolder),
@@ -51,7 +61,7 @@ public static class CommandRegistry
         Window("view.previousTab", "Previous Tab", "View", vm => vm.SelectPreviousTabCommand.Execute(null), "Ctrl+Shift+Tab"),
         Window("file.rename", "Rename", "File", vm => vm.RenameCommand.Execute(null), "F2", CanRename),
         Window(
-            "file.openInTerminal",
+            OpenInTerminalId,
             "Open in Terminal",
             "File",
             vm => vm.OpenInTerminalCommand.Execute(null),
@@ -99,6 +109,70 @@ public static class CommandRegistry
             LayoutOption("layout.miller", "Columns", LayoutMode.Miller, "HelixIconLayoutColumnThreeGeometry"),
         ],
     ];
+
+    private static readonly Dictionary<string, string> DefaultGestures = BuildDefaultGestures();
+
+    private static Dictionary<string, string> BuildDefaultGestures()
+    {
+        var gestures = new Dictionary<string, string>(ContextOnlyGestures, StringComparer.Ordinal);
+        foreach (var definition in Palette)
+            gestures[definition.Id] = definition.Gesture;
+        return gestures;
+    }
+
+    /// <summary>
+    /// Resolves the active shortcut string for <paramref name="commandId"/>, honouring the window's
+    /// configured terminal gesture. Returns an empty string when the command is unassigned.
+    /// </summary>
+    public static string ResolveGesture(string? commandId, MainWindowViewModel? window = null)
+    {
+        if (string.IsNullOrWhiteSpace(commandId))
+            return string.Empty;
+
+        if (string.Equals(commandId, OpenInTerminalId, StringComparison.Ordinal) && window is not null)
+            return window.OpenInTerminalGesture;
+
+        return ResolveGesture(commandId, overrides: null);
+    }
+
+    /// <summary>
+    /// Resolves the active shortcut string for <paramref name="commandId"/> with an optional override map
+    /// (the seam for user-rebound shortcuts). Returns an empty string when the command is unassigned.
+    /// </summary>
+    public static string ResolveGesture(string? commandId, IReadOnlyDictionary<string, string>? overrides)
+    {
+        if (string.IsNullOrWhiteSpace(commandId))
+            return string.Empty;
+
+        if (overrides is not null && overrides.TryGetValue(commandId, out var overridden))
+            return overridden?.Trim() ?? string.Empty;
+
+        return DefaultGestures.TryGetValue(commandId, out var gesture) ? gesture : string.Empty;
+    }
+
+    public static bool TryParseGesture(string? gesture, out KeyGesture? parsed)
+    {
+        parsed = null;
+        if (string.IsNullOrWhiteSpace(gesture))
+            return false;
+
+        try
+        {
+            parsed = KeyGesture.Parse(gesture);
+            return parsed is not null;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    public static string FormatTooltip(string label, string? gesture)
+        => string.IsNullOrWhiteSpace(gesture) ? label : $"{label} ({gesture})";
 
     private static CommandDefinition<MainWindowViewModel> Window(
         string id,

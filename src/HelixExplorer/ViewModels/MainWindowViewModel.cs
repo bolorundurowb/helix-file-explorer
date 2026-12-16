@@ -212,7 +212,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     private bool CanOpenInTerminalFromActivePane()
     {
-        if (IsCommandPaletteOpen)
+        if (IsCommandPaletteOpen || !CanUseGlobalFileShortcuts())
             return false;
 
         return ActivePane is { } pane
@@ -977,7 +977,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     partial void OnCommandPaletteQueryChanged(string value) => RefreshCommandPalette(value);
 
     private void RefreshCommandPalette(string query)
-        => _commandPalette.FilterInto(FilteredCommands, query, _recentPaths);
+        => _commandPalette.FilterInto(FilteredCommands, query, _recentPaths, this);
 
     private void RecordRecent(string? path)
     {
@@ -1259,6 +1259,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         MoveToOtherPaneCommand.NotifyCanExecuteChanged();
         GoBackCommand.NotifyCanExecuteChanged();
         GoForwardCommand.NotifyCanExecuteChanged();
+        GoUpCommand.NotifyCanExecuteChanged();
         EditPathCommand.NotifyCanExecuteChanged();
         ShowPropertiesCommand.NotifyCanExecuteChanged();
         ReopenClosedTabCommand.NotifyCanExecuteChanged();
@@ -1392,6 +1393,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private bool CanGoForward()
         => !TextInputFocus.IsActive() && ActivePane?.GoForwardCommand.CanExecute(null) == true;
 
+    private bool CanGoUp()
+        => !TextInputFocus.IsActive() && ActivePane?.GoUpCommand.CanExecute(null) == true;
+
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void GoBack()
     {
@@ -1404,6 +1408,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         if (ActivePane?.GoForwardCommand.CanExecute(null) == true)
             ActivePane.GoForwardCommand.Execute(null);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoUp))]
+    private void GoUp()
+    {
+        if (ActivePane?.GoUpCommand.CanExecute(null) == true)
+            ActivePane.GoUpCommand.Execute(null);
     }
 
     private bool CanEditPath()

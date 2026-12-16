@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [2.0.3-preview.3](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.3) (2026-12-16)
+
 ### Added
 
 - Collect selections from different folders on a window's file shelf and remove references without deleting the sources.

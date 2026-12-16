@@ -15,6 +15,12 @@ public sealed partial class HomePageView : UserControl
         InitializeComponent();
     }
 
+    private void OnWorkspaces(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.DataContext is MainWindowViewModel window)
+            window.ShowWorkspacesCommand.Execute(null);
+    }
+
     private void OnTilesSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         if (sender is not WrapPanel panel || !e.WidthChanged)

@@ -163,12 +163,35 @@ public partial class MainWindow : Window
         }
     }
 
+    private Control? _previousEditorFocus;
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (DataContext is MainWindowViewModel window)
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
+                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspaceNameField);
+        }
+
         if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
             && DataContext is MainWindowViewModel vm)
         {
             ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
+        }
+    }
+
+    private void UpdateEditorFocus(bool open, Control editor)
+    {
+        if (open)
+        {
+            _previousEditorFocus = FocusManager?.GetFocusedElement() as Control;
+            DispatcherTimer.RunOnce(() => editor.Focus(), TimeSpan.Zero, DispatcherPriority.Loaded);
+        }
+        else
+        {
+            if (_previousEditorFocus?.Focus() != true)
+                TabStrip.Focus();
+            _previousEditorFocus = null;
         }
     }
 
@@ -1102,6 +1125,19 @@ public partial class MainWindow : Window
 
     private void OnChromeKeyDown(object? sender, KeyEventArgs e)
     {
+        if (DataContext is MainWindowViewModel editorWindow
+            && editorWindow.IsWorkspaceManagerOpen)
+        {
+            if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+            {
+                editorWindow.CloseWorkspacesCommand.Execute(null);
+
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (e.Key != Key.F6 || e.KeyModifiers != KeyModifiers.None)
             return;
 

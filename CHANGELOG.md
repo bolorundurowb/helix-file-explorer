@@ -8,6 +8,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Collect selections from different folders on a window's file shelf and remove references without deleting the sources.
 - Copy, move or compress files from the shelf into the active folder.
+- Save named workspaces and reopen their tabs, split panes and layouts in this window, a new window or at startup.
 
 ## [2.0.3-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.2) (2026-12-16)
 

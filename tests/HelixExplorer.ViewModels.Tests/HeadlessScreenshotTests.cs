@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Settings;
 using HelixExplorer.Windows.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Views;
@@ -143,6 +144,72 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         });
 
         output.WriteLine(path);
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public void OpenWorkspace_shouldRestoreSavedTabsInAFreshWindow(ThemeMode theme)
+    {
+        var root = Directory.CreateTempSubdirectory("helix-workspaces-");
+        try
+        {
+            var settings = Path.Combine(root.FullName, "settings.json");
+            var first = root.CreateSubdirectory("Design");
+            var second = root.CreateSubdirectory("Reference");
+
+            void Configure(IServiceCollection services)
+            {
+                services.AddSingleton<ISettingsStore>(_ => new JsonSettingsStore(settings));
+                services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>();
+            }
+
+            new JsonSettingsStore(settings).Save(new AppSettings { AutoCheckForUpdates = false });
+            _ = HeadlessScreenshot.Capture("WorkspaceSetup", new PixelSize(840, 650), theme, Configure, async (_, vm) =>
+            {
+                vm.ActivePane!.NavigateTo(first.FullName);
+                vm.SelectedTab!.Label = "Design";
+                await vm.ActivePane.RefreshAsync();
+                await vm.ShowWorkspacesCommand.ExecuteAsync(null);
+                vm.WorkspaceName = "Design review";
+                await vm.SaveNewWorkspaceCommand.ExecuteAsync(null);
+
+                vm.NewTabCommand.Execute(null);
+                vm.ActivePane!.NavigateTo(second.FullName);
+                vm.SelectedTab!.Label = "Reference";
+                await vm.ActivePane.RefreshAsync();
+                vm.WorkspaceName = "Release planning";
+                await vm.SaveNewWorkspaceCommand.ExecuteAsync(null);
+                vm.WorkspaceName = "Release review";
+                await vm.RenameWorkspaceCommand.ExecuteAsync(null);
+                await vm.SetStartupWorkspaceCommand.ExecuteAsync(null);
+            });
+
+            second.Delete();
+            var path = HeadlessScreenshot.Capture($"Workspaces-{theme}", new PixelSize(840, 650), theme, Configure, async (window, vm) =>
+            {
+                await vm.ShowWorkspacesCommand.ExecuteAsync(null);
+                vm.Workspaces.Select(item => item.Name).SequenceEqual(new[] { "Design review", "Release review" }).Must().BeTrue();
+                vm.SelectedWorkspace = vm.Workspaces.Single(item => item.Name == "Release review");
+                new JsonSettingsStore(settings).Load().StartupWorkspaceId.Must().Be(vm.SelectedWorkspace.Id);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"WorkspaceManager-{theme}"));
+                vm.OpenWorkspaceCommand.Execute(null);
+                vm.Tabs.Count.Must().Be(2);
+                vm.SelectedTab!.Label.Must().Be("Reference");
+                await vm.ActivePane!.RefreshAsync();
+                vm.SelectedWorkspace = vm.Workspaces.Single(item => item.Name == "Design review");
+                vm.OpenWorkspaceCommand.Execute(null);
+                vm.Tabs.Count.Must().Be(1);
+                vm.SelectedTab!.Label.Must().Be("Design");
+                Path.TrimEndingDirectorySeparator(vm.ActivePane!.CurrentPath).Must().Be(first.FullName);
+            });
+
+            output.WriteLine(path);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     [Theory]

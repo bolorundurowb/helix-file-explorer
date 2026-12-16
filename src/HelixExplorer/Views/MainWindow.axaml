@@ -4,6 +4,7 @@
         xmlns:views="using:HelixExplorer.Views"
         xmlns:controls="using:HelixExplorer.Controls"
         xmlns:models="using:HelixExplorer.Core.Models"
+        xmlns:session="using:HelixExplorer.Core.Session"
         xmlns:settings="using:HelixExplorer.Core.Settings"
         xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
         xmlns:loc="using:HelixExplorer.Localization"
@@ -138,6 +139,7 @@
                         </StackPanel>
                     </Button>
 
+                    <Button DockPanel.Dock="Bottom" Content="Workspaces" IsVisible="{Binding !IsSidebarRail}" Command="{Binding ShowWorkspacesCommand}" />
                     <Button x:Name="RestoreSidebarSectionsButton"
                             DockPanel.Dock="Bottom"
                             Command="{Binding ResetSidebarSectionsCommand}"
@@ -1321,6 +1323,44 @@
             </DockPanel>
         </Grid>
 
+        <Border IsVisible="{Binding IsWorkspaceManagerOpen}" Background="#55000000">
+            <Border Width="390" MaxHeight="460" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="18" CornerRadius="8" Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
+                <Grid RowDefinitions="Auto,160,Auto,Auto,Auto,Auto" RowSpacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Workspaces" FontSize="18" FontWeight="SemiBold" />
+                        <Button Grid.Column="1" Content="Close" Command="{Binding CloseWorkspacesCommand}" />
+                    </Grid>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="session:SavedWorkspace">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBox Grid.Row="2" x:Name="WorkspaceNameField" PlaceholderText="Workspace name" Text="{Binding WorkspaceName}">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Escape" Command="{Binding CloseWorkspacesCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <WrapPanel Grid.Row="3">
+                        <Button Content="Save new" Command="{Binding SaveNewWorkspaceCommand}" />
+                        <Button Content="Open" Command="{Binding OpenWorkspaceCommand}" />
+                        <Button Content="Open in new window" Command="{Binding OpenWorkspaceInNewWindowCommand}" />
+                        <Button Content="Update" Command="{Binding UpdateWorkspaceCommand}" />
+                        <Button Content="Rename" Command="{Binding RenameWorkspaceCommand}" />
+                        <Button Content="Delete" Command="{Binding DeleteWorkspaceCommand}" />
+                    </WrapPanel>
+                    <WrapPanel Grid.Row="4">
+                        <Button Content="Open at startup" Command="{Binding SetStartupWorkspaceCommand}" />
+                        <Button Content="Clear startup workspace" Command="{Binding ClearStartupWorkspaceCommand}" />
+                    </WrapPanel>
+                    <TextBlock Grid.Row="5" Text="{Binding WorkspaceMessage}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </Border>
+        </Border>
         <views:CommandPaletteOverlay IsVisible="{Binding IsCommandPaletteOpen}"
                                      IsHitTestVisible="{Binding IsCommandPaletteOpen}"
                                      DataContext="{Binding}" />

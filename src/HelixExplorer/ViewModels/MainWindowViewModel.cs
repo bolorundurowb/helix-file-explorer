@@ -1251,7 +1251,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [RelayCommand]
     private void MoveSidebarSectionDown(string? sectionId) => MoveSidebarSection(sectionId, 1);
 
-    private void MoveSidebarSection(string? sectionId, int delta)
+    public void MoveSidebarSection(string? sectionId, int delta)
     {
         if (string.IsNullOrWhiteSpace(sectionId))
             return;
@@ -1324,6 +1324,111 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             s.HiddenSidebarSections = [];
         });
         RebuildSidebar();
+    }
+
+    public IReadOnlyList<string> GetSidebarSectionOrder()
+        => SidebarSectionIds.NormalizeOrder(GetSettings().SidebarSectionOrder);
+
+    public bool IsSidebarSectionVisible(string sectionId)
+        => !GetSettings().HiddenSidebarSections.Contains(sectionId, StringComparer.OrdinalIgnoreCase);
+
+    public void SetSidebarSectionVisible(string sectionId, bool visible)
+    {
+        if (string.IsNullOrWhiteSpace(sectionId))
+            return;
+
+        var settings = GetSettings();
+        var hidden = new List<string>(settings.HiddenSidebarSections);
+        if (visible)
+            hidden.RemoveAll(id => string.Equals(id, sectionId, StringComparison.OrdinalIgnoreCase));
+        else if (!hidden.Contains(sectionId, StringComparer.OrdinalIgnoreCase))
+            hidden.Add(sectionId.ToLowerInvariant());
+
+        settings.HiddenSidebarSections = hidden;
+        _settingsCoordinator.ScheduleSave(s => s.HiddenSidebarSections = [.. hidden]);
+        RebuildSidebar();
+    }
+
+    public event EventHandler? ToolbarLayoutChanged;
+
+    public IReadOnlyList<string> GetToolbarCommandOrder()
+        => ToolbarLayoutCatalog.NormalizeOrder(GetSettings().ToolbarCommandOrder);
+
+    public bool IsToolbarCommandVisible(string commandId)
+        => !GetSettings().HiddenToolbarCommands.Contains(commandId, StringComparer.Ordinal);
+
+    public void SetToolbarCommandVisible(string commandId, bool visible)
+    {
+        if (string.IsNullOrWhiteSpace(commandId))
+            return;
+
+        var settings = GetSettings();
+        var hidden = new List<string>(settings.HiddenToolbarCommands);
+        if (visible)
+            hidden.RemoveAll(id => string.Equals(id, commandId, StringComparison.Ordinal));
+        else if (!hidden.Any(id => string.Equals(id, commandId, StringComparison.Ordinal)))
+            hidden.Add(commandId);
+
+        settings.HiddenToolbarCommands = hidden;
+        _settingsCoordinator.ScheduleSave(s => s.HiddenToolbarCommands = [.. hidden]);
+        ToolbarLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void MoveToolbarCommand(string commandId, int delta)
+    {
+        if (string.IsNullOrWhiteSpace(commandId) || delta == 0)
+            return;
+
+        var settings = GetSettings();
+        var order = ToolbarLayoutCatalog.NormalizeOrder(settings.ToolbarCommandOrder);
+        var index = order.FindIndex(id => string.Equals(id, commandId, StringComparison.Ordinal));
+        if (index < 0 || index + delta < 0 || index + delta >= order.Count)
+            return;
+
+        var item = order[index];
+        order.RemoveAt(index);
+        order.Insert(index + delta, item);
+        settings.ToolbarCommandOrder = order;
+        _settingsCoordinator.ScheduleSave(s => s.ToolbarCommandOrder = [.. order]);
+        ToolbarLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ReorderToolbarCommand(string sourceCommandId, string targetCommandId)
+    {
+        if (string.IsNullOrWhiteSpace(sourceCommandId)
+            || string.IsNullOrWhiteSpace(targetCommandId)
+            || string.Equals(sourceCommandId, targetCommandId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var settings = GetSettings();
+        var order = ToolbarLayoutCatalog.NormalizeOrder(settings.ToolbarCommandOrder);
+        var sourceIndex = order.FindIndex(id => string.Equals(id, sourceCommandId, StringComparison.Ordinal));
+        var targetIndex = order.FindIndex(id => string.Equals(id, targetCommandId, StringComparison.Ordinal));
+        if (sourceIndex < 0 || targetIndex < 0)
+            return;
+
+        var item = order[sourceIndex];
+        order.RemoveAt(sourceIndex);
+        order.Insert(targetIndex, item);
+        settings.ToolbarCommandOrder = order;
+        _settingsCoordinator.ScheduleSave(s => s.ToolbarCommandOrder = [.. order]);
+        ToolbarLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ResetToolbarLayout()
+    {
+        var settings = GetSettings();
+        settings.ToolbarCommandOrder = [];
+        settings.HiddenToolbarCommands = [];
+        _settingsCoordinator.ScheduleSave(s =>
+        {
+            s.ToolbarCommandOrder = [];
+            s.HiddenToolbarCommands = [];
+        });
+        ToolbarLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private bool CanGoBack()

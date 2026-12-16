@@ -90,7 +90,9 @@ public partial class MainWindow : Window
         {
             vm.ApplyWindowLayout(this);
             ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
+            ApplyToolbarLayout(vm);
             vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.ToolbarLayoutChanged += OnToolbarLayoutChanged;
             vm.EditPathRequested += OnEditPathRequested;
             vm.WindowCloseRequested += OnWindowCloseRequested;
         }
@@ -100,6 +102,33 @@ public partial class MainWindow : Window
             ScrollToSelectedTab();
             UpdateTabOverflow();
         }, DispatcherPriority.Loaded);
+    }
+
+    private void OnToolbarLayoutChanged(object? sender, EventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+            ApplyToolbarLayout(vm);
+    }
+
+    private void ApplyToolbarLayout(MainWindowViewModel vm)
+    {
+        var order = vm.GetToolbarCommandOrder();
+        var buttonsById = new Dictionary<string, Controls.ToolButton>(StringComparer.Ordinal);
+        foreach (var child in CustomizableFileCommands.Children)
+        {
+            if (child is Controls.ToolButton button && !string.IsNullOrEmpty(button.CommandId))
+                buttonsById[button.CommandId] = button;
+        }
+
+        CustomizableFileCommands.Children.Clear();
+        foreach (var id in order)
+        {
+            if (!buttonsById.TryGetValue(id, out var button))
+                continue;
+
+            button.IsVisible = vm.IsToolbarCommandVisible(id);
+            CustomizableFileCommands.Children.Add(button);
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

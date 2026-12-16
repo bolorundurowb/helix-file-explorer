@@ -1183,11 +1183,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel vm
             || FocusManager?.GetFocusedElement() is not Control focused
-            || focused is TextBox or Button
-            || focused.GetVisualAncestors().OfType<PaneView>().FirstOrDefault()?.DataContext is not PaneViewModel pane
-            || !ReferenceEquals(pane, vm.ActivePane)
-            || pane.IsRenaming || pane.IsArchive || pane.IsShellNamespace
-            || pane.SelectedEntry is not { IsDirectory: false } selected)
+            || FindPreviewPane(focused, vm) is not { SelectedEntry: { IsDirectory: false } selected } pane)
             return false;
 
         if (_filePreviewWindow is not null)
@@ -1211,6 +1207,18 @@ public partial class MainWindow : Window
         _filePreviewWindow = preview;
         preview.Show(this);
         return true;
+    }
+
+    private static PaneViewModel? FindPreviewPane(Control focused, MainWindowViewModel window)
+    {
+        if (focused is TextBox or Button)
+            return null;
+
+        var view = focused.GetVisualAncestors().OfType<PaneView>().FirstOrDefault();
+        return view?.DataContext is PaneViewModel { IsRenaming: false, IsArchive: false, IsShellNamespace: false } pane
+            && ReferenceEquals(pane, window.ActivePane)
+            ? pane
+            : null;
     }
 
     private int CurrentChromeSlot(MainWindowViewModel vm)

@@ -1618,13 +1618,19 @@ public sealed partial class PaneViewModel :
         }
 
         ClearMoveToNewFolder();
+        await RefreshAfterMoveToNewFolderAsync(parent, result.Folder, result.Status).ConfigureAwait(true);
+    }
+
+    private async Task RefreshAfterMoveToNewFolderAsync(string parent, string? folder, string? status)
+    {
         await RefreshAsync(showLoading: false).ConfigureAwait(true);
         if (_disposed || !PathUtilities.PathsEqual(CurrentPath, parent))
             return;
 
-        if (result.Status is not null)
-            StatusText = result.Status;
-        var entry = Entries.FirstOrDefault(item => PathUtilities.PathsEqual(item.FullPath, result.Folder ?? string.Empty));
+        if (status is not null)
+            StatusText = status;
+
+        var entry = folder is null ? null : Entries.FirstOrDefault(item => PathUtilities.PathsEqual(item.FullPath, folder));
         if (entry is not null)
         {
             UpdateSelection([entry]);

@@ -487,9 +487,38 @@ public sealed class PaneFileOperationCoordinator(
             return (null, error, null);
         }
 
+        var cancellation = operationReporter.CancellationToken;
+        var (changes, failures) = await MoveNewFolderItemsAsync(folder, sources, cancellation).ConfigureAwait(true);
+
+        if (changes.Count > 0)
+        {
+            history.Push(new FileOperationBatch(UndoableOperationKind.Move,
+                UiStrings.UndoMoveDescription(changes.Count), changes) { CreatedFolderPath = folder });
+        }
+        else if (await fileOps.TryRemoveEmptyFolderAsync(folder).ConfigureAwait(true))
+        {
+            folder = null;
+        }
+
+        var status = $"Moved {changes.Count} of {sources.Count} items";
+        if (cancellation.IsCancellationRequested)
+            operationReporter.Cancelled(status);
+        else if (changes.Count == 0)
+            operationReporter.Fail(status);
+        else
+            operationReporter.Complete(FileOperationKind.Move, changes.Count, status);
+
+        if (changes.Count != sources.Count)
+            await ShowMoveToFolderSummaryAsync(status, changes, failures).ConfigureAwait(true);
+
+        return (folder, null, status);
+    }
+
+    private async Task<(List<FileOperationChange> Changes, List<string> Failures)> MoveNewFolderItemsAsync(
+        string folder, IReadOnlyList<string> sources, CancellationToken cancellation)
+    {
         var changes = new List<FileOperationChange>(sources.Count);
         var failures = new List<string>();
-        var cancellation = operationReporter.CancellationToken;
         foreach (var source in sources)
         {
             if (cancellation.IsCancellationRequested)
@@ -518,35 +547,17 @@ public sealed class PaneFileOperationCoordinator(
                 failures.Add($"{Path.GetFileName(source)}: {FileSystemErrorMessages.DescribeFileOperation(ex)}");
             }
         }
+        return (changes, failures);
+    }
 
-        if (changes.Count > 0)
-        {
-            history.Push(new FileOperationBatch(UndoableOperationKind.Move,
-                UiStrings.UndoMoveDescription(changes.Count), changes) { CreatedFolderPath = folder });
-        }
-        else if (await fileOps.TryRemoveEmptyFolderAsync(folder).ConfigureAwait(true))
-        {
-            folder = null;
-        }
-
-        var status = $"Moved {changes.Count} of {sources.Count} items";
-        if (cancellation.IsCancellationRequested)
-            operationReporter.Cancelled(status);
-        else if (changes.Count == 0)
-            operationReporter.Fail(status);
-        else
-            operationReporter.Complete(FileOperationKind.Move, changes.Count, status);
-
-        if (changes.Count != sources.Count)
-        {
-            var moved = changes.Count == 0 ? "No items moved." : "Moved:" + Environment.NewLine
-                + string.Join(Environment.NewLine, changes.Select(change => Path.GetFileName(change.SourcePath)));
-            var detail = failures.Count == 0 ? moved : moved + Environment.NewLine + Environment.NewLine
-                + "Could not move:" + Environment.NewLine + string.Join(Environment.NewLine, failures);
-            await dialogs.ShowErrorAsync(status, detail).ConfigureAwait(true);
-        }
-
-        return (folder, null, status);
+    private Task ShowMoveToFolderSummaryAsync(
+        string status, IReadOnlyList<FileOperationChange> changes, IReadOnlyList<string> failures)
+    {
+        var moved = changes.Count == 0 ? "No items moved." : "Moved:" + Environment.NewLine
+            + string.Join(Environment.NewLine, changes.Select(change => Path.GetFileName(change.SourcePath)));
+        var detail = failures.Count == 0 ? moved : moved + Environment.NewLine + Environment.NewLine
+            + "Could not move:" + Environment.NewLine + string.Join(Environment.NewLine, failures);
+        return dialogs.ShowErrorAsync(status, detail);
     }
 
     public async Task<string?> CreateFolderAsync(

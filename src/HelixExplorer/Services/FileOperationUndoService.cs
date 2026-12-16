@@ -251,7 +251,6 @@ public sealed class FileOperationUndoService(
         // Undo walks the batch backwards so the last move is reversed first, which matters when two
         // items in one batch passed through the same intermediate name.
         var changes = isUndo ? batch.Changes.Reverse().ToList() : [.. batch.Changes];
-        var applied = new List<FileOperationChange>(changes.Count);
 
         foreach (var change in changes)
         {
@@ -271,16 +270,15 @@ public sealed class FileOperationUndoService(
             // that was itself removed afterwards.
             Directory.CreateDirectory(toDir);
 
-            var result = await fileOps.MoveAsync(
-                [from], toDir, progress: null, conflicts: null, ct, reporter).ConfigureAwait(true);
+            var result = string.Equals(Path.GetFileName(from), Path.GetFileName(to), StringComparison.Ordinal)
+                ? await fileOps.MoveAsync([from], toDir, progress: null, conflicts: null, ct, reporter).ConfigureAwait(true)
+                : await fileOps.MoveToPathAsync(from, to, ct).ConfigureAwait(true);
 
             if (result.Succeeded == 0)
                 return null;
-
-            applied.Add(new FileOperationChange(to, from));
         }
 
-        return applied.Count == 0 ? null : batch with { Changes = applied };
+        return batch;
     }
 
     private async Task<FileOperationBatch?> RenameBackAsync(FileOperationBatch batch, bool isUndo, CancellationToken ct)

@@ -30,4 +30,5 @@ public sealed record MainWindowViewModelDependencies(
     NetworkLocationCoordinator NetworkLocations,
     IMessenger Messenger,
     IWindowHostService WindowHost,
-    IAttentionService Attention);
+    IAttentionService Attention,
+    FileShelfViewModel FileShelf);

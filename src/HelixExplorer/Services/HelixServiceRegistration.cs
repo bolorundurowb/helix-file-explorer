@@ -95,6 +95,7 @@ public static class HelixServiceRegistration
         // progress appears in the window the user pressed the shortcut in.
         services.AddSingleton<IFileOperationHistory, FileOperationHistory>();
         services.AddScoped<FileOperationUndoService>();
+        services.AddScoped<FileShelfViewModel>();
         services.AddScoped<MainWindowViewModelDependencies>();
         services.AddScoped<MainWindowViewModel>();
         services.AddTransient<MainWindow>();

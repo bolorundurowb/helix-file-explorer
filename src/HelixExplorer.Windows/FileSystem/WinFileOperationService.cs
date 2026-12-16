@@ -41,6 +41,12 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
             (s, d, t, r, c, o) => MoveOne(s, d, t, r, c, o)), ct).ConfigureAwait(false);
     }
 
+    public async ValueTask<FileOperationResult> MoveToPathAsync(string source, string destinationPath,
+        CancellationToken ct = default)
+        => await Task.Run(() => ProcessSources([source], destinationPath, FileOperationKind.Move, null, ct, null, null,
+            static (s, path, token, state, _, _) => MoveOne(s, Path.GetDirectoryName(path)!, token, state, null, null, path)),
+            ct).ConfigureAwait(false);
+
     public async ValueTask<FileOperationResult> DeleteAsync(
         IReadOnlyList<string> paths,
         bool permanently,
@@ -532,7 +538,7 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
         }
         else
         {
-            return;
+            throw new FileNotFoundException("The source is unavailable.", source);
         }
 
         // Recorded only on the way out, so a skipped or cancelled item leaves nothing for undo.
@@ -545,9 +551,9 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
         CancellationToken ct,
         FileOperationRunState state,
         IFileConflictResolver? conflicts,
-        IFileOperationControl? control)
+        IFileOperationControl? control, string? exactDestination = null)
     {
-        var destPath = Path.Combine(destination, Path.GetFileName(source));
+        var destPath = exactDestination ?? Path.Combine(destination, Path.GetFileName(source));
 
         // Moving onto the same path is a no-op; Replace must not delete the source.
         if (PathUtilities.PathsEqual(source, destPath))
@@ -576,7 +582,7 @@ public sealed class WinFileOperationService(ILogger<WinFileOperationService> log
         }
         else
         {
-            return;
+            throw new FileNotFoundException("The source is unavailable.", source);
         }
 
         state.ResolvedDestinationPath = destPath;

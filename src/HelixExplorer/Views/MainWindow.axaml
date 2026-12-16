@@ -62,6 +62,7 @@
     </Window.Styles>
 
     <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding AddSelectionToShelfCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleCommandPaletteCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+T" Command="{Binding ReopenClosedTabCommand}" />
         <KeyBinding Gesture="Ctrl+N" Command="{Binding NewWindowCommand}" />
@@ -1215,6 +1216,44 @@
                                        VerticalAlignment="Center"
                                        FontSize="12"
                                        IsVisible="{Binding StatusCentre.HasNote}" />
+                            <Button x:Name="FileShelfButton" Classes="toolButton"
+                                    Content="Shelf" ToolTip.Tip="File shelf">
+                                <Button.Flyout>
+                                    <Flyout Opened="OnFileShelfOpened">
+                                        <Grid Width="320" RowDefinitions="Auto,220,Auto" RowSpacing="8">
+                                            <TextBlock Text="{Binding FileShelf.Summary}" />
+                                            <ListBox Grid.Row="1" x:Name="FileShelfList"
+                                                     ItemsSource="{Binding FileShelf.Items}"
+                                                     SelectedItem="{Binding FileShelf.SelectedItem}">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ShelfItem">
+                                                        <StackPanel ToolTip.Tip="{Binding Path}">
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis"
+                                                                       FontSize="11" Opacity="0.7" />
+                                                            <TextBlock Text="Source unavailable" IsVisible="{Binding IsMissing}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <WrapPanel Grid.Row="2">
+                                                <Button Content="Add selection" Command="{Binding AddSelectionToShelfCommand}" />
+                                                <Button Content="Remove" Command="{Binding FileShelf.RemoveSelectedCommand}" />
+                                                <Button Content="Clear" Command="{Binding FileShelf.ClearCommand}" />
+                                                <Button Content="Refresh" Command="{Binding FileShelf.RefreshCommand}" />
+                                                <Button Content="Copy here" Command="{Binding FileShelf.CopyHereCommand}"
+                                                        CommandParameter="{Binding ActivePane}" />
+                                                <Button Content="Move here" Command="{Binding FileShelf.MoveHereCommand}"
+                                                        CommandParameter="{Binding ActivePane}" />
+                                                <Button Content="Compress here" Command="{Binding FileShelf.CompressHereCommand}"
+                                                        CommandParameter="{Binding ActivePane}" />
+                                                <Button Content="Retry copy here" Command="{Binding FileShelf.RetryCopyHereCommand}"
+                                                        CommandParameter="{Binding ActivePane}" />
+                                            </WrapPanel>
+                                        </Grid>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
                             <Button x:Name="StatusCentreChip"
                                     Classes="toolButton"
                                     Command="{Binding ToggleStatusCentreCommand}"

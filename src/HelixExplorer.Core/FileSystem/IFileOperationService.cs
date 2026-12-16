@@ -20,6 +20,9 @@ public interface IFileOperationService
         CancellationToken ct = default,
         IFileOperationControl? control = null);
 
+    ValueTask<FileOperationResult> MoveToPathAsync(string source, string destinationPath, CancellationToken ct = default)
+        => ValueTask.FromException<FileOperationResult>(new NotSupportedException());
+
     ValueTask<FileOperationResult> DeleteAsync(
         IReadOnlyList<string> paths,
         bool permanently,

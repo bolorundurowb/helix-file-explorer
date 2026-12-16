@@ -158,19 +158,20 @@ public sealed class PaneFileOperationCoordinator(
             setStatusText).ConfigureAwait(true);
     }
 
-    public async Task HandleDropAsync(
+    public async Task<FileOperationResult> HandleDropAsync(
         string destinationPath,
         IReadOnlyList<string> paths,
         bool isCopy,
         Func<Task> refreshAsync,
-        Action<string> setStatusText)
+        Action<string> setStatusText,
+        bool reportPartialFailure = false)
     {
         if (string.IsNullOrEmpty(destinationPath) || paths.Count == 0)
-            return;
+            return FileOperationResult.Empty;
 
         var filtered = GetDroppablePaths(destinationPath, paths, isCopy);
         if (filtered.Count == 0)
-            return;
+            return FileOperationResult.Empty;
 
         try
         {
@@ -180,44 +181,10 @@ public sealed class PaneFileOperationCoordinator(
                 filtered.Count,
                 isCopy ? UiStrings.CopyingItems : UiStrings.MovingItems);
 
-            var progress = new Progress<FileOperationProgress>(p => operationReporter.Report(p));
-            var conflicts = FileOperationUiHelper.CreateConflictResolver(dialogs);
-            FileOperationResult result;
-            if (isCopy)
-                result = await fileOps.CopyAsync(
-                    filtered,
-                    destinationPath,
-                    progress,
-                    conflicts,
-                    operationReporter.CancellationToken,
-                    operationReporter).ConfigureAwait(true);
-            else
-                result = await fileOps.MoveAsync(
-                    filtered,
-                    destinationPath,
-                    progress,
-                    conflicts,
-                    operationReporter.CancellationToken,
-                    operationReporter).ConfigureAwait(true);
-
-            PushHistory(
-                result,
-                isCopy ? UndoableOperationKind.Copy : UndoableOperationKind.Move,
-                isCopy
-                    ? UiStrings.UndoCopyDescription(result.Changes.Count)
-                    : UiStrings.UndoMoveDescription(result.Changes.Count));
-
+            var result = await TransferDroppedFilesAsync(filtered, destinationPath, isCopy).ConfigureAwait(true);
+            await ReportDropResultAsync(result, kind, isCopy, reportPartialFailure, setStatusText).ConfigureAwait(true);
             await refreshAsync().ConfigureAwait(true);
-            operationReporter.Complete(
-                kind,
-                result.Succeeded,
-                isCopy ? UiStrings.CopiedItems(result.Succeeded) : UiStrings.MovedItems(result.Succeeded));
-
-            await FileOperationUiHelper.ReportResultAsync(
-                dialogs,
-                result,
-                isCopy ? "Copy" : "Move",
-                setStatusText).ConfigureAwait(true);
+            return result;
         }
         catch (Exception ex)
         {
@@ -225,14 +192,44 @@ public sealed class PaneFileOperationCoordinator(
             {
                 setStatusText(UiStrings.OperationCancelled);
                 operationReporter.Cancelled(UiStrings.OperationCancelled);
-                return;
+                return FileOperationResult.Empty;
             }
 
             logger.LogError(ex, "Drop failed");
             await dialogs.ShowErrorAsync(UiStrings.DropFailed, ex.Message).ConfigureAwait(true);
             setStatusText(UiStrings.DropFailed);
             operationReporter.Fail(UiStrings.DropFailed);
+            return FileOperationResult.Empty;
         }
+    }
+
+    private async Task<FileOperationResult> TransferDroppedFilesAsync(
+        IReadOnlyList<string> paths, string destinationPath, bool isCopy)
+    {
+        var progress = new Progress<FileOperationProgress>(operationReporter.Report);
+        var conflicts = FileOperationUiHelper.CreateConflictResolver(dialogs);
+        var cancellationToken = operationReporter.CancellationToken;
+        return isCopy
+            ? await fileOps.CopyAsync(paths, destinationPath, progress, conflicts, cancellationToken, operationReporter).ConfigureAwait(true)
+            : await fileOps.MoveAsync(paths, destinationPath, progress, conflicts, cancellationToken, operationReporter).ConfigureAwait(true);
+    }
+
+    private async Task ReportDropResultAsync(FileOperationResult result, FileOperationKind kind, bool isCopy,
+        bool reportPartialFailure, Action<string> setStatusText)
+    {
+        PushHistory(
+            result,
+            isCopy ? UndoableOperationKind.Copy : UndoableOperationKind.Move,
+            isCopy ? UiStrings.UndoCopyDescription(result.Changes.Count) : UiStrings.UndoMoveDescription(result.Changes.Count));
+
+        if (reportPartialFailure && result.Failed > 0)
+            operationReporter.Fail($"{result.Succeeded} completed, {result.Failed} failed.");
+        else
+            operationReporter.Complete(kind, result.Succeeded,
+                isCopy ? UiStrings.CopiedItems(result.Succeeded) : UiStrings.MovedItems(result.Succeeded));
+
+        await FileOperationUiHelper.ReportResultAsync(dialogs, result, isCopy ? "Copy" : "Move", setStatusText)
+            .ConfigureAwait(true);
     }
 
     public async Task DeleteAsync(

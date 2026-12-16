@@ -91,6 +91,7 @@ Use `AppPaths` / `AppVersion` instead of hard-coding paths. Do not write anythin
 
 ## Releases
 
+- Every feature must add one user-facing bullet to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) in the same pull request. Use a separate bullet for each feature and describe what users can do or see. When preparing a release, move the entries it includes under a heading with the version and release date, and keep `Unreleased` at the top for future changes.
 - A push to `master` does not publish. `release-on-tag.yml` runs on a `v*` tag push and decides *what* to publish (`prerelease`, `make_latest`); `release-installers.yml` is a `workflow_call`-only publisher that *builds and ships* the version it is told. The tag caller uses `scripts/Resolve-ReleaseVersion.ps1` for parsing, `make_latest`, and the props-sync decision — do not duplicate that logic inline in the workflow. The props commit/push/retry loop lives in `release-on-tag.yml`.
 - A tag that is already a non-draft release is a no-op, so re-running the same tag does not publish twice. `make_latest` is false for a preview and for a stable tag that is not newer than the highest published stable release, so a hotfix does not become the in-app updater's latest.
 - After a successful publish, the tag workflow commits the tag version into `Directory.Build.props` on `master` only when that file is strictly behind the tag. Preview tags sync the same way. If the file is already at that version or ahead of it, nothing is committed.

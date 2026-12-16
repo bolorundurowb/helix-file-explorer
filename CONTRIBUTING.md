@@ -56,6 +56,7 @@ For another scenario, call `HeadlessScreenshot.Capture` from a test with a filen
 3. Match the style of nearby code.
 4. Add or update tests when you change behavior.
 5. Ensure `dotnet build` and `dotnet test` succeed before you open the PR.
+6. Include one bullet per feature under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) in the same PR. Describe what changes for users.
 
 ## License
 

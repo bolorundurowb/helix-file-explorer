@@ -1,0 +1,25 @@
+# Changelog
+
+User-facing changes to Helix Explorer are recorded here, newest release first.
+
+## Unreleased
+
+## [2.0.3-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.2) (2026-12-16)
+
+### Added
+
+- Move selected items into a new folder by naming it inline, with partial-failure reporting and undo.
+- Duplicate a split tab or reopen closed tabs with both locations, the active pane, view modes and tab presentation restored.
+- Show, hide, reorder and reset toolbar actions and sidebar sections in Settings, with toolbar reset also available from the Command Palette.
+- Choose compact, default or spacious layouts and adjust interface scaling independently, with live updates and an appearance reset.
+
+### Changed
+
+- Group Settings by task so tab, file view and keyboard options are easier to find.
+- Show current keyboard shortcuts on toolbar buttons, in context menus and in the Command Palette.
+- Group related sections on Home and simplify sidebar menus by removing folder colour and icon actions.
+- Expand Windows environment variables typed into the address bar when navigating and suggesting folders.
+
+### Fixed
+
+- Focus the visible filename editor when renaming in List and Grid views.

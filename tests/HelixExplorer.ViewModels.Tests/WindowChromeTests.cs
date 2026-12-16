@@ -1,33 +1,32 @@
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Session;
 
 namespace HelixExplorer.ViewModels.Tests;
 
 public sealed class WindowChromeTests
 {
     [Fact]
-    public void ClosedTabs_ReopenInReverseOrder_AndDropPastTheCap()
+    public void TryPop_shouldRestoreTheLatestSnapshot_whenHistoryExceedsCapacity()
     {
         var history = new ClosedTabHistory();
         for (var i = 0; i < ClosedTabHistory.Capacity + 2; i++)
-            history.Push(new ClosedTabSnapshot($@"C:\folder{i}", LayoutMode.Details));
+            history.Push(new TabSnapshot { LeftPane = new PaneSnapshot { Path = $@"C:\folder{i}" } });
 
         history.Count.Must().Be(ClosedTabHistory.Capacity);
-        history.TryPop()!.Path.Must().Be($@"C:\folder{ClosedTabHistory.Capacity + 1}");
-        history.TryPop()!.ViewMode.Must().Be(LayoutMode.Details);
+        history.TryPop()!.LeftPane.Path.Must().Be($@"C:\folder{ClosedTabHistory.Capacity + 1}");
+        history.TryPop()!.LeftPane.ViewMode.Must().Be(LayoutMode.Details);
     }
 
     [Fact]
-    public void ClosedTabs_IgnoreBlankPaths_AndPopEmpty()
+    public void TryPop_shouldRestoreAHomeSnapshot_whenItHasNoFolderPath()
     {
         var history = new ClosedTabHistory();
-        history.Push(new ClosedTabSnapshot("  ", LayoutMode.Grid));
-        history.Count.Must().Be(0);
-        history.TryPop().Must().BeNull();
+        history.Push(new TabSnapshot { LeftPane = new PaneSnapshot { ViewMode = LayoutMode.Grid } });
 
-        history.Push(new ClosedTabSnapshot(@"D:\work", LayoutMode.List));
         var reopened = history.TryPop();
-        reopened!.Path.Must().Be(@"D:\work");
-        reopened.ViewMode.Must().Be(LayoutMode.List);
+
+        reopened!.LeftPane.Path.Must().Be(string.Empty);
+        reopened.LeftPane.ViewMode.Must().Be(LayoutMode.Grid);
         history.TryPop().Must().BeNull();
     }
 

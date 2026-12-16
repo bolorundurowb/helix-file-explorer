@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Input;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.Archives;
@@ -41,6 +40,7 @@ public sealed partial class PaneViewModel :
     private readonly IUiHost _uiHost;
     private readonly IGitProvider _git;
     private readonly IFileChangeWatcher _watcher;
+    private readonly IUiThreadDispatcher _dispatcher;
     private readonly ISettingsStore _settingsStore;
     private readonly IQuickAccessProvider _quickAccess;
     private readonly IUserDialogService _dialogs;
@@ -110,6 +110,7 @@ public sealed partial class PaneViewModel :
         _uiHost = dependencies.UiHost;
         _git = dependencies.Git;
         _watcher = dependencies.Watcher;
+        _dispatcher = dependencies.Dispatcher;
         _settingsStore = dependencies.SettingsStore;
         _quickAccess = dependencies.QuickAccess;
         _dialogs = dependencies.Dialogs;
@@ -393,7 +394,7 @@ public sealed partial class PaneViewModel :
         ClearListingState();
         _listing.ClearEntryPool();
 
-        if (!isHomeRoute)
+        if (!isHomeRoute && !_suppressFolderPrefPersist)
             ApplyFolderViewPreferences(value);
 
         RebuildBreadcrumbs(isHomeRoute ? string.Empty : value);
@@ -730,7 +731,7 @@ public sealed partial class PaneViewModel :
         if (_disposed)
             return;
 
-        Dispatcher.UIThread.Post(() =>
+        _dispatcher.Post(() =>
         {
             if (_disposed || string.IsNullOrEmpty(CurrentPath))
                 return;
@@ -1722,8 +1723,7 @@ public sealed partial class PaneViewModel :
         {
             // Same priority as PaneRefreshCoordinator's SetLoading posts. Jobs already queued by
             // the refresh run first, while the hold still rejects SetLoading(true).
-            await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Default)
-                .GetTask()
+            await _dispatcher.InvokeAsync(static () => { })
                 .ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is InvalidOperationException or TaskCanceledException)
@@ -2201,7 +2201,7 @@ public sealed partial class PaneViewModel :
             return;
 
         _commandNotifyPending = true;
-        Dispatcher.UIThread.Post(RaiseCommandsCanExecuteChanged);
+        _dispatcher.Post(RaiseCommandsCanExecuteChanged);
     }
 
     private void RaiseCommandsCanExecuteChanged()
@@ -2277,17 +2277,25 @@ public sealed partial class PaneViewModel :
 
     public void RestoreFrom(PaneSnapshot snapshot)
     {
-        ViewMode = snapshot.ViewMode;
-        SortColumn = snapshot.SortColumn;
-        SortDescending = snapshot.SortDescending;
-        DirectorySort = snapshot.DirectorySort;
-        ThumbnailSize = Math.Clamp(snapshot.ThumbnailSize, MinThumbnailSize, MaxThumbnailSize);
-        GroupBy = snapshot.GroupBy;
+        _suppressFolderPrefPersist = true;
+        try
+        {
+            ViewMode = snapshot.ViewMode;
+            SortColumn = snapshot.SortColumn;
+            SortDescending = snapshot.SortDescending;
+            DirectorySort = snapshot.DirectorySort;
+            ThumbnailSize = Math.Clamp(snapshot.ThumbnailSize, MinThumbnailSize, MaxThumbnailSize);
+            GroupBy = snapshot.GroupBy;
 
-        if (!string.IsNullOrWhiteSpace(snapshot.Path))
-            NavigateTo(snapshot.Path);
-        else
-            NavigateToHome();
+            if (!string.IsNullOrWhiteSpace(snapshot.Path))
+                NavigateTo(snapshot.Path);
+            else
+                NavigateToHome();
+        }
+        finally
+        {
+            _suppressFolderPrefPersist = false;
+        }
     }
 
     private void RebuildBreadcrumbs(string path)

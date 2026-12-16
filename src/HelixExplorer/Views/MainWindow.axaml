@@ -699,6 +699,8 @@
                                                         <MenuItem Header="Clear tab colour"
                                                                   Command="{Binding ClearTintCommand}" />
                                                         <Separator />
+                                                        <MenuItem Header="Duplicate tab" IsVisible="{Binding IsBrowserTab}"
+                                                                  Command="{Binding DuplicateCommand}" />
                                                         <MenuItem Header="Close tabs to the right"
                                                                   Command="{Binding CloseTabsToRightCommand}" />
                                                         <MenuItem Header="Close tabs to the left"

@@ -20,6 +20,7 @@ public sealed record PaneViewModelDependencies(
     IUiHost UiHost,
     IGitProvider Git,
     IFileChangeWatcher Watcher,
+    IUiThreadDispatcher Dispatcher,
     ISettingsStore SettingsStore,
     IQuickAccessProvider QuickAccess,
     IUserDialogService Dialogs,

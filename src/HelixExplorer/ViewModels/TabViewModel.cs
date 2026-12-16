@@ -59,6 +59,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     public event EventHandler? CloseTabsToRightRequested;
     public event EventHandler? CloseTabsToLeftRequested;
     public event EventHandler? CloseOtherTabsRequested;
+    public event EventHandler? DuplicateRequested;
     public event EventHandler? SelectionChanged;
 
     private void OnPaneSelectionChanged(object? sender, EventArgs e)
@@ -438,6 +439,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     private bool CanCloseOtherTabs() => HasOtherTabs;
 
+    [RelayCommand]
+    private void Duplicate() => DuplicateRequested?.Invoke(this, EventArgs.Empty);
+
     private void UpdateTitle()
     {
         if (IsSettingsTab)
@@ -524,7 +528,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
         if (snapshot.IsDualPane)
         {
-            var right = CreatePane();
+            var right = RightPane ?? CreatePane();
             RightPane = right;
             IsDualPane = true;
             right.RestoreFrom(snapshot.RightPane ?? new PaneSnapshot());

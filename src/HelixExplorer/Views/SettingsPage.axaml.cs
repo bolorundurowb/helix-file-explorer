@@ -17,6 +17,8 @@ public sealed partial class SettingsPage : UserControl
             RoutingStrategies.Tunnel);
     }
 
+    private string? _draggingToolbarCommandId;
+
     private SettingsPageViewModel? ViewModel => DataContext as SettingsPageViewModel;
 
     private void OnSettingsSizeChanged(object? sender, SizeChangedEventArgs e)
@@ -59,5 +61,54 @@ public sealed partial class SettingsPage : UserControl
             vm.Main.OpenInTerminalGesture = gesture;
 
         e.Handled = true;
+    }
+
+    private void OnToolbarItemKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not Control { DataContext: ToolbarCommandEditorItem item })
+            return;
+
+        if (e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Up && item.MoveUpCommand.CanExecute(null))
+        {
+            item.MoveUpCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Down && item.MoveDownCommand.CanExecute(null))
+        {
+            item.MoveDownCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnToolbarItemPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+            && sender is Control { DataContext: ToolbarCommandEditorItem item })
+        {
+            _draggingToolbarCommandId = item.CommandId;
+        }
+    }
+
+    private void OnToolbarItemPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (_draggingToolbarCommandId is null
+            || sender is not Control { DataContext: ToolbarCommandEditorItem target }
+            || string.Equals(_draggingToolbarCommandId, target.CommandId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _draggingToolbarCommandId = null;
+            return;
+        }
+
+        ViewModel?.ReorderToolbarCommand(_draggingToolbarCommandId, target.CommandId);
+    }
+
+    private void OnToolbarItemPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _draggingToolbarCommandId = null;
     }
 }

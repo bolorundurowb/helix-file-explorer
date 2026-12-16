@@ -59,9 +59,19 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         };
         _selectedSection = Sections[0];
         _selectedSection.IsSelected = true;
+
+        ToolbarItems = [];
+        SidebarSectionItems = [];
+        RefreshToolbarItems();
+        RefreshSidebarSectionItems();
+        Main.ToolbarLayoutChanged += (_, _) => RefreshToolbarItems();
     }
 
     public MainWindowViewModel Main { get; }
+
+    public ObservableCollection<ToolbarCommandEditorItem> ToolbarItems { get; }
+
+    public ObservableCollection<SidebarSectionEditorItem> SidebarSectionItems { get; }
 
     public string AppVersion { get; }
 
@@ -283,6 +293,181 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         UpdateStatus = string.Empty;
         UpdateReleaseUrl = null;
     }
+
+    public void RefreshToolbarItems()
+    {
+        var order = Main.GetToolbarCommandOrder();
+        ToolbarItems.Clear();
+        for (var i = 0; i < order.Count; i++)
+        {
+            var id = order[i];
+            ToolbarItems.Add(new ToolbarCommandEditorItem(
+                id,
+                ToolbarLayoutCatalog.GetLabel(id),
+                CommandRegistry.ResolveGesture(id, Main),
+                Main.IsToolbarCommandVisible(id),
+                canMoveUp: i > 0,
+                canMoveDown: i < order.Count - 1,
+                onVisibilityChanged: visible => Main.SetToolbarCommandVisible(id, visible),
+                onMove: delta => Main.MoveToolbarCommand(id, delta)));
+        }
+    }
+
+    public void RefreshSidebarSectionItems()
+    {
+        var order = Main.GetSidebarSectionOrder();
+        SidebarSectionItems.Clear();
+        for (var i = 0; i < order.Count; i++)
+        {
+            var id = order[i];
+            SidebarSectionItems.Add(new SidebarSectionEditorItem(
+                id,
+                FormatSidebarSectionLabel(id),
+                Main.IsSidebarSectionVisible(id),
+                canMoveUp: i > 0,
+                canMoveDown: i < order.Count - 1,
+                onVisibilityChanged: visible =>
+                {
+                    Main.SetSidebarSectionVisible(id, visible);
+                    RefreshSidebarSectionItems();
+                },
+                onMove: delta =>
+                {
+                    Main.MoveSidebarSection(id, delta);
+                    RefreshSidebarSectionItems();
+                }));
+        }
+    }
+
+    public void ReorderToolbarCommand(string sourceCommandId, string targetCommandId)
+        => Main.ReorderToolbarCommand(sourceCommandId, targetCommandId);
+
+    public void ReorderSidebarSection(string sourceSectionId, string targetSectionId)
+    {
+        Main.ReorderSidebarSection(sourceSectionId, targetSectionId);
+        RefreshSidebarSectionItems();
+    }
+
+    [RelayCommand]
+    private void ResetToolbarLayout()
+        => Main.ResetToolbarLayoutCommand.Execute(null);
+
+    [RelayCommand]
+    private void ResetSidebarSections()
+    {
+        Main.ResetSidebarSectionsCommand.Execute(null);
+        RefreshSidebarSectionItems();
+    }
+
+    private static string FormatSidebarSectionLabel(string sectionId) => sectionId.ToLowerInvariant() switch
+    {
+        "favourites" or "favorites" => "Favourites",
+        "drives" => "Drives",
+        "network" => "Network",
+        _ => sectionId
+    };
+}
+
+public sealed partial class ToolbarCommandEditorItem : ObservableObject
+{
+    private readonly Action<bool> _onVisibilityChanged;
+    private readonly Action<int> _onMove;
+    private bool _isVisible;
+
+    public ToolbarCommandEditorItem(
+        string commandId,
+        string label,
+        string shortcut,
+        bool isVisible,
+        bool canMoveUp,
+        bool canMoveDown,
+        Action<bool> onVisibilityChanged,
+        Action<int> onMove)
+    {
+        CommandId = commandId;
+        Label = label;
+        Shortcut = shortcut;
+        _isVisible = isVisible;
+        CanMoveUp = canMoveUp;
+        CanMoveDown = canMoveDown;
+        _onVisibilityChanged = onVisibilityChanged;
+        _onMove = onMove;
+    }
+
+    public string CommandId { get; }
+    public string Label { get; }
+    public string Shortcut { get; }
+    public bool HasShortcut => !string.IsNullOrEmpty(Shortcut);
+    public bool CanMoveUp { get; }
+    public bool CanMoveDown { get; }
+    public string VisibilityAutomationName => $"Show {Label} on toolbar";
+    public string MoveUpAutomationName => $"Move {Label} up";
+    public string MoveDownAutomationName => $"Move {Label} down";
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (SetProperty(ref _isVisible, value))
+                _onVisibilityChanged(value);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => _onMove(-1);
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => _onMove(1);
+}
+
+public sealed partial class SidebarSectionEditorItem : ObservableObject
+{
+    private readonly Action<bool> _onVisibilityChanged;
+    private readonly Action<int> _onMove;
+    private bool _isVisible;
+
+    public SidebarSectionEditorItem(
+        string sectionId,
+        string label,
+        bool isVisible,
+        bool canMoveUp,
+        bool canMoveDown,
+        Action<bool> onVisibilityChanged,
+        Action<int> onMove)
+    {
+        SectionId = sectionId;
+        Label = label;
+        _isVisible = isVisible;
+        CanMoveUp = canMoveUp;
+        CanMoveDown = canMoveDown;
+        _onVisibilityChanged = onVisibilityChanged;
+        _onMove = onMove;
+    }
+
+    public string SectionId { get; }
+    public string Label { get; }
+    public bool CanMoveUp { get; }
+    public bool CanMoveDown { get; }
+    public string VisibilityAutomationName => $"Show {Label} in sidebar";
+    public string MoveUpAutomationName => $"Move {Label} up";
+    public string MoveDownAutomationName => $"Move {Label} down";
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (SetProperty(ref _isVisible, value))
+                _onVisibilityChanged(value);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => _onMove(-1);
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => _onMove(1);
 }
 
 public sealed partial class SettingsSection(string key, string title, string iconGeometry) : ObservableObject

@@ -421,7 +421,8 @@ public sealed partial class Omnibar : UserControl
 
     private async Task RefreshSuggestionsAsync(string text, CancellationToken token)
     {
-        if (!PathChildCompletion.TryParse(text, out var query))
+        if (_pane is not { } pane
+            || !PathChildCompletion.TryParse(pane.ExpandPathVariables(text.Trim()), out var query))
         {
             if (!token.IsCancellationRequested)
                 CloseSuggestions();

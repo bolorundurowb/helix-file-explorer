@@ -111,6 +111,8 @@ public sealed class WinFileSystemProvider(
         return await SearchRecursiveAsyncCore(resolved, query.Trim(), options, cancellationToken).ConfigureAwait(false);
     }
 
+    public string ExpandPathVariables(string path) => Environment.ExpandEnvironmentVariables(path);
+
     public string ResolvePath(string path)
     {
         if (string.IsNullOrWhiteSpace(path))

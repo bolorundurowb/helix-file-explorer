@@ -1256,13 +1256,17 @@ public sealed partial class PaneViewModel :
         return result;
     }
 
+    internal string ExpandPathVariables(string path) => _fileSystem.ExpandPathVariables(path);
+
     public void CommitEditablePath()
     {
         IsEditingPath = false;
         if (string.IsNullOrWhiteSpace(EditablePath))
             return;
 
-        var target = EditablePath.Trim();
+        var target = ExpandPathVariables(EditablePath.Trim());
+        if (string.IsNullOrWhiteSpace(target))
+            return;
 
         // Make manual UNC entry first-class: canonicalize \\server, //server/share, trailing slashes,
         // and duplicated separators so typed/pasted network paths navigate predictably even when

@@ -8,6 +8,7 @@ using HelixExplorer.Core.Settings;
 using HelixExplorer.Localization;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
+using HelixExplorer.Windows.FileSystem;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -34,6 +35,7 @@ public sealed class PaneViewModelTests : IDisposable
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.AddDebug());
         services.AddHelixApplicationServices();
+        services.AddSingleton<WinFileSystemProvider>();
         // A real listing, archive read, or watcher callback continues on the thread pool and can
         // bind Dispatcher.UIThread there once this headless job has ended.
         services.AddSingleton<IFileSystemProvider, ImmediateFileSystem>();
@@ -114,6 +116,18 @@ public sealed class PaneViewModelTests : IDisposable
             _pane.CurrentPath.Must().Be(WithSeparator(folder));
             _pane.IsEditingPath.Must().BeFalse();
             _pane.IsHome.Must().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void CommitEditablePath_shouldOpenTheFolder_whenThePathStartsWithAnEnvironmentVariable()
+    {
+        OnNavigatedUi(() =>
+        {
+            _pane.EditablePath = Path.Combine("%TEMP%", Path.GetFileName(_root));
+            _pane.CommitEditablePath();
+
+            _pane.CurrentPath.Must().Be(WithSeparator(_root));
         });
     }
 
@@ -271,7 +285,7 @@ public sealed class PaneViewModelTests : IDisposable
             => ValueTask.FromResult<FileVisualData?>(null);
     }
 
-    private sealed class ImmediateFileSystem : IFileSystemProvider
+    private sealed class ImmediateFileSystem(WinFileSystemProvider windows) : IFileSystemProvider
     {
         public ValueTask<DirectoryListing> GetDirectoryContentsAsync(string path, CancellationToken cancellationToken = default)
             => ValueTask.FromResult(new DirectoryListing(path, Array.Empty<FileSystemEntry>()));
@@ -284,6 +298,8 @@ public sealed class PaneViewModelTests : IDisposable
             => ValueTask.FromResult(SearchResult.Empty);
 
         public string ResolvePath(string path) => Path.GetFullPath(path);
+
+        public string ExpandPathVariables(string path) => windows.ExpandPathVariables(path);
 
         public bool DirectoryExists(string path)
         {

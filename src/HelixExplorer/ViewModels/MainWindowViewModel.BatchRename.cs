@@ -183,12 +183,18 @@ public partial class MainWindowViewModel
         _operationReporter.Begin(FileOperationKind.Move, totalItems: 0, "Renaming files");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _operationReporter.CancellationToken);
         var completed = await BatchRenameExecutor.RunStepsAsync(_batchOperations, steps, linked.Token);
+        ReportBatchRename(completed, steps.Length, changed.Length);
+        await pane.RefreshAsync(showLoading: false);
+    }
+
+    private void ReportBatchRename(IReadOnlyList<FileOperationChange> completed, int stepCount, int changedCount)
+    {
         if (completed.Count > 0)
             _batchHistory.Push(new FileOperationBatch(UndoableOperationKind.BatchRename, "batch rename", completed));
 
-        if (completed.Count == steps.Length)
+        if (completed.Count == stepCount)
         {
-            _operationReporter.Complete(FileOperationKind.Move, changed.Length, $"Renamed {changed.Length} items.");
+            _operationReporter.Complete(FileOperationKind.Move, changedCount, $"Renamed {changedCount} items.");
             IsBatchRenameOpen = false;
         }
         else
@@ -198,7 +204,5 @@ public partial class MainWindowViewModel
                 : "The rename was interrupted and the original names were restored.";
             _operationReporter.Fail(BatchRenameMessage);
         }
-
-        await pane.RefreshAsync(showLoading: false);
     }
 }

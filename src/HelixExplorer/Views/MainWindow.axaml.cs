@@ -1125,23 +1125,29 @@ public partial class MainWindow : Window
     private void OnWindowCloseRequested(object? sender, EventArgs e)
         => Close();
 
+    private bool RouteFileEditorInput(KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm
+            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen))
+            return false;
+
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            if (vm.IsBatchRenameOpen)
+                vm.CloseBatchRenameCommand.Execute(null);
+            else
+                vm.CloseWorkspacesCommand.Execute(null);
+
+            e.Handled = true;
+        }
+
+        return true;
+    }
+
     private void OnChromeKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is MainWindowViewModel editorWindow
-            && (editorWindow.IsWorkspaceManagerOpen || editorWindow.IsBatchRenameOpen))
-        {
-            if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
-            {
-                if (editorWindow.IsBatchRenameOpen)
-                    editorWindow.CloseBatchRenameCommand.Execute(null);
-                else
-                    editorWindow.CloseWorkspacesCommand.Execute(null);
-
-                e.Handled = true;
-            }
-
+        if (RouteFileEditorInput(e))
             return;
-        }
 
         if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None
             && DataContext is MainWindowViewModel batchWindow && batchWindow.TryBeginBatchRename())

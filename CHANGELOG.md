@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [2.0.3-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.4) (2026-12-17)
+
 ### Changed
 
 - Find Workspaces near the top of the sidebar and preview its saved tabs and panes before opening a layout.

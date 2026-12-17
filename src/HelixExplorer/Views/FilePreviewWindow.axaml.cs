@@ -12,6 +12,7 @@ public sealed partial class FilePreviewWindow : Window
 {
     private readonly AvaloniaFilePreviewProvider _provider;
     private readonly string[] _paths;
+    private readonly Action<string>? _openFile;
     private readonly CancellationTokenScope _loads = new();
     private FilePreview? _preview;
     private int _index;
@@ -19,11 +20,12 @@ public sealed partial class FilePreviewWindow : Window
 
     public FilePreviewWindow() : this(null!, [], 0) { }
 
-    internal FilePreviewWindow(AvaloniaFilePreviewProvider provider, string[] paths, int index)
+    internal FilePreviewWindow(AvaloniaFilePreviewProvider provider, string[] paths, int index, Action<string>? openFile = null)
     {
         _provider = provider;
         _paths = paths;
         _index = index;
+        _openFile = openFile;
         InitializeComponent();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         if (_paths.Length > 0)
@@ -71,6 +73,7 @@ public sealed partial class FilePreviewWindow : Window
         PreviewNotice.IsVisible = true;
         PreviewStatus.Text = message;
         PreviewProgress.IsVisible = loading;
+        OpenFileButton.IsVisible = !loading && _openFile is not null;
         LoadingGlyph.IsVisible = loading;
         UnavailableGlyph.IsVisible = !loading;
         FileGlyph.IsVisible = true;
@@ -154,6 +157,9 @@ public sealed partial class FilePreviewWindow : Window
         if (e.Source is TextBox && e.Key != Key.Escape)
             return;
 
+        if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
+            return;
+
         switch (e.Key)
         {
             case Key.Escape:
@@ -216,6 +222,12 @@ public sealed partial class FilePreviewWindow : Window
     private void OnZoomOut(object? sender, RoutedEventArgs e) => ChangeZoom(0.8);
     private void OnZoomIn(object? sender, RoutedEventArgs e) => ChangeZoom(1.25);
     private void OnClose(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnOpenFile(object? sender, RoutedEventArgs e)
+    {
+        _openFile?.Invoke(_paths[_index]);
+        Close();
+    }
 
     private void OnCopyText(object? sender, RoutedEventArgs e)
     {

@@ -7,6 +7,7 @@ namespace HelixExplorer.ViewModels;
 public partial class MainWindowViewModel
 {
     internal AvaloniaFilePreviewProvider FilePreview { get; }
+    internal void OpenPreviewedFile(string path) => _fileOpen.Open(path, _operationReporter.Fail);
 
     public PreviewPaneViewModel PreviewPane { get; private set; } = null!;
 
@@ -17,6 +18,7 @@ public partial class MainWindowViewModel
         PreviewPane = new PreviewPaneViewModel(
             dependencies.FilePreview,
             dependencies.UiDispatcher,
+            OpenPreviewedFile,
             _settingsCoordinator.ScheduleSave,
             settings);
         PreviewPane.PropertyChanged += OnPreviewPanePropertyChanged;

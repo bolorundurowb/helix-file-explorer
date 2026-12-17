@@ -430,7 +430,7 @@
                                             BorderThickness="1"
                                             CornerRadius="4"
                                             Padding="4,1"
-                                            Margin="5,0,0,0"
+                                            Margin="8,0,2,0"
                                             ToolTip.Tip="{Binding ComparisonBadgeToolTip}"
                                             VerticalAlignment="Center">
                                         <TextBlock Text="{Binding ComparisonBadgeLabel}"

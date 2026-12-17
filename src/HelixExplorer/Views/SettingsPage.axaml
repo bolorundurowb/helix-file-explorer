@@ -147,24 +147,41 @@
                                FontSize="14" FontWeight="SemiBold" Margin="2,12,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Tab orientation" FontSize="14"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox Grid.Column="1" MinWidth="150"
+                                      AutomationProperties.Name="Tab orientation"
+                                      SelectedItem="{Binding Main.TabOrientation, Mode=TwoWay}">
+                                <settings:TabStripOrientation>Horizontal</settings:TabStripOrientation>
+                                <settings:TabStripOrientation>Vertical</settings:TabStripOrientation>
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                                 <TextBlock Text="Switch to new tabs when opening" FontSize="14" />
                                 <TextBlock Text="Off keeps you on the current tab when using Open in new tab."
-                                           FontSize="12" Opacity="0.6" />
+                                           FontSize="12" Opacity="0.6" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1"
                                           IsChecked="{Binding Main.SwitchToNewTabOnOpen, Mode=TwoWay}" />
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Restore tabs from last session" FontSize="14" />
-                                <TextBlock Text="Reopen your previous tabs and window layout when Helix Explorer starts."
-                                           FontSize="12" Opacity="0.6" />
-                            </StackPanel>
-                            <ToggleSwitch Grid.Column="1"
-                                          IsChecked="{Binding Main.RestoreSessionOnStartup, Mode=TwoWay}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="On startup" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox x:Name="StartupChoiceBox" Grid.Column="1" MinWidth="150" MaxWidth="220"
+                                      AutomationProperties.Name="On startup"
+                                      ItemsSource="{Binding Main.StartupChoices}"
+                                      SelectedItem="{Binding Main.StartupSelection, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StartupChoice">
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </Grid>
                     </Border>
                 </StackPanel>

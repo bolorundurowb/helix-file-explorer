@@ -6,6 +6,7 @@ using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Services;
+using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.ViewModels;
 
@@ -17,6 +18,12 @@ public partial class MainWindowViewModel
     private FileSystemEntry[] _batchSources = [];
     private PaneViewModel? _batchPane;
     private BatchRenamePreset? _previewedRule;
+    private readonly ILogger<MainWindowViewModel> _batchLogger;
+    private readonly CancellationTokenScope _batchPreviewScope = new();
+    internal Task PendingBatchPreview { get; private set; } = Task.CompletedTask;
+
+    [ObservableProperty]
+    private bool _canApplyBatchPreview;
 
     public IReadOnlyList<BatchRenameRule> BatchRules { get; } = Enum.GetValues<BatchRenameRule>();
 
@@ -50,6 +57,26 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private bool _isBatchRenameOpen;
 
+    partial void OnBatchRuleChanged(BatchRenameRule value) => QueueBatchPreview();
+    partial void OnBatchPatternChanged(string value) => QueueBatchPreview();
+    partial void OnBatchValueChanged(string value) => QueueBatchPreview();
+    partial void OnBatchPreserveExtensionChanged(bool value) => QueueBatchPreview();
+
+    partial void OnIsBatchRenameOpenChanged(bool value)
+    {
+        if (!value)
+            _batchPreviewScope.Cancel();
+    }
+
+    private void QueueBatchPreview()
+    {
+        if (!IsBatchRenameOpen)
+            return;
+
+        PendingBatchPreview = UpdateBatchPreviewAsync(debounce: true);
+        FireAndForgetSafe.Run(PendingBatchPreview, _batchLogger);
+    }
+
     partial void OnSelectedBatchPresetChanged(BatchRenamePreset? value)
     {
         if (value is null)
@@ -72,8 +99,8 @@ public partial class MainWindowViewModel
         _batchSources = pane.SelectedEntries.Select(entry => entry.Entry).ToArray();
         _previewedRule = null;
         BatchRows = [];
-        BatchRenameMessage = "Preview the rule before applying it.";
         IsBatchRenameOpen = true;
+        QueueBatchPreview();
         LoadBatchPresetsCommand.Execute(null);
         return true;
     }
@@ -128,26 +155,37 @@ public partial class MainWindowViewModel
         => Task.Run(() => BatchRenamePlanner.Plan(sources, rule, _batchFileSystem.PathComparer,
             _batchFileSystem.IsValidFileName, path => _batchFileSystem.FileExists(path) || _batchFileSystem.DirectoryExists(path)));
 
-    [RelayCommand]
-    private async Task PreviewBatchRenameAsync()
+    private async Task UpdateBatchPreviewAsync(bool debounce)
     {
+        var token = _batchPreviewScope.Renew();
         var sources = _batchSources;
         var rule = CurrentBatchRule();
         _previewedRule = null;
+        CanApplyBatchPreview = false;
+        BatchRenameMessage = "Updating preview…";
         try
         {
+            if (debounce)
+                await Task.Delay(250, token);
+
             var rows = await PlanBatchAsync(sources, rule);
-            if (!IsBatchRenameOpen || !ReferenceEquals(sources, _batchSources))
+            if (token.IsCancellationRequested || !IsBatchRenameOpen)
                 return;
 
             BatchRows = rows;
             _previewedRule = rule;
-            BatchRenameMessage = rows.Any(row => row.Error is not null)
+            var hasErrors = rows.Any(row => row.Error is not null);
+            var changeCount = rows.Count(row => row.OriginalName != row.ProposedName);
+            CanApplyBatchPreview = !hasErrors && changeCount > 0;
+            BatchRenameMessage = hasErrors
                 ? "Resolve the errors before applying this rule."
-                : $"{rows.Count(row => row.OriginalName != row.ProposedName)} names will change.";
+                : $"{changeCount} names will change.";
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or RegexMatchTimeoutException)
         {
+            if (token.IsCancellationRequested)
+                return;
+
             BatchRows = [];
             BatchRenameMessage = "This rename rule is invalid or too complex.";
         }
@@ -164,9 +202,9 @@ public partial class MainWindowViewModel
         }
 
         var rows = await PlanBatchAsync(_batchSources, rule);
-        if (!IsBatchRenameOpen || rows.Any(row => row.Error is not null) || !rows.SequenceEqual(BatchRows))
+        if (!IsBatchRenameOpen || CurrentBatchRule() != rule || rows.Any(row => row.Error is not null) || !rows.SequenceEqual(BatchRows))
         {
-            BatchRenameMessage = "The destination changed. Preview the rule again.";
+            await UpdateBatchPreviewAsync(debounce: false);
             return;
         }
 

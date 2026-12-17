@@ -24,6 +24,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     private readonly AvaloniaFilePreviewProvider _previewProvider;
     private readonly IUiThreadDispatcher _uiDispatcher;
+    private readonly Action<string> _openFile;
     private readonly Action<Action<AppSettings>> _scheduleSave;
     private readonly CancellationTokenScope _loadScope = new();
 
@@ -40,11 +41,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     public PreviewPaneViewModel(
         AvaloniaFilePreviewProvider previewProvider,
         IUiThreadDispatcher uiDispatcher,
+        Action<string> openFile,
         Action<Action<AppSettings>> scheduleSave,
         AppSettings settings)
     {
         _previewProvider = previewProvider;
         _uiDispatcher = uiDispatcher;
+        _openFile = openFile;
         _scheduleSave = scheduleSave;
 
         _suppressPersistence = true;
@@ -92,6 +95,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private bool _isUnavailable;
+
+    [RelayCommand]
+    private void OpenFile()
+    {
+        if (_loadedPath is { } path && IsUnavailable)
+            _openFile(path);
+    }
 
     [ObservableProperty]
     private bool _hasImageMetadata;

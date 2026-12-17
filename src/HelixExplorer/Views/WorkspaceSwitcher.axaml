@@ -117,10 +117,6 @@
                                     <Separator />
                                     <MenuItem Header="Rename…" Command="{Binding BeginRenameWorkspaceCommand}" />
                                     <MenuItem Header="Replace with current layout…" Command="{Binding ConfirmReplaceWorkspaceCommand}" />
-                                    <MenuItem Header="Open at startup" IsVisible="{Binding !IsSelectedWorkspaceAtStartup}"
-                                              Command="{Binding SetStartupWorkspaceCommand}" />
-                                    <MenuItem Header="Stop opening at startup" IsVisible="{Binding IsSelectedWorkspaceAtStartup}"
-                                              Command="{Binding ClearStartupWorkspaceCommand}" />
                                     <Separator />
                                     <MenuItem Header="Delete…" Command="{Binding ConfirmDeleteWorkspaceCommand}" />
                                 </MenuFlyout>

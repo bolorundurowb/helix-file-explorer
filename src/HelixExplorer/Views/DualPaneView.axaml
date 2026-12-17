@@ -24,20 +24,21 @@
                         BorderBrush="{DynamicResource HelixBorderColor}"
                         BorderThickness="0,0,0,1"
                         Padding="12,6">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
                         <PathIcon Grid.Column="0"
                                   Data="{DynamicResource HelixIconLinkGeometry}"
                                   Width="14" Height="14"
                                   VerticalAlignment="Center"
                                   Foreground="{DynamicResource HelixAccentBrush}" />
-                        <TextBlock x:Name="LinkedNavigationMessage"
-                                   Grid.Column="1"
-                                   Text="{Binding LinkedNavigationSummary}"
-                                   FontSize="12"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding LinkedNavigationSummary}" />
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="Navigation linked" IsVisible="{Binding !IsLinkedNavigationPaused}"
+                                       FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock Text="Linked navigation paused" IsVisible="{Binding IsLinkedNavigationPaused}"
+                                       FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="LinkedNavigationMessage" Text="{Binding LinkedNavigationSummary}"
+                                       IsVisible="{Binding IsLinkedNavigationPaused}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="6" LineSpacing="4">
                             <Button x:Name="ReturnToLinkedRootsButton"
                                     IsVisible="{Binding IsLinkedNavigationPaused}"
                                     Command="{Binding ReturnToLinkedRootsCommand}"
@@ -64,7 +65,7 @@
                                     FontSize="11.5"
                                     CornerRadius="5"
                                     Cursor="Hand" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
                 </Border>
 
@@ -76,7 +77,7 @@
                         BorderBrush="{DynamicResource HelixBorderColor}"
                         BorderThickness="0,0,0,1"
                         Padding="12,6">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
                         <PathIcon Grid.Column="0"
                                   Data="{DynamicResource HelixIconArrowSwapGeometry}"
                                   Width="14" Height="14"
@@ -87,9 +88,8 @@
                                    Text="{Binding ComparisonSummary}"
                                    FontSize="12"
                                    VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding ComparisonSummary}" />
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                   TextWrapping="Wrap" />
+                        <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="6" LineSpacing="4">
                             <Button x:Name="SelectLeftDifferencesButton"
                                     Command="{Binding SelectLeftDifferencesCommand}"
                                     Content="Select left differences"
@@ -111,7 +111,7 @@
                                     FontSize="11.5"
                                     CornerRadius="5"
                                     Cursor="Hand" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
                 </Border>
 

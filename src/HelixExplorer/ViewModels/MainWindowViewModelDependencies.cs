@@ -7,6 +7,7 @@ using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
+using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.ViewModels;
 
@@ -38,4 +39,5 @@ public sealed record MainWindowViewModelDependencies(
     IFileSystemProvider FileSystem,
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
-    IUiThreadDispatcher UiDispatcher);
+    IUiThreadDispatcher UiDispatcher,
+    ILogger<MainWindowViewModel> Logger);

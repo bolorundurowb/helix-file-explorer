@@ -308,7 +308,7 @@
                             Margin="0,6,0,2"
                             Padding="6,6,6,8">
                         <StackPanel Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2" Margin="4,0">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2" Margin="4,0">
                                 <TextBlock Text="Tabs"
                                            FontSize="{DynamicResource HelixSidebarSectionFontSize}"
                                            FontWeight="SemiBold"
@@ -329,14 +329,6 @@
                                                      ToolTip.Tip="New tab group"
                                                      AutomationProperties.Name="New tab group">
                                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" Width="12" Height="12" />
-                                </controls:ToolButton>
-                                <controls:ToolButton Grid.Column="3"
-                                                     Classes="toolButton"
-                                                     Padding="4"
-                                                     Command="{Binding ToggleTabOrientationCommand}"
-                                                     ToolTip.Tip="Switch to horizontal tabs"
-                                                     AutomationProperties.Name="Switch to horizontal tabs">
-                                    <PathIcon Data="{DynamicResource HelixIconLayoutRowTwoGeometry}" Width="12" Height="12" />
                                 </controls:ToolButton>
                             </Grid>
 
@@ -809,7 +801,7 @@
                     <!-- Vertical-tabs titlebar header: shows active tab + group pill while keeping the titlebar draggable. -->
                     <Grid x:Name="VerticalTabsTitleBar"
                           IsVisible="{Binding IsVerticalTabs}"
-                          ColumnDefinitions="Auto,*,Auto,Auto"
+                          ColumnDefinitions="*,Auto"
                           ColumnSpacing="6"
                           VerticalAlignment="Center"
                           Margin="8,0,4,0">
@@ -837,27 +829,19 @@
                                            Foreground="{DynamicResource HelixAccentBrush}" />
                             </Border>
                         </StackPanel>
-                        <controls:ToolButton Grid.Column="2"
+                        <controls:ToolButton Grid.Column="1"
                                              Classes="toolButton"
                                              Command="{Binding OpenTabSearchCommand}"
                                              ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
-                                             AutomationProperties.Name="Search tabs"
+                                             AutomationProperties.Name="All tabs"
                                              WindowDecorationProperties.ElementRole="User">
-                            <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14" />
-                        </controls:ToolButton>
-                        <controls:ToolButton Grid.Column="3"
-                                             Classes="toolButton"
-                                             Command="{Binding ToggleTabOrientationCommand}"
-                                             ToolTip.Tip="Switch to horizontal tabs"
-                                             AutomationProperties.Name="Switch to horizontal tabs"
-                                             WindowDecorationProperties.ElementRole="User">
-                            <PathIcon Data="{DynamicResource HelixIconLayoutRowTwoGeometry}" Width="14" Height="14" />
+                            <TextBlock Text="All tabs" FontSize="12" />
                         </controls:ToolButton>
                     </Grid>
                     <!-- Keep ElementRole=User only on interactive controls so empty strip space stays a drag surface. -->
                     <Grid x:Name="TabStripHost"
                           IsVisible="{Binding IsHorizontalTabs}"
-                          ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                          ColumnDefinitions="Auto,*,Auto,Auto">
                         <Button x:Name="TabScrollLeftButton"
                                 Grid.Column="0"
                                 Classes="toolButton"
@@ -1128,25 +1112,13 @@
                         <controls:ToolButton x:Name="HorizontalTabSearchButton"
                                              Grid.Column="3"
                                              Classes="toolButton"
-                                             Margin="4,0,0,0"
+                                             Margin="4,0,4,0"
                                              VerticalAlignment="Center"
                                              Command="{Binding OpenTabSearchCommand}"
                                              ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
-                                             AutomationProperties.Name="Search tabs"
+                                             AutomationProperties.Name="All tabs"
                                              WindowDecorationProperties.ElementRole="User">
-                            <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14" />
-                        </controls:ToolButton>
-
-                        <controls:ToolButton x:Name="HorizontalVerticalTabsButton"
-                                             Grid.Column="4"
-                                             Classes="toolButton"
-                                             Margin="2,0,4,0"
-                                             VerticalAlignment="Center"
-                                             Command="{Binding ToggleTabOrientationCommand}"
-                                             ToolTip.Tip="Switch to vertical tabs"
-                                             AutomationProperties.Name="Switch to vertical tabs"
-                                             WindowDecorationProperties.ElementRole="User">
-                            <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
+                            <TextBlock Text="All tabs" FontSize="12" />
                         </controls:ToolButton>
                     </Grid>
                     </Panel>
@@ -1775,8 +1747,8 @@
                     </DataGrid>
                     <TextBlock Grid.Row="5" Text="{Binding BatchRenameMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     <WrapPanel Grid.Row="6">
-                        <Button Content="Preview" Command="{Binding PreviewBatchRenameCommand}" />
-                        <Button Content="Apply" Command="{Binding ApplyBatchRenameCommand}" />
+                        <Button Content="Apply" Command="{Binding ApplyBatchRenameCommand}"
+                                IsEnabled="{Binding CanApplyBatchPreview}" />
                         <Button Content="Cancel" Command="{Binding CloseBatchRenameCommand}" />
                     </WrapPanel>
                 </Grid>

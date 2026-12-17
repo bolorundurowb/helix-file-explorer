@@ -30,7 +30,7 @@
         <Style Selector="TextBlock.metaValue">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="VerticalAlignment" Value="Top" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
     </UserControl.Styles>
 
@@ -204,6 +204,8 @@
                                            HorizontalAlignment="Center"
                                            TextAlignment="Center"
                                            TextWrapping="Wrap" />
+                                <Button Content="Open file" Command="{Binding OpenFileCommand}"
+                                        HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -304,7 +306,9 @@
                                 <TextBlock Text="{Binding StatusNote}"
                                            FontSize="11"
                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
-                                           HorizontalAlignment="Center" />
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                <Button Content="Open file" Command="{Binding OpenFileCommand}"
+                                        HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
                     </Border>

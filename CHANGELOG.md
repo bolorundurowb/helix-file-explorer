@@ -4,6 +4,15 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Choose horizontal or vertical tabs in Settings under Tabs & startup.
+- Choose Home, your last session, or a saved workspace as the startup destination.
+- See proposed batch rename results and conflicts update as you edit the rule.
+- Copy or move staged files directly from the File Shelf and see which transfers are unfinished.
+- Open a file from Quick Preview or the preview pane when its preview is unavailable.
+- Read linked navigation and folder comparison details in narrow split views.
+
 ## [2.0.3-preview.5](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.5) (2026-12-17)
 
 ### Added

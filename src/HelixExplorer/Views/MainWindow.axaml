@@ -4,7 +4,6 @@
         xmlns:views="using:HelixExplorer.Views"
         xmlns:controls="using:HelixExplorer.Controls"
         xmlns:models="using:HelixExplorer.Core.Models"
-        xmlns:session="using:HelixExplorer.Core.Session"
         xmlns:settings="using:HelixExplorer.Core.Settings"
         xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure" xmlns:fileSystem="using:HelixExplorer.Core.FileSystem"
         xmlns:loc="using:HelixExplorer.Localization"
@@ -139,7 +138,6 @@
                         </StackPanel>
                     </Button>
 
-                    <Button DockPanel.Dock="Bottom" Content="Workspaces" IsVisible="{Binding !IsSidebarRail}" Command="{Binding ShowWorkspacesCommand}" />
                     <Button x:Name="RestoreSidebarSectionsButton"
                             DockPanel.Dock="Bottom"
                             Command="{Binding ResetSidebarSectionsCommand}"
@@ -278,6 +276,18 @@
                             </controls:ToolButton>
                         </Grid>
                     </Border>
+
+                    <Button DockPanel.Dock="Top" Command="{Binding ShowWorkspacesCommand}"
+                            AutomationProperties.Name="Workspaces" ToolTip.Tip="Workspaces"
+                            Background="Transparent" BorderThickness="0" CornerRadius="7" Cursor="Hand"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="4,6,4,0" Padding="8,7">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <PathIcon Data="{DynamicResource HelixIconGridGeometry}" Width="16" Height="16"
+                                      Foreground="{DynamicResource HelixAccentBrush}" />
+                            <TextBlock Text="Workspaces" IsVisible="{Binding !IsSidebarRail}"
+                                       FontSize="{DynamicResource HelixSidebarFontSize}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
 
                     <ListBox x:Name="SidebarList"
                              ItemsSource="{Binding SidebarItems}"
@@ -1219,40 +1229,18 @@
                                        FontSize="12"
                                        IsVisible="{Binding StatusCentre.HasNote}" />
                             <Button x:Name="FileShelfButton" Classes="toolButton"
-                                    Content="Shelf" ToolTip.Tip="File shelf">
+                                    AutomationProperties.Name="File shelf" ToolTip.Tip="File shelf">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <PathIcon Data="{DynamicResource HelixIconArrowExportGeometry}" Width="14" Height="14" />
+                                    <TextBlock Text="Shelf" />
+                                    <Border Background="{DynamicResource HelixSelectionFillBrush}" CornerRadius="6" Padding="5,0"
+                                            IsVisible="{Binding FileShelf.HasItems}">
+                                        <TextBlock Text="{Binding FileShelf.Count}" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
                                 <Button.Flyout>
-                                    <Flyout Opened="OnFileShelfOpened">
-                                        <Grid Width="320" RowDefinitions="Auto,220,Auto" RowSpacing="8">
-                                            <TextBlock Text="{Binding FileShelf.Summary}" />
-                                            <ListBox Grid.Row="1" x:Name="FileShelfList"
-                                                     ItemsSource="{Binding FileShelf.Items}"
-                                                     SelectedItem="{Binding FileShelf.SelectedItem}">
-                                                <ListBox.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:ShelfItem">
-                                                        <StackPanel ToolTip.Tip="{Binding Path}">
-                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis"
-                                                                       FontSize="11" Opacity="0.7" />
-                                                            <TextBlock Text="Source unavailable" IsVisible="{Binding IsMissing}" />
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ListBox.ItemTemplate>
-                                            </ListBox>
-                                            <WrapPanel Grid.Row="2">
-                                                <Button Content="Add selection" Command="{Binding AddSelectionToShelfCommand}" />
-                                                <Button Content="Remove" Command="{Binding FileShelf.RemoveSelectedCommand}" />
-                                                <Button Content="Clear" Command="{Binding FileShelf.ClearCommand}" />
-                                                <Button Content="Refresh" Command="{Binding FileShelf.RefreshCommand}" />
-                                                <Button Content="Copy here" Command="{Binding FileShelf.CopyHereCommand}"
-                                                        CommandParameter="{Binding ActivePane}" />
-                                                <Button Content="Move here" Command="{Binding FileShelf.MoveHereCommand}"
-                                                        CommandParameter="{Binding ActivePane}" />
-                                                <Button Content="Compress here" Command="{Binding FileShelf.CompressHereCommand}"
-                                                        CommandParameter="{Binding ActivePane}" />
-                                                <Button Content="Retry copy here" Command="{Binding FileShelf.RetryCopyHereCommand}"
-                                                        CommandParameter="{Binding ActivePane}" />
-                                            </WrapPanel>
-                                        </Grid>
+                                    <Flyout Opened="OnFileShelfOpened" Placement="Top">
+                                        <views:FileShelfPanel />
                                     </Flyout>
                                 </Button.Flyout>
                             </Button>
@@ -1324,42 +1312,7 @@
         </Grid>
 
         <Border IsVisible="{Binding IsWorkspaceManagerOpen}" Background="#55000000">
-            <Border Width="390" MaxHeight="460" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Padding="18" CornerRadius="8" Background="{DynamicResource HelixToolbarBrush}"
-                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
-                <Grid RowDefinitions="Auto,160,Auto,Auto,Auto,Auto" RowSpacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Workspaces" FontSize="18" FontWeight="SemiBold" />
-                        <Button Grid.Column="1" Content="Close" Command="{Binding CloseWorkspacesCommand}" />
-                    </Grid>
-                    <ListBox Grid.Row="1" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="session:SavedWorkspace">
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <TextBox Grid.Row="2" x:Name="WorkspaceNameField" PlaceholderText="Workspace name" Text="{Binding WorkspaceName}">
-                        <TextBox.KeyBindings>
-                            <KeyBinding Gesture="Escape" Command="{Binding CloseWorkspacesCommand}" />
-                        </TextBox.KeyBindings>
-                    </TextBox>
-                    <WrapPanel Grid.Row="3">
-                        <Button Content="Save new" Command="{Binding SaveNewWorkspaceCommand}" />
-                        <Button Content="Open" Command="{Binding OpenWorkspaceCommand}" />
-                        <Button Content="Open in new window" Command="{Binding OpenWorkspaceInNewWindowCommand}" />
-                        <Button Content="Update" Command="{Binding UpdateWorkspaceCommand}" />
-                        <Button Content="Rename" Command="{Binding RenameWorkspaceCommand}" />
-                        <Button Content="Delete" Command="{Binding DeleteWorkspaceCommand}" />
-                    </WrapPanel>
-                    <WrapPanel Grid.Row="4">
-                        <Button Content="Open at startup" Command="{Binding SetStartupWorkspaceCommand}" />
-                        <Button Content="Clear startup workspace" Command="{Binding ClearStartupWorkspaceCommand}" />
-                    </WrapPanel>
-                    <TextBlock Grid.Row="5" Text="{Binding WorkspaceMessage}" TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite" />
-                </Grid>
-            </Border>
+            <views:WorkspaceSwitcher x:Name="WorkspacePanel" />
         </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border Width="630" HorizontalAlignment="Center" VerticalAlignment="Center"

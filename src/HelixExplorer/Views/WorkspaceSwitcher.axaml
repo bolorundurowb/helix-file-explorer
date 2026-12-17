@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:session="using:HelixExplorer.Core.Session"
+             x:Class="HelixExplorer.Views.WorkspaceSwitcher" x:DataType="vm:MainWindowViewModel"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Styles>
+        <Style Selector="Button.workspaceTool">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="9" />
+        </Style>
+        <Style Selector="Button.workspacePrimary">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,7" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+    </UserControl.Styles>
+    <Border Background="{DynamicResource HelixHomeCardBrush}" BorderBrush="{DynamicResource HelixBorderColor}"
+            BorderThickness="1" CornerRadius="14" BoxShadow="0 12 30 0 #38000000"
+            Width="626" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+        <Grid RowDefinitions="Auto,232,Auto">
+            <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" Margin="0,0,0,14">
+                <Border Background="{DynamicResource HelixSelectionFillBrush}" CornerRadius="10" Width="42" Height="42">
+                    <PathIcon Data="{DynamicResource HelixIconGridGeometry}" Width="21" Height="21"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Workspaces" FontSize="21" FontWeight="SemiBold" />
+                    <TextBlock Text="Save and return to a set of tabs and panes"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="CloseButton" Classes="workspaceTool" VerticalAlignment="Top"
+                        AutomationProperties.Name="Close Workspaces" ToolTip.Tip="Close (Esc)" Command="{Binding CloseWorkspacesCommand}">
+                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
+                </Button>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="*,Auto" RowSpacing="12" IsVisible="{Binding IsBrowsingWorkspaces}">
+                <Grid ColumnDefinitions="218,*" ColumnSpacing="14" IsVisible="{Binding HasWorkspaces}">
+                    <ListBox x:Name="WorkspaceList" Background="Transparent" BorderThickness="0" Padding="0"
+                             ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace}" DoubleTapped="OnWorkspaceDoubleTapped">
+                        <ListBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding OpenWorkspaceCommand}" />
+                        </ListBox.KeyBindings>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="session:SavedWorkspace">
+                                <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
+                                    <PathIcon Data="{DynamicResource HelixIconGridGeometry}" Width="16" Height="16"
+                                              Foreground="{DynamicResource HelixAccentBrush}" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Session.Tabs.Count, StringFormat='Tabs: {0}'}"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" FontSize="11" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Border Grid.Column="1" Padding="14,12" CornerRadius="9" BorderThickness="1"
+                            Background="{DynamicResource HelixToolbarBrush}" BorderBrush="{DynamicResource HelixBorderColor}"
+                            IsVisible="{Binding HasSelectedWorkspace}">
+                        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding SelectedWorkspace.Name}" FontSize="17" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="Opens at startup" Foreground="{DynamicResource HelixAccentBrush}" FontSize="12"
+                                           IsVisible="{Binding IsSelectedWorkspaceAtStartup}" />
+                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding SelectedWorkspace.Session.Tabs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="session:TabSnapshot">
+                                            <Grid ColumnDefinitions="20,*" ColumnSpacing="7" Margin="0,4">
+                                                <PathIcon Data="{DynamicResource HelixIconTableGeometry}" Width="14" Height="14"
+                                                          Foreground="{DynamicResource HelixSecondaryTextBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Text="{Binding LeftPane.Path}" FlowDirection="LeftToRight" TextTrimming="PrefixCharacterEllipsis"
+                                                               ToolTip.Tip="{Binding LeftPane.Path}" />
+                                                    <TextBlock Text="{Binding RightPane.Path}" IsVisible="{Binding IsDualPane}"
+                                                               Foreground="{DynamicResource HelixSecondaryTextBrush}" TextTrimming="PrefixCharacterEllipsis"
+                                                               ToolTip.Tip="{Binding RightPane.Path}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" IsVisible="{Binding !HasWorkspaces}">
+                    <TextBlock Text="No saved workspaces" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="Save this window to reopen its tabs and layout later."
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                </StackPanel>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                    <Button Classes="workspaceTool" Command="{Binding BeginSaveWorkspaceCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="15" Height="15" />
+                            <TextBlock Text="Save this window" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasSelectedWorkspace}">
+                        <Button Classes="workspaceTool" AutomationProperties.Name="Workspace actions" ToolTip.Tip="Workspace actions">
+                            <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="17" Height="17" />
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="Open in new window" Command="{Binding OpenWorkspaceInNewWindowCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Rename…" Command="{Binding BeginRenameWorkspaceCommand}" />
+                                    <MenuItem Header="Replace with current layout…" Command="{Binding ConfirmReplaceWorkspaceCommand}" />
+                                    <MenuItem Header="Open at startup" IsVisible="{Binding !IsSelectedWorkspaceAtStartup}"
+                                              Command="{Binding SetStartupWorkspaceCommand}" />
+                                    <MenuItem Header="Stop opening at startup" IsVisible="{Binding IsSelectedWorkspaceAtStartup}"
+                                              Command="{Binding ClearStartupWorkspaceCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Delete…" Command="{Binding ConfirmDeleteWorkspaceCommand}" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Classes="workspacePrimary" Command="{Binding OpenWorkspaceCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Open workspace" FontWeight="SemiBold" />
+                                <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="15" Height="15" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="*,Auto" IsVisible="{Binding !IsBrowsingWorkspaces}">
+                <StackPanel VerticalAlignment="Center" Spacing="10" Width="380">
+                    <TextBlock Text="{Binding WorkspaceEditorTitle}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding WorkspaceConfirmation}" IsVisible="{Binding IsConfirmingWorkspaceChange}"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
+                    <TextBox x:Name="NameField" Text="{Binding WorkspaceName}" IsVisible="{Binding IsNamingWorkspace}"
+                             PlaceholderText="Workspace name" AutomationProperties.Name="Workspace name">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ApplyWorkspaceEditCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                </StackPanel>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="CancelButton" Classes="workspaceTool" Content="Cancel" Command="{Binding CloseWorkspacesCommand}" />
+                    <Button Classes="workspacePrimary" Content="{Binding WorkspaceEditorAction}" Command="{Binding ApplyWorkspaceEditCommand}" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="2" Text="{Binding WorkspaceMessage}" TextWrapping="Wrap" Margin="0,12,0,0"
+                       IsVisible="{Binding WorkspaceMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+    </Border>
+</UserControl>

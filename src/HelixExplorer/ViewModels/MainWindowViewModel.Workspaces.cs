@@ -25,28 +25,122 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private string _workspaceMessage = string.Empty;
 
+    [ObservableProperty]
+    private Guid? _startupWorkspaceId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBrowsingWorkspaces), nameof(IsNamingWorkspace), nameof(IsConfirmingWorkspaceChange), nameof(WorkspaceEditorTitle), nameof(WorkspaceEditorAction), nameof(WorkspaceConfirmation))]
+    private WorkspaceEditorMode _workspaceEditor;
+
+    public bool IsBrowsingWorkspaces => WorkspaceEditor == WorkspaceEditorMode.Browse;
+    public bool IsNamingWorkspace => WorkspaceEditor is WorkspaceEditorMode.Create or WorkspaceEditorMode.Rename;
+    public bool IsConfirmingWorkspaceChange => WorkspaceEditor is WorkspaceEditorMode.Replace or WorkspaceEditorMode.Delete;
+    public bool HasWorkspaces => Workspaces.Count > 0;
+    public bool HasSelectedWorkspace => SelectedWorkspace is not null;
+    public bool IsSelectedWorkspaceAtStartup => SelectedWorkspace is { } selected && selected.Id == StartupWorkspaceId;
+    public string WorkspaceEditorTitle => WorkspaceEditor switch
+    {
+        WorkspaceEditorMode.Create => "Save this window",
+        WorkspaceEditorMode.Rename => "Rename workspace",
+        WorkspaceEditorMode.Replace => "Replace saved layout?",
+        WorkspaceEditorMode.Delete => "Delete workspace?",
+        _ => string.Empty
+    };
+    public string WorkspaceEditorAction => WorkspaceEditor switch
+    {
+        WorkspaceEditorMode.Rename => "Rename",
+        WorkspaceEditorMode.Replace => "Replace layout",
+        WorkspaceEditorMode.Delete => "Delete workspace",
+        _ => "Save workspace"
+    };
+    public string WorkspaceConfirmation => WorkspaceEditor == WorkspaceEditorMode.Replace
+        ? $"Replace the saved tabs and layout of ‘{SelectedWorkspace?.Name}’ with this window’s current layout?"
+        : $"Remove ‘{SelectedWorkspace?.Name}’ from Workspaces? Your files and open tabs will stay in place.";
+
+    partial void OnWorkspacesChanged(IReadOnlyList<SavedWorkspace> value) => OnPropertyChanged(nameof(HasWorkspaces));
+    partial void OnStartupWorkspaceIdChanged(Guid? value) => OnPropertyChanged(nameof(IsSelectedWorkspaceAtStartup));
+
     partial void OnSelectedWorkspaceChanged(SavedWorkspace? value)
     {
-        if (value is not null)
-            WorkspaceName = value.Name;
+        OnPropertyChanged(nameof(HasSelectedWorkspace));
+        OnPropertyChanged(nameof(IsSelectedWorkspaceAtStartup));
     }
 
     [RelayCommand]
     private async Task ShowWorkspacesAsync()
     {
-        IsWorkspaceManagerOpen = true;
+        WorkspaceEditor = WorkspaceEditorMode.Browse;
         WorkspaceMessage = string.Empty;
-        await ReloadWorkspacesAsync(null);
+        IsWorkspaceManagerOpen = true;
+        try
+        {
+            await ReloadWorkspacesAsync(SelectedWorkspace?.Id);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            WorkspaceMessage = "Workspaces could not be loaded.";
+        }
     }
 
     [RelayCommand]
-    private void CloseWorkspaces() => IsWorkspaceManagerOpen = false;
+    private void CloseWorkspaces()
+    {
+        if (!IsBrowsingWorkspaces)
+        {
+            WorkspaceMessage = string.Empty;
+            WorkspaceEditor = WorkspaceEditorMode.Browse;
+            return;
+        }
+
+        IsWorkspaceManagerOpen = false;
+    }
+
+    [RelayCommand]
+    private void BeginSaveWorkspace() => BeginWorkspaceEdit(WorkspaceEditorMode.Create);
+
+    [RelayCommand]
+    private void BeginRenameWorkspace() => BeginWorkspaceEdit(WorkspaceEditorMode.Rename);
+
+    [RelayCommand]
+    private void ConfirmReplaceWorkspace() => BeginWorkspaceEdit(WorkspaceEditorMode.Replace);
+
+    [RelayCommand]
+    private void ConfirmDeleteWorkspace() => BeginWorkspaceEdit(WorkspaceEditorMode.Delete);
+
+    private void BeginWorkspaceEdit(WorkspaceEditorMode mode)
+    {
+        WorkspaceMessage = string.Empty;
+        WorkspaceName = mode == WorkspaceEditorMode.Rename ? SelectedWorkspace?.Name ?? string.Empty : string.Empty;
+        WorkspaceEditor = mode;
+    }
+
+    [RelayCommand]
+    private async Task ApplyWorkspaceEditAsync()
+    {
+        if (_savingWorkspace || IsBrowsingWorkspaces)
+            return;
+
+        WorkspaceMessage = string.Empty;
+        switch (WorkspaceEditor)
+        {
+            case WorkspaceEditorMode.Create: await SaveNewWorkspaceAsync(); break;
+            case WorkspaceEditorMode.Rename: await RenameWorkspaceAsync(); break;
+            case WorkspaceEditorMode.Replace: await UpdateWorkspaceAsync(); break;
+            case WorkspaceEditorMode.Delete: await DeleteWorkspaceAsync(); break;
+        }
+
+        if (string.IsNullOrEmpty(WorkspaceMessage))
+            WorkspaceEditor = WorkspaceEditorMode.Browse;
+    }
 
     private async Task ReloadWorkspacesAsync(Guid? select)
     {
         var settings = await Task.Run(_workspaceSettings.Load);
         Workspaces = settings.Workspaces.OrderBy(workspace => workspace.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        SelectedWorkspace = Workspaces.FirstOrDefault(workspace => workspace.Id == select);
+        StartupWorkspaceId = settings.StartupWorkspaceId;
+        SelectedWorkspace = Workspaces.FirstOrDefault(workspace => workspace.Id == select)
+            ?? Workspaces.FirstOrDefault(workspace => workspace.Id == StartupWorkspaceId)
+            ?? Workspaces.FirstOrDefault();
     }
 
     private SavedWorkspace SnapshotWorkspace(Guid id, string name)
@@ -228,4 +322,13 @@ public partial class MainWindowViewModel
             string.Equals(workspace.Name, name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("A workspace with that name already exists.");
     }
+}
+
+public enum WorkspaceEditorMode
+{
+    Browse,
+    Create,
+    Rename,
+    Replace,
+    Delete
 }

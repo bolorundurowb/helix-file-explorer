@@ -125,6 +125,10 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
             var panes = window.GetVisualDescendants().OfType<PaneView>().Where(pane => pane.IsEffectivelyVisible).ToArray();
             var left = panes.Single(pane => pane.DataContext == tab.LeftPane);
             var right = panes.Single(pane => pane.DataContext == tab.RightPane);
+            var button = window.FindControl<Button>("FileShelfButton")!;
+            button.Flyout!.ShowAt(button);
+            output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"FileShelfEmpty-{theme}"));
+            button.Flyout.Hide();
             ClickRow(window, left, tab.LeftPane.Entries.Single(item => item.Name == "Brief.txt"));
             window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
             window.KeyPress(Key.S, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.S, null);
@@ -139,7 +143,6 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
             vm.FileShelf.RemoveSelectedCommand.Execute(null);
             vm.FileShelf.SelectedItem!.Name.Must().Be("Notes.md");
 
-            var button = window.FindControl<Button>("FileShelfButton")!;
             button.Focus(NavigationMethod.Tab).Must().BeTrue();
             button.Flyout!.ShowAt(button);
         });
@@ -166,23 +169,30 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
             }
 
             new JsonSettingsStore(settings).Save(new AppSettings { AutoCheckForUpdates = false });
-            _ = HeadlessScreenshot.Capture("WorkspaceSetup", new PixelSize(840, 650), theme, Configure, async (_, vm) =>
+            _ = HeadlessScreenshot.Capture("WorkspaceSetup", new PixelSize(840, 650), theme, Configure, async (window, vm) =>
             {
                 vm.ActivePane!.NavigateTo(first.FullName);
                 vm.SelectedTab!.Label = "Design";
                 await vm.ActivePane.RefreshAsync();
                 await vm.ShowWorkspacesCommand.ExecuteAsync(null);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"WorkspaceEmpty-{theme}"));
+                vm.BeginSaveWorkspaceCommand.Execute(null);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"WorkspaceSave-{theme}"));
                 vm.WorkspaceName = "Design review";
-                await vm.SaveNewWorkspaceCommand.ExecuteAsync(null);
+                await vm.ApplyWorkspaceEditCommand.ExecuteAsync(null);
 
                 vm.NewTabCommand.Execute(null);
                 vm.ActivePane!.NavigateTo(second.FullName);
                 vm.SelectedTab!.Label = "Reference";
                 await vm.ActivePane.RefreshAsync();
+                vm.BeginSaveWorkspaceCommand.Execute(null);
                 vm.WorkspaceName = "Release planning";
-                await vm.SaveNewWorkspaceCommand.ExecuteAsync(null);
+                await vm.ApplyWorkspaceEditCommand.ExecuteAsync(null);
+                vm.BeginRenameWorkspaceCommand.Execute(null);
                 vm.WorkspaceName = "Release review";
-                await vm.RenameWorkspaceCommand.ExecuteAsync(null);
+                await vm.ApplyWorkspaceEditCommand.ExecuteAsync(null);
+                vm.ConfirmDeleteWorkspaceCommand.Execute(null);
+                vm.CloseWorkspacesCommand.Execute(null);
                 await vm.SetStartupWorkspaceCommand.ExecuteAsync(null);
             });
 

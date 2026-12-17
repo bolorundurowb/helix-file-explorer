@@ -170,7 +170,9 @@ public partial class MainWindow : Window
         if (DataContext is MainWindowViewModel window)
         {
             if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
-                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspaceNameField);
+                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+            else if (e.PropertyName == nameof(MainWindowViewModel.WorkspaceEditor))
+                WorkspacePanel.FocusEditor(window);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
         }

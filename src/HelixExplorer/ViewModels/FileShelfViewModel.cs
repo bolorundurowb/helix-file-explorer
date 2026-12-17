@@ -37,11 +37,15 @@ public sealed partial class FileShelfViewModel(
     private readonly HashSet<string> _paths = new(fileSystem.PathComparer);
 
     public IReadOnlyList<ShelfItem> Items => _items;
+    public int Count => _items.Count;
+    public bool HasItems => Count > 0;
+    public bool HasCopyRetry => _copyRetry.Count > 0;
     public string Summary => $"{_items.Count} {(_items.Count == 1 ? "item" : "items")} · {FileSizeFormatter.Format(_knownBytes, SizeDisplayMode.Binary, false)} known";
 
     private long _knownBytes;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveSelectedCommand))]
     private ShelfItem? _selectedItem;
 
     public void Add(IEnumerable<EntryItemViewModel> entries)
@@ -49,13 +53,13 @@ public sealed partial class FileShelfViewModel(
         foreach (var entry in entries)
             AddCore(entry.FullPath, entry.Name, entry.IsDirectory, entry.IsDirectory ? 0 : Math.Max(0, entry.SizeBytes));
 
-        OnPropertyChanged(nameof(Summary));
+        NotifyShelfChanged();
     }
 
     public void AddReference(string path, string name, bool isDirectory)
     {
         AddCore(path, name, isDirectory, 0);
-        OnPropertyChanged(nameof(Summary));
+        NotifyShelfChanged();
     }
 
     private void AddCore(string path, string name, bool isDirectory, long size)
@@ -90,14 +94,14 @@ public sealed partial class FileShelfViewModel(
             snapshot[index].IsMissing = missing[index];
     }
 
-    private IReadOnlyList<ShelfItem> _copyRetry = [];
+    private readonly HashSet<ShelfItem> _copyRetry = [];
 
     [RelayCommand]
     private Task CopyHereAsync(PaneViewModel? pane) => TransferAsync(pane, _items.ToArray(), copy: true);
 
     [RelayCommand]
     private Task RetryCopyHereAsync(PaneViewModel? pane)
-        => TransferAsync(pane, _copyRetry.Where(_items.Contains).ToArray(), copy: true);
+        => TransferAsync(pane, _items.Where(_copyRetry.Contains).ToArray(), copy: true);
 
     [RelayCommand]
     private Task MoveHereAsync(PaneViewModel? pane) => TransferAsync(pane, _items.ToArray(), copy: false);
@@ -173,7 +177,15 @@ public sealed partial class FileShelfViewModel(
             var completed = result.Changes.Select(change => change.SourcePath).ToHashSet(fileSystem.PathComparer);
             if (copy)
             {
-                _copyRetry = snapshot.Where(item => !completed.Contains(item.Path)).ToArray();
+                foreach (var item in snapshot)
+                {
+                    if (completed.Contains(item.Path))
+                        _copyRetry.Remove(item);
+                    else
+                        _copyRetry.Add(item);
+                }
+                _copyRetry.IntersectWith(_items);
+                OnPropertyChanged(nameof(HasCopyRetry));
             }
             else
             {
@@ -192,7 +204,9 @@ public sealed partial class FileShelfViewModel(
         }
     }
 
-    [RelayCommand]
+    private bool CanRemoveSelected() => SelectedItem is not null;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSelected))]
     private void RemoveSelected()
     {
         if (SelectedItem is { } item)
@@ -207,11 +221,12 @@ public sealed partial class FileShelfViewModel(
 
         _items.RemoveAt(index);
         _paths.Remove(item.Path);
+        _copyRetry.Remove(item);
         _knownBytes -= item.SizeBytes;
         if (ReferenceEquals(SelectedItem, item))
             SelectedItem = _items.Count == 0 ? null : _items[Math.Min(index, _items.Count - 1)];
 
-        OnPropertyChanged(nameof(Summary));
+        NotifyShelfChanged();
     }
 
     [RelayCommand]
@@ -219,8 +234,17 @@ public sealed partial class FileShelfViewModel(
     {
         _items.Clear();
         _paths.Clear();
+        _copyRetry.Clear();
         _knownBytes = 0;
         SelectedItem = null;
+        NotifyShelfChanged();
+    }
+
+    private void NotifyShelfChanged()
+    {
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(Count));
+        OnPropertyChanged(nameof(HasItems));
+        OnPropertyChanged(nameof(HasCopyRetry));
     }
 }

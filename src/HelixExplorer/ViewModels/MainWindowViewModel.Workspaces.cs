@@ -9,6 +9,33 @@ public partial class MainWindowViewModel
 {
     private readonly ISettingsStore _workspaceSettings;
     private bool _savingWorkspace;
+    private static readonly StartupChoice HomeStartup = new("Home");
+    private static readonly StartupChoice SessionStartup = new("Last session", RestoreSession: true);
+    private StartupChoice _startupSelection = SessionStartup;
+
+    [ObservableProperty]
+    private IReadOnlyList<StartupChoice> _startupChoices = [HomeStartup, SessionStartup];
+
+    public StartupChoice StartupSelection
+    {
+        get => _startupSelection;
+        set
+        {
+            if (value is null || !StartupChoices.Contains(value) || !SetProperty(ref _startupSelection, value))
+                return;
+
+            StartupWorkspaceId = value.WorkspaceId;
+            _settingsCoordinator.ScheduleSave(settings =>
+            {
+                if (value.WorkspaceId is { } id && !settings.Workspaces.Any(workspace => workspace.Id == id))
+                    return;
+
+                settings.StartupWorkspaceId = value.WorkspaceId;
+                if (value.WorkspaceId is null)
+                    settings.RestoreSessionOnStartup = value.RestoreSession;
+            });
+        }
+    }
 
     [ObservableProperty]
     private IReadOnlyList<SavedWorkspace> _workspaces = [];
@@ -136,11 +163,23 @@ public partial class MainWindowViewModel
     private async Task ReloadWorkspacesAsync(Guid? select)
     {
         var settings = await Task.Run(_workspaceSettings.Load);
-        Workspaces = settings.Workspaces.OrderBy(workspace => workspace.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        StartupWorkspaceId = settings.StartupWorkspaceId;
+        ApplyStartupSettings(settings);
         SelectedWorkspace = Workspaces.FirstOrDefault(workspace => workspace.Id == select)
             ?? Workspaces.FirstOrDefault(workspace => workspace.Id == StartupWorkspaceId)
             ?? Workspaces.FirstOrDefault();
+    }
+
+    private void ApplyStartupSettings(AppSettings settings)
+    {
+        Workspaces = settings.Workspaces.OrderBy(workspace => workspace.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        StartupChoices = [HomeStartup, SessionStartup,
+            .. Workspaces.Select(workspace => new StartupChoice($"Workspace: {workspace.Name}", workspace.Id))];
+        var selection = StartupChoices.FirstOrDefault(choice =>
+            choice.WorkspaceId is not null && choice.WorkspaceId == settings.StartupWorkspaceId)
+            ?? (settings.RestoreSessionOnStartup ? SessionStartup : HomeStartup);
+        StartupWorkspaceId = selection.WorkspaceId;
+        _startupSelection = selection;
+        OnPropertyChanged(nameof(StartupSelection));
     }
 
     private SavedWorkspace SnapshotWorkspace(Guid id, string name)
@@ -267,24 +306,6 @@ public partial class MainWindowViewModel
         }, null);
     }
 
-    [RelayCommand]
-    private Task SetStartupWorkspaceAsync()
-    {
-        if (SelectedWorkspace is not { } selected)
-            return Task.CompletedTask;
-
-        return EditWorkspacesAsync(settings =>
-        {
-            FindWorkspace(settings, selected.Id);
-            settings.StartupWorkspaceId = selected.Id;
-        }, selected.Id, "This workspace will open at startup.");
-    }
-
-    [RelayCommand]
-    private Task ClearStartupWorkspaceAsync()
-        => EditWorkspacesAsync(settings => settings.StartupWorkspaceId = null, SelectedWorkspace?.Id,
-            "The normal startup preference has been restored.");
-
     private async Task EditWorkspacesAsync(Action<AppSettings> edit, Guid? select, string success = "")
     {
         if (_savingWorkspace)
@@ -327,6 +348,8 @@ public partial class MainWindowViewModel
             throw new InvalidOperationException("A workspace with that name already exists.");
     }
 }
+
+public sealed record StartupChoice(string Label, Guid? WorkspaceId = null, bool RestoreSession = false);
 
 public enum WorkspaceEditorMode
 {

@@ -181,6 +181,10 @@ public partial class MainWindow : Window
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
+            else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
+                     or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
+                     or nameof(MainWindowViewModel.ShowVerticalTabsRail))
+                DispatcherTimer.RunOnce(ScrollToSelectedVerticalTab, TimeSpan.Zero, DispatcherPriority.Loaded);
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
@@ -269,6 +273,25 @@ public partial class MainWindow : Window
         TabScrollRightButton.IsVisible = hasOverflow;
         TabScrollLeftButton.IsEnabled = canScrollLeft;
         TabScrollRightButton.IsEnabled = canScrollRight;
+    }
+
+    private void ScrollToSelectedVerticalTab()
+    {
+        if (DataContext is not MainWindowViewModel { SelectedTab: { } selected } window)
+            return;
+
+        if (window.ShowVerticalTabsRail)
+        {
+            VerticalTabsRailList.ScrollIntoView(selected);
+            return;
+        }
+
+        if (!window.ShowVerticalTabsInSidebar)
+            return;
+
+        var row = window.VerticalTabRows.FirstOrDefault(row => ReferenceEquals(row.Tab, selected));
+        if (row is not null)
+            VerticalTabsList.ContainerFromItem(row)?.BringIntoView();
     }
 
     private void ScrollToSelectedTab()
@@ -1400,7 +1423,7 @@ public partial class MainWindow : Window
         if (index < 0)
             return false;
 
-        var preview = new FilePreviewWindow(vm.FilePreview, paths, index);
+        var preview = new FilePreviewWindow(vm.FilePreview, paths, index, vm.OpenPreviewedFile);
         preview.Closed += (_, _) =>
         {
             _filePreviewWindow = null;

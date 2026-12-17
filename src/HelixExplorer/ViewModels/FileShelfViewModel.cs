@@ -23,6 +23,9 @@ public sealed partial class ShelfItem(string path, string name, bool isDirectory
 
     [ObservableProperty]
     private bool _isMissing;
+
+    [ObservableProperty]
+    private string? _transferStatus;
 }
 
 public sealed partial class FileShelfViewModel(
@@ -180,9 +183,15 @@ public sealed partial class FileShelfViewModel(
                 foreach (var item in snapshot)
                 {
                     if (completed.Contains(item.Path))
+                    {
                         _copyRetry.Remove(item);
+                        item.TransferStatus = null;
+                    }
                     else
+                    {
                         _copyRetry.Add(item);
+                        item.TransferStatus = "Copy unfinished";
+                    }
                 }
                 _copyRetry.IntersectWith(_items);
                 OnPropertyChanged(nameof(HasCopyRetry));
@@ -193,6 +202,8 @@ public sealed partial class FileShelfViewModel(
                 {
                     if (completed.Contains(item.Path))
                         Remove(item);
+                    else
+                        item.TransferStatus = "Move unfinished";
                 }
             }
 

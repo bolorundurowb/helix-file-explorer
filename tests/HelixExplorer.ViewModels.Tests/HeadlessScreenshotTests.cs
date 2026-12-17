@@ -193,7 +193,18 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
                 await vm.ApplyWorkspaceEditCommand.ExecuteAsync(null);
                 vm.ConfirmDeleteWorkspaceCommand.Execute(null);
                 vm.CloseWorkspacesCommand.Execute(null);
-                await vm.SetStartupWorkspaceCommand.ExecuteAsync(null);
+                vm.CloseWorkspacesCommand.Execute(null);
+                vm.OpenSettingsCommand.Execute(null);
+                window.UpdateLayout();
+                var settingsPage = window.GetVisualDescendants().OfType<SettingsPage>().Single(page => page.IsEffectivelyVisible);
+                var startupChoice = settingsPage.FindControl<ComboBox>("StartupChoiceBox")!;
+                startupChoice.SelectedIndex = 0;
+                vm.StartupSelection.Label.Must().Be("Home");
+                startupChoice.SelectedIndex = 1;
+                vm.StartupSelection.Label.Must().Be("Last session");
+                startupChoice.SelectedItem = vm.StartupChoices.Single(choice => choice.Label == "Workspace: Release review");
+                vm.StartupSelection.WorkspaceId.Must().Be(vm.SelectedWorkspace!.Id);
+                output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"StartupChoice-{theme}"));
             });
 
             second.Delete();
@@ -250,7 +261,8 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
                     vm.BatchRule = BatchRenameRule.Regex;
                     vm.BatchPattern = "^(.)(.)$";
                     vm.BatchValue = "same";
-                    await vm.PreviewBatchRenameCommand.ExecuteAsync(null);
+                    await vm.PendingBatchPreview;
+                    vm.CanApplyBatchPreview.Must().BeFalse();
                     vm.BatchRows.All(row => row.Error == "Duplicate destination").Must().BeTrue();
                     output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"BatchRenameConflict-{theme}"));
 
@@ -260,7 +272,8 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
 
                     vm.TryBeginBatchRename().Must().BeTrue();
                     vm.BatchValue = "$2$1";
-                    await vm.PreviewBatchRenameCommand.ExecuteAsync(null);
+                    await vm.PendingBatchPreview;
+                    vm.CanApplyBatchPreview.Must().BeTrue();
                     vm.BatchRows.Single(row => row.OriginalName == "AB.txt").ProposedName.Must().Be("BA.txt");
                     output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"BatchRename-{theme}"));
                     using (File.Open(second, FileMode.Open, FileAccess.Read, FileShare.Read))

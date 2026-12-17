@@ -78,6 +78,8 @@
                         <TextBlock x:Name="PreviewStatus" FontSize="14" FontWeight="Medium"
                                    HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         <ProgressBar x:Name="PreviewProgress" IsIndeterminate="True" Width="88" Height="3" />
+                        <Button x:Name="OpenFileButton" Content="Open file" IsVisible="False"
+                                Click="OnOpenFile" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Border>

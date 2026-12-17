@@ -85,6 +85,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _messenger = dependencies.Messenger;
         _windowHost = dependencies.WindowHost;
         _settingsPage = new SettingsPageViewModel(this, _messenger);
+        _batchLogger = dependencies.Logger;
         _messenger.Register<MainWindowViewModel, GlobalNavigationRequestMessage>(this, static (r, m) => r.HandleGlobalNavigation(m));
         _messenger.Register<MainWindowViewModel, OpenUrlRequestMessage>(this, static (r, m) => r.OpenUrl(m.Url));
         _messenger.Register<MainWindowViewModel, PinAliasRenameRequestMessage>(this, static (r, m) => r.RenamePinnedItem(m.Path, m.Alias));
@@ -111,7 +112,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         DefaultThumbnailSize = Math.Clamp(settings.DefaultThumbnailSize, PaneViewModel.MinThumbnailSize, PaneViewModel.MaxThumbnailSize);
         DefaultDualPane = settings.DefaultDualPane;
         SwitchToNewTabOnOpen = settings.SwitchToNewTabOnOpen;
-        RestoreSessionOnStartup = settings.RestoreSessionOnStartup;
+        ApplyStartupSettings(settings);
         DefaultSplitOrientation = settings.DefaultSplitOrientation;
         AccentColorArgb = settings.AccentColorArgb;
         ApplyOpenInTerminalGesture(settings.OpenInTerminalGesture);
@@ -490,12 +491,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [ObservableProperty]
     private bool _switchToNewTabOnOpen = true;
 
-    /// <summary>
-    /// Whether the next app launch reopens the previous session's tabs and window layout.
-    /// </summary>
-    [ObservableProperty]
-    private bool _restoreSessionOnStartup = true;
-
     [ObservableProperty]
     private PaneSplitOrientation _defaultSplitOrientation = PaneSplitOrientation.Vertical;
 
@@ -634,9 +629,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     partial void OnSwitchToNewTabOnOpenChanged(bool value)
         => _settingsCoordinator.ScheduleSave(settings => settings.SwitchToNewTabOnOpen = value);
-
-    partial void OnRestoreSessionOnStartupChanged(bool value)
-        => _settingsCoordinator.ScheduleSave(settings => settings.RestoreSessionOnStartup = value);
 
     partial void OnDefaultSplitOrientationChanged(PaneSplitOrientation value)
         => _settingsCoordinator.ScheduleSave(settings => settings.DefaultSplitOrientation = value);
@@ -1969,6 +1961,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         if (_disposed)
             return;
         _disposed = true;
+        _batchPreviewScope.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;
         _homePage.HistoryCleared -= OnHistoryCleared;

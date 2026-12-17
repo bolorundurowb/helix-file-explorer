@@ -1262,6 +1262,8 @@ public sealed partial class PaneViewModel :
 
     internal string ExpandPathVariables(string path) => _fileSystem.ExpandPathVariables(path);
 
+    internal bool DirectoryExists(string path) => _fileSystem.DirectoryExists(path);
+
     public void CommitEditablePath()
     {
         IsEditingPath = false;

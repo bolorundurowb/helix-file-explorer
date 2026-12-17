@@ -1131,6 +1131,13 @@
                                 <PathIcon Data="{DynamicResource HelixIconPanelRightGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
+                                <controls:ToolButton x:Name="LinkNavigationButton"
+                                                     Label="Link navigation"
+                                                     CommandId="view.toggleLinkedNavigation"
+                                                     Command="{Binding SelectedTab.ToggleLinkedNavigationCommand}"
+                                                     IsVisible="{Binding SelectedTab.IsDualPane}">
+                                    <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="15" Height="15" />
+                                </controls:ToolButton>
                                 <controls:ToolButton Label="Swap panes"
                                                      Command="{Binding SelectedTab.SwapPanesCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
@@ -1158,6 +1165,8 @@
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <Separator />
                                         <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
+                                        <MenuItem Header="Link navigation" Command="{Binding SelectedTab.ToggleLinkedNavigationCommand}"
+                                                  IsVisible="{Binding SelectedTab.IsDualPane}" />
                                         <MenuItem Header="Preview pane" Command="{Binding TogglePreviewPaneCommand}" controls:CommandShortcut.CommandId="view.togglePreviewPane" />
                                         <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />

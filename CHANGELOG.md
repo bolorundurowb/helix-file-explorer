@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Toggle a resizable preview pane (`Alt+P`) docked on the right or bottom to inspect the active pane's selection, metadata and image details while browsing.
+
 ## [2.0.3-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.4) (2026-12-17)
 
 ### Changed

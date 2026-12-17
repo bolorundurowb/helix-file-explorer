@@ -59,6 +59,12 @@
         <Style Selector="MenuItem.tintSwatch:pressed /template/ Border#PART_LayoutRoot:pointerover">
             <Setter Property="Background" Value="{DynamicResource MenuFlyoutItemBackgroundPressed}" />
         </Style>
+        <Style Selector="GridSplitter#PreviewSplitter:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HelixBorderColor}" />
+        </Style>
+        <Style Selector="GridSplitter#PreviewSplitter:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+        </Style>
     </Window.Styles>
 
     <Window.KeyBindings>
@@ -76,6 +82,7 @@
         <KeyBinding Gesture="Ctrl+T" Command="{Binding NewTabCommand}" />
         <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseSelectedTabCommand}" />
         <KeyBinding Gesture="Ctrl+D" Command="{Binding ToggleDualPaneCommand}" />
+        <KeyBinding Gesture="Alt+P" Command="{Binding TogglePreviewPaneCommand}" />
         <KeyBinding Gesture="Ctrl+F" Command="{Binding FocusFilterCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding FocusSearchCommand}" />
         <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
@@ -1116,6 +1123,13 @@
                                                  Command="{Binding ToggleDualPaneCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
+                            <controls:ToolButton x:Name="PreviewPaneToggleButton"
+                                                 Classes="secondary"
+                                                 Label="Preview pane"
+                                                 CommandId="view.togglePreviewPane"
+                                                 Command="{Binding TogglePreviewPaneCommand}">
+                                <PathIcon Data="{DynamicResource HelixIconPanelRightGeometry}" Width="16" Height="16" />
+                            </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <controls:ToolButton Label="Swap panes"
                                                      Command="{Binding SelectedTab.SwapPanesCommand}"
@@ -1144,6 +1158,7 @@
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <Separator />
                                         <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
+                                        <MenuItem Header="Preview pane" Command="{Binding TogglePreviewPaneCommand}" controls:CommandShortcut.CommandId="view.togglePreviewPane" />
                                         <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
                                         <MenuItem Header="Flip split orientation" Command="{Binding SelectedTab.FlipOrientationCommand}"
@@ -1305,7 +1320,22 @@
                         </StackPanel>
                     </Border>
 
-                    <views:DualPaneView x:Name="BrowserPanes" DataContext="{Binding SelectedTab}" />
+                    <Grid x:Name="WorkspaceContentGrid" SizeChanged="OnWorkspaceContentSizeChanged">
+                        <views:DualPaneView x:Name="BrowserPanes" DataContext="{Binding SelectedTab}" />
+                        <GridSplitter x:Name="PreviewSplitter"
+                                      IsVisible="False"
+                                      Focusable="True"
+                                      FocusAdorner="{x:Null}"
+                                      KeyboardIncrement="16"
+                                      Background="Transparent"
+                                      AutomationProperties.Name="Resize preview pane"
+                                      DragCompleted="OnPreviewSplitterDragCompleted" />
+                        <Border x:Name="PreviewPaneHost"
+                                IsVisible="False"
+                                BorderBrush="{DynamicResource HelixBorderColor}">
+                            <views:PreviewPaneView x:Name="PreviewPaneView" DataContext="{Binding PreviewPane}" />
+                        </Border>
+                    </Grid>
                 </DockPanel>
 
             </DockPanel>

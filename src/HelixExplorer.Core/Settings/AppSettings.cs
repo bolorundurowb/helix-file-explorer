@@ -24,6 +24,10 @@ public sealed class AppSettings
     public double DefaultThumbnailSize { get; set; } = 72;
     public bool DefaultDualPane { get; set; }
     public PaneSplitOrientation DefaultSplitOrientation { get; set; } = PaneSplitOrientation.Vertical;
+    public bool IsPreviewPaneOpen { get; set; }
+    public PreviewPanePlacement PreviewPanePlacement { get; set; } = PreviewPanePlacement.Right;
+    public double PreviewPaneWidth { get; set; } = 300;
+    public double PreviewPaneHeight { get; set; } = 220;
 
     /// <summary>
     /// Whether "Open in new tab" moves the user to the new tab. False opens it in the background and

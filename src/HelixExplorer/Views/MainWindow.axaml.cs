@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using HelixExplorer.Core.Settings;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
         PositionChanged += OnLayoutChanged;
         SizeChanged += OnLayoutChanged;
         PropertyChanged += OnWindowPropertyChanged;
+        PreviewSplitter.AddHandler(KeyDownEvent, OnPreviewSplitterKeyDown, RoutingStrategies.Tunnel);
         SidebarSplitter.DragCompleted += OnSidebarDragCompleted;
 
         AttachTabOverflowHandlers();
@@ -123,7 +125,9 @@ public partial class MainWindow : Window
             vm.ApplyWindowLayout(this);
             ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
             ApplyToolbarLayout(vm);
+            ApplyPreviewPaneLayout(vm);
             vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.PreviewPane.PropertyChanged += OnPreviewPanePropertyChanged;
             vm.ToolbarLayoutChanged += OnToolbarLayoutChanged;
             vm.EditPathRequested += OnEditPathRequested;
             vm.WindowCloseRequested += OnWindowCloseRequested;
@@ -175,6 +179,8 @@ public partial class MainWindow : Window
                 WorkspacePanel.FocusEditor(window);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
+                ApplyPreviewPaneLayout(window);
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
@@ -370,7 +376,202 @@ public partial class MainWindow : Window
     {
         _layoutSaveTimer?.Stop();
         if (DataContext is MainWindowViewModel vm)
+        {
+            vm.PreviewPane.PropertyChanged -= OnPreviewPanePropertyChanged;
             vm.CaptureWindowLayout(this);
+        }
+    }
+
+    private bool _capturingPreviewSize;
+
+    private void OnPreviewPanePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_capturingPreviewSize || DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (e.PropertyName is nameof(PreviewPaneViewModel.IsOpen)
+            or nameof(PreviewPaneViewModel.Placement)
+            or nameof(PreviewPaneViewModel.PaneWidth)
+            or nameof(PreviewPaneViewModel.PaneHeight))
+        {
+            ApplyPreviewPaneLayout(vm);
+        }
+    }
+
+    private void OnWorkspaceContentSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel { IsPreviewPaneVisible: true } vm)
+            ApplyPreviewPaneLayout(vm);
+    }
+
+    private void ApplyPreviewPaneLayout(MainWindowViewModel vm)
+    {
+        WorkspaceContentGrid.ColumnDefinitions.Clear();
+        WorkspaceContentGrid.RowDefinitions.Clear();
+
+        if (!vm.IsPreviewPaneVisible)
+        {
+            Grid.SetColumn(BrowserPanes, 0);
+            Grid.SetRow(BrowserPanes, 0);
+            PreviewSplitter.IsVisible = false;
+            PreviewPaneHost.IsVisible = false;
+            return;
+        }
+
+        PreviewSplitter.IsVisible = true;
+        PreviewPaneHost.IsVisible = true;
+
+        var availableWidth = WorkspaceContentGrid.Bounds.Width;
+        var availableHeight = WorkspaceContentGrid.Bounds.Height;
+
+        if (vm.PreviewPane.Placement == PreviewPanePlacement.Right)
+        {
+            const double minBrowserWidth = 320;
+            var maxPreviewWidth = availableWidth > minBrowserWidth + PreviewPaneViewModel.MinWidth
+                ? Math.Min(PreviewPaneViewModel.MaxWidth, availableWidth - minBrowserWidth)
+                : PreviewPaneViewModel.MinWidth;
+            var targetWidth = Math.Clamp(vm.PreviewPane.PaneWidth, PreviewPaneViewModel.MinWidth, maxPreviewWidth);
+
+            WorkspaceContentGrid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star) { MinWidth = availableWidth > 540 ? minBrowserWidth : 200 });
+            WorkspaceContentGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            WorkspaceContentGrid.ColumnDefinitions.Add(new ColumnDefinition(targetWidth, GridUnitType.Pixel)
+            {
+                MinWidth = PreviewPaneViewModel.MinWidth,
+                MaxWidth = maxPreviewWidth
+            });
+
+            Grid.SetColumn(BrowserPanes, 0);
+            Grid.SetRow(BrowserPanes, 0);
+
+            Grid.SetColumn(PreviewSplitter, 1);
+            Grid.SetRow(PreviewSplitter, 0);
+            PreviewSplitter.ResizeDirection = GridResizeDirection.Columns;
+            PreviewSplitter.Width = 5;
+            PreviewSplitter.Height = double.NaN;
+
+            Grid.SetColumn(PreviewPaneHost, 2);
+            Grid.SetRow(PreviewPaneHost, 0);
+            PreviewPaneHost.BorderThickness = new Thickness(1, 0, 0, 0);
+        }
+        else
+        {
+            const double minBrowserHeight = 180;
+            var maxPreviewHeight = availableHeight > minBrowserHeight + PreviewPaneViewModel.MinHeight
+                ? Math.Min(PreviewPaneViewModel.MaxHeight, availableHeight - minBrowserHeight)
+                : PreviewPaneViewModel.MinHeight;
+            var targetHeight = Math.Clamp(vm.PreviewPane.PaneHeight, PreviewPaneViewModel.MinHeight, maxPreviewHeight);
+
+            WorkspaceContentGrid.RowDefinitions.Add(new RowDefinition(1, GridUnitType.Star) { MinHeight = availableHeight > 340 ? minBrowserHeight : 140 });
+            WorkspaceContentGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            WorkspaceContentGrid.RowDefinitions.Add(new RowDefinition(targetHeight, GridUnitType.Pixel)
+            {
+                MinHeight = PreviewPaneViewModel.MinHeight,
+                MaxHeight = maxPreviewHeight
+            });
+
+            Grid.SetColumn(BrowserPanes, 0);
+            Grid.SetRow(BrowserPanes, 0);
+
+            Grid.SetColumn(PreviewSplitter, 0);
+            Grid.SetRow(PreviewSplitter, 1);
+            PreviewSplitter.ResizeDirection = GridResizeDirection.Rows;
+            PreviewSplitter.Height = 5;
+            PreviewSplitter.Width = double.NaN;
+
+            Grid.SetColumn(PreviewPaneHost, 0);
+            Grid.SetRow(PreviewPaneHost, 2);
+            PreviewPaneHost.BorderThickness = new Thickness(0, 1, 0, 0);
+        }
+    }
+
+    private void OnPreviewSplitterDragCompleted(object? sender, VectorEventArgs e)
+        => CapturePreviewPaneSize();
+
+    private void OnPreviewSplitterKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel { IsPreviewPaneVisible: true } vm)
+            return;
+
+        const double step = 16;
+        if (vm.PreviewPane.Placement == PreviewPanePlacement.Right && WorkspaceContentGrid.ColumnDefinitions.Count == 3)
+        {
+            var delta = e.Key switch
+            {
+                Key.Left => step,
+                Key.Right => -step,
+                _ => 0,
+            };
+            if (delta == 0)
+                return;
+
+            var col = WorkspaceContentGrid.ColumnDefinitions[2];
+            var next = Math.Clamp(vm.PreviewPane.PaneWidth + delta, col.MinWidth, col.MaxWidth);
+            col.Width = new GridLength(next, GridUnitType.Pixel);
+            _capturingPreviewSize = true;
+            try
+            {
+                vm.PreviewPane.PaneWidth = next;
+            }
+            finally
+            {
+                _capturingPreviewSize = false;
+            }
+
+            e.Handled = true;
+        }
+        else if (vm.PreviewPane.Placement == PreviewPanePlacement.Bottom && WorkspaceContentGrid.RowDefinitions.Count == 3)
+        {
+            var delta = e.Key switch
+            {
+                Key.Up => step,
+                Key.Down => -step,
+                _ => 0,
+            };
+            if (delta == 0)
+                return;
+
+            var row = WorkspaceContentGrid.RowDefinitions[2];
+            var next = Math.Clamp(vm.PreviewPane.PaneHeight + delta, row.MinHeight, row.MaxHeight);
+            row.Height = new GridLength(next, GridUnitType.Pixel);
+            _capturingPreviewSize = true;
+            try
+            {
+                vm.PreviewPane.PaneHeight = next;
+            }
+            finally
+            {
+                _capturingPreviewSize = false;
+            }
+
+            e.Handled = true;
+        }
+    }
+
+    private void CapturePreviewPaneSize()
+    {
+        if (DataContext is not MainWindowViewModel { IsPreviewPaneVisible: true } vm)
+            return;
+
+        _capturingPreviewSize = true;
+        try
+        {
+            if (vm.PreviewPane.Placement == PreviewPanePlacement.Right && WorkspaceContentGrid.ColumnDefinitions.Count == 3)
+            {
+                var actual = WorkspaceContentGrid.ColumnDefinitions[2].ActualWidth;
+                if (actual > 0)
+                    vm.PreviewPane.PaneWidth = actual;
+            }
+            else if (vm.PreviewPane.Placement == PreviewPanePlacement.Bottom && WorkspaceContentGrid.RowDefinitions.Count == 3)
+            {
+                var actual = WorkspaceContentGrid.RowDefinitions[2].ActualHeight;
+                if (actual > 0)
+                    vm.PreviewPane.PaneHeight = actual;
+            }
+        }
+        finally
+        {
+            _capturingPreviewSize = false;
+        }
     }
 
     private void OnLayoutChanged(object? sender, EventArgs e)

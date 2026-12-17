@@ -4,6 +4,11 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Changed
+
+- Find Workspaces near the top of the sidebar and preview its saved tabs and panes before opening a layout.
+- See the active transfer destination in the File Shelf and retry unfinished copies from the shelf.
+
 ## [2.0.3-preview.3](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.3) (2026-12-16)
 
 ### Added

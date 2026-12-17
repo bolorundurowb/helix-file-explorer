@@ -138,6 +138,10 @@ Use a short, hyphen-separated branch name after the prefix, such as `bg/HELIX-14
 
 Write a one-line commit subject with the prefix and a short summary. If the branch contains a Jira ID or GitHub issue number, include it after the prefix, as in `bg/HELIX-14 handle crash logging failures` or `bg/#123 handle crash logging failures`.
 
+Name branches as `<prefix>/<issue>-<short-hyphenated-summary>` when they map to a GitHub issue, for example `ft/91-folder-comparison` for issue #91. Keep the issue number in the branch name without `#`.
+
+Title every pull request with the same prefix and issue reference as its commit subject, with no colon, for example `ft/#91 compare two open folders using metadata`. The pull request body must include `Closes #<issue>` so the issue closes on merge.
+
 Make each commit a logical, independently reviewable chunk. Keep code and the tests that verify it together when they form one change. Split unrelated fixes, refactors, tests, or documentation into separate commits so each can be reviewed or reverted on its own.
 
 Leave a blank line after the subject, then list each change in the commit on its own line:

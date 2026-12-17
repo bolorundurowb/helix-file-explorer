@@ -37,4 +37,5 @@ public sealed record MainWindowViewModelDependencies(
     ISettingsStore SettingsStore,
     IFileSystemProvider FileSystem,
     IFileOperationService FileOperations,
-    IFileOperationHistory FileHistory);
+    IFileOperationHistory FileHistory,
+    IUiThreadDispatcher UiDispatcher);

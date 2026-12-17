@@ -117,6 +117,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         ApplyOpenInTerminalGesture(settings.OpenInTerminalGesture);
         AutoCheckForUpdates = settings.AutoCheckForUpdates;
         UpdateChannel = settings.UpdateChannel;
+        InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
         _themeService.ThemeChanged += OnThemeServiceChanged;
@@ -974,6 +975,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             return;
 
         NotifyGlobalFileCommandsCanExecuteChanged();
+        RefreshPreviewPane();
     }
 
     partial void OnSelectedTabChanged(TabViewModel? value)
@@ -1128,9 +1130,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         OnPropertyChanged(nameof(IsSettingsTab));
         OnPropertyChanged(nameof(ShowFileToolbar));
         OnPropertyChanged(nameof(ShowBrowserChrome));
+        OnPropertyChanged(nameof(IsPreviewPaneVisible));
         OnPropertyChanged(nameof(IsRecycleBinActive));
         NotifyGlobalFileCommandsCanExecuteChanged();
         NotifyLayoutChrome();
+        RefreshPreviewPane();
     }
 
     public bool IsRecycleBinActive => ActivePane?.IsRecycleBin == true;
@@ -1965,6 +1969,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _themeService.ThemeChanged -= OnThemeServiceChanged;
         _statusCentre.PropertyChanged -= OnStatusCentrePropertyChanged;
         _statusCentre.Dispose();
+        PreviewPane.PropertyChanged -= OnPreviewPanePropertyChanged;
+        PreviewPane.Dispose();
         _operationReporter.Dispose();
 
         // The history outlives this window, so a window that forgets to unsubscribe keeps its whole

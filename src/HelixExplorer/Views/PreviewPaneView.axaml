@@ -1,0 +1,372 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:settings="using:HelixExplorer.Core.Settings"
+             x:Class="HelixExplorer.Views.PreviewPaneView"
+             x:DataType="vm:PreviewPaneViewModel"
+             Background="{DynamicResource HelixChromeBrush}">
+    <UserControl.Styles>
+        <Style Selector="Button.placementButton">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinWidth" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.placementButton.active">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+        </Style>
+        <Style Selector="TextBlock.metaLabel">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="TextBlock.metaValue">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel LastChildFill="True">
+        <Border DockPanel.Dock="Top"
+                Height="36"
+                Padding="12,0,8,0"
+                Background="{DynamicResource HelixToolbarBrush}"
+                BorderBrush="{DynamicResource HelixBorderColor}"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Preview"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button x:Name="DockRightButton"
+                            Classes="toolButton placementButton"
+                            Classes.active="{Binding IsRightPlacement}"
+                            Command="{Binding SetPlacementCommand}"
+                            CommandParameter="{x:Static settings:PreviewPanePlacement.Right}"
+                            ToolTip.Tip="Dock preview pane on the right"
+                            AutomationProperties.Name="Dock preview pane on the right">
+                        <PathIcon Data="{DynamicResource HelixIconPanelRightGeometry}" Width="14" Height="14" />
+                    </Button>
+                    <Button x:Name="DockBottomButton"
+                            Classes="toolButton placementButton"
+                            Classes.active="{Binding IsBottomPlacement}"
+                            Command="{Binding SetPlacementCommand}"
+                            CommandParameter="{x:Static settings:PreviewPanePlacement.Bottom}"
+                            ToolTip.Tip="Dock preview pane at the bottom"
+                            AutomationProperties.Name="Dock preview pane at the bottom">
+                        <PathIcon Data="{DynamicResource HelixIconPanelBottomGeometry}" Width="14" Height="14" />
+                    </Button>
+                    <Border Width="1" Height="16" Background="{DynamicResource HelixBorderColor}" Margin="2,0" />
+                    <Button x:Name="ClosePreviewPaneButton"
+                            Classes="toolButton placementButton"
+                            Command="{Binding CloseCommand}"
+                            ToolTip.Tip="Hide preview pane (Alt+P)"
+                            AutomationProperties.Name="Hide preview pane">
+                        <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="13" Height="13" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <!-- Empty state -->
+            <StackPanel x:Name="EmptyStatePanel"
+                        IsVisible="{Binding IsEmptyState}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="8"
+                        Margin="20">
+                <Border Width="42" Height="42" CornerRadius="11" HorizontalAlignment="Center"
+                        Background="{DynamicResource HelixSelectionFillBrush}">
+                    <PathIcon Data="{DynamicResource HelixIconInfoGeometry}"
+                              Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <TextBlock Text="{Binding Heading}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Subheading}"
+                           FontSize="11"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center" />
+                <TextBlock Text="{Binding SummaryDetail}"
+                           FontSize="11"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="240" />
+            </StackPanel>
+
+            <!-- Multiple selection state -->
+            <StackPanel x:Name="MultipleStatePanel"
+                        IsVisible="{Binding IsMultipleState}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="8"
+                        Margin="20">
+                <Border Width="42" Height="42" CornerRadius="11" HorizontalAlignment="Center"
+                        Background="{DynamicResource HelixSelectionFillBrush}">
+                    <PathIcon Data="{DynamicResource HelixIconSelectAllGeometry}"
+                              Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <TextBlock x:Name="MultiHeading"
+                           Text="{Binding Heading}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center" />
+                <TextBlock x:Name="MultiSubheading"
+                           Text="{Binding Subheading}"
+                           FontSize="12"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ItemLocation}"
+                           FontSize="11"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           HorizontalAlignment="Center"
+                           TextTrimming="PrefixCharacterEllipsis"
+                           ToolTip.Tip="{Binding ItemLocation}"
+                           MaxWidth="240" />
+            </StackPanel>
+
+            <!-- Single item state: Right placement (vertical stack) -->
+            <ScrollViewer x:Name="RightSingleLayout"
+                          IsVisible="{Binding IsSingleState}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <Grid IsVisible="{Binding IsRightPlacement}"
+                      RowDefinitions="Auto,Auto,Auto"
+                      RowSpacing="12"
+                      Margin="12">
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource HelixContentCardBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            MinHeight="140"
+                            MaxHeight="240"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Image x:Name="RightPreviewImage"
+                                   IsVisible="{Binding HasImage}"
+                                   Source="{Binding PreviewImage}"
+                                   Stretch="Uniform"
+                                   Margin="8"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                            <ScrollViewer IsVisible="{Binding HasText}"
+                                          MaxHeight="236"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto">
+                                <SelectableTextBlock x:Name="RightPreviewText"
+                                                     Text="{Binding PreviewText}"
+                                                     Margin="10,8"
+                                                     FontFamily="Cascadia Mono, Consolas, monospace"
+                                                     FontSize="11.5"
+                                                     LineHeight="18"
+                                                     TextWrapping="Wrap" />
+                            </ScrollViewer>
+                            <StackPanel IsVisible="{Binding IsLoading}"
+                                        Spacing="8"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="16">
+                                <ProgressBar IsIndeterminate="True" Width="76" Height="3" />
+                                <TextBlock Text="{Binding StatusNote}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding IsUnavailable}"
+                                        Spacing="8"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="16">
+                                <Border Width="38" Height="38" CornerRadius="10" HorizontalAlignment="Center"
+                                        Background="{DynamicResource HelixSelectionFillBrush}">
+                                    <PathIcon Data="{DynamicResource HelixIconDocumentGeometry}"
+                                              Width="18" Height="18"
+                                              Foreground="{DynamicResource HelixAccentBrush}" />
+                                </Border>
+                                <TextBlock Text="{Binding StatusNote}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Spacing="2">
+                        <TextBlock x:Name="RightHeading"
+                                   Text="{Binding Heading}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Heading}" />
+                        <TextBlock Text="{Binding Subheading}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource HelixContentCardBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Type" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemType}" ToolTip.Tip="{Binding ItemType}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageDimensions}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Format" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageFormat}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Modified" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemModified}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Location" />
+                                <TextBlock Grid.Column="1" Classes="metaValue"
+                                           Text="{Binding ItemLocation}"
+                                           TextTrimming="PrefixCharacterEllipsis"
+                                           ToolTip.Tip="{Binding ItemLocation}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Single item state: Bottom placement (side-by-side preview + metadata) -->
+            <Grid x:Name="BottomSingleLayout"
+                  IsVisible="{Binding IsSingleState}">
+                <Grid IsVisible="{Binding IsBottomPlacement}"
+                      ColumnDefinitions="*,270"
+                      ColumnSpacing="12"
+                      Margin="12,10">
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource HelixContentCardBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Image IsVisible="{Binding HasImage}"
+                                   Source="{Binding PreviewImage}"
+                                   Stretch="Uniform"
+                                   Margin="8"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                            <ScrollViewer IsVisible="{Binding HasText}"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto">
+                                <SelectableTextBlock Text="{Binding PreviewText}"
+                                                     Margin="10,8"
+                                                     FontFamily="Cascadia Mono, Consolas, monospace"
+                                                     FontSize="11.5"
+                                                     LineHeight="18"
+                                                     TextWrapping="Wrap" />
+                            </ScrollViewer>
+                            <StackPanel IsVisible="{Binding IsLoading}"
+                                        Spacing="8"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <ProgressBar IsIndeterminate="True" Width="76" Height="3" />
+                                <TextBlock Text="{Binding StatusNote}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding IsUnavailable}"
+                                        Spacing="6"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StatusNote}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Column="1"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="8">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Heading}"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip.Tip="{Binding Heading}" />
+                                <TextBlock Text="{Binding Subheading}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Spacing="5">
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Type" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemType}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageDimensions}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Format" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageFormat}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Modified" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemModified}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Location" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue"
+                                               Text="{Binding ItemLocation}"
+                                               TextTrimming="PrefixCharacterEllipsis"
+                                               ToolTip.Tip="{Binding ItemLocation}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

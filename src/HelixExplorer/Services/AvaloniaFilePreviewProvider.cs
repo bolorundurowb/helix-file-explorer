@@ -40,7 +40,12 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
 
                     cancellationToken.ThrowIfCancellationRequested();
                     using var imageStream = new MemoryStream(bytes, writable: false);
-                    return new FilePreview(null, new Bitmap(imageStream));
+                    return new FilePreview(
+                        null,
+                        new Bitmap(imageStream),
+                        codec.Info.Width,
+                        codec.Info.Height,
+                        codec.EncodedFormat.ToString().ToUpperInvariant());
                 }
 
                 if (!TextExtensions.Contains(extension))
@@ -63,7 +68,12 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         }, cancellationToken);
 }
 
-internal sealed record FilePreview(string? Text, Bitmap? Image) : IDisposable
+internal sealed record FilePreview(
+    string? Text,
+    Bitmap? Image,
+    int? ImageWidth = null,
+    int? ImageHeight = null,
+    string? ImageFormat = null) : IDisposable
 {
     public void Dispose() => Image?.Dispose();
 }

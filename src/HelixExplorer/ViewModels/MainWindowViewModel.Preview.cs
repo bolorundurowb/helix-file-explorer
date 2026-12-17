@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+using HelixExplorer.Core.Settings;
 using HelixExplorer.Services;
 
 namespace HelixExplorer.ViewModels;
@@ -5,4 +7,38 @@ namespace HelixExplorer.ViewModels;
 public partial class MainWindowViewModel
 {
     internal AvaloniaFilePreviewProvider FilePreview { get; }
+
+    public PreviewPaneViewModel PreviewPane { get; private set; } = null!;
+
+    public bool IsPreviewPaneVisible => IsBrowserTab && PreviewPane.IsOpen;
+
+    private void InitializePreviewPane(MainWindowViewModelDependencies dependencies, AppSettings settings)
+    {
+        PreviewPane = new PreviewPaneViewModel(
+            dependencies.FilePreview,
+            dependencies.UiDispatcher,
+            _settingsCoordinator.ScheduleSave,
+            settings);
+        PreviewPane.PropertyChanged += OnPreviewPanePropertyChanged;
+    }
+
+    private void OnPreviewPanePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreviewPaneViewModel.IsOpen))
+            OnPropertyChanged(nameof(IsPreviewPaneVisible));
+    }
+
+    private void RefreshPreviewPane()
+        => PreviewPane.UpdateFromPane(IsBrowserTab ? ActivePane : null, SizeDisplay);
+
+    [RelayCommand]
+    private void TogglePreviewPane()
+    {
+        PreviewPane.IsOpen = !PreviewPane.IsOpen;
+        if (PreviewPane.IsOpen)
+            RefreshPreviewPane();
+    }
+
+    [RelayCommand]
+    private void TogglePreviewPanePlacement() => PreviewPane.TogglePlacementCommand.Execute(null);
 }

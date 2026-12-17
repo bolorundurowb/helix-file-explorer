@@ -1714,10 +1714,11 @@
         </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border Width="630" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Padding="18" CornerRadius="8" Background="{DynamicResource HelixToolbarBrush}"
-                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto,250,Auto,Auto" RowSpacing="8">
-                    <TextBlock Text="Batch rename" FontSize="18" FontWeight="SemiBold" />
+                    Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+                    BoxShadow="0 12 30 0 #38000000" KeyboardNavigation.TabNavigation="Cycle">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,220,Auto" RowSpacing="10">
+                    <TextBlock Text="Batch rename" FontSize="21" FontWeight="SemiBold" />
                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <ComboBox x:Name="BatchRuleField" ItemsSource="{Binding BatchRules}" SelectedItem="{Binding BatchRule}"
                                   HorizontalAlignment="Stretch" AutomationProperties.Name="Rename rule" />
@@ -1735,7 +1736,8 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBox Grid.Column="1" PlaceholderText="Preset name" Text="{Binding BatchPresetName}" />
-                        <Button Grid.Column="2" Content="Save preset" Command="{Binding SaveBatchPresetCommand}" />
+                        <Button Grid.Column="2" Classes="toolButton" Content="Save preset" Padding="10,6"
+                                Command="{Binding SaveBatchPresetCommand}" />
                     </Grid>
                     <DataGrid Grid.Row="4" ItemsSource="{Binding BatchRows}" AutoGenerateColumns="False" IsReadOnly="True"
                               x:DataType="vm:MainWindowViewModel">
@@ -1745,12 +1747,23 @@
                             <DataGridTextColumn Header="Status" Width="*" Binding="{Binding Error, DataType=fileSystem:BatchRenameRow}" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Grid.Row="5" Text="{Binding BatchRenameMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <WrapPanel Grid.Row="6">
-                        <Button Content="Apply" Command="{Binding ApplyBatchRenameCommand}"
-                                IsEnabled="{Binding CanApplyBatchPreview}" />
-                        <Button Content="Cancel" Command="{Binding CloseBatchRenameCommand}" />
-                    </WrapPanel>
+                    <Border Grid.Row="5" Padding="0,12,0,0" BorderThickness="0,1,0,0"
+                            BorderBrush="{DynamicResource HelixBorderColor}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                            <TextBlock Text="{Binding BatchRenameMessage}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Classes="toolButton" Content="Cancel" Padding="12,7"
+                                        Command="{Binding CloseBatchRenameCommand}" />
+                                <Button Content="Rename files" Command="{Binding ApplyBatchRenameCommand}"
+                                        IsEnabled="{Binding CanApplyBatchPreview}"
+                                        Background="{DynamicResource HelixSelectionFillBrush}"
+                                        BorderBrush="{DynamicResource HelixAccentBrush}" BorderThickness="1"
+                                        Padding="12,7" CornerRadius="6" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </Grid>
             </Border>
         </Border>

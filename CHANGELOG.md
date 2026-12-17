@@ -7,6 +7,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 ### Added
 
 - Toggle a resizable preview pane (`Alt+P`) docked on the right or bottom to inspect the active pane's selection, metadata and image details while browsing.
+- Preview rendered or source Markdown, syntax-highlighted code with line numbers and search, collapsible JSON trees, CSV tables, safe XML and YAML, bounded hex dumps and font specimens.
 
 ## [2.0.3-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.4) (2026-12-17)
 

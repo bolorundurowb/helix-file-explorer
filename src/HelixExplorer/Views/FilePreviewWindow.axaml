@@ -52,6 +52,7 @@
                     BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                     CornerRadius="10" ClipToBounds="True" SizeChanged="OnStageSizeChanged">
                 <Grid>
+                    <views:RichPreviewControl x:Name="RichPreview" IsVisible="False" />
                     <ScrollViewer x:Name="PreviewScroll" IsVisible="False"
                                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                         <Grid>

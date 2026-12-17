@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:views="using:HelixExplorer.Views"
              xmlns:settings="using:HelixExplorer.Core.Settings"
              x:Class="HelixExplorer.Views.PreviewPaneView"
              x:DataType="vm:PreviewPaneViewModel"
@@ -171,18 +172,10 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
-                            <ScrollViewer IsVisible="{Binding HasText}"
-                                          MaxHeight="236"
-                                          HorizontalScrollBarVisibility="Auto"
-                                          VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock x:Name="RightPreviewText"
-                                                     Text="{Binding PreviewText}"
-                                                     Margin="10,8"
-                                                     FontFamily="Cascadia Mono, Consolas, monospace"
-                                                     FontSize="11.5"
-                                                     LineHeight="18"
-                                                     TextWrapping="Wrap" />
-                            </ScrollViewer>
+                            <views:RichPreviewControl x:Name="RightRichPreview"
+                                                      IsVisible="{Binding HasRichDocument}"
+                                                      MaxHeight="236"
+                                                      Document="{Binding PreviewDocument}" />
                             <StackPanel IsVisible="{Binding IsLoading}"
                                         Spacing="8"
                                         HorizontalAlignment="Center"
@@ -251,6 +244,10 @@
                                 <TextBlock Grid.Column="0" Classes="metaLabel" Text="Format" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageFormat}" />
                             </Grid>
+                            <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasFontMetadata}">
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Font" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding FontSummary}" ToolTip.Tip="{Binding FontSummary}" />
+                            </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0" Classes="metaLabel" Text="Modified" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemModified}" />
@@ -287,16 +284,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
-                            <ScrollViewer IsVisible="{Binding HasText}"
-                                          HorizontalScrollBarVisibility="Auto"
-                                          VerticalScrollBarVisibility="Auto">
-                                <SelectableTextBlock Text="{Binding PreviewText}"
-                                                     Margin="10,8"
-                                                     FontFamily="Cascadia Mono, Consolas, monospace"
-                                                     FontSize="11.5"
-                                                     LineHeight="18"
-                                                     TextWrapping="Wrap" />
-                            </ScrollViewer>
+                            <views:RichPreviewControl x:Name="BottomRichPreview"
+                                                      IsVisible="{Binding HasRichDocument}"
+                                                      Document="{Binding PreviewDocument}" />
                             <StackPanel IsVisible="{Binding IsLoading}"
                                         Spacing="8"
                                         HorizontalAlignment="Center"

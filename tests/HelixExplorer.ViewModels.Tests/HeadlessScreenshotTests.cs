@@ -480,7 +480,12 @@ public sealed class HeadlessScreenshotTests(ITestOutputHelper output)
         public TaskCompletionSource<byte[]?> Image { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task<byte[]?> ReadAsync(string path, int maximumBytes, CancellationToken cancellationToken)
-            => Path.GetExtension(path) == ".txt" ? Text.Task : Image.Task;
+            => Path.GetExtension(path) switch
+            {
+                ".txt" => Text.Task,
+                ".png" => Image.Task,
+                _ => Task.FromResult<byte[]?>(null),
+            };
     }
 
     private static async Task WaitForGitAsync(EntryItemViewModel item)

@@ -145,7 +145,10 @@ public partial class MainWindowViewModel
 
     private SavedWorkspace SnapshotWorkspace(Guid id, string name)
     {
-        var session = new SessionDocument();
+        var session = new SessionDocument
+        {
+            TabGroups = CaptureTabGroupSnapshots()
+        };
         foreach (var tab in Tabs)
         {
             if (!tab.IsBrowserTab)
@@ -162,6 +165,7 @@ public partial class MainWindowViewModel
 
     internal void RestoreWorkspace(SavedWorkspace workspace)
     {
+        RestoreTabGroups(workspace.Session.TabGroups);
         var previous = Tabs.ToArray();
         foreach (var snapshot in workspace.Session.Tabs)
         {

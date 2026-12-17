@@ -124,21 +124,69 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? _label;
     [ObservableProperty] private string? _ancestor;
     [ObservableProperty] private string _folderTitle = "New Tab";
+    [ObservableProperty] private string? _groupId;
+    [ObservableProperty] private string? _groupName;
 
     public string Title => Label ?? (Ancestor is null ? FolderTitle : $"{FolderTitle} · {Ancestor}");
     public bool HasLabel => Label is not null;
+    public bool HasGroup => !string.IsNullOrWhiteSpace(GroupId);
+    public bool HasGroupName => !string.IsNullOrWhiteSpace(GroupName);
+    public string SearchSubtitle => IsDualPane && RightPane is not null
+        ? $"{LeftPane.CurrentPath} | {RightPane.CurrentPath}"
+        : LeftPane.CurrentPath;
+    public string TabToolTip => HasGroupName
+        ? string.IsNullOrEmpty(SearchSubtitle) ? $"{Title} ({GroupName})" : $"{Title} ({GroupName})\n{SearchSubtitle}"
+        : string.IsNullOrEmpty(SearchSubtitle) ? Title : $"{Title}\n{SearchSubtitle}";
 
     internal event EventHandler? HeaderChanged;
+    internal event EventHandler? MoveEarlierRequested;
+    internal event EventHandler? MoveLaterRequested;
 
-    partial void OnIsPinnedChanged(bool value) => NotifyTabIconPropertiesChanged();
-    partial void OnAncestorChanged(string? value) => OnPropertyChanged(nameof(Title));
+    partial void OnIsPinnedChanged(bool value)
+    {
+        NotifyTabIconPropertiesChanged();
+        HeaderChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnAncestorChanged(string? value)
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(TabToolTip));
+    }
+
+    partial void OnGroupIdChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasGroup));
+        RemoveFromGroupCommand.NotifyCanExecuteChanged();
+        HeaderChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnGroupNameChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasGroupName));
+        OnPropertyChanged(nameof(TabToolTip));
+    }
 
     partial void OnLabelChanged(string? value)
     {
         OnPropertyChanged(nameof(HasLabel));
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(TabToolTip));
         HeaderChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    [RelayCommand(CanExecute = nameof(HasGroup))]
+    private void RemoveFromGroup()
+    {
+        GroupId = null;
+        GroupName = null;
+    }
+
+    [RelayCommand]
+    private void MoveEarlier() => MoveEarlierRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void MoveLater() => MoveLaterRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private void TogglePin() => IsPinned = !IsPinned;
@@ -250,6 +298,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     {
         if (IsComparingFolders)
             ClearComparison();
+
+        OnPropertyChanged(nameof(SearchSubtitle));
+        OnPropertyChanged(nameof(TabToolTip));
 
         if (!_isPropagatingLinkedNav
             && IsDualPane
@@ -732,7 +783,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         Orientation = Orientation,
         IsPinned = IsPinned,
         Label = Label,
-        TintArgb = Tint?.ToUInt32()
+        TintArgb = Tint?.ToUInt32(),
+        GroupId = GroupId
     };
 
     public void RestoreFrom(TabSnapshot snapshot)
@@ -740,6 +792,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         IsPinned = snapshot.IsPinned;
         Label = snapshot.Label;
         Tint = snapshot.TintArgb is { } argb ? Color.FromUInt32(argb) : null;
+        GroupId = snapshot.GroupId;
         Orientation = snapshot.Orientation;
 
         if (snapshot.IsDualPane)

@@ -95,6 +95,9 @@
         <KeyBinding Gesture="Shift+Delete" Command="{Binding DeletePermanentlyCommand}" />
         <KeyBinding Gesture="Ctrl+Tab" Command="{Binding SelectNextTabCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding SelectPreviousTabCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding OpenTabSearchCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+PageUp" Command="{Binding MoveSelectedTabEarlierCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+PageDown" Command="{Binding MoveSelectedTabLaterCommand}" />
         <KeyBinding Gesture="F2" Command="{Binding RenameCommand}" />
         <KeyBinding Gesture="Alt+Up" Command="{Binding GoUpCommand}" />
         <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewFolderCommand}" />
@@ -295,6 +298,306 @@
                                        FontSize="{DynamicResource HelixSidebarFontSize}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+
+                    <!-- Vertical tabs panel (expanded sidebar) -->
+                    <Border x:Name="VerticalTabsPanel"
+                            DockPanel.Dock="Top"
+                            IsVisible="{Binding ShowVerticalTabsInSidebar}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="0,1,0,1"
+                            Margin="0,6,0,2"
+                            Padding="6,6,6,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2" Margin="4,0">
+                                <TextBlock Text="Tabs"
+                                           FontSize="{DynamicResource HelixSidebarSectionFontSize}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           VerticalAlignment="Center" />
+                                <controls:ToolButton Grid.Column="1"
+                                                     Classes="toolButton"
+                                                     Padding="4"
+                                                     Command="{Binding NewTabCommand}"
+                                                     ToolTip.Tip="New Tab (Ctrl+T)"
+                                                     AutomationProperties.Name="New Tab">
+                                    <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
+                                </controls:ToolButton>
+                                <controls:ToolButton Grid.Column="2"
+                                                     Classes="toolButton"
+                                                     Padding="4"
+                                                     Command="{Binding CreateTabGroupForSelectedTabCommand}"
+                                                     ToolTip.Tip="New tab group"
+                                                     AutomationProperties.Name="New tab group">
+                                    <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" Width="12" Height="12" />
+                                </controls:ToolButton>
+                                <controls:ToolButton Grid.Column="3"
+                                                     Classes="toolButton"
+                                                     Padding="4"
+                                                     Command="{Binding ToggleTabOrientationCommand}"
+                                                     ToolTip.Tip="Switch to horizontal tabs"
+                                                     AutomationProperties.Name="Switch to horizontal tabs">
+                                    <PathIcon Data="{DynamicResource HelixIconLayoutRowTwoGeometry}" Width="12" Height="12" />
+                                </controls:ToolButton>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,Auto" Margin="2,0">
+                                <TextBox x:Name="VerticalTabSearchBox"
+                                         Text="{Binding TabSearchQuery, Mode=TwoWay}"
+                                         PlaceholderText="Search tabs or paths..."
+                                         FontSize="12"
+                                         MinHeight="26"
+                                         Padding="8,3,26,3"
+                                         CornerRadius="6"
+                                         VerticalContentAlignment="Center"
+                                         AutomationProperties.Name="Search tabs"
+                                         KeyDown="OnVerticalTabSearchKeyDown" />
+                                <Button Grid.Column="0"
+                                        IsVisible="{Binding HasTabSearchQuery}"
+                                        Command="{Binding ClearTabSearchCommand}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,4,0"
+                                        Padding="4"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="Clear tab search"
+                                        AutomationProperties.Name="Clear tab search">
+                                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="10" Height="10" />
+                                </Button>
+                            </Grid>
+
+                            <ScrollViewer MaxHeight="260"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="VerticalTabsList"
+                                              ItemsSource="{Binding VerticalTabRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:VerticalTabRowViewModel">
+                                            <Panel Margin="0,1">
+                                                <!-- Group header row -->
+                                                <Button IsVisible="{Binding IsGroupHeader}"
+                                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleTabGroupCollapsedCommand}"
+                                                        CommandParameter="{Binding Group}"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        CornerRadius="5"
+                                                        Padding="6,4"
+                                                        HorizontalAlignment="Stretch"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Cursor="Hand"
+                                                        AutomationProperties.Name="{Binding Group.Name}">
+                                                    <Button.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Ungroup"
+                                                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UngroupTabGroupCommand}"
+                                                                      CommandParameter="{Binding Group}" />
+                                                        </ContextMenu>
+                                                    </Button.ContextMenu>
+                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                                                        <PathIcon Grid.Column="0"
+                                                                  Data="{DynamicResource HelixIconChevronRightGeometry}"
+                                                                  Width="11" Height="11"
+                                                                  VerticalAlignment="Center"
+                                                                  IsVisible="{Binding Group.IsCollapsed}"
+                                                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                                        <PathIcon Grid.Column="0"
+                                                                  Data="{DynamicResource HelixIconChevronDownGeometry}"
+                                                                  Width="11" Height="11"
+                                                                  VerticalAlignment="Center"
+                                                                  IsVisible="{Binding !Group.IsCollapsed}"
+                                                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding Group.Name}"
+                                                                   FontSize="12"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   VerticalAlignment="Center" />
+                                                        <Border Grid.Column="2"
+                                                                Width="6" Height="6"
+                                                                CornerRadius="3"
+                                                                VerticalAlignment="Center"
+                                                                Background="{DynamicResource HelixAccentBrush}"
+                                                                IsVisible="{Binding Group.ShowsCollapsedActiveDot}" />
+                                                        <Border Grid.Column="3"
+                                                                Background="{DynamicResource HelixToolbarBrush}"
+                                                                BorderBrush="{DynamicResource HelixBorderColor}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8"
+                                                                Padding="5,0"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Group.TabCount}"
+                                                                       FontSize="10"
+                                                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Button>
+
+                                                <!-- Tab row -->
+                                                <Border IsVisible="{Binding IsTab}"
+                                                        CornerRadius="6"
+                                                        Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}"
+                                                        ToolTip.Tip="{Binding Tab.TabToolTip}"
+                                                        Cursor="Hand"
+                                                        PointerPressed="OnVerticalTabRowPressed">
+                                                    <Border.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Pin tab" IsVisible="{Binding !Tab.IsPinned}"
+                                                                      Command="{Binding Tab.TogglePinCommand}" />
+                                                            <MenuItem Header="Unpin tab" IsVisible="{Binding Tab.IsPinned}"
+                                                                      Command="{Binding Tab.TogglePinCommand}" />
+                                                            <MenuItem Header="Move up"
+                                                                      InputGesture="Ctrl+Shift+PageUp"
+                                                                      Command="{Binding Tab.MoveEarlierCommand}" />
+                                                            <MenuItem Header="Move down"
+                                                                      InputGesture="Ctrl+Shift+PageDown"
+                                                                      Command="{Binding Tab.MoveLaterCommand}" />
+                                                            <MenuItem Header="Remove from group"
+                                                                      IsVisible="{Binding Tab.HasGroup}"
+                                                                      Command="{Binding Tab.RemoveFromGroupCommand}" />
+                                                            <Separator />
+                                                            <MenuItem Header="Duplicate tab" IsVisible="{Binding Tab.IsBrowserTab}"
+                                                                      Command="{Binding Tab.DuplicateCommand}" />
+                                                            <MenuItem Header="Close tab" Command="{Binding Tab.CloseCommand}" />
+                                                        </ContextMenu>
+                                                    </Border.ContextMenu>
+                                                    <Grid ColumnDefinitions="3,Auto,Auto,*,Auto" MinHeight="28" Margin="0,1">
+                                                        <Border Grid.Column="0"
+                                                                Background="{DynamicResource HelixSelectionBarBrush}"
+                                                                IsVisible="{Binding IsSelected}"
+                                                                CornerRadius="0,2,2,0" />
+                                                        <Border Grid.Column="1"
+                                                                Width="10"
+                                                                IsVisible="{Binding IsGroupedTab}" />
+                                                        <Panel Grid.Column="2" Margin="6,0,6,0" VerticalAlignment="Center">
+                                                            <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}"
+                                                                      Width="13" Height="13"
+                                                                      Foreground="{DynamicResource HelixAccentBrush}"
+                                                                      IsVisible="{Binding Tab.ShowsSettingsIcon}" />
+                                                            <PathIcon Data="{DynamicResource HelixHomeIconGeometry}"
+                                                                      Width="13" Height="13"
+                                                                      Foreground="{DynamicResource HelixAccentBrush}"
+                                                                      IsVisible="{Binding Tab.ShowsHomeIcon}" />
+                                                            <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
+                                                                      Width="13" Height="13"
+                                                                      Foreground="{DynamicResource HelixAccentBrush}"
+                                                                      IsVisible="{Binding Tab.ShowsFolderIcon}" />
+                                                            <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
+                                                                      Width="13" Height="13"
+                                                                      Foreground="{DynamicResource HelixAccentBrush}"
+                                                                      IsVisible="{Binding Tab.IsPinned}" />
+                                                        </Panel>
+                                                        <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,3,4,3">
+                                                            <TextBlock Text="{Binding Tab.Title}"
+                                                                       FontSize="12"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Tab.SearchSubtitle}"
+                                                                       IsVisible="{Binding ShowPathSubtitle}"
+                                                                       FontSize="10"
+                                                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                        <Button Grid.Column="4"
+                                                                Command="{Binding Tab.CloseCommand}"
+                                                                Background="Transparent"
+                                                                BorderThickness="0"
+                                                                Padding="4"
+                                                                Margin="0,0,2,0"
+                                                                VerticalAlignment="Center"
+                                                                Cursor="Hand"
+                                                                ToolTip.Tip="Close tab"
+                                                                AutomationProperties.Name="Close tab">
+                                                            <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
+                                                                      Width="10" Height="10"
+                                                                      Opacity="0.7" />
+                                                        </Button>
+                                                    </Grid>
+                                                </Border>
+                                            </Panel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Vertical tabs compact rail (when sidebar is in compact rail mode) -->
+                    <Border x:Name="VerticalTabsRailPanel"
+                            DockPanel.Dock="Top"
+                            IsVisible="{Binding ShowVerticalTabsRail}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="0,1,0,1"
+                            Margin="0,6,0,2"
+                            Padding="2,4">
+                        <StackPanel Spacing="2">
+                            <ListBox x:Name="VerticalTabsRailList"
+                                     ItemsSource="{Binding Tabs}"
+                                     SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     MaxHeight="220"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Vertical tabs rail">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="2,1" />
+                                        <Setter Property="MinHeight" Value="30" />
+                                        <Setter Property="CornerRadius" Value="6" />
+                                    </Style>
+                                    <Style Selector="ListBoxItem:selected Border#RailTabActiveBar">
+                                        <Setter Property="IsVisible" Value="True" />
+                                    </Style>
+                                    <Style Selector="ListBoxItem:selected Border#RailTabChip">
+                                        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TabViewModel">
+                                        <Border x:Name="RailTabChip"
+                                                CornerRadius="6"
+                                                Height="30"
+                                                ToolTip.Tip="{Binding TabToolTip}"
+                                                AutomationProperties.Name="{Binding Title}">
+                                            <Grid ColumnDefinitions="3,*">
+                                                <Border x:Name="RailTabActiveBar"
+                                                        Grid.Column="0"
+                                                        Background="{DynamicResource HelixSelectionBarBrush}"
+                                                        CornerRadius="0,2,2,0"
+                                                        IsVisible="False" />
+                                                <Panel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}"
+                                                              Width="14" Height="14"
+                                                              Foreground="{DynamicResource HelixAccentBrush}"
+                                                              IsVisible="{Binding ShowsSettingsIcon}" />
+                                                    <PathIcon Data="{DynamicResource HelixHomeIconGeometry}"
+                                                              Width="14" Height="14"
+                                                              Foreground="{DynamicResource HelixAccentBrush}"
+                                                              IsVisible="{Binding ShowsHomeIcon}" />
+                                                    <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
+                                                              Width="14" Height="14"
+                                                              Foreground="{DynamicResource HelixAccentBrush}"
+                                                              IsVisible="{Binding ShowsFolderIcon}" />
+                                                    <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
+                                                              Width="14" Height="14"
+                                                              Foreground="{DynamicResource HelixAccentBrush}"
+                                                              IsVisible="{Binding IsPinned}" />
+                                                </Panel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <controls:ToolButton Classes="toolButton"
+                                                 HorizontalAlignment="Center"
+                                                 Command="{Binding NewTabCommand}"
+                                                 ToolTip.Tip="New Tab (Ctrl+T)"
+                                                 AutomationProperties.Name="New Tab">
+                                <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
+                            </controls:ToolButton>
+                        </StackPanel>
+                    </Border>
 
                     <ListBox x:Name="SidebarList"
                              ItemsSource="{Binding SidebarItems}"
@@ -502,9 +805,59 @@
                         Padding="{DynamicResource HelixTabStripPadding}"
                         Height="{DynamicResource HelixTitleBarHeight}"
                         WindowDecorationProperties.ElementRole="TitleBar">
+                    <Panel>
+                    <!-- Vertical-tabs titlebar header: shows active tab + group pill while keeping the titlebar draggable. -->
+                    <Grid x:Name="VerticalTabsTitleBar"
+                          IsVisible="{Binding IsVerticalTabs}"
+                          ColumnDefinitions="Auto,*,Auto,Auto"
+                          ColumnSpacing="6"
+                          VerticalAlignment="Center"
+                          Margin="8,0,4,0">
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False">
+                            <TextBlock Text="{Binding SelectedTab.Title}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxWidth="320" />
+                            <Border IsVisible="{Binding SelectedTab.HasGroupName}"
+                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                    BorderBrush="{DynamicResource HelixBorderColor}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="7,1"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedTab.GroupName}"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HelixAccentBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <controls:ToolButton Grid.Column="2"
+                                             Classes="toolButton"
+                                             Command="{Binding OpenTabSearchCommand}"
+                                             ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
+                                             AutomationProperties.Name="Search tabs"
+                                             WindowDecorationProperties.ElementRole="User">
+                            <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14" />
+                        </controls:ToolButton>
+                        <controls:ToolButton Grid.Column="3"
+                                             Classes="toolButton"
+                                             Command="{Binding ToggleTabOrientationCommand}"
+                                             ToolTip.Tip="Switch to horizontal tabs"
+                                             AutomationProperties.Name="Switch to horizontal tabs"
+                                             WindowDecorationProperties.ElementRole="User">
+                            <PathIcon Data="{DynamicResource HelixIconLayoutRowTwoGeometry}" Width="14" Height="14" />
+                        </controls:ToolButton>
+                    </Grid>
                     <!-- Keep ElementRole=User only on interactive controls so empty strip space stays a drag surface. -->
                     <Grid x:Name="TabStripHost"
-                          ColumnDefinitions="Auto,*,Auto">
+                          IsVisible="{Binding IsHorizontalTabs}"
+                          ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                         <Button x:Name="TabScrollLeftButton"
                                 Grid.Column="0"
                                 Classes="toolButton"
@@ -664,7 +1017,7 @@
                                                                  LostFocus="OnTabLabelLostFocus" />
                                                         <TextBlock Grid.Column="1" x:Name="TabTitle"
                                                                    IsVisible="{Binding !IsEditingLabel}"
-                                                                   ToolTip.Tip="{Binding Title}"
+                                                                   ToolTip.Tip="{Binding TabToolTip}"
                                                                    Text="{Binding Title}"
                                                                    VerticalAlignment="Center"
                                                                    TextTrimming="CharacterEllipsis"
@@ -771,7 +1124,32 @@
                                       VerticalAlignment="Center"
                                       Opacity="0.8" />
                         </Button>
+
+                        <controls:ToolButton x:Name="HorizontalTabSearchButton"
+                                             Grid.Column="3"
+                                             Classes="toolButton"
+                                             Margin="4,0,0,0"
+                                             VerticalAlignment="Center"
+                                             Command="{Binding OpenTabSearchCommand}"
+                                             ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
+                                             AutomationProperties.Name="Search tabs"
+                                             WindowDecorationProperties.ElementRole="User">
+                            <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14" />
+                        </controls:ToolButton>
+
+                        <controls:ToolButton x:Name="HorizontalVerticalTabsButton"
+                                             Grid.Column="4"
+                                             Classes="toolButton"
+                                             Margin="2,0,4,0"
+                                             VerticalAlignment="Center"
+                                             Command="{Binding ToggleTabOrientationCommand}"
+                                             ToolTip.Tip="Switch to vertical tabs"
+                                             AutomationProperties.Name="Switch to vertical tabs"
+                                             WindowDecorationProperties.ElementRole="User">
+                            <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
+                        </controls:ToolButton>
                     </Grid>
+                    </Panel>
                 </Border>
 
                 <Border DockPanel.Dock="Top"
@@ -1401,6 +1779,115 @@
                         <Button Content="Apply" Command="{Binding ApplyBatchRenameCommand}" />
                         <Button Content="Cancel" Command="{Binding CloseBatchRenameCommand}" />
                     </WrapPanel>
+                </Grid>
+            </Border>
+        </Border>
+        <Border x:Name="TabSearchOverlay"
+                IsVisible="{Binding IsTabSearchOpen}"
+                IsHitTestVisible="{Binding IsTabSearchOpen}"
+                Background="#44000000"
+                PointerPressed="OnTabSearchBackdropPressed">
+            <Border Width="520"
+                    MaxHeight="420"
+                    Margin="0,56,0,0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Padding="12"
+                    CornerRadius="10"
+                    Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    PointerPressed="OnTabSearchCardPressed">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <PathIcon Grid.Column="0"
+                                  Data="{DynamicResource HelixIconSearchGeometry}"
+                                  Width="15" Height="15"
+                                  VerticalAlignment="Center"
+                                  Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        <TextBox x:Name="TabSearchOverlayInput"
+                                 Grid.Column="1"
+                                 Text="{Binding TabSearchQuery, Mode=TwoWay}"
+                                 PlaceholderText="Search tabs by label, group, or path..."
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 FontSize="13"
+                                 VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Search tabs"
+                                 KeyDown="OnTabSearchOverlayKeyDown" />
+                        <Button Grid.Column="2"
+                                Command="{Binding CloseTabSearchCommand}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="4"
+                                Cursor="Hand"
+                                ToolTip.Tip="Close (Escape)"
+                                AutomationProperties.Name="Close tab search">
+                            <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="12" Height="12" />
+                        </Button>
+                    </Grid>
+                    <Panel Grid.Row="1">
+                        <ListBox x:Name="TabSearchResultsList"
+                                 ItemsSource="{Binding FilteredSearchTabs}"
+                                 SelectedItem="{Binding SelectedTabSearchResult, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 MaxHeight="320"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TabViewModel">
+                                    <Border Padding="8,6"
+                                            CornerRadius="6"
+                                            Cursor="Hand"
+                                            PointerPressed="OnTabSearchResultPressed">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <Panel Grid.Column="0" VerticalAlignment="Center">
+                                                <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
+                                                          Width="13" Height="13"
+                                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                                          IsVisible="{Binding IsPinned}" />
+                                                <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
+                                                          Width="13" Height="13"
+                                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                                          IsVisible="{Binding ShowsFolderIcon}" />
+                                                <PathIcon Data="{DynamicResource HelixHomeIconGeometry}"
+                                                          Width="13" Height="13"
+                                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                                          IsVisible="{Binding ShowsHomeIcon}" />
+                                                <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}"
+                                                          Width="13" Height="13"
+                                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                                          IsVisible="{Binding ShowsSettingsIcon}" />
+                                            </Panel>
+                                            <StackPanel Grid.Column="1" Spacing="1">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding SearchSubtitle}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2"
+                                                    IsVisible="{Binding HasGroupName}"
+                                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                                    BorderBrush="{DynamicResource HelixBorderColor}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="7,1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding GroupName}"
+                                                           FontSize="10"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource HelixAccentBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Panel>
                 </Grid>
             </Border>
         </Border>

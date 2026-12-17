@@ -28,6 +28,7 @@ public sealed class AppSettings
     public PreviewPanePlacement PreviewPanePlacement { get; set; } = PreviewPanePlacement.Right;
     public double PreviewPaneWidth { get; set; } = 300;
     public double PreviewPaneHeight { get; set; } = 220;
+    public TabStripOrientation TabOrientation { get; set; } = TabStripOrientation.Horizontal;
 
     /// <summary>
     /// Whether "Open in new tab" moves the user to the new tab. False opens it in the background and
@@ -92,4 +93,10 @@ public enum UpdateChannel
 {
     Stable,
     Preview
+}
+
+public enum TabStripOrientation
+{
+    Horizontal,
+    Vertical
 }

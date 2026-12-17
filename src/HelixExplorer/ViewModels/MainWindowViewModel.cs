@@ -117,6 +117,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         ApplyOpenInTerminalGesture(settings.OpenInTerminalGesture);
         AutoCheckForUpdates = settings.AutoCheckForUpdates;
         UpdateChannel = settings.UpdateChannel;
+        _tabOrientation = settings.TabOrientation;
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -409,6 +410,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [NotifyPropertyChangedFor(nameof(SidebarColumnWidth))]
     [NotifyPropertyChangedFor(nameof(SidebarColumnMinWidth))]
     [NotifyPropertyChangedFor(nameof(SidebarColumnMaxWidth))]
+    [NotifyPropertyChangedFor(nameof(ShowVerticalTabsInSidebar))]
+    [NotifyPropertyChangedFor(nameof(ShowVerticalTabsRail))]
     private bool _isSidebarCollapsed;
 
     [ObservableProperty]
@@ -442,6 +445,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         _settingsCoordinator.ScheduleSave(settings => settings.IsSidebarRail = value);
         RebuildSidebar();
+        NotifyVerticalTabSidebarVisibility();
     }
 
     public bool HasHiddenSidebarSections => GetSettings().HiddenSidebarSections.Count > 0;
@@ -675,11 +679,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             CreateDefaultTab,
             AddTab,
             tab => SelectedTab = tab,
-            Tabs);
+            Tabs,
+            RestoreTabGroups);
     }
 
     public void SaveSession()
-        => _tabSession.Save(Tabs, SelectedTab, _recentPaths, _homePage.RecentFilePaths);
+        => _tabSession.Save(Tabs, SelectedTab, _recentPaths, _homePage.RecentFilePaths, CaptureTabGroupSnapshots());
 
     private TabViewModel CreateTab(TabKind kind = TabKind.Browser, bool applyDefaults = true)
     {
@@ -691,6 +696,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             kind,
             kind == TabKind.Settings ? _settingsPage : null);
         tab.HeaderChanged += OnTabHeaderChanged;
+        tab.MoveEarlierRequested += OnTabMoveEarlierRequested;
+        tab.MoveLaterRequested += OnTabMoveLaterRequested;
         tab.CloseRequested += OnTabCloseRequested;
         tab.CloseTabsToRightRequested += OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested += OnCloseTabsToLeftRequested;
@@ -824,6 +831,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private void DetachTab(TabViewModel tab)
     {
         tab.HeaderChanged -= OnTabHeaderChanged;
+        tab.MoveEarlierRequested -= OnTabMoveEarlierRequested;
+        tab.MoveLaterRequested -= OnTabMoveLaterRequested;
         tab.CloseRequested -= OnTabCloseRequested;
         tab.CloseTabsToRightRequested -= OnCloseTabsToRightRequested;
         tab.CloseTabsToLeftRequested -= OnCloseTabsToLeftRequested;
@@ -951,6 +960,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             tab.HasTabsToRight = i < right;
             tab.HasOtherTabs = tab.HasTabsToLeft || tab.HasTabsToRight;
         }
+        RebuildTabViews();
     }
 
     private void OnTabLayoutChanged(object? sender, EventArgs e) => NotifyLayoutChrome();
@@ -967,6 +977,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         RecordRecent(tab.ActivePane?.CurrentPath);
         SyncChromeToActivePane();
+        RebuildTabViews();
     }
 
     private void OnTabSelectionChanged(object? sender, EventArgs e)
@@ -986,6 +997,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         SyncChromeToActivePane();
         NotifyGlobalFileCommandsCanExecuteChanged();
         OnPropertyChanged(nameof(IsDualPaneActive));
+        RebuildTabViews();
     }
 
     partial void OnCommandPaletteQueryChanged(string value) => RefreshCommandPalette(value);

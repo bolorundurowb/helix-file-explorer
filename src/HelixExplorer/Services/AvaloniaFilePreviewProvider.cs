@@ -1,6 +1,6 @@
-using System.Text;
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Preview;
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 
@@ -8,14 +8,11 @@ namespace HelixExplorer.Services;
 
 public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger)
 {
+    private const int MaxFontBytes = 8 * 1024 * 1024;
+
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".webp"
-    };
-
-    private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".csv", ".ini", ".json", ".log", ".md", ".txt", ".xml", ".yaml", ".yml"
     };
 
     internal void Run(Task task) => HelixExplorer.Core.Infrastructure.FireAndForgetSafe.Run(task, logger);
@@ -48,17 +45,23 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                         codec.EncodedFormat.ToString().ToUpperInvariant());
                 }
 
-                if (!TextExtensions.Contains(extension))
+                if (StructuredPreviewParser.IsFontExtension(extension))
+                {
+                    var fontBytes = await source.ReadAsync(path, MaxFontBytes, cancellationToken).ConfigureAwait(false);
+                    if (fontBytes is null || fontBytes.Length == 0)
+                        return null;
+
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return RenderFontSample(fontBytes);
+                }
+
+                var rawBytes = await source.ReadAsync(path, StructuredPreviewParser.MaxTextBytes, cancellationToken).ConfigureAwait(false);
+                if (rawBytes is null)
                     return null;
 
-                var textBytes = await source.ReadAsync(path, 64 * 1024, cancellationToken).ConfigureAwait(false);
-                if (textBytes is null)
-                    return null;
-
-                using var textStream = new MemoryStream(textBytes, writable: false);
-                using var reader = new StreamReader(textStream, new UTF8Encoding(false, true));
-                var text = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-                return text.Contains('\0') ? null : new FilePreview(text, null);
+                cancellationToken.ThrowIfCancellationRequested();
+                var document = StructuredPreviewParser.Parse(path, rawBytes);
+                return new FilePreview(document.RawText, null, Document: document);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -66,6 +69,52 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return null;
             }
         }, cancellationToken);
+
+    private static FilePreview? RenderFontSample(byte[] fontBytes)
+    {
+        using var data = SKData.CreateCopy(fontBytes);
+        using var typeface = SKTypeface.FromData(data);
+        if (typeface is null)
+            return null;
+
+        const int width = 560;
+        const int height = 220;
+        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        var canvas = surface.Canvas;
+        canvas.Clear(new SKColor(0xF8, 0xFA, 0xFC));
+
+        using var headingPaint = new SKPaint { Color = new SKColor(0x0F, 0x17, 0x2A), IsAntialias = true };
+        using var subtlePaint = new SKPaint { Color = new SKColor(0x47, 0x55, 0x69), IsAntialias = true };
+
+        var family = string.IsNullOrWhiteSpace(typeface.FamilyName) ? "Font specimen" : typeface.FamilyName;
+        using var titleFont = new SKFont(typeface, 28);
+        using var bodyFont = new SKFont(typeface, 17);
+        using var smallFont = new SKFont(typeface, 13);
+
+        canvas.DrawText(family, 20, 44, SKTextAlign.Left, titleFont, headingPaint);
+        canvas.DrawText("The quick brown fox jumps over the lazy dog.", 20, 92, SKTextAlign.Left, bodyFont, headingPaint);
+        canvas.DrawText("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 20, 136, SKTextAlign.Left, bodyFont, subtlePaint);
+        canvas.DrawText("abcdefghijklmnopqrstuvwxyz  0123456789", 20, 168, SKTextAlign.Left, smallFont, subtlePaint);
+        canvas.DrawText("! @ # $ % & * ( ) - _ = + [ ] { } ; : , . / ?", 20, 198, SKTextAlign.Left, smallFont, subtlePaint);
+
+        using var snapshot = surface.Snapshot();
+        using var encoded = snapshot.Encode(SKEncodedImageFormat.Png, 100);
+        using var bitmapStream = new MemoryStream(encoded.ToArray(), writable: false);
+
+        var summary = $"{family} · {typeface.FontStyle.Weight} · {typeface.GlyphCount:N0} glyphs";
+        var doc = new StructuredPreviewDocument(
+            PreviewContentKind.Font,
+            "Font",
+            "TrueType/OpenType",
+            summary,
+            []);
+
+        return new FilePreview(
+            summary,
+            new Bitmap(bitmapStream),
+            FontSummary: summary,
+            Document: doc);
+    }
 }
 
 internal sealed record FilePreview(
@@ -73,7 +122,9 @@ internal sealed record FilePreview(
     Bitmap? Image,
     int? ImageWidth = null,
     int? ImageHeight = null,
-    string? ImageFormat = null) : IDisposable
+    string? ImageFormat = null,
+    string? FontSummary = null,
+    StructuredPreviewDocument? Document = null) : IDisposable
 {
     public void Dispose() => Image?.Dispose();
 }

@@ -81,25 +81,54 @@ public sealed partial class FilePreviewWindow : Window
     {
         PreviewNotice.IsVisible = false;
         PreviewStatus.Text = FileName.Text;
-        PreviewScroll.IsVisible = true;
-        PreviewScroll.Offset = default;
         PreviewText.Text = result.Text;
-        PreviewText.IsVisible = CopyText.IsVisible = result.Text is not null;
-        PreviewImage.Source = result.Image;
-        PreviewImage.IsVisible = ZoomTools.IsVisible = result.Image is not null;
-        _zoom = 1;
+        CopyText.IsVisible = result.Text is not null;
+
         if (result.Image is { } image)
         {
+            RichPreview.IsVisible = false;
+            RichPreview.Document = null;
+            PreviewScroll.IsVisible = true;
+            PreviewScroll.Offset = default;
+            PreviewText.IsVisible = false;
+            PreviewImage.Source = image;
+            PreviewImage.IsVisible = ZoomTools.IsVisible = true;
+            _zoom = 1;
             FileGlyph.IsVisible = false;
             ImageGlyph.IsVisible = true;
-            FileDetail.Text = $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
+            FileDetail.Text = !string.IsNullOrWhiteSpace(result.FontSummary)
+                ? result.FontSummary
+                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
             ApplyZoom();
+            return;
         }
+
+        if (result.Document is { } document)
+        {
+            PreviewScroll.IsVisible = false;
+            PreviewImage.Source = null;
+            PreviewImage.IsVisible = ZoomTools.IsVisible = false;
+            PreviewText.IsVisible = false;
+            RichPreview.Document = document;
+            RichPreview.IsVisible = true;
+            FileDetail.Text = $"{document.LanguageLabel} · {document.EncodingName}";
+            return;
+        }
+
+        RichPreview.IsVisible = false;
+        RichPreview.Document = null;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.IsVisible = result.Text is not null;
+        PreviewImage.Source = null;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = false;
     }
 
     private void ClearPreview()
     {
         PreviewScroll.IsVisible = false;
+        RichPreview.IsVisible = false;
+        RichPreview.Document = null;
         PreviewImage.Source = null;
         PreviewText.Text = null;
         CopyText.IsVisible = ZoomTools.IsVisible = false;
@@ -120,6 +149,9 @@ public sealed partial class FilePreviewWindow : Window
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyModifiers != KeyModifiers.None)
+            return;
+
+        if (e.Source is TextBox && e.Key != Key.Escape)
             return;
 
         switch (e.Key)

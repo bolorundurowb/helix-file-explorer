@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
@@ -87,10 +88,16 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _hasText;
 
     [ObservableProperty]
+    private bool _hasRichDocument;
+
+    [ObservableProperty]
     private bool _isUnavailable;
 
     [ObservableProperty]
     private bool _hasImageMetadata;
+
+    [ObservableProperty]
+    private bool _hasFontMetadata;
 
     [ObservableProperty]
     private string _heading = "No item selected";
@@ -120,6 +127,9 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private string _imageFormat = string.Empty;
 
     [ObservableProperty]
+    private string _fontSummary = string.Empty;
+
+    [ObservableProperty]
     private string _statusNote = string.Empty;
 
     [ObservableProperty]
@@ -127,6 +137,9 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string? _previewText;
+
+    [ObservableProperty]
+    private StructuredPreviewDocument? _previewDocument;
 
     public bool IsRightPlacement => Placement == PreviewPanePlacement.Right;
 
@@ -365,10 +378,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         IsLoading = true;
         HasImage = false;
         HasText = false;
+        HasRichDocument = false;
         IsUnavailable = false;
         HasImageMetadata = false;
+        HasFontMetadata = false;
         ImageDimensions = string.Empty;
         ImageFormat = string.Empty;
+        FontSummary = string.Empty;
         StatusNote = "Loading preview…";
 
         var task = LoadAndPublishAsync(path, generation, token);
@@ -416,6 +432,18 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
                     ImageFormat = preview.ImageFormat ?? string.Empty;
                     HasImageMetadata = true;
                 }
+                else if (!string.IsNullOrWhiteSpace(preview.FontSummary))
+                {
+                    FontSummary = preview.FontSummary;
+                    HasFontMetadata = true;
+                }
+            }
+            else if (preview.Document is not null)
+            {
+                PreviewDocument = preview.Document;
+                PreviewText = preview.Text;
+                HasRichDocument = true;
+                HasText = true;
             }
             else if (preview.Text is not null)
             {
@@ -439,10 +467,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         IsLoading = false;
         HasImage = false;
         HasText = false;
+        HasRichDocument = false;
         IsUnavailable = false;
         HasImageMetadata = false;
+        HasFontMetadata = false;
         ImageDimensions = string.Empty;
         ImageFormat = string.Empty;
+        FontSummary = string.Empty;
         StatusNote = string.Empty;
     }
 
@@ -450,6 +481,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     {
         PreviewImage = null;
         PreviewText = null;
+        PreviewDocument = null;
         _currentPreview?.Dispose();
         _currentPreview = null;
     }

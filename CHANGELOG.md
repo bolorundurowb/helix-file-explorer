@@ -9,6 +9,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Toggle a resizable preview pane (`Alt+P`) docked on the right or bottom to inspect the active pane's selection, metadata and image details while browsing.
 - Preview rendered or source Markdown, syntax-highlighted code with line numbers and search, collapsible JSON trees, CSV tables, safe XML and YAML, bounded hex dumps and font specimens.
 - Link navigation between split panes so matching child and parent folders open together while keeping independent view modes, pausing with recovery choices when a peer folder is missing.
+- Compare two open split-pane folders using metadata to mark left-only, right-only, newer, size-mismatch, unknown and equal-metadata entries, with per-side Select differences actions.
 
 ## [2.0.3-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.4) (2026-12-17)
 

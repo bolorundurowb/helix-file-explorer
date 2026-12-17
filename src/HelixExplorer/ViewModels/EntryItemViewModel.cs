@@ -142,6 +142,18 @@ public sealed partial class EntryItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isCut;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasComparisonStatus))]
+    [NotifyPropertyChangedFor(nameof(ComparisonBadgeLabel))]
+    [NotifyPropertyChangedFor(nameof(ComparisonBadgeToolTip))]
+    private FolderComparisonStatus _comparisonStatus;
+
+    public bool HasComparisonStatus => ComparisonStatus != FolderComparisonStatus.None;
+
+    public string ComparisonBadgeLabel => FolderMetadataComparer.FormatLabel(ComparisonStatus);
+
+    public string ComparisonBadgeToolTip => FolderMetadataComparer.FormatTooltip(ComparisonStatus);
+
     public bool IsNotRenaming => !IsRenaming;
 
     /// <summary>Raise the tile above neighbors while renaming so a vertically growing editor stays readable.</summary>

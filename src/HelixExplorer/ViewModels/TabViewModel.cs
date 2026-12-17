@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Infrastructure;
 using System.Diagnostics;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Session;
@@ -18,6 +19,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private readonly HomePageViewModel _home;
     private readonly SettingsPageViewModel? _settings;
     private readonly LinkedNavigationCoordinator _linkedNav = new();
+    private readonly CancellationTokenScope _compareScope = new();
     private bool _isPropagatingLinkedNav;
     private bool _showHiddenFiles;
     private bool _showFileExtensions = true;
@@ -69,6 +71,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     private void OnPaneDirectoryContentsChanged(object? sender, EventArgs e)
     {
+        if (IsComparingFolders)
+            ClearComparison();
+
         if (!IsDualPane || RightPane is null || sender is not PaneViewModel source)
             return;
 
@@ -243,6 +248,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     private void OnPaneNavigated(object? sender, EventArgs e)
     {
+        if (IsComparingFolders)
+            ClearComparison();
+
         if (!_isPropagatingLinkedNav
             && IsDualPane
             && RightPane is not null
@@ -391,6 +399,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         if (IsDualPane)
         {
             UnlinkNavigation();
+            ClearComparison();
             if (ReferenceEquals(ActivePane, RightPane) && RightPane is not null)
                 LeftPane.NavigateTo(RightPane.CurrentPath);
 
@@ -520,6 +529,87 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsLinkedNavigationPaused));
         OnPropertyChanged(nameof(HasLinkedNavigation));
         OnPropertyChanged(nameof(LinkedNavigationSummary));
+    }
+
+    [ObservableProperty]
+    private bool _isComparingFolders;
+
+    [ObservableProperty]
+    private string _comparisonSummary = string.Empty;
+
+    [ObservableProperty]
+    private FolderComparisonResult? _lastComparison;
+
+    [RelayCommand(CanExecute = nameof(IsDualPane))]
+    private async Task CompareFoldersAsync()
+    {
+        if (!IsDualPane || RightPane is null)
+            return;
+
+        var token = _compareScope.Renew();
+        var leftRevision = LeftPane.ListingRevision;
+        var rightRevision = RightPane.ListingRevision;
+        var leftSnapshot = LeftPane.CaptureEntrySnapshot();
+        var rightSnapshot = RightPane.CaptureEntrySnapshot();
+
+        FolderComparisonResult result;
+        try
+        {
+            result = await Task.Run(
+                () => FolderMetadataComparer.Compare(leftSnapshot, rightSnapshot, StringComparison.OrdinalIgnoreCase, token),
+                token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed
+            || token.IsCancellationRequested
+            || !IsDualPane
+            || RightPane is null
+            || LeftPane.ListingRevision != leftRevision
+            || RightPane.ListingRevision != rightRevision)
+        {
+            return;
+        }
+
+        LeftPane.ApplyComparisonStatuses(result.LeftStatuses);
+        RightPane.ApplyComparisonStatuses(result.RightStatuses);
+        LastComparison = result;
+        ComparisonSummary = result.SummaryText;
+        IsComparingFolders = true;
+    }
+
+    [RelayCommand]
+    private void ClearComparison()
+    {
+        _compareScope.Cancel();
+        LeftPane.ClearComparisonStatuses();
+        RightPane?.ClearComparisonStatuses();
+        LastComparison = null;
+        ComparisonSummary = string.Empty;
+        IsComparingFolders = false;
+    }
+
+    [RelayCommand]
+    private void SelectLeftDifferences()
+    {
+        if (!IsComparingFolders)
+            return;
+
+        SetActivePane(LeftPane);
+        LeftPane.SelectComparisonDifferences();
+    }
+
+    [RelayCommand]
+    private void SelectRightDifferences()
+    {
+        if (!IsComparingFolders || RightPane is null)
+            return;
+
+        SetActivePane(RightPane);
+        RightPane.SelectComparisonDifferences();
     }
 
     [RelayCommand(CanExecute = nameof(IsDualPane))]
@@ -713,6 +803,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         if (_disposed)
             return;
         _disposed = true;
+        _compareScope.Dispose();
         _clipboard.Changed -= OnClipboardChanged;
         DetachPane(LeftPane);
         LeftPane.Dispose();

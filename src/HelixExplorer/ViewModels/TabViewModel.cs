@@ -17,6 +17,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private readonly IPaneViewModelFactory _paneFactory;
     private readonly HomePageViewModel _home;
     private readonly SettingsPageViewModel? _settings;
+    private readonly LinkedNavigationCoordinator _linkedNav = new();
+    private bool _isPropagatingLinkedNav;
     private bool _showHiddenFiles;
     private bool _showFileExtensions = true;
     private DirectorySortMode _directorySort = DirectorySortMode.MixedWithFiles;
@@ -241,6 +243,36 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     private void OnPaneNavigated(object? sender, EventArgs e)
     {
+        if (!_isPropagatingLinkedNav
+            && IsDualPane
+            && RightPane is not null
+            && _linkedNav.State == LinkedNavigationState.Linked
+            && sender is PaneViewModel sourcePane)
+        {
+            var fromLeft = ReferenceEquals(sourcePane, LeftPane);
+            var peerPane = fromLeft ? RightPane : LeftPane;
+            var decision = _linkedNav.ResolvePeerNavigation(fromLeft, sourcePane.CurrentPath, LeftPane.DirectoryExists);
+            NotifyLinkedNavigationChanged();
+
+            if (decision.Action == LinkedNavigationAction.NavigatePeer
+                && !string.IsNullOrEmpty(decision.PeerPath)
+                && !PathUtilities.PathsEqual(peerPane.CurrentPath, decision.PeerPath))
+            {
+                _isPropagatingLinkedNav = true;
+                try
+                {
+                    var preservedViewMode = peerPane.ViewMode;
+                    peerPane.NavigateTo(decision.PeerPath);
+                    if (peerPane.ViewMode != preservedViewMode)
+                        peerPane.SetViewModeCommand.Execute(preservedViewMode);
+                }
+                finally
+                {
+                    _isPropagatingLinkedNav = false;
+                }
+            }
+        }
+
         // Dual-pane titles need either pane; single-pane chrome still keys off ActivePane.
         UpdateTitle();
         if (ReferenceEquals(sender, ActivePane))
@@ -358,6 +390,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     {
         if (IsDualPane)
         {
+            UnlinkNavigation();
             if (ReferenceEquals(ActivePane, RightPane) && RightPane is not null)
                 LeftPane.NavigateTo(RightPane.CurrentPath);
 
@@ -392,8 +425,101 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
         var leftPath = LeftPane.CurrentPath;
         var rightPath = RightPane.CurrentPath;
-        LeftPane.NavigateTo(rightPath);
-        RightPane.NavigateTo(leftPath);
+        _isPropagatingLinkedNav = true;
+        try
+        {
+            LeftPane.NavigateTo(rightPath);
+            RightPane.NavigateTo(leftPath);
+            if (_linkedNav.State == LinkedNavigationState.Linked)
+                _linkedNav.Link(_linkedNav.RightRoot, _linkedNav.LeftRoot);
+        }
+        finally
+        {
+            _isPropagatingLinkedNav = false;
+        }
+        NotifyLinkedNavigationChanged();
+    }
+
+    public bool IsLinkedNavigation => _linkedNav.State == LinkedNavigationState.Linked;
+
+    public bool IsLinkedNavigationPaused => _linkedNav.State == LinkedNavigationState.Paused;
+
+    public bool HasLinkedNavigation => _linkedNav.State != LinkedNavigationState.Unlinked;
+
+    public string LinkedNavigationSummary => _linkedNav.State switch
+    {
+        LinkedNavigationState.Linked => "Linked navigation active — matching subfolders open together.",
+        LinkedNavigationState.Paused => _linkedNav.PausedReason,
+        _ => string.Empty,
+    };
+
+    [RelayCommand(CanExecute = nameof(IsDualPane))]
+    private void ToggleLinkedNavigation()
+    {
+        if (!IsDualPane || RightPane is null)
+            return;
+
+        if (_linkedNav.State != LinkedNavigationState.Unlinked)
+        {
+            UnlinkNavigation();
+            return;
+        }
+
+        _linkedNav.Link(LeftPane.CurrentPath, RightPane.CurrentPath);
+        NotifyLinkedNavigationChanged();
+    }
+
+    [RelayCommand]
+    private void UnlinkNavigation()
+    {
+        if (_linkedNav.State == LinkedNavigationState.Unlinked)
+            return;
+
+        _linkedNav.Unlink();
+        NotifyLinkedNavigationChanged();
+    }
+
+    [RelayCommand]
+    private void RelinkHere()
+    {
+        if (!IsDualPane || RightPane is null)
+            return;
+
+        _linkedNav.Link(LeftPane.CurrentPath, RightPane.CurrentPath);
+        NotifyLinkedNavigationChanged();
+    }
+
+    [RelayCommand]
+    private void ReturnToLinkedRoots()
+    {
+        if (!IsDualPane || RightPane is null)
+            return;
+
+        if (!_linkedNav.TryResumeToRoots(out var leftRoot, out var rightRoot))
+            return;
+
+        _isPropagatingLinkedNav = true;
+        try
+        {
+            if (!PathUtilities.PathsEqual(LeftPane.CurrentPath, leftRoot))
+                LeftPane.NavigateTo(leftRoot);
+            if (!PathUtilities.PathsEqual(RightPane.CurrentPath, rightRoot))
+                RightPane.NavigateTo(rightRoot);
+        }
+        finally
+        {
+            _isPropagatingLinkedNav = false;
+        }
+
+        NotifyLinkedNavigationChanged();
+    }
+
+    private void NotifyLinkedNavigationChanged()
+    {
+        OnPropertyChanged(nameof(IsLinkedNavigation));
+        OnPropertyChanged(nameof(IsLinkedNavigationPaused));
+        OnPropertyChanged(nameof(HasLinkedNavigation));
+        OnPropertyChanged(nameof(LinkedNavigationSummary));
     }
 
     [RelayCommand(CanExecute = nameof(IsDualPane))]

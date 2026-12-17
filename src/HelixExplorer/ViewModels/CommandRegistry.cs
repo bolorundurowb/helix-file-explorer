@@ -29,6 +29,7 @@ public static class CommandRegistry
         Window("view.workspaces", "Workspaces", "View", vm => vm.ShowWorkspacesCommand.Execute(null)),
         Window("view.toggleSidebar", "Toggle Sidebar", "View", vm => vm.ToggleSidebarCommand.Execute(null)),
         Window("view.toggleDualPane", "Toggle Dual Pane", "View", vm => vm.ToggleDualPaneCommand.Execute(null), "Ctrl+D"),
+        Window("view.toggleLinkedNavigation", "Link Split Pane Navigation", "View", vm => vm.SelectedTab?.ToggleLinkedNavigationCommand.Execute(null), canExecute: vm => vm.IsDualPaneActive),
         Window("view.togglePreviewPane", "Toggle Preview Pane", "View", vm => vm.TogglePreviewPaneCommand.Execute(null), "Alt+P"),
         Window("view.previewPanePlacement", "Switch Preview Pane Placement", "View", vm => vm.TogglePreviewPanePlacementCommand.Execute(null)),
         Window("view.filter", "Filter", "View", vm => vm.FocusFilterCommand.Execute(null), "Ctrl+F"),

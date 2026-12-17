@@ -15,7 +15,60 @@
                                       Pane="{Binding LeftPane}"
                                       Home="{Binding Home}" />
 
-            <Grid x:Name="DualGrid" IsVisible="{Binding IsDualPane}">
+            <DockPanel IsVisible="{Binding IsDualPane}" LastChildFill="True">
+                <!-- Linked navigation active / paused banner -->
+                <Border x:Name="LinkedNavigationBanner"
+                        DockPanel.Dock="Top"
+                        IsVisible="{Binding HasLinkedNavigation}"
+                        Background="{DynamicResource HelixToolbarBrush}"
+                        BorderBrush="{DynamicResource HelixBorderColor}"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,6">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <PathIcon Grid.Column="0"
+                                  Data="{DynamicResource HelixIconLinkGeometry}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Center"
+                                  Foreground="{DynamicResource HelixAccentBrush}" />
+                        <TextBlock x:Name="LinkedNavigationMessage"
+                                   Grid.Column="1"
+                                   Text="{Binding LinkedNavigationSummary}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding LinkedNavigationSummary}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button x:Name="ReturnToLinkedRootsButton"
+                                    IsVisible="{Binding IsLinkedNavigationPaused}"
+                                    Command="{Binding ReturnToLinkedRootsCommand}"
+                                    Content="Return to roots"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                    BorderThickness="1"
+                                    Cursor="Hand" />
+                            <Button x:Name="RelinkHereButton"
+                                    IsVisible="{Binding IsLinkedNavigationPaused}"
+                                    Command="{Binding RelinkHereCommand}"
+                                    Content="Relink here"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Cursor="Hand" />
+                            <Button x:Name="UnlinkNavigationButton"
+                                    Command="{Binding UnlinkNavigationCommand}"
+                                    Content="Unlink"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="DualGrid">
                 <Grid x:Name="LeftHost" RowDefinitions="Auto,*">
                     <Border Grid.Row="0"
                             MinHeight="28"
@@ -82,7 +135,8 @@
                             CornerRadius="4"
                             IsHitTestVisible="False" />
                 </Grid>
-            </Grid>
+                </Grid>
+            </DockPanel>
         </Panel>
     </Panel>
 </UserControl>

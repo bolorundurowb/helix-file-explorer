@@ -43,8 +43,6 @@ Switch between Details, List, Grid and Miller columns. Choose a light, dark or s
 2. Run the installer, then open **Helix Explorer** from the Start menu.
 3. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
 
-The screenshots show the 2.0.3 preview series. To try the features shown here, choose the latest preview from [all releases](https://github.com/bolorundurowb/helix-file-explorer/releases).
-
 ## Project links
 
 - [What's new](CHANGELOG.md)

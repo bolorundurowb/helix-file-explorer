@@ -68,6 +68,53 @@
                     </Grid>
                 </Border>
 
+                <!-- Folder comparison summary bar -->
+                <Border x:Name="ComparisonBanner"
+                        DockPanel.Dock="Top"
+                        IsVisible="{Binding IsComparingFolders}"
+                        Background="{DynamicResource HelixToolbarBrush}"
+                        BorderBrush="{DynamicResource HelixBorderColor}"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,6">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <PathIcon Grid.Column="0"
+                                  Data="{DynamicResource HelixIconArrowSwapGeometry}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Center"
+                                  Foreground="{DynamicResource HelixAccentBrush}" />
+                        <TextBlock x:Name="ComparisonSummaryText"
+                                   Grid.Column="1"
+                                   Text="{Binding ComparisonSummary}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding ComparisonSummary}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button x:Name="SelectLeftDifferencesButton"
+                                    Command="{Binding SelectLeftDifferencesCommand}"
+                                    Content="Select left differences"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Cursor="Hand" />
+                            <Button x:Name="SelectRightDifferencesButton"
+                                    Command="{Binding SelectRightDifferencesCommand}"
+                                    Content="Select right differences"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Cursor="Hand" />
+                            <Button x:Name="ClearComparisonButton"
+                                    Command="{Binding ClearComparisonCommand}"
+                                    Content="Clear"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    CornerRadius="5"
+                                    Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Grid x:Name="DualGrid">
                 <Grid x:Name="LeftHost" RowDefinitions="Auto,*">
                     <Border Grid.Row="0"

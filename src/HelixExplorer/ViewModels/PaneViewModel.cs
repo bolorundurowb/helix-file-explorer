@@ -1264,6 +1264,34 @@ public sealed partial class PaneViewModel :
 
     internal bool DirectoryExists(string path) => _fileSystem.DirectoryExists(path);
 
+    internal int ListingRevision { get; private set; }
+
+    internal FileSystemEntry[] CaptureEntrySnapshot()
+        => Entries.Select(e => e.Entry).ToArray();
+
+    internal void ApplyComparisonStatuses(IReadOnlyDictionary<string, FolderComparisonStatus> statuses)
+    {
+        foreach (var entry in Entries)
+        {
+            entry.ComparisonStatus = statuses.TryGetValue(entry.FullPath, out var status)
+                ? status
+                : FolderComparisonStatus.None;
+        }
+    }
+
+    internal void ClearComparisonStatuses()
+    {
+        foreach (var entry in Entries)
+            entry.ComparisonStatus = FolderComparisonStatus.None;
+    }
+
+    internal int SelectComparisonDifferences()
+    {
+        var differences = Entries.Where(e => FolderMetadataComparer.IsDifference(e.ComparisonStatus)).ToList();
+        UpdateSelection(differences);
+        return differences.Count;
+    }
+
     public void CommitEditablePath()
     {
         IsEditingPath = false;
@@ -1542,6 +1570,8 @@ public sealed partial class PaneViewModel :
     {
         _listing.RemoveFromPool(oldPath);
         await RefreshAsync(showLoading: false).ConfigureAwait(true);
+        ListingRevision++;
+        ClearComparisonStatuses();
         DirectoryContentsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1638,6 +1668,8 @@ public sealed partial class PaneViewModel :
             UpdateSelection([entry]);
             RequestBringIntoView(entry);
         }
+        ListingRevision++;
+        ClearComparisonStatuses();
         DirectoryContentsChanged?.Invoke(this, EventArgs.Empty);
     }
 

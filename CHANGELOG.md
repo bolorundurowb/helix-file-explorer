@@ -10,6 +10,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Preview rendered or source Markdown, syntax-highlighted code with line numbers and search, collapsible JSON trees, CSV tables, safe XML and YAML, bounded hex dumps and font specimens.
 - Link navigation between split panes so matching child and parent folders open together while keeping independent view modes, pausing with recovery choices when a peer folder is missing.
 - Compare two open split-pane folders using metadata to mark left-only, right-only, newer, size-mismatch, unknown and equal-metadata entries, with per-side Select differences actions.
+- Switch between horizontal and vertical tabs, organise tabs into collapsible groups persisted with workspaces, and search open tabs by label, group or path (`Ctrl+Shift+O`).
 
 ## [2.0.3-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.3-preview.4) (2026-12-17)
 

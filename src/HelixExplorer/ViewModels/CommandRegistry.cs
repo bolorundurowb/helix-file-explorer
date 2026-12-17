@@ -65,6 +65,11 @@ public static class CommandRegistry
         Window("file.deletePermanently", "Delete Permanently", "File", vm => vm.DeletePermanentlyCommand.Execute(null), "Shift+Delete", CanDeletePermanently),
         Window("view.nextTab", "Next Tab", "View", vm => vm.SelectNextTabCommand.Execute(null), "Ctrl+Tab"),
         Window("view.previousTab", "Previous Tab", "View", vm => vm.SelectPreviousTabCommand.Execute(null), "Ctrl+Shift+Tab"),
+        Window("view.toggleTabOrientation", "Switch Tab Orientation", "View", vm => vm.ToggleTabOrientationCommand.Execute(null)),
+        Window("view.searchTabs", "Search Tabs", "View", vm => vm.OpenTabSearchCommand.Execute(null), "Ctrl+Shift+O"),
+        Window("view.newTabGroup", "New Tab Group", "View", vm => vm.CreateTabGroupForSelectedTabCommand.Execute(null)),
+        Window("view.moveTabEarlier", "Move Tab Earlier", "View", vm => vm.MoveSelectedTabEarlierCommand.Execute(null), "Ctrl+Shift+PageUp"),
+        Window("view.moveTabLater", "Move Tab Later", "View", vm => vm.MoveSelectedTabLaterCommand.Execute(null), "Ctrl+Shift+PageDown"),
         Window("file.rename", "Rename", "File", vm => vm.RenameCommand.Execute(null), "F2", CanRename),
         Window(
             OpenInTerminalId,

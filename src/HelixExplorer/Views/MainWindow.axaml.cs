@@ -1642,6 +1642,82 @@ public partial class MainWindow : Window
 
         return null;
     }
+
+    private void OnVerticalTabRowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Control { DataContext: VerticalTabRowViewModel { Tab: { } tab } })
+            return;
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        if (DataContext is MainWindowViewModel vm)
+            vm.ActivateTabCommand.Execute(tab);
+    }
+
+    private void OnVerticalTabSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (e.Key == Key.Enter)
+        {
+            vm.ActivateSelectedTabSearchResultCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            vm.ClearTabSearchCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnTabSearchOverlayKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+
+        switch (e.Key)
+        {
+            case Key.Down:
+                vm.MoveTabSearchSelection(1);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                vm.MoveTabSearchSelection(-1);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                vm.ActivateSelectedTabSearchResultCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                vm.CloseTabSearchCommand.Execute(null);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnTabSearchResultPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control { DataContext: TabViewModel tab } && DataContext is MainWindowViewModel vm)
+        {
+            vm.ActivateTabCommand.Execute(tab);
+            e.Handled = true;
+        }
+    }
+
+    private void OnTabSearchBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+            vm.CloseTabSearchCommand.Execute(null);
+    }
+
+    private void OnTabSearchCardPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // Keep clicks inside the search card from bubbling to the backdrop and dismissing the overlay.
+        e.Handled = true;
+    }
 }
 
 public sealed class BranchChoice

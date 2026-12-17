@@ -17,11 +17,13 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
         Func<TabViewModel> createDefaultTab,
         Action<TabViewModel> addTab,
         Action<TabViewModel> selectTab,
-        IList<TabViewModel> tabs)
+        IList<TabViewModel> tabs,
+        Action<IEnumerable<TabGroupSnapshot>>? restoreTabGroups = null)
     {
         var session = sessionStore.Load();
 
         restoreFiles(session.RecentFiles);
+        restoreTabGroups?.Invoke(session.TabGroups);
         if (session.RecentPaths.Count > 0)
         {
             recentPaths.Clear();
@@ -54,12 +56,14 @@ public sealed class TabSessionCoordinator(ISessionStore sessionStore, ILogger<Ta
         IList<TabViewModel> tabs,
         TabViewModel? selectedTab,
         IEnumerable<string> recentPaths,
-        IEnumerable<string> recentFiles)
+        IEnumerable<string> recentFiles,
+        IEnumerable<TabGroupSnapshot>? tabGroups = null)
     {
         var document = new SessionDocument
         {
             RecentPaths = recentPaths.Take(12).ToList(),
-            RecentFiles = recentFiles.Take(12).ToList()
+            RecentFiles = recentFiles.Take(12).ToList(),
+            TabGroups = tabGroups?.ToList() ?? []
         };
 
         foreach (var tab in tabs.Where(t => t.IsBrowserTab))

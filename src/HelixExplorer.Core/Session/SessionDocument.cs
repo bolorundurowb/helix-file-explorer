@@ -8,9 +8,17 @@ namespace HelixExplorer.Core.Session;
 public sealed class SessionDocument
 {
     public List<TabSnapshot> Tabs { get; set; } = [];
+    public List<TabGroupSnapshot> TabGroups { get; set; } = [];
     public int ActiveTabIndex { get; set; }
     public List<string> RecentPaths { get; set; } = [];
     public List<string> RecentFiles { get; set; } = [];
+}
+
+public sealed class TabGroupSnapshot
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public bool IsCollapsed { get; set; }
 }
 
 public sealed class TabSnapshot
@@ -23,6 +31,7 @@ public sealed class TabSnapshot
     public bool IsPinned { get; set; }
     public string? Label { get; set; }
     public uint? TintArgb { get; set; }
+    public string? GroupId { get; set; }
 }
 
 public sealed class PaneSnapshot

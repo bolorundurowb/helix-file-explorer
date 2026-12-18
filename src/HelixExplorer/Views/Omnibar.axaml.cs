@@ -70,7 +70,10 @@ public sealed partial class Omnibar : UserControl
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         if (_pane is not null)
+        {
             _pane.PropertyChanged -= OnPanePropertyChanged;
+            _pane.FocusQueryInputRequested -= OnFocusQueryInputRequested;
+        }
 
         CancelSuggestions();
         CloseSuggestions();
@@ -80,9 +83,13 @@ public sealed partial class Omnibar : UserControl
         if (_pane is not null)
         {
             _pane.PropertyChanged += OnPanePropertyChanged;
+            _pane.FocusQueryInputRequested += OnFocusQueryInputRequested;
             RebuildBreadcrumbs();
         }
     }
+
+    private void OnFocusQueryInputRequested(object? sender, EventArgs e)
+        => Dispatcher.UIThread.Post(FocusActiveQueryBox);
 
     private void OnPanePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -364,6 +371,10 @@ public sealed partial class Omnibar : UserControl
     private void OnSearchBoxLostFocus(object? sender, RoutedEventArgs e)
     {
         if (_pane is null)
+            return;
+
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        if (focused?.FindAncestorOfType<SearchBarControl>() is not null)
             return;
 
         // Keep Filter/Search mode while a query is active; exit only when the query is empty.

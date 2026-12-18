@@ -191,10 +191,21 @@ public sealed class WinFileSystemProvider(
         SearchOptions options,
         CancellationToken token)
     {
+        var parsed = SearchQueryParser.Parse(query);
+        if (parsed.IsEmpty)
+            return SearchResult.Empty;
+
         var results = new List<FileSystemEntry>(Math.Min(options.MaxResults, 256));
         var dirQueue = new Queue<(string Dir, int Depth)>();
         dirQueue.Enqueue((path, 0));
-        var scanContent = options.SearchFileContents && !GlobMatcher.HasGlobMetacharacters(query);
+
+        var explicitContentTerms = parsed.ContentTerms;
+        var fallbackContentNeedle = explicitContentTerms.Count == 0
+                                    && options.SearchFileContents
+                                    && parsed.Globs.Count == 0
+                                    && (parsed.Phrases.Count > 0 || parsed.Terms.Count > 0)
+            ? (parsed.Phrases.Count > 0 ? parsed.Phrases[0] : string.Join(' ', parsed.Terms))
+            : null;
 
         var opts = new EnumerationOptions
         {
@@ -204,7 +215,7 @@ public sealed class WinFileSystemProvider(
                 ? 0
                 : FileAttributes.Hidden | FileAttributes.System,
             ReturnSpecialDirectories = false,
-            MatchType = MatchType.Simple
+            MatchType = MatchType.Simple,
         };
 
         var capped = false;
@@ -225,26 +236,6 @@ public sealed class WinFileSystemProvider(
                     if (isDir && depth < options.MaxDepth)
                         dirQueue.Enqueue((info.FullName, depth + 1));
 
-                    var relative = info.FullName.Length > rootPrefixLength
-                        ? info.FullName[(rootPrefixLength + 1)..]
-                        : info.Name;
-                    var nameMatches = EntryNameMatcher.Matches(info.Name, query)
-                                      || EntryNameMatcher.Matches(relative.Replace('\\', '/'), query);
-
-                    var contentMatches = false;
-                    if (!nameMatches && scanContent && !isDir
-                        && TextFileClassifier.IsLikelyTextExtension(info.Extension))
-                    {
-                        contentMatches = await FileContentSearcher.ContainsAsync(
-                            info.FullName,
-                            query,
-                            options.MaxContentBytes,
-                            token).ConfigureAwait(false);
-                    }
-
-                    if (!nameMatches && !contentMatches)
-                        continue;
-
                     long size = 0;
                     DateTime modified = DateTime.MinValue;
                     try
@@ -260,7 +251,56 @@ public sealed class WinFileSystemProvider(
 
                     var ext = isDir ? string.Empty : info.Extension;
                     var isHidden = (info.Attributes & FileAttributes.Hidden) != 0;
-                    results.Add(new FileSystemEntry(info.FullName, info.Name, isDir, size, modified, ext, isHidden));
+                    var entry = new FileSystemEntry(info.FullName, info.Name, isDir, size, modified, ext, isHidden);
+
+                    if (!SearchQueryEvaluator.MatchesMetadata(entry, parsed))
+                        continue;
+
+                    var relative = info.FullName.Length > rootPrefixLength
+                        ? info.FullName[(rootPrefixLength + 1)..].Replace('\\', '/')
+                        : info.Name;
+
+                    var nameMatches = !parsed.HasNamePredicates
+                                      || SearchQueryEvaluator.MatchesName(entry, parsed, relative);
+
+                    if (explicitContentTerms.Count > 0)
+                    {
+                        if (!nameMatches || isDir || !TextFileClassifier.IsLikelyTextExtension(ext))
+                            continue;
+
+                        var allContentMatched = true;
+                        for (var c = 0; c < explicitContentTerms.Count; c++)
+                        {
+                            if (!await FileContentSearcher.ContainsAsync(
+                                    info.FullName,
+                                    explicitContentTerms[c],
+                                    options.MaxContentBytes,
+                                    token).ConfigureAwait(false))
+                            {
+                                allContentMatched = false;
+                                break;
+                            }
+                        }
+
+                        if (!allContentMatched)
+                            continue;
+                    }
+                    else if (!nameMatches)
+                    {
+                        if (fallbackContentNeedle is null
+                            || isDir
+                            || !TextFileClassifier.IsLikelyTextExtension(ext)
+                            || !await FileContentSearcher.ContainsAsync(
+                                info.FullName,
+                                fallbackContentNeedle,
+                                options.MaxContentBytes,
+                                token).ConfigureAwait(false))
+                        {
+                            continue;
+                        }
+                    }
+
+                    results.Add(entry);
 
                     if (results.Count >= options.MaxResults)
                     {

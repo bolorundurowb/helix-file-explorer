@@ -342,8 +342,11 @@
         </ContextMenu>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource HelixFileAreaBrush}"
+    <Grid RowDefinitions="Auto,*"
+          Background="{DynamicResource HelixFileAreaBrush}"
           ContextMenu="{StaticResource EmptyAreaContextMenu}">
+        <views:SearchBarControl x:Name="PaneSearchBar" Grid.Row="0" />
+        <Grid Grid.Row="1">
         <Grid IsVisible="{Binding IsDetailsView}" RowDefinitions="*,28">
         <DataGrid x:Name="DetailsGrid"
                   Grid.Row="0"
@@ -936,5 +939,6 @@
                 Margin="0,12,0,0"
                 Padding="14,4"
                 ZIndex="81" />
+        </Grid>
     </Grid>
 </UserControl>

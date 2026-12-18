@@ -12,6 +12,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Session;
 using HelixExplorer.Core.Sorting;
 using HelixExplorer.Services;
@@ -550,6 +551,7 @@ public sealed partial class PaneViewModel :
 
     partial void OnFilterTextChanged(string value)
     {
+        UpdateParsedQuery(value);
         OnPropertyChanged(nameof(IsFilterActive));
         OnPropertyChanged(nameof(IsSearchActive));
 
@@ -572,9 +574,9 @@ public sealed partial class PaneViewModel :
             }
 
             var options = DefaultSearchOptions with { IncludeHiddenAndSystem = ShowHiddenFiles };
-            _searchCoordinator.StartSearch(
+            _searchCoordinator.StartSearchRoots(
                 _fileSystem,
-                CurrentPath,
+                GetEffectiveSearchRoots(),
                 value,
                 options,
                 onResults: (entries, _) =>
@@ -1547,6 +1549,7 @@ public sealed partial class PaneViewModel :
         // The listing the buffer was matched against is about to change.
         _typeAhead.Reset();
         CancelSearch();
+        SearchScope = SearchScopeKind.CurrentFolder;
         OmnibarMode = OmnibarMode.Filter;
         _allEntries = _directoryEntries;
         ApplySortAndPublish();
@@ -1559,6 +1562,8 @@ public sealed partial class PaneViewModel :
             return;
 
         _typeAhead.Reset();
+        if (SearchScope == SearchScopeKind.CurrentFolder)
+            SearchScope = SearchScopeKind.Subfolders;
         OmnibarMode = OmnibarMode.Search;
         if (!string.IsNullOrWhiteSpace(FilterText))
             OnFilterTextChanged(FilterText);

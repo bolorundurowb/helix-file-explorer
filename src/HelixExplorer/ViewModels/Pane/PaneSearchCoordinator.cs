@@ -6,7 +6,8 @@ using Microsoft.Extensions.Logging;
 namespace HelixExplorer.ViewModels.Pane;
 
 /// <summary>
-/// Owns recursive search debounce/cancellation for a pane. Filter (current-folder) stays on the listing path.
+/// Owns recursive and multi-location search debounce/cancellation for a pane. Current-folder filtering
+/// stays on the listing path.
 /// </summary>
 public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger) : IDisposable
 {
@@ -35,19 +36,37 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
         SearchOptions options,
         Action<IReadOnlyList<FileSystemEntry>, bool> onResults,
         Func<bool> isAlive)
+        => StartSearchRoots(fileSystem, [path], query, options, onResults, isAlive);
+
+    public void StartSearchRoots(
+        IFileSystemProvider fileSystem,
+        IReadOnlyList<string> rootPaths,
+        string query,
+        SearchOptions options,
+        Action<IReadOnlyList<FileSystemEntry>, bool> onResults,
+        Func<bool> isAlive)
     {
         Cancel();
-        if (_disposed || string.IsNullOrWhiteSpace(query) || string.IsNullOrWhiteSpace(path))
+        if (_disposed || string.IsNullOrWhiteSpace(query) || rootPaths.Count == 0)
+            return;
+
+        var validRoots = rootPaths
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (validRoots.Count == 0)
             return;
 
         var cts = new CancellationTokenSource();
         _searchCts = cts;
-        FireAndForgetSafe.Run(RunAsync(fileSystem, path, query.Trim(), options, onResults, isAlive, cts), logger);
+        FireAndForgetSafe.Run(
+            RunAsync(fileSystem, validRoots, query.Trim(), options, onResults, isAlive, cts),
+            logger);
     }
 
     private async Task RunAsync(
         IFileSystemProvider fileSystem,
-        string path,
+        IReadOnlyList<string> rootPaths,
         string query,
         SearchOptions options,
         Action<IReadOnlyList<FileSystemEntry>, bool> onResults,
@@ -61,12 +80,45 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
             if (ct.IsCancellationRequested || !isAlive())
                 return;
 
-            var result = await fileSystem.SearchRecursiveAsync(path, query, options, ct).ConfigureAwait(true);
-            if (ct.IsCancellationRequested || !isAlive())
-                return;
+            if (rootPaths.Count == 1)
+            {
+                var single = await fileSystem.SearchRecursiveAsync(rootPaths[0], query, options, ct).ConfigureAwait(true);
+                if (ct.IsCancellationRequested || !isAlive())
+                    return;
 
-            ResultsCapped = result.Capped;
-            onResults(result.Entries, result.Capped);
+                ResultsCapped = single.Capped;
+                onResults(single.Entries, single.Capped);
+                return;
+            }
+
+            var combined = new List<FileSystemEntry>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var capped = false;
+
+            foreach (var root in rootPaths)
+            {
+                ct.ThrowIfCancellationRequested();
+                var remaining = Math.Max(1, options.MaxResults - combined.Count);
+                var perRootOptions = options with { MaxResults = remaining };
+                var part = await fileSystem.SearchRecursiveAsync(root, query, perRootOptions, ct).ConfigureAwait(true);
+                if (ct.IsCancellationRequested || !isAlive())
+                    return;
+
+                foreach (var entry in part.Entries)
+                {
+                    if (seen.Add(entry.FullPath))
+                        combined.Add(entry);
+                }
+
+                if (part.Capped || combined.Count >= options.MaxResults)
+                {
+                    capped = true;
+                    break;
+                }
+            }
+
+            ResultsCapped = capped;
+            onResults(combined, capped);
         }
         catch (OperationCanceledException)
         {

@@ -97,6 +97,8 @@ public static class HelixServiceRegistration
         // undoable from another, because they act on the same filesystem. The executor stays scoped so
         // progress appears in the window the user pressed the shortcut in.
         services.AddSingleton<IFileOperationHistory, FileOperationHistory>();
+        services.AddSingleton<IStorageIdentityResolver>(PathRootStorageIdentityResolver.Instance);
+        services.AddSingleton<IFileOperationQueueScheduler, FileOperationQueueScheduler>();
         services.AddSingleton<ITreeSyncFileAccessor>(LocalTreeSyncFileAccessor.Instance);
         services.AddSingleton<FolderTreeSyncEngine>();
         services.AddScoped<FileOperationUndoService>();

@@ -10,15 +10,34 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
 {
     private readonly ManualResetEventSlim _pauseGate = new(initialState: true);
     private readonly Func<DateTimeOffset> _utcClock;
+    private readonly IFileOperationQueueScheduler? _queueScheduler;
+    private readonly IUiThreadDispatcher? _uiDispatcher;
     private readonly TransferRateCalculator _rateCalculator = new();
     private CancellationTokenSource? _activeCts;
     private long _activeTotalBytes = -1;
     private int _activeTotalItems;
 
-    public FileOperationReporter(Func<DateTimeOffset>? utcClock = null)
+    public FileOperationReporter(
+        Func<DateTimeOffset>? utcClock = null,
+        IFileOperationQueueScheduler? queueScheduler = null,
+        IUiThreadDispatcher? uiDispatcher = null)
     {
         _utcClock = utcClock ?? (() => DateTimeOffset.UtcNow);
+        _queueScheduler = queueScheduler;
+        _uiDispatcher = uiDispatcher;
+
+        if (_queueScheduler is not null)
+        {
+            _queueScheduler.QueueChanged += OnQueueSchedulerChanged;
+            SyncFromQueueScheduler();
+        }
     }
+
+    public Guid WindowOwnerId { get; } = Guid.NewGuid();
+
+    public bool IsQueuePaused => _queueScheduler?.IsAllPaused == true;
+
+    public bool CanManageQueue => _queueScheduler is not null && (HasQueued || HasActive || IsQueuePaused);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProgressPercentText))]
@@ -275,7 +294,69 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         OnPropertyChanged(nameof(HasQueued));
         OnPropertyChanged(nameof(QueuedHeaderText));
         OnPropertyChanged(nameof(ShowIdleEmpty));
+        OnPropertyChanged(nameof(CanManageQueue));
+        OnPropertyChanged(nameof(IsQueuePaused));
     }
+
+    private void OnQueueSchedulerChanged(object? sender, EventArgs e)
+    {
+        if (_uiDispatcher is not null && !_uiDispatcher.CheckAccess())
+            _uiDispatcher.Post(SyncFromQueueScheduler);
+        else
+            SyncFromQueueScheduler();
+    }
+
+    private void SyncFromQueueScheduler()
+    {
+        if (_queueScheduler is null)
+            return;
+
+        var snapshots = _queueScheduler.GetSnapshot()
+            .Where(s => s.State == QueuedOperationState.Queued)
+            .Select(s => new QueuedOperationInfo(
+                s.Id,
+                s.Kind,
+                s.Title,
+                s.SourceSummary,
+                s.DestinationPath,
+                s.EstimatedBytes,
+                s.StorageIds.Count > 0 ? string.Join(", ", s.StorageIds) : null,
+                s.CanMoveUp,
+                s.CanMoveDown))
+            .ToList();
+
+        SetQueuedOperations(snapshots);
+    }
+
+    [RelayCommand]
+    private void PauseAllQueue()
+    {
+        _queueScheduler?.PauseAll();
+        if (CanPauseOperation)
+            PauseOperation();
+        OnPropertyChanged(nameof(IsQueuePaused));
+    }
+
+    [RelayCommand]
+    private void ResumeAllQueue()
+    {
+        _queueScheduler?.ResumeAll();
+        if (CanResumeOperation)
+            ResumeOperation();
+        OnPropertyChanged(nameof(IsQueuePaused));
+    }
+
+    [RelayCommand]
+    private void MoveQueuedUp(Guid operationId)
+        => _queueScheduler?.MoveQueued(operationId, -1);
+
+    [RelayCommand]
+    private void MoveQueuedDown(Guid operationId)
+        => _queueScheduler?.MoveQueued(operationId, +1);
+
+    [RelayCommand]
+    private void CancelQueued(Guid operationId)
+        => _queueScheduler?.Cancel(operationId);
 
     public void Complete(FileOperationKind kind, int itemCount, string message)
         => Complete(kind, itemCount, message, destinationPath: ActiveDestinationPath, canUndo: false);
@@ -479,6 +560,8 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
 
     public void Dispose()
     {
+        if (_queueScheduler is not null)
+            _queueScheduler.QueueChanged -= OnQueueSchedulerChanged;
         _activeCts?.Dispose();
         _pauseGate.Dispose();
     }

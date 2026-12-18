@@ -187,11 +187,27 @@
                         IsVisible="{Binding HasQueued}"
                         Spacing="6"
                         Margin="0,0,0,10">
-                <TextBlock Text="{Binding QueuedHeaderText}"
-                           FontSize="11"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                <ItemsControl ItemsSource="{Binding Queued}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding QueuedHeaderText}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                        <Button x:Name="PauseAllQueueButton"
+                                Classes="statusChipAction"
+                                Content="Pause all"
+                                IsVisible="{Binding !IsQueuePaused}"
+                                Command="{Binding PauseAllQueueCommand}" />
+                        <Button x:Name="ResumeAllQueueButton"
+                                Classes="statusChipAction"
+                                Content="Resume all"
+                                IsVisible="{Binding IsQueuePaused}"
+                                Command="{Binding ResumeAllQueueCommand}" />
+                    </StackPanel>
+                </Grid>
+                <ItemsControl x:Name="QueuedOperationsList" ItemsSource="{Binding Queued}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="fs:QueuedOperationInfo">
                             <Border Background="{DynamicResource HelixToolbarBrush}"
@@ -200,17 +216,62 @@
                                     CornerRadius="7"
                                     Padding="10,7"
                                     Margin="0,0,0,4">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="{Binding Title}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding DestinationPath}"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               IsVisible="{Binding DestinationPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <Border IsVisible="{Binding StorageLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Background="{DynamicResource HelixHomeCardBrush}"
+                                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="5,1"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StorageLabel}"
+                                                           FontSize="9.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding DestinationPath}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding DestinationPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                        <Button Classes="toolButton"
+                                                Padding="4"
+                                                IsEnabled="{Binding CanMoveUp}"
+                                                ToolTip.Tip="Move earlier in queue"
+                                                AutomationProperties.Name="Move earlier in queue"
+                                                Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).MoveQueuedUpCommand}"
+                                                CommandParameter="{Binding Id}">
+                                            <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="11" Height="11" />
+                                        </Button>
+                                        <Button Classes="toolButton"
+                                                Padding="4"
+                                                IsEnabled="{Binding CanMoveDown}"
+                                                ToolTip.Tip="Move later in queue"
+                                                AutomationProperties.Name="Move later in queue"
+                                                Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).MoveQueuedDownCommand}"
+                                                CommandParameter="{Binding Id}">
+                                            <PathIcon Data="{DynamicResource HelixIconArrowDownGeometry}" Width="11" Height="11" />
+                                        </Button>
+                                        <Button Classes="toolButton"
+                                                Padding="4"
+                                                ToolTip.Tip="Cancel queued operation"
+                                                AutomationProperties.Name="Cancel queued operation"
+                                                Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).CancelQueuedCommand}"
+                                                CommandParameter="{Binding Id}">
+                                            <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="11" Height="11"
+                                                      Foreground="{DynamicResource HelixIconDeleteBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

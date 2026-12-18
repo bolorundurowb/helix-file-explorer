@@ -90,6 +90,18 @@
                             IsVisible="{Binding CanOpenContainingFolder}"
                             Command="{Binding OpenContainingFolderCommand}"
                             ToolTip.Tip="Navigate to the folder containing the selected search match" />
+                    <Button x:Name="SaveSearchButton"
+                            Classes="scopePill"
+                            Content="Save search"
+                            IsEnabled="{Binding CanSaveCurrentSearch}"
+                            Command="{Binding BeginSaveCurrentSearchCommand}"
+                            ToolTip.Tip="Save this query and scope to run again later" />
+                    <Button x:Name="SearchLibraryToggleButton"
+                            Classes="scopePill"
+                            Classes.active="{Binding IsSearchLibraryOpen}"
+                            Content="{Binding SearchLibraryButtonLabel}"
+                            Command="{Binding ToggleSearchLibraryCommand}"
+                            ToolTip.Tip="View saved searches and recent search history" />
                     <Button x:Name="ResetSearchButton"
                             Classes="scopePill"
                             Content="Reset"
@@ -223,6 +235,206 @@
                                Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Row 6: Saved searches and recent search history panel -->
+            <Border x:Name="SearchLibraryPanel"
+                    IsVisible="{Binding IsSearchLibraryOpen}"
+                    Background="{DynamicResource HelixHomeCardBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10,8">
+                <StackPanel Spacing="8">
+                    <Border IsVisible="{Binding HasSearchLibraryNotice}"
+                            Background="{DynamicResource HelixSelectionFillBrush}"
+                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,4">
+                        <TextBlock Text="{Binding SearchLibraryNoticeText}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Inline save / edit saved search editor -->
+                    <Border x:Name="SaveSearchEditorPanel"
+                            IsVisible="{Binding IsSaveSearchEditorOpen}"
+                            Background="{DynamicResource HelixToolbarBrush}"
+                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,7">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SaveSearchEditorHeading}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding SaveSearchScopeSummary}"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,1.4*,Auto,Auto" ColumnSpacing="6">
+                                <TextBox x:Name="SaveSearchNameBox"
+                                         Grid.Column="0"
+                                         Text="{Binding SaveSearchNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Search name"
+                                         FontSize="11.5"
+                                         Padding="7,4" />
+                                <TextBox x:Name="SaveSearchQueryBox"
+                                         Grid.Column="1"
+                                         Text="{Binding SaveSearchQueryInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         PlaceholderText="Query and filters"
+                                         FontSize="11.5"
+                                         Padding="7,4" />
+                                <Button x:Name="ConfirmSaveSearchButton"
+                                        Grid.Column="2"
+                                        Classes="scopePill active"
+                                        Content="{Binding SaveSearchConfirmLabel}"
+                                        IsEnabled="{Binding CanConfirmSaveSearch}"
+                                        Command="{Binding CommitSaveSearchCommand}" />
+                                <Button x:Name="CancelSaveSearchButton"
+                                        Grid.Column="3"
+                                        Classes="scopePill"
+                                        Content="Cancel"
+                                        Command="{Binding CancelSaveSearchEditorCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Saved searches section -->
+                    <StackPanel x:Name="SavedSearchesSection" Spacing="5">
+                        <TextBlock Text="Saved searches"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                        <TextBlock IsVisible="{Binding !HasSavedSearches}"
+                                   Text="No saved searches yet. Use Save search to keep a query and its scope."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        <ItemsControl x:Name="SavedSearchesList"
+                                      ItemsSource="{Binding SavedSearches}"
+                                      IsVisible="{Binding HasSavedSearches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="search:SavedSearchDefinition">
+                                    <Border Background="{DynamicResource HelixToolbarBrush}"
+                                            BorderBrush="{DynamicResource HelixBorderColor}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="8,5"
+                                            Margin="0,0,0,4">
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+                                            <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="10.5"
+                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Query}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding ScopeSummary}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Classes="scopePill"
+                                                    Content="Run"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RunSavedSearchCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Grid.Column="2"
+                                                    Classes="scopePill"
+                                                    Content="Edit"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).BeginEditSavedSearchCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Grid.Column="3"
+                                                    Classes="scopePill"
+                                                    Content="Delete"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).DeleteSavedSearchCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <Border Height="1" Background="{DynamicResource HelixBorderColor}" />
+
+                    <!-- Recent search history section (separate from saved searches) -->
+                    <StackPanel x:Name="RecentSearchesSection" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="Recent searches"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                           VerticalAlignment="Center" />
+                                <Border IsVisible="{Binding !IsSearchHistoryEnabled}"
+                                        Background="{DynamicResource HelixToolbarBrush}"
+                                        BorderBrush="{DynamicResource HelixBorderColor}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Padding="5,1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="Paused"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <Button x:Name="ToggleSearchHistoryButton"
+                                    Grid.Column="1"
+                                    Classes="scopePill"
+                                    Content="{Binding SearchHistoryToggleLabel}"
+                                    Command="{Binding ToggleSearchHistoryEnabledCommand}" />
+                            <Button x:Name="ClearSearchHistoryButton"
+                                    Grid.Column="2"
+                                    Classes="scopePill"
+                                    Content="Clear history"
+                                    IsEnabled="{Binding HasRecentSearches}"
+                                    Command="{Binding ClearSearchHistoryCommand}" />
+                        </Grid>
+                        <TextBlock IsVisible="{Binding !HasRecentSearches}"
+                                   Text="{Binding RecentSearchesEmptyText}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        <ItemsControl x:Name="RecentSearchesList"
+                                      ItemsSource="{Binding RecentSearches}"
+                                      IsVisible="{Binding HasRecentSearches}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="5" LineSpacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="search:SearchHistoryEntry">
+                                    <Button Classes="quickFilterChip"
+                                            Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RunRecentSearchCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock Text="{Binding Query}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                                            <TextBlock Text="{Binding ScopeSummary}"
+                                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

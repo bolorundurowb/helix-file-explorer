@@ -31,4 +31,5 @@ public sealed record PaneViewModelDependencies(
     ILogger<PaneViewModel> Logger,
     IExternalFileDragService ExternalFileDragService,
     IExternalFileDragPayloadBuilder DragPayloadBuilder,
-    IFileOperationReporter OperationReporter);
+    IFileOperationReporter OperationReporter,
+    ISearchLibraryStore? SearchLibrary = null);

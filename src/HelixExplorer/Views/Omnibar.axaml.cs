@@ -366,6 +366,11 @@ public sealed partial class Omnibar : UserControl
             _pane.ExitSearchModeCommand.Execute(null);
             e.Handled = true;
         }
+        else if (e.Key == Key.Enter)
+        {
+            _pane.RecordCurrentSearchInHistory();
+            e.Handled = true;
+        }
     }
 
     private void OnSearchBoxLostFocus(object? sender, RoutedEventArgs e)

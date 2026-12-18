@@ -123,6 +123,8 @@ public partial class PaneViewModel
         OnPropertyChanged(nameof(SearchQueryErrorText));
         OnPropertyChanged(nameof(CanResetSearch));
         OnPropertyChanged(nameof(CanOpenContainingFolder));
+        OnPropertyChanged(nameof(CanSaveCurrentSearch));
+        OnPropertyChanged(nameof(SaveSearchScopeSummary));
     }
 
     internal void ResetStreamingSearchState()
@@ -181,6 +183,13 @@ public partial class PaneViewModel
         OnPropertyChanged(nameof(HasSearchStatusBanner));
         OnPropertyChanged(nameof(SearchStatusBannerText));
         OnPropertyChanged(nameof(CanOpenContainingFolder));
+
+        if (batch.IsFinal && !string.IsNullOrWhiteSpace(FilterText) && _lastRecordedSearchGeneration != generation)
+        {
+            _lastRecordedSearchGeneration = generation;
+            RecordSearchHistoryEntry(FilterText, SearchScope, GetEffectiveSearchRoots());
+        }
+
         return true;
     }
 
@@ -360,5 +369,433 @@ public partial class PaneViewModel
         ApplySortAndPublish();
         OnPropertyChanged(nameof(CanResetSearch));
         FocusQueryInputRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private long _lastRecordedSearchGeneration;
+    private bool _suppressHistorySettingPersist;
+
+    [ObservableProperty]
+    private bool _isSearchLibraryOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveSearchEditorHeading))]
+    [NotifyPropertyChangedFor(nameof(SaveSearchConfirmLabel))]
+    private bool _isSaveSearchEditorOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveSearchEditorHeading))]
+    [NotifyPropertyChangedFor(nameof(SaveSearchConfirmLabel))]
+    private Guid? _editingSavedSearchId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanConfirmSaveSearch))]
+    private string _saveSearchNameInput = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanConfirmSaveSearch))]
+    private string _saveSearchQueryInput = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SearchHistoryToggleLabel))]
+    [NotifyPropertyChangedFor(nameof(RecentSearchesEmptyText))]
+    private bool _isSearchHistoryEnabled = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchLibraryNotice))]
+    private string _searchLibraryNoticeText = string.Empty;
+
+    public ObservableCollection<SavedSearchDefinition> SavedSearches { get; } = [];
+
+    public ObservableCollection<SearchHistoryEntry> RecentSearches { get; } = [];
+
+    public bool HasSavedSearches => SavedSearches.Count > 0;
+
+    public bool HasRecentSearches => RecentSearches.Count > 0;
+
+    public bool HasSearchLibraryNotice => !string.IsNullOrWhiteSpace(SearchLibraryNoticeText);
+
+    public bool CanSaveCurrentSearch => !string.IsNullOrWhiteSpace(FilterText);
+
+    public bool CanConfirmSaveSearch =>
+        !string.IsNullOrWhiteSpace(SaveSearchNameInput)
+        && !string.IsNullOrWhiteSpace(SaveSearchQueryInput);
+
+    public string SaveSearchEditorHeading =>
+        EditingSavedSearchId.HasValue ? "Edit saved search" : "Save search";
+
+    public string SaveSearchConfirmLabel =>
+        EditingSavedSearchId.HasValue ? "Update" : "Save";
+
+    public string SearchLibraryButtonLabel =>
+        SavedSearches.Count > 0 ? $"Saved ({SavedSearches.Count})" : "Saved & recent";
+
+    public string SearchHistoryToggleLabel =>
+        IsSearchHistoryEnabled ? "Disable history" : "Enable history";
+
+    public string RecentSearchesEmptyText =>
+        IsSearchHistoryEnabled
+            ? "No recent searches yet."
+            : "Search history is disabled. Queries are not recorded.";
+
+    public string SaveSearchScopeSummary =>
+        SavedSearchFormatting.FormatScopeSummary(SearchScope, GetEffectiveSearchRoots());
+
+    private void InitializeSearchLibrary()
+    {
+        _suppressHistorySettingPersist = true;
+        try
+        {
+            IsSearchHistoryEnabled = _settingsStore.Load().SearchHistoryEnabled;
+        }
+        finally
+        {
+            _suppressHistorySettingPersist = false;
+        }
+
+        if (_searchLibrary is null)
+            return;
+
+        _searchLibrary.Changed += OnSearchLibraryChanged;
+        ReloadSearchLibrary();
+    }
+
+    private void DisposeSearchLibrary()
+    {
+        if (_searchLibrary is not null)
+            _searchLibrary.Changed -= OnSearchLibraryChanged;
+    }
+
+    private void OnSearchLibraryChanged(object? sender, EventArgs e)
+    {
+        if (_disposed)
+            return;
+
+        _dispatcher.Post(ReloadSearchLibrary);
+    }
+
+    public void ReloadSearchLibrary()
+    {
+        if (_disposed || _searchLibrary is null)
+            return;
+
+        var saved = _searchLibrary.LoadSavedSearches();
+        SavedSearches.Clear();
+        foreach (var item in saved)
+            SavedSearches.Add(item);
+
+        var recent = _searchLibrary.LoadRecentSearches();
+        RecentSearches.Clear();
+        foreach (var item in recent)
+            RecentSearches.Add(item);
+
+        OnPropertyChanged(nameof(HasSavedSearches));
+        OnPropertyChanged(nameof(HasRecentSearches));
+        OnPropertyChanged(nameof(SearchLibraryButtonLabel));
+    }
+
+    partial void OnIsSearchHistoryEnabledChanged(bool value)
+    {
+        if (_suppressHistorySettingPersist)
+            return;
+
+        _settingsStore.Update(settings => settings.SearchHistoryEnabled = value);
+    }
+
+    [RelayCommand]
+    public void ToggleSearchLibrary()
+    {
+        IsSearchLibraryOpen = !IsSearchLibraryOpen;
+        if (IsSearchLibraryOpen)
+            ReloadSearchLibrary();
+    }
+
+    [RelayCommand]
+    public void BeginSaveCurrentSearch()
+    {
+        if (string.IsNullOrWhiteSpace(FilterText))
+            return;
+
+        EditingSavedSearchId = null;
+        SaveSearchQueryInput = FilterText.Trim();
+        SaveSearchNameInput = SuggestSavedSearchName(SaveSearchQueryInput);
+        SearchLibraryNoticeText = string.Empty;
+        IsSearchLibraryOpen = true;
+        IsSaveSearchEditorOpen = true;
+        OnPropertyChanged(nameof(SaveSearchScopeSummary));
+    }
+
+    [RelayCommand]
+    public void BeginEditSavedSearch(SavedSearchDefinition? saved)
+    {
+        if (saved is null)
+            return;
+
+        EditingSavedSearchId = saved.Id;
+        SaveSearchNameInput = saved.Name;
+        SaveSearchQueryInput = saved.Query;
+        SearchScope = saved.Scope == SearchScopeKind.IndexedSystem ? SearchScopeKind.Subfolders : saved.Scope;
+        if (SearchScope == SearchScopeKind.SelectedLocations)
+        {
+            SelectedSearchLocations.Clear();
+            foreach (var root in saved.RootPaths)
+                SelectedSearchLocations.Add(root);
+            OnPropertyChanged(nameof(SelectedLocationsSummary));
+        }
+
+        SearchLibraryNoticeText = string.Empty;
+        IsSearchLibraryOpen = true;
+        IsSaveSearchEditorOpen = true;
+        OnPropertyChanged(nameof(SaveSearchScopeSummary));
+    }
+
+    [RelayCommand]
+    public void CancelSaveSearchEditor()
+    {
+        IsSaveSearchEditorOpen = false;
+        EditingSavedSearchId = null;
+    }
+
+    [RelayCommand]
+    public void CommitSaveSearch()
+    {
+        if (!CanConfirmSaveSearch || _searchLibrary is null)
+            return;
+
+        var now = DateTimeOffset.UtcNow;
+        var existing = EditingSavedSearchId.HasValue
+            ? SavedSearches.FirstOrDefault(s => s.Id == EditingSavedSearchId.Value)
+            : null;
+
+        var roots = GetEffectiveSearchRoots();
+        if (existing is not null && roots.Count == 0 && existing.RootPaths.Count > 0)
+            roots = existing.RootPaths;
+
+        var definition = new SavedSearchDefinition(
+            Id: existing?.Id ?? Guid.NewGuid(),
+            Name: SaveSearchNameInput.Trim(),
+            Query: SaveSearchQueryInput.Trim(),
+            Scope: SearchScope,
+            RootPaths: roots,
+            DefinitionVersion: SavedSearchDefinition.CurrentDefinitionVersion,
+            CreatedUtc: existing?.CreatedUtc ?? now,
+            UpdatedUtc: now);
+
+        _searchLibrary.UpsertSavedSearch(definition);
+        ReloadSearchLibrary();
+        IsSaveSearchEditorOpen = false;
+        EditingSavedSearchId = null;
+        SearchLibraryNoticeText = string.Empty;
+    }
+
+    public SavedSearchDefinition? SaveCurrentSearch(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(FilterText) || _searchLibrary is null)
+            return null;
+
+        var now = DateTimeOffset.UtcNow;
+        var definition = new SavedSearchDefinition(
+            Id: Guid.NewGuid(),
+            Name: name.Trim(),
+            Query: FilterText.Trim(),
+            Scope: SearchScope,
+            RootPaths: GetEffectiveSearchRoots(),
+            DefinitionVersion: SavedSearchDefinition.CurrentDefinitionVersion,
+            CreatedUtc: now,
+            UpdatedUtc: now);
+
+        _searchLibrary.UpsertSavedSearch(definition);
+        ReloadSearchLibrary();
+        return definition;
+    }
+
+    [RelayCommand]
+    public void DeleteSavedSearch(SavedSearchDefinition? saved)
+    {
+        if (saved is null || _searchLibrary is null)
+            return;
+
+        if (EditingSavedSearchId == saved.Id)
+            CancelSaveSearchEditor();
+
+        _searchLibrary.DeleteSavedSearch(saved.Id);
+        ReloadSearchLibrary();
+    }
+
+    [RelayCommand]
+    public async Task RunSavedSearchAsync(SavedSearchDefinition? saved)
+    {
+        if (saved is null)
+            return;
+
+        SearchLibraryNoticeText = string.Empty;
+        var (resolvedRoots, replaced) = await ResolveRootsWithReplacementAsync(saved.Name, saved.RootPaths)
+            .ConfigureAwait(true);
+
+        if (resolvedRoots is null)
+        {
+            SearchLibraryNoticeText = $"The folder for \"{saved.Name}\" is no longer available.";
+            return;
+        }
+
+        if (replaced && _searchLibrary is not null)
+        {
+            var updated = saved with
+            {
+                RootPaths = resolvedRoots,
+                UpdatedUtc = DateTimeOffset.UtcNow,
+            };
+            _searchLibrary.UpsertSavedSearch(updated);
+            ReloadSearchLibrary();
+            SearchLibraryNoticeText = $"Updated \"{saved.Name}\" to search the replacement folder.";
+        }
+
+        await ExecuteStoredSearchAsync(saved.Query, saved.Scope, resolvedRoots).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    public async Task RunRecentSearchAsync(SearchHistoryEntry? entry)
+    {
+        if (entry is null)
+            return;
+
+        SearchLibraryNoticeText = string.Empty;
+        var (resolvedRoots, _) = await ResolveRootsWithReplacementAsync(entry.Query, entry.RootPaths)
+            .ConfigureAwait(true);
+
+        if (resolvedRoots is null)
+        {
+            SearchLibraryNoticeText = "The original search folder is no longer available.";
+            return;
+        }
+
+        await ExecuteStoredSearchAsync(entry.Query, entry.Scope, resolvedRoots).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    public void ClearSearchHistory()
+    {
+        if (_searchLibrary is null)
+            return;
+
+        _searchLibrary.ClearSearchHistory();
+        ReloadSearchLibrary();
+        SearchLibraryNoticeText = string.Empty;
+    }
+
+    [RelayCommand]
+    public void ToggleSearchHistoryEnabled()
+    {
+        IsSearchHistoryEnabled = !IsSearchHistoryEnabled;
+    }
+
+    public void RecordCurrentSearchInHistory()
+    {
+        if (string.IsNullOrWhiteSpace(FilterText))
+            return;
+
+        RecordSearchHistoryEntry(FilterText, SearchScope, GetEffectiveSearchRoots());
+    }
+
+    private void RecordSearchHistoryEntry(string query, SearchScopeKind scope, IReadOnlyList<string> roots)
+    {
+        if (!IsSearchHistoryEnabled || _searchLibrary is null || string.IsNullOrWhiteSpace(query))
+            return;
+
+        var entry = new SearchHistoryEntry(
+            Id: Guid.NewGuid(),
+            Query: query.Trim(),
+            Scope: scope,
+            RootPaths: roots,
+            ExecutedUtc: DateTimeOffset.UtcNow);
+
+        _searchLibrary.RecordSearchHistory(entry);
+        ReloadSearchLibrary();
+    }
+
+    private async Task<(IReadOnlyList<string>? Roots, bool Replaced)> ResolveRootsWithReplacementAsync(
+        string label,
+        IReadOnlyList<string> originalRoots)
+    {
+        if (originalRoots.Count == 0)
+            return (GetEffectiveSearchRoots(), false);
+
+        var resolved = new List<string>(originalRoots.Count);
+        var replaced = false;
+
+        foreach (var root in originalRoots)
+        {
+            if (Directory.Exists(root))
+            {
+                resolved.Add(root);
+                continue;
+            }
+
+            var parentHint = Path.GetDirectoryName(root);
+            var replacement = await _dialogs.PickFolderAsync(
+                $"Choose replacement folder for \"{label}\"",
+                Directory.Exists(parentHint) ? parentHint : CurrentPath).ConfigureAwait(true);
+
+            if (!string.IsNullOrWhiteSpace(replacement) && Directory.Exists(replacement))
+            {
+                resolved.Add(replacement);
+                replaced = true;
+            }
+        }
+
+        if (resolved.Count == 0)
+            return (null, false);
+
+        return (resolved, replaced);
+    }
+
+    private async Task ExecuteStoredSearchAsync(string query, SearchScopeKind scope, IReadOnlyList<string> roots)
+    {
+        var effectiveScope = scope == SearchScopeKind.IndexedSystem
+            ? SearchScopeKind.Subfolders
+            : scope;
+
+        if (effectiveScope == SearchScopeKind.SelectedLocations)
+        {
+            SelectedSearchLocations.Clear();
+            foreach (var root in roots)
+                SelectedSearchLocations.Add(root);
+            OnPropertyChanged(nameof(SelectedLocationsSummary));
+
+            SearchScope = SearchScopeKind.SelectedLocations;
+            OmnibarMode = OmnibarMode.Search;
+        }
+        else
+        {
+            if (roots.Count > 0)
+            {
+                var targetRoot = roots[0];
+                if (!string.Equals(CurrentPath, targetRoot, StringComparison.OrdinalIgnoreCase))
+                    NavigateTo(targetRoot);
+
+                await RefreshAsync().ConfigureAwait(true);
+            }
+
+            SearchScope = effectiveScope;
+            OmnibarMode = effectiveScope == SearchScopeKind.CurrentFolder
+                ? OmnibarMode.Filter
+                : OmnibarMode.Search;
+        }
+
+        if (string.Equals(FilterText, query, StringComparison.Ordinal))
+            OnFilterTextChanged(query);
+        else
+            FilterText = query;
+
+        if (effectiveScope == SearchScopeKind.CurrentFolder)
+            RecordSearchHistoryEntry(query, effectiveScope, roots);
+
+        OnPropertyChanged(nameof(CanResetSearch));
+        OnPropertyChanged(nameof(SaveSearchScopeSummary));
+    }
+
+    private static string SuggestSavedSearchName(string query)
+    {
+        var trimmed = query.Trim();
+        return trimmed.Length <= 32 ? trimmed : trimmed[..32].TrimEnd();
     }
 }

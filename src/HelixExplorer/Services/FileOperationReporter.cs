@@ -366,7 +366,8 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         int itemCount,
         string message,
         string? destinationPath,
-        bool canUndo = false)
+        bool canUndo = false,
+        FileOperationRetryRequest? retryRequest = null)
     {
         var dest = destinationPath ?? ActiveDestinationPath;
         Progress = 1;
@@ -380,7 +381,8 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             ItemCount: itemCount,
             CompletedAt: _utcClock().LocalDateTime,
             DestinationPath: dest,
-            CanUndo: canUndo));
+            CanUndo: canUndo,
+            RetryRequest: retryRequest));
         EndActiveOperation();
     }
 
@@ -391,7 +393,8 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         string message,
         IReadOnlyList<string> errorDetails,
         string? destinationPath = null,
-        bool canUndo = false)
+        bool canUndo = false,
+        FileOperationRetryRequest? retryRequest = null)
     {
         var dest = destinationPath ?? ActiveDestinationPath;
         ActiveDetail = string.Empty;
@@ -407,14 +410,19 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             CanUndo: canUndo,
             IsPartial: succeededCount > 0 && failedCount > 0,
             FailedCount: failedCount,
-            ErrorDetails: errorDetails));
+            ErrorDetails: errorDetails,
+            RetryRequest: retryRequest));
         EndActiveOperation();
     }
 
     public void Fail(string message)
-        => Fail(message, errorDetails: null, destinationPath: ActiveDestinationPath);
+        => Fail(message, errorDetails: null, destinationPath: ActiveDestinationPath, retryRequest: null);
 
-    public void Fail(string message, IReadOnlyList<string>? errorDetails, string? destinationPath = null)
+    public void Fail(
+        string message,
+        IReadOnlyList<string>? errorDetails,
+        string? destinationPath = null,
+        FileOperationRetryRequest? retryRequest = null)
     {
         var dest = destinationPath ?? ActiveDestinationPath;
         ActiveDetail = string.Empty;
@@ -423,11 +431,13 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             Failed: true,
             Succeeded: false,
             Cancelled: false,
-            Kind: null,
+            Kind: retryRequest?.Kind,
             ItemCount: 0,
             CompletedAt: _utcClock().LocalDateTime,
             DestinationPath: dest,
-            ErrorDetails: errorDetails));
+            FailedCount: retryRequest?.FailedCount ?? 0,
+            ErrorDetails: errorDetails,
+            RetryRequest: retryRequest));
         EndActiveOperation();
     }
 
@@ -479,6 +489,19 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         OnPropertyChanged(nameof(HasCompleted));
         OnPropertyChanged(nameof(ShowIdleEmpty));
         ClearCompletedCommand.NotifyCanExecuteChanged();
+    }
+
+    public bool RemoveCompleted(OperationEntry entry)
+    {
+        var removed = Completed.Remove(entry);
+        if (removed)
+        {
+            OnPropertyChanged(nameof(HasCompleted));
+            OnPropertyChanged(nameof(ShowIdleEmpty));
+            ClearCompletedCommand.NotifyCanExecuteChanged();
+        }
+
+        return removed;
     }
 
     [RelayCommand(CanExecute = nameof(CanPauseOperation))]
@@ -585,7 +608,8 @@ public sealed partial class OperationEntry : ObservableObject
         bool CanUndo = false,
         bool IsPartial = false,
         int FailedCount = 0,
-        IReadOnlyList<string>? ErrorDetails = null)
+        IReadOnlyList<string>? ErrorDetails = null,
+        FileOperationRetryRequest? RetryRequest = null)
     {
         this.Message = Message;
         this.Failed = Failed;
@@ -599,6 +623,7 @@ public sealed partial class OperationEntry : ObservableObject
         this.IsPartial = IsPartial;
         this.FailedCount = FailedCount;
         this.ErrorDetails = ErrorDetails ?? [];
+        this.RetryRequest = RetryRequest;
     }
 
     public string Message { get; }
@@ -613,6 +638,7 @@ public sealed partial class OperationEntry : ObservableObject
     public bool IsPartial { get; }
     public int FailedCount { get; }
     public IReadOnlyList<string> ErrorDetails { get; }
+    public FileOperationRetryRequest? RetryRequest { get; }
 
     public bool IsFullFailure => Failed && !IsPartial;
 
@@ -620,7 +646,17 @@ public sealed partial class OperationEntry : ObservableObject
 
     public bool HasErrorDetails => ErrorDetails.Count > 0;
 
-    public bool HasActionRow => HasDestination || CanUndo || HasErrorDetails;
+    public bool CanRetryFailed => RetryRequest is { HasRetryableFailures: true };
+
+    public string RetryLabel => RetryRequest is { FailedCount: > 0 } req
+        ? $"Retry failed ({req.FailedCount})"
+        : "Retry failed";
+
+    public string OutcomeSummaryText => RetryRequest?.SummaryLine ?? string.Empty;
+
+    public bool HasOutcomeSummary => !string.IsNullOrEmpty(OutcomeSummaryText);
+
+    public bool HasActionRow => HasDestination || CanUndo || HasErrorDetails || CanRetryFailed;
 
     public string ErrorToggleLabel => IsErrorExpanded
         ? $"Hide details ({ErrorDetails.Count})"

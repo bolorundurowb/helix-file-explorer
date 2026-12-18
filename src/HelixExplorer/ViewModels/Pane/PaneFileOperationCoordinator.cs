@@ -150,6 +150,7 @@ public sealed class PaneFileOperationCoordinator(
         if (result.Failed > 0)
         {
             var errors = result.Failures.Select(f => $"{Path.GetFileName(f.Path)}: {f.Message}").ToList();
+            var retryRequest = FileOperationRetryPlanner.BuildRequest(kind, payload.Paths, currentPath, result);
             if (result.Succeeded > 0)
             {
                 operationReporter.CompletePartial(
@@ -159,14 +160,16 @@ public sealed class PaneFileOperationCoordinator(
                     $"{result.Succeeded} completed, {result.Failed} failed.",
                     errors,
                     currentPath,
-                    canUndo: result.Changes.Count > 0);
+                    canUndo: result.Changes.Count > 0,
+                    retryRequest: retryRequest);
             }
             else
             {
                 operationReporter.Fail(
                     $"{result.Failed} item{(result.Failed == 1 ? string.Empty : "s")} failed.",
                     errors,
-                    currentPath);
+                    currentPath,
+                    retryRequest: retryRequest);
             }
         }
         else
@@ -216,7 +219,7 @@ public sealed class PaneFileOperationCoordinator(
                 destinationPath);
 
             var result = await TransferDroppedFilesAsync(filtered, destinationPath, isCopy).ConfigureAwait(true);
-            await ReportDropResultAsync(result, kind, isCopy, reportPartialFailure, destinationPath, setStatusText).ConfigureAwait(true);
+            await ReportDropResultAsync(filtered, result, kind, isCopy, reportPartialFailure, destinationPath, setStatusText).ConfigureAwait(true);
             await refreshAsync().ConfigureAwait(true);
             return result;
         }
@@ -248,8 +251,14 @@ public sealed class PaneFileOperationCoordinator(
             : await fileOps.MoveAsync(paths, destinationPath, progress, conflicts, cancellationToken, operationReporter).ConfigureAwait(true);
     }
 
-    private async Task ReportDropResultAsync(FileOperationResult result, FileOperationKind kind, bool isCopy,
-        bool reportPartialFailure, string destinationPath, Action<string> setStatusText)
+    private async Task ReportDropResultAsync(
+        IReadOnlyList<string> submittedPaths,
+        FileOperationResult result,
+        FileOperationKind kind,
+        bool isCopy,
+        bool reportPartialFailure,
+        string destinationPath,
+        Action<string> setStatusText)
     {
         PushHistory(
             result,
@@ -259,6 +268,7 @@ public sealed class PaneFileOperationCoordinator(
         if (reportPartialFailure && result.Failed > 0)
         {
             var errors = result.Failures.Select(f => $"{Path.GetFileName(f.Path)}: {f.Message}").ToList();
+            var retryRequest = FileOperationRetryPlanner.BuildRequest(kind, submittedPaths, destinationPath, result);
             operationReporter.CompletePartial(
                 kind,
                 result.Succeeded,
@@ -266,7 +276,8 @@ public sealed class PaneFileOperationCoordinator(
                 $"{result.Succeeded} completed, {result.Failed} failed.",
                 errors,
                 destinationPath,
-                canUndo: result.Changes.Count > 0);
+                canUndo: result.Changes.Count > 0,
+                retryRequest: retryRequest);
         }
         else
         {

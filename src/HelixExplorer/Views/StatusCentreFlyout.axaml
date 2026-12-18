@@ -33,6 +33,16 @@
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
             <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
         </Style>
+        <Style Selector="Button.statusChipAction.primary">
+            <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="10,3" />
+        </Style>
+        <Style Selector="Button.statusChipAction.primary:pointerover">
+            <Setter Property="Opacity" Value="0.92" />
+        </Style>
     </UserControl.Styles>
     <Border Background="{DynamicResource HelixContentCardBrush}"
             BorderBrush="{DynamicResource HelixBorderColor}"
@@ -324,6 +334,11 @@
                                                            FontWeight="SemiBold"
                                                            TextWrapping="Wrap"
                                                            Foreground="{Binding IsFullFailure, Converter={StaticResource BoolToFailureBrushConverter}}" />
+                                                <TextBlock Text="{Binding OutcomeSummaryText}"
+                                                           FontSize="11"
+                                                           FontWeight="Medium"
+                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                           IsVisible="{Binding HasOutcomeSummary}" />
                                                 <TextBlock Text="{Binding DestinationPath}"
                                                            FontSize="11"
                                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
@@ -340,6 +355,11 @@
 
                                         <!-- Recovery & inspection actions -->
                                         <WrapPanel IsVisible="{Binding HasActionRow}" ItemSpacing="6" LineSpacing="4">
+                                            <Button Classes="statusChipAction primary"
+                                                    Content="{Binding RetryLabel}"
+                                                    IsVisible="{Binding CanRetryFailed}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RetryFailedOperationCommand}"
+                                                    CommandParameter="{Binding}" />
                                             <Button Classes="statusChipAction"
                                                     Content="Open destination"
                                                     IsVisible="{Binding HasDestination}"

@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
@@ -1153,6 +1154,133 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             return;
 
         await UndoCommand.ExecuteAsync(null).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private Task RetryFailedOperationAsync(OperationEntry? entry)
+        => RetryFailedOperationCoreAsync(entry, pathChecker: null);
+
+    internal async Task<FileOperationRetryRequest?> RetryFailedOperationCoreAsync(
+        OperationEntry? entry,
+        IRetryPathChecker? pathChecker = null)
+    {
+        if (entry?.RetryRequest is not { HasRetryableFailures: true } original || OperationReporter.IsBusy)
+            return null;
+
+        var plan = FileOperationRetryPlanner.PrepareRetry(original, pathChecker);
+        if (plan.EligibleSources.Count == 0)
+        {
+            var preflightErrors = plan.PreflightIssues
+                .Select(i => $"{Path.GetFileName(i.SourcePath)}: {i.Reason}")
+                .ToList();
+            var preflightReconciled = FileOperationRetryPlanner.ReconcileOutcome(original, plan, FileOperationResult.Empty);
+            OperationReporter.RemoveCompleted(entry);
+            OperationReporter.Fail(
+                "No failed items could be retried.",
+                preflightErrors,
+                original.DestinationDirectory,
+                preflightReconciled);
+            return preflightReconciled;
+        }
+
+        var kind = plan.Kind;
+        var destination = plan.DestinationDirectory ?? string.Empty;
+        OperationReporter.Begin(
+            kind,
+            plan.EligibleSources.Count,
+            $"Retrying {plan.EligibleSources.Count} failed item{(plan.EligibleSources.Count == 1 ? string.Empty : "s")}…",
+            sourceSummary: plan.EligibleSources.Count == 1
+                ? Path.GetFileName(plan.EligibleSources[0])
+                : $"{plan.EligibleSources.Count} failed items",
+            destinationPath: destination);
+
+        FileOperationResult retryResult;
+        try
+        {
+            var progress = new Progress<FileOperationProgress>(OperationReporter.Report);
+            var conflicts = FileOperationUiHelper.CreateConflictResolver(_dialogs);
+            var ct = OperationReporter.CancellationToken;
+
+            retryResult = kind switch
+            {
+                FileOperationKind.Copy => await _batchOperations.CopyAsync(
+                    plan.EligibleSources, destination, progress, conflicts, ct, OperationReporter).ConfigureAwait(true),
+                FileOperationKind.Move => await _batchOperations.MoveAsync(
+                    plan.EligibleSources, destination, progress, conflicts, ct, OperationReporter).ConfigureAwait(true),
+                FileOperationKind.Delete => await _batchOperations.DeleteAsync(
+                    plan.EligibleSources, permanently: false, progress, ct, OperationReporter).ConfigureAwait(true),
+                _ => FileOperationResult.Empty,
+            };
+        }
+        catch (OperationCanceledException)
+        {
+            OperationReporter.Cancelled(UiStrings.OperationCancelled);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            OperationReporter.Fail($"Retry failed: {ex.Message}", [ex.Message], destination, original);
+            return original;
+        }
+
+        if (retryResult.Changes.Count > 0 && kind is FileOperationKind.Copy or FileOperationKind.Move)
+        {
+            _batchHistory.Push(new FileOperationBatch(
+                kind == FileOperationKind.Move ? UndoableOperationKind.Move : UndoableOperationKind.Copy,
+                kind == FileOperationKind.Move
+                    ? UiStrings.UndoMoveDescription(retryResult.Changes.Count)
+                    : UiStrings.UndoCopyDescription(retryResult.Changes.Count),
+                retryResult.Changes));
+        }
+
+        var reconciled = FileOperationRetryPlanner.ReconcileOutcome(original, plan, retryResult);
+        OperationReporter.RemoveCompleted(entry);
+
+        if (reconciled.FailedCount > 0)
+        {
+            var remainingErrors = reconciled.Outcomes
+                .Where(o => o.Status == FileOperationItemStatus.Failed)
+                .Select(o => $"{o.DisplayName}: {o.Reason ?? "Failed"}")
+                .ToList();
+            if (reconciled.SucceededCount > 0)
+            {
+                OperationReporter.CompletePartial(
+                    kind,
+                    reconciled.SucceededCount,
+                    reconciled.FailedCount,
+                    $"Retry finished: {reconciled.SucceededCount} succeeded, {reconciled.FailedCount} failed.",
+                    remainingErrors,
+                    destination,
+                    canUndo: retryResult.Changes.Count > 0,
+                    retryRequest: reconciled);
+            }
+            else
+            {
+                OperationReporter.Fail(
+                    $"Retry failed for {reconciled.FailedCount} item{(reconciled.FailedCount == 1 ? string.Empty : "s")}.",
+                    remainingErrors,
+                    destination,
+                    retryRequest: reconciled);
+            }
+        }
+        else
+        {
+            var summaryMessage = reconciled.SkippedCount > 0
+                ? $"Retry complete: {reconciled.SucceededCount} succeeded, {reconciled.SkippedCount} skipped."
+                : $"Retry complete: {reconciled.SucceededCount} succeeded.";
+            OperationReporter.Complete(
+                kind,
+                reconciled.SucceededCount,
+                summaryMessage,
+                destination,
+                canUndo: retryResult.Changes.Count > 0,
+                retryRequest: reconciled);
+        }
+
+        if (ActivePane is { } pane && SelectedTab?.IsBrowserTab == true)
+            await pane.RefreshAsync().ConfigureAwait(true);
+
+        return reconciled;
     }
 
     private void OnStatusCentrePropertyChanged(object? sender, PropertyChangedEventArgs e)

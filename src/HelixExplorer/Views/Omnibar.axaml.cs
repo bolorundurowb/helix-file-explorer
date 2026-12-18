@@ -371,20 +371,40 @@ public sealed partial class Omnibar : UserControl
             _pane.ExitSearchModeCommand.Execute(null);
     }
 
+    private BreadcrumbItem? _dropTargetCrumb;
+
     private void OnBreadcrumbDragOver(object? sender, DragEventArgs e)
     {
-        if (FindCrumb(e.Source) is not { SegmentPath: var path } || string.IsNullOrEmpty(path))
+        if (_pane is null || FindCrumb(e.Source) is not { SegmentPath: var path } crumb || string.IsNullOrEmpty(path))
             return;
 
         if (!e.DataTransfer.Contains(DataFormat.File))
             return;
+
+        if (!ReferenceEquals(_dropTargetCrumb, crumb))
+        {
+            ClearBreadcrumbDropTarget();
+            _dropTargetCrumb = crumb;
+            crumb.IsDropTarget = true;
+        }
+
+        FindSpringLoadedDrag()?.HoverBreadcrumb(
+            _pane,
+            path,
+            crumb.DisplayName,
+            active => crumb.IsSpringLoading = active,
+            ReadDroppedPaths(e));
 
         e.DragEffects = ToPointerEffect(ResolveDrop(e, path));
         e.Handled = true;
     }
 
     private void OnBreadcrumbDragLeave(object? sender, DragEventArgs e)
-        => e.Handled = true;
+    {
+        ClearBreadcrumbDropTarget();
+        FindSpringLoadedDrag()?.LeaveTarget();
+        e.Handled = true;
+    }
 
     private async void OnBreadcrumbDrop(object? sender, DragEventArgs e)
     {
@@ -394,6 +414,8 @@ public sealed partial class Omnibar : UserControl
 
         if (!e.DataTransfer.Contains(DataFormat.File))
             return;
+
+        ClearBreadcrumbDropTarget();
 
         var effect = ResolveDrop(e, path);
         e.DragEffects = ToPointerEffect(effect);
@@ -407,8 +429,22 @@ public sealed partial class Omnibar : UserControl
         if (paths.Count == 0)
             return;
 
+        FindSpringLoadedDrag()?.CommitDrop();
         await _pane.HandleDropAsync(paths, path, effect == CoreDragDropEffects.Copy);
     }
+
+    private void ClearBreadcrumbDropTarget()
+    {
+        if (_dropTargetCrumb is not null)
+        {
+            _dropTargetCrumb.IsDropTarget = false;
+            _dropTargetCrumb.IsSpringLoading = false;
+            _dropTargetCrumb = null;
+        }
+    }
+
+    private SpringLoadedDragCoordinator? FindSpringLoadedDrag()
+        => (TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel)?.SpringLoadedDrag;
 
     private void QueueSuggestions()
     {

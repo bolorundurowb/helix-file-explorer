@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+- Hover over folders, breadcrumbs, favourites or tabs while dragging files to open nested destinations after a short delay, with Escape or cancel restoring your prior folder and selection.
+
 ## [2.0.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.4) (2026-12-17)
 
 This stable release includes the 2.0.3 preview features, including saved workspaces, the File Shelf, folder comparison, linked panes, richer previews and vertical tab groups.

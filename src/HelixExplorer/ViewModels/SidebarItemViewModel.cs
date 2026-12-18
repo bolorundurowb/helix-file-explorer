@@ -97,6 +97,9 @@ public sealed partial class SidebarItemViewModel : ObservableObject
     private bool _isDropTarget;
 
     [ObservableProperty]
+    private bool _isSpringLoading;
+
+    [ObservableProperty]
     private bool _isRenaming;
 
     [ObservableProperty]

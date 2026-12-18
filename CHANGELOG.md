@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [3.0.0-preview.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.0) (2026-12-18)
+
+### Added
+
 - Hover over folders, breadcrumbs, favourites or tabs while dragging files to open nested destinations after a short delay, with Escape or cancel restoring your prior folder and selection.
 - View lightweight tab preview summaries on hover, keyboard focus or `Alt+Shift+P`, and automatically reclaim thumbnails, listings and watchers for idle background tabs while restoring fresh entries, selection and scroll position on reactivation.
 - Compare open folder trees recursively with optional glob filtering and SHA-256 content verification, preview proposed copy directions, conflicts and skipped paths, revalidate sources before writing and record approved syncs in Undo history without deleting implicitly.

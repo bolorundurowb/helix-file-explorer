@@ -1,0 +1,252 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             x:Class="HelixExplorer.Views.FolderSyncView"
+             x:DataType="vm:FolderSyncViewModel"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Styles>
+        <Style Selector="Button.syncTool">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.syncPrimary">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}"
+            BorderThickness="1"
+            CornerRadius="14"
+            BoxShadow="0 12 30 0 #38000000"
+            MaxWidth="780"
+            Margin="16"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Center"
+            Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                <Border Background="{DynamicResource HelixSelectionFillBrush}"
+                        CornerRadius="10"
+                        Width="40" Height="40">
+                    <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}"
+                              Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Compare &amp; Sync Folder Trees"
+                               FontSize="19"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Subtitle}"
+                               FontSize="12"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Subtitle}" />
+                </StackPanel>
+                <Button Grid.Column="2"
+                        x:Name="CloseFolderSyncButton"
+                        Classes="syncTool"
+                        VerticalAlignment="Top"
+                        AutomationProperties.Name="Close folder tree sync"
+                        ToolTip.Tip="Close without writing (Esc)"
+                        Command="{Binding CancelAndCloseCommand}">
+                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="15" Height="15" />
+                </Button>
+            </Grid>
+
+            <!-- Controls strip -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="9"
+                    Padding="10,8">
+                <WrapPanel ItemSpacing="10" LineSpacing="8" VerticalAlignment="Center">
+                    <ComboBox x:Name="SyncDirectionBox"
+                              MinWidth="230"
+                              AutomationProperties.Name="Sync direction"
+                              ItemsSource="{Binding DirectionChoices}"
+                              SelectedItem="{Binding SelectedDirection, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SyncDirectionChoice">
+                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBox x:Name="SyncFilterBox"
+                             Width="180"
+                             PlaceholderText="Filter (e.g. *.md)"
+                             AutomationProperties.Name="Path filter"
+                             Text="{Binding NameFilter, Mode=TwoWay}" />
+                    <CheckBox Content="Recursive"
+                              IsChecked="{Binding Recursive, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                    <CheckBox x:Name="VerifyContentCheckBox"
+                              Content="Verify content (SHA-256)"
+                              IsChecked="{Binding VerifyContent, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                    <CheckBox Content="Show matches"
+                              IsChecked="{Binding ShowUnchanged, Mode=TwoWay}"
+                              VerticalAlignment="Center" />
+                    <Button x:Name="RunTreeCompareButton"
+                            Classes="syncPrimary"
+                            Content="Compare"
+                            Command="{Binding CompareCommand}"
+                            IsVisible="{Binding !IsBusy}" />
+                    <Button x:Name="CancelTreeCompareButton"
+                            Classes="syncTool"
+                            Content="Cancel scan"
+                            Command="{Binding CancelCompareCommand}"
+                            IsVisible="{Binding IsBusy}" />
+                </WrapPanel>
+            </Border>
+
+            <!-- Status & progress -->
+            <StackPanel Grid.Row="2" Spacing="4">
+                <ProgressBar IsIndeterminate="True"
+                             Height="3"
+                             IsVisible="{Binding IsBusy}" />
+                <TextBlock Text="{Binding ProgressText}"
+                           FontSize="12"
+                           Foreground="{DynamicResource HelixAccentBrush}"
+                           IsVisible="{Binding IsBusy}"
+                           TextTrimming="CharacterEllipsis" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock x:Name="FolderSyncSummaryText"
+                               Grid.Column="0"
+                               Text="{Binding SummaryText}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button Classes="syncTool" Content="Select safe" FontSize="11.5" Padding="6,2"
+                                Command="{Binding SelectAllActionableCommand}" />
+                        <Button Classes="syncTool" Content="Clear" FontSize="11.5" Padding="6,2"
+                                Command="{Binding ClearSelectionCommand}" />
+                    </StackPanel>
+                </Grid>
+                <Border IsVisible="{Binding HasExecutionFeedback}"
+                        Background="{DynamicResource HelixSelectionFillBrush}"
+                        BorderBrush="{DynamicResource HelixAccentBrush}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="10,6">
+                    <TextBlock x:Name="FolderSyncFeedbackText"
+                               Text="{Binding ExecutionFeedback}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+
+            <!-- Plan preview list -->
+            <Border Grid.Row="3"
+                    Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="9"
+                    MinHeight="180"
+                    MaxHeight="300"
+                    Padding="6">
+                <Panel>
+                    <ListBox x:Name="SyncPlanList"
+                             ItemsSource="{Binding Rows}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             IsVisible="{Binding HasRows}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FolderSyncRowViewModel">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsIncluded, Mode=TwoWay}"
+                                              IsEnabled="{Binding CanInclude}"
+                                              VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding RelativePath}"
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding RelativePath}" />
+                                        <TextBlock Text="{Binding Reason}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Border Grid.Column="2"
+                                            Background="{DynamicResource HelixHomeCardBrush}"
+                                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="7,2"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StatusBadge}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="84">
+                                        <TextBlock Text="{Binding DirectionLabel}"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Right" />
+                                        <TextBlock Text="{Binding SizeLabel}"
+                                                   FontSize="10.5"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                   HorizontalAlignment="Right" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="No differences to show. Enable 'Show matches' to inspect verified or metadata matches."
+                               IsVisible="{Binding !HasRows}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               TextWrapping="Wrap"
+                               Margin="16" />
+                </Panel>
+            </Border>
+
+            <!-- Separated footer -->
+            <Border Grid.Row="4"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,12,0,0">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock x:Name="FolderSyncFooterText"
+                               Grid.Column="0"
+                               Text="{Binding SelectionFooterText}"
+                               FontSize="12"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="CancelFolderSyncButton"
+                                Classes="syncTool"
+                                Content="Cancel"
+                                Command="{Binding CancelAndCloseCommand}" />
+                        <Button x:Name="ApplyFolderSyncButton"
+                                Classes="syncPrimary"
+                                Content="Apply selected"
+                                Command="{Binding ApplyPlanCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

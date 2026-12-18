@@ -10,6 +10,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Inspect active, queued and recent transfers in Status Centre with source, destination, transferred bytes, remaining items, speed and time estimates when known, plus expandable error details, Open destination, safe Undo and Clear history.
 - Automatically queue competing heavy transfers by storage volume while allowing unrelated volumes and small jobs to proceed, with reorder, Pause all, Resume all and cancel controls in Status Centre.
 - Retry only failed items from Status Centre with separate succeeded, failed, skipped and cancelled counts, source and destination revalidation, normal conflict prompting and Undo history recording.
+- Show determinate, indeterminate, paused, error and pending-decision progress states on the Windows taskbar for the owning window only, clearing indicators automatically on completion, cancellation or window close.
 
 ## [2.0.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.4) (2026-12-17)
 

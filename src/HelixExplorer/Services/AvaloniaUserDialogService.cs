@@ -41,6 +41,7 @@ public sealed class AvaloniaUserDialogService(
             }
         };
         dialog.Opened += (_, _) => plainText.Focus();
+        using var _ = attention?.BeginIntervention("Choose a paste format to continue");
         return await dialog.ShowDialog<bool?>(owner!);
     });
 
@@ -114,6 +115,7 @@ public sealed class AvaloniaUserDialogService(
         var owner = GetOwnerWindow();
         var result = new TaskCompletionSource<bool>();
         var dialog = CreateConfirmWindow(title, message, confirmLabel, cancelLabel, destructive, result, owner);
+        using var _ = attention?.BeginIntervention($"Confirmation required: {title}");
         await dialog.ShowDialog(owner!).ConfigureAwait(true);
         return await result.Task.ConfigureAwait(true);
     }
@@ -200,7 +202,7 @@ public sealed class AvaloniaUserDialogService(
         var result = new TaskCompletionSource<FileConflictResolution?>();
         var dialog = CreateConflictWindow(conflict, canApplyToAll, result, owner);
         // A long copy is often left in the background; the batch is stalled until this is answered.
-        attention?.FlashIfInactive();
+        using var _ = attention?.BeginIntervention($"Waiting on file conflict: {FileNameOf(conflict.DestinationPath)}");
         await dialog.ShowDialog(owner!).ConfigureAwait(true);
         return await result.Task.ConfigureAwait(true);
     }

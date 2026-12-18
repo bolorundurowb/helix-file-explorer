@@ -1,10 +1,13 @@
 using System.Buffers;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
 
 namespace HelixExplorer.Core.Filtering;
 
 /// <summary>
 /// SIMD first-char probe via <see cref="SearchValues{T}"/>; never allocates via <c>ToLower()</c>.
+/// Falls back to <see cref="SearchQueryParser"/> when structured tokens, quotes, exclusions, or
+/// multi-term queries are present.
 /// </summary>
 public static class FileNameFilter
 {
@@ -34,7 +37,17 @@ public static class FileNameFilter
     /// </remarks>
     public static bool Matches(in FileSystemEntry entry, string? query)
     {
-        var needle = (query ?? string.Empty).AsSpan();
+        var trimmed = query?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            return true;
+
+        if (NeedsStructuredParser(trimmed))
+        {
+            var parsed = SearchQueryParser.Parse(trimmed);
+            return SearchQueryEvaluator.MatchesEntry(entry, parsed);
+        }
+
+        var needle = trimmed.AsSpan();
         return Matches(entry.Name.AsSpan(), needle)
                || (entry.OriginalPath is { Length: > 0 } original && Matches(original.AsSpan(), needle));
     }
@@ -56,6 +69,19 @@ public static class FileNameFilter
             return destination.Count;
         }
 
+        if (NeedsStructuredParser(trimmed))
+        {
+            var parsed = SearchQueryParser.Parse(trimmed);
+            for (var i = 0; i < source.Count; i++)
+            {
+                var entry = source[i];
+                if (SearchQueryEvaluator.MatchesEntry(entry, parsed))
+                    destination.Add(entry);
+            }
+
+            return destination.Count;
+        }
+
         var useGlob = GlobMatcher.HasGlobMetacharacters(trimmed);
         SearchValues<char>? probe = useGlob ? null : CreateCaseInsensitiveProbe(trimmed[0]);
         var isSingleChar = !useGlob && trimmed.Length == 1;
@@ -66,13 +92,29 @@ public static class FileNameFilter
             var entry = source[i];
             if (MatchesPrepared(entry.Name.AsSpan(), needle, useGlob, probe, isSingleChar)
                 || (entry.OriginalPath is { Length: > 0 } original
-                    && MatchesPrepared(original.AsSpan(), needle, useGlob, probe, isSingleChar)))
+                    && MatchesPrepared(original.AsSpan(), needle, useGlob, probe, isSingleChar))
+                || (!useGlob && needle.Length >= 3 && SearchQueryEvaluator.IsFuzzySubsequence(entry.Name.AsSpan(), needle)))
             {
                 destination.Add(entry);
             }
         }
 
         return destination.Count;
+    }
+
+    private static bool NeedsStructuredParser(string query)
+    {
+        if (query[0] == '-')
+            return true;
+
+        for (var i = 0; i < query.Length; i++)
+        {
+            var c = query[i];
+            if (c is ':' or '"' || char.IsWhiteSpace(c))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool MatchesPrepared(

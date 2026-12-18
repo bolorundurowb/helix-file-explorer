@@ -16,6 +16,12 @@ public sealed record SearchOptions
 
     public long MaxContentBytes { get; init; } = Search.TextFileClassifier.DefaultMaxBytes;
 
+    /// <summary>Maximum number of matched items buffered before flushing a streamed UI batch.</summary>
+    public int StreamBatchSize { get; init; } = 24;
+
+    /// <summary>Maximum characters returned in an extracted content match snippet.</summary>
+    public int MaxSnippetLength { get; init; } = Search.FileContentSearcher.DefaultMaxSnippetLength;
+
     public static readonly SearchOptions Default = new();
 }
 

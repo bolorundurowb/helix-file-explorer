@@ -1,31 +1,42 @@
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
 using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.ViewModels.Pane;
 
 /// <summary>
-/// Owns recursive and multi-location search debounce/cancellation for a pane. Current-folder filtering
-/// stays on the listing path.
+/// Owns recursive and multi-location streaming search debounce, cancellation and generation-guarded
+/// batch delivery for a pane. Current-folder filtering stays on the listing path.
 /// </summary>
 public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger) : IDisposable
 {
-    private static readonly TimeSpan SearchDebounce = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan SearchDebounce = TimeSpan.FromMilliseconds(200);
 
     private CancellationTokenSource? _searchCts;
+    private long _generation;
     private bool _disposed;
+
+    public long CurrentGeneration => Volatile.Read(ref _generation);
 
     public bool ResultsCapped { get; private set; }
 
+    public bool IsSearching { get; private set; }
+
+    public long NextGeneration() => Interlocked.Increment(ref _generation);
+
     public void Cancel()
     {
+        Interlocked.Increment(ref _generation);
         var cts = Interlocked.Exchange(ref _searchCts, null);
-        if (cts is null)
-            return;
+        if (cts is not null)
+        {
+            try { cts.Cancel(); } catch (ObjectDisposedException) { }
+            cts.Dispose();
+        }
 
-        try { cts.Cancel(); } catch (ObjectDisposedException) { }
-        cts.Dispose();
+        IsSearching = false;
         ResultsCapped = false;
     }
 
@@ -46,79 +57,136 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
         Action<IReadOnlyList<FileSystemEntry>, bool> onResults,
         Func<bool> isAlive)
     {
+        var all = new List<FileSystemEntry>();
+        StartStreamingSearchRoots(
+            fileSystem,
+            rootPaths,
+            query,
+            options,
+            onBatch: (_, batch) =>
+            {
+                foreach (var item in batch.Items)
+                    all.Add(item.Entry);
+                onResults(all.ToList(), batch.Capped);
+            },
+            isAlive: isAlive);
+    }
+
+    public long StartStreamingSearchRoots(
+        IFileSystemProvider fileSystem,
+        IReadOnlyList<string> rootPaths,
+        string query,
+        SearchOptions options,
+        Action<long, SearchBatch> onBatch,
+        Func<bool> isAlive,
+        TimeSpan? debounce = null)
+    {
         Cancel();
         if (_disposed || string.IsNullOrWhiteSpace(query) || rootPaths.Count == 0)
-            return;
+            return CurrentGeneration;
 
         var validRoots = rootPaths
             .Where(p => !string.IsNullOrWhiteSpace(p))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
         if (validRoots.Count == 0)
-            return;
+            return CurrentGeneration;
 
+        var generation = Interlocked.Increment(ref _generation);
         var cts = new CancellationTokenSource();
         _searchCts = cts;
+        IsSearching = true;
         FireAndForgetSafe.Run(
-            RunAsync(fileSystem, validRoots, query.Trim(), options, onResults, isAlive, cts),
+            RunStreamingAsync(
+                fileSystem,
+                validRoots,
+                query.Trim(),
+                options,
+                generation,
+                debounce ?? SearchDebounce,
+                onBatch,
+                isAlive,
+                cts),
             logger);
+        return generation;
     }
 
-    private async Task RunAsync(
+    /// <summary>
+    /// Guards batch application against stale or out-of-order deliveries from superseded searches.
+    /// </summary>
+    public bool IsGenerationCurrent(long generation)
+        => !_disposed && generation == Volatile.Read(ref _generation);
+
+    private async Task RunStreamingAsync(
         IFileSystemProvider fileSystem,
         IReadOnlyList<string> rootPaths,
         string query,
         SearchOptions options,
-        Action<IReadOnlyList<FileSystemEntry>, bool> onResults,
+        long generation,
+        TimeSpan debounce,
+        Action<long, SearchBatch> onBatch,
         Func<bool> isAlive,
         CancellationTokenSource cts)
     {
         var ct = cts.Token;
         try
         {
-            await Task.Delay(SearchDebounce, ct).ConfigureAwait(true);
-            if (ct.IsCancellationRequested || !isAlive())
+            if (debounce > TimeSpan.Zero)
+                await Task.Delay(debounce, ct).ConfigureAwait(true);
+
+            if (ct.IsCancellationRequested || !isAlive() || !IsGenerationCurrent(generation))
                 return;
 
-            if (rootPaths.Count == 1)
-            {
-                var single = await fileSystem.SearchRecursiveAsync(rootPaths[0], query, options, ct).ConfigureAwait(true);
-                if (ct.IsCancellationRequested || !isAlive())
-                    return;
-
-                ResultsCapped = single.Capped;
-                onResults(single.Entries, single.Capped);
-                return;
-            }
-
-            var combined = new List<FileSystemEntry>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var totalMatched = 0;
+            var totalScanned = 0;
+            var totalUnreadable = 0;
             var capped = false;
 
-            foreach (var root in rootPaths)
+            for (var r = 0; r < rootPaths.Count; r++)
             {
                 ct.ThrowIfCancellationRequested();
-                var remaining = Math.Max(1, options.MaxResults - combined.Count);
+                var remaining = Math.Max(1, options.MaxResults - totalMatched);
                 var perRootOptions = options with { MaxResults = remaining };
-                var part = await fileSystem.SearchRecursiveAsync(root, query, perRootOptions, ct).ConfigureAwait(true);
-                if (ct.IsCancellationRequested || !isAlive())
-                    return;
+                var isLastRoot = r == rootPaths.Count - 1;
 
-                foreach (var entry in part.Entries)
+                await foreach (var part in fileSystem.StreamSearchRecursiveAsync(rootPaths[r], query, perRootOptions, ct).ConfigureAwait(true))
                 {
-                    if (seen.Add(entry.FullPath))
-                        combined.Add(entry);
-                }
+                    if (ct.IsCancellationRequested || !isAlive() || !IsGenerationCurrent(generation))
+                        return;
 
-                if (part.Capped || combined.Count >= options.MaxResults)
-                {
-                    capped = true;
-                    break;
+                    var deduped = new List<SearchMatchItem>(part.Items.Count);
+                    foreach (var item in part.Items)
+                    {
+                        if (seen.Add(item.Entry.FullPath))
+                        {
+                            deduped.Add(item);
+                            totalMatched++;
+                        }
+                    }
+
+                    totalScanned += part.ScannedCount;
+                    totalUnreadable += part.UnreadableCount;
+                    if (part.Capped || totalMatched >= options.MaxResults)
+                        capped = true;
+
+                    var final = (part.IsFinal && isLastRoot) || capped;
+                    ResultsCapped = capped;
+                    if (final)
+                        IsSearching = false;
+
+                    onBatch(generation, new SearchBatch(deduped, totalScanned, totalUnreadable, capped, final));
+
+                    if (capped)
+                        return;
                 }
             }
 
-            ResultsCapped = capped;
-            onResults(combined, capped);
+            if (IsSearching && IsGenerationCurrent(generation) && isAlive())
+            {
+                IsSearching = false;
+                onBatch(generation, new SearchBatch([], totalScanned, totalUnreadable, capped, IsFinal: true));
+            }
         }
         catch (OperationCanceledException)
         {
@@ -126,7 +194,10 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
         finally
         {
             if (ReferenceEquals(cts, Interlocked.CompareExchange(ref _searchCts, null, cts)))
+            {
+                IsSearching = false;
                 cts.Dispose();
+            }
         }
     }
 

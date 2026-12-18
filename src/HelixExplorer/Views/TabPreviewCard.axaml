@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             x:Class="HelixExplorer.Views.TabPreviewCard"
+             x:DataType="vm:TabViewModel">
+    <Border Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="12,10"
+            Width="300"
+            BoxShadow="0 8 24 0 #34000000">
+        <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="30,*,Auto" ColumnSpacing="10">
+                <Border Background="{DynamicResource HelixSelectionFillBrush}"
+                        CornerRadius="7"
+                        Width="30" Height="30"
+                        VerticalAlignment="Center">
+                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}"
+                                  Width="15" Height="15"
+                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                  IsVisible="{Binding ShowsSettingsIcon}" />
+                        <PathIcon Data="{DynamicResource HelixHomeIconGeometry}"
+                                  Width="15" Height="15"
+                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                  IsVisible="{Binding ShowsHomeIcon}" />
+                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
+                                  Width="15" Height="15"
+                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                  IsVisible="{Binding ShowsFolderIcon}" />
+                        <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
+                                  Width="15" Height="15"
+                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                  IsVisible="{Binding IsPinned}" />
+                    </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding GroupName}"
+                               IsVisible="{Binding HasGroupName}"
+                               FontSize="11"
+                               Foreground="{DynamicResource HelixAccentBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                    <Border IsVisible="{Binding IsDualPane}"
+                            Background="{DynamicResource HelixToolbarBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="5,1">
+                        <TextBlock Text="Split"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    </Border>
+                    <Border IsVisible="{Binding IsSuspended}"
+                            Background="{DynamicResource HelixToolbarBrush}"
+                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="5,1">
+                        <TextBlock Text="Sleeping"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="3">
+                <TextBlock Text="{Binding PreviewPrimaryPath}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           TextTrimming="PrefixCharacterEllipsis" />
+                <TextBlock Text="{Binding PreviewSecondaryPath}"
+                           IsVisible="{Binding HasPreviewSecondaryPath}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           TextTrimming="PrefixCharacterEllipsis" />
+            </StackPanel>
+
+            <Border BorderThickness="0,1,0,0"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    Padding="0,7,0,0">
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding PreviewStatusLine}"
+                                   FontSize="11.5"
+                                   FontWeight="Medium"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding PreviewSelectionLine}"
+                                   IsVisible="{Binding HasPreviewSelection}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    </Grid>
+                    <TextBlock Text="{Binding PreviewSampleEntries}"
+                               IsVisible="{Binding HasPreviewSampleEntries}"
+                               FontSize="11"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="Inactive resources released — opening refreshes this folder and restores selection."
+                               IsVisible="{Binding IsSuspended}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

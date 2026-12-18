@@ -406,7 +406,7 @@ public sealed partial class PaneViewModel :
         RepositoryStatus = GitStatus.Empty;
         _gitSnapshot = GitStatusSnapshot.Empty;
         _refreshCoordinator.CancelGitRefresh();
-        _watcher.Watch(isHomeRoute || IsArchive || ShellPath.IsShellPath(value) ? string.Empty : value);
+        StartWatchingPath(isHomeRoute || IsArchive || ShellPath.IsShellPath(value) ? string.Empty : value);
         UpdateRecycleBinWatcher();
         RefreshPasteAvailability();
         NotifyCommandsCanExecuteChanged();
@@ -873,6 +873,118 @@ public sealed partial class PaneViewModel :
 
     private HashSet<string>? _pendingSelectionRestore;
     private string? _pendingSelectedEntryPath;
+    private double? _pendingScrollRestore;
+    private bool _isWatcherActive;
+    private string[] _suspendedSelectedPaths = [];
+    private string? _suspendedSelectedEntryPath;
+    private string _cachedSummaryStatus = string.Empty;
+    private string _cachedSampleEntries = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSuspended;
+
+    public double SavedScrollOffset { get; set; }
+
+    public event EventHandler<double>? ScrollRestoreRequested;
+
+    public bool IsWatcherActive => _isWatcherActive;
+
+    public int RetainedVisualCount => Entries.Count(entry => entry.EntryImage is not null);
+
+    public int RetainedEntryCount => Entries.Count;
+
+    public bool HasActiveEdits => IsRenaming || MoveFolderEditor is not null;
+
+    public bool HasActiveWork => IsLoading || IsSearchActive;
+
+    public string PreviewStatusSummary => !string.IsNullOrEmpty(StatusText)
+        ? StatusText
+        : !string.IsNullOrEmpty(_cachedSummaryStatus)
+            ? _cachedSummaryStatus
+            : IsHome ? "Home" : string.Empty;
+
+    public string PreviewSampleEntries
+    {
+        get
+        {
+            if (Entries.Count > 0)
+                return string.Join(" · ", Entries.Take(3).Select(e => e.Name));
+            return _cachedSampleEntries;
+        }
+    }
+
+    public int PreviewSelectionCount => SelectedEntries.Count > 0
+        ? SelectedEntries.Count
+        : _suspendedSelectedPaths.Length;
+
+    /// <summary>
+    /// Releases expensive idle resources (cached bitmaps, directory entries, grid items and filesystem
+    /// watchers) while retaining lightweight metadata, selection and scroll offset for reactivation.
+    /// </summary>
+    public void SuspendInactiveResources()
+    {
+        if (_disposed || IsSuspended || IsHome || HasActiveEdits || HasActiveWork)
+            return;
+
+        _suspendedSelectedPaths = SelectedEntries.Select(e => e.FullPath).ToArray();
+        _suspendedSelectedEntryPath = SelectedEntry?.FullPath ?? _suspendedSelectedPaths.FirstOrDefault();
+        _cachedSummaryStatus = StatusText;
+        _cachedSampleEntries = Entries.Count > 0
+            ? string.Join(" · ", Entries.Take(3).Select(e => e.Name))
+            : _cachedSampleEntries;
+
+        StopWatching();
+        _refreshCoordinator.CancelGitRefresh();
+        _thumbnails.ReleaseVisuals(this);
+
+        _selection.ReplaceSelection(Array.Empty<EntryItemViewModel>(), Array.Empty<EntryItemViewModel>(), preferredSingle: null);
+        Entries.Clear();
+        GridItems.Clear();
+        _directoryEntries = [];
+        _allEntries = [];
+        IsSuspended = true;
+    }
+
+    /// <summary>
+    /// Restores watcher ownership, refreshes the current directory to capture any external changes
+    /// that happened while suspended, and restores the prior selection and scroll position.
+    /// </summary>
+    public async Task ReactivateAfterSuspensionAsync()
+    {
+        if (_disposed || !IsSuspended)
+            return;
+
+        IsSuspended = false;
+
+        if (_suspendedSelectedPaths.Length > 0)
+        {
+            _pendingSelectionRestore = new HashSet<string>(_suspendedSelectedPaths, StringComparer.OrdinalIgnoreCase);
+            _pendingSelectedEntryPath = _suspendedSelectedEntryPath;
+            _suspendedSelectedPaths = [];
+            _suspendedSelectedEntryPath = null;
+        }
+
+        if (SavedScrollOffset > 0)
+            _pendingScrollRestore = SavedScrollOffset;
+
+        if (!IsHome && !string.IsNullOrEmpty(CurrentPath) && !IsArchive && !IsShellNamespace)
+            StartWatchingPath(CurrentPath);
+
+        if (!IsHome && !string.IsNullOrEmpty(CurrentPath))
+            await RefreshAsync(showLoading: false).ConfigureAwait(true);
+    }
+
+    private void StartWatchingPath(string path)
+    {
+        _watcher.Watch(path);
+        _isWatcherActive = !string.IsNullOrEmpty(path);
+    }
+
+    private void StopWatching()
+    {
+        _watcher.Stop();
+        _isWatcherActive = false;
+    }
 
     public bool CanAcceptFileDrop => CanModifyHere() && !string.IsNullOrEmpty(CurrentPath);
 
@@ -1104,6 +1216,11 @@ public sealed partial class PaneViewModel :
         ItemCount = result.ItemCount;
         RestoreSelection(result.Entries, previouslySelected, previousSelectedEntryPath);
         ApplyPendingFocus(result.Entries);
+        if (result.Entries.Count > 0 && _pendingScrollRestore is { } scrollOffset)
+        {
+            _pendingScrollRestore = null;
+            ScrollRestoreRequested?.Invoke(this, scrollOffset);
+        }
         UpdateStatusText();
         _hasFreshListing = _refreshFaultMessage is null;
         UpdateSelectionSummary();
@@ -2529,12 +2646,12 @@ public sealed partial class PaneViewModel :
         ApplyGitStatusesToEntries();
     }
 
-    void IPaneRefreshHost.StopWatcher() => _watcher.Stop();
+    void IPaneRefreshHost.StopWatcher() => StopWatching();
 
     void IPaneRefreshHost.RestartWatcher()
     {
-        if (!_disposed && !string.IsNullOrEmpty(CurrentPath) && !IsArchive && !IsShellNamespace)
-            _watcher.Watch(CurrentPath);
+        if (!_disposed && !IsSuspended && !string.IsNullOrEmpty(CurrentPath) && !IsArchive && !IsShellNamespace)
+            StartWatchingPath(CurrentPath);
     }
 
     void IPaneRefreshHost.RequestRefresh()

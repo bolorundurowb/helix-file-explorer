@@ -144,6 +144,25 @@ public sealed class PaneThumbnailCoordinator : IDisposable
         CancelVisuals();
     }
 
+    public int ReleaseVisuals(IPaneThumbnailHost host)
+    {
+        if (_disposed)
+            return 0;
+
+        CancelVisuals();
+        var released = 0;
+        foreach (var entry in host.Entries)
+        {
+            if (entry.EntryImage is not null)
+            {
+                entry.EntryImage = null;
+                released++;
+            }
+        }
+
+        return released;
+    }
+
     private void OnAssociationsChanged(object? sender, EventArgs e)
     {
         var host = _host;

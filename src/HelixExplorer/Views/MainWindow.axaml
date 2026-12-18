@@ -433,7 +433,10 @@
                                                         ToolTip.Tip="{Binding Tab.TabToolTip}"
                                                         Cursor="Hand"
                                                         Loaded="OnVerticalTabRowLoaded"
-                                                        PointerPressed="OnVerticalTabRowPressed">
+                                                        PointerPressed="OnVerticalTabRowPressed"
+                                                        PointerEntered="OnVerticalTabPreviewPointerEntered"
+                                                        PointerExited="OnVerticalTabPreviewPointerExited"
+                                                        GotFocus="OnVerticalTabPreviewGotFocus">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
                                                             <MenuItem Header="Pin tab" IsVisible="{Binding !Tab.IsPinned}"
@@ -455,7 +458,8 @@
                                                             <MenuItem Header="Close tab" Command="{Binding Tab.CloseCommand}" />
                                                         </ContextMenu>
                                                     </Border.ContextMenu>
-                                                    <Grid ColumnDefinitions="3,Auto,Auto,*,Auto" MinHeight="28" Margin="0,1">
+                                                    <Grid ColumnDefinitions="3,Auto,Auto,*,Auto" MinHeight="28" Margin="0,1"
+                                                          Opacity="{Binding Tab.TabOpacity}">
                                                         <Border Grid.ColumnSpan="5"
                                                                 CornerRadius="6"
                                                                 Background="{DynamicResource HelixSelectionFillBrush}"
@@ -564,6 +568,9 @@
                                         <Border x:Name="RailTabChip"
                                                 CornerRadius="6"
                                                 Height="30"
+                                                Opacity="{Binding TabOpacity}"
+                                                PointerEntered="OnTabPreviewPointerEntered"
+                                                PointerExited="OnTabPreviewPointerExited"
                                                 ToolTip.Tip="{Binding TabToolTip}"
                                                 AutomationProperties.Name="{Binding Title}">
                                             <Grid ColumnDefinitions="3,*">
@@ -989,6 +996,9 @@
                                                     PointerMoved="OnTabPointerMoved"
                                                     PointerReleased="OnTabPointerReleased"
                                                     PointerCaptureLost="OnTabPointerCaptureLost"
+                                                    PointerEntered="OnTabPreviewPointerEntered"
+                                                    PointerExited="OnTabPreviewPointerExited"
+                                                    GotFocus="OnTabPreviewGotFocus"
                                                     Loaded="OnTabChipLoaded"
                                                     WindowDecorationProperties.ElementRole="User">
                                                 <!-- Fixed-height top bar so titles stay aligned whether tinted or not. The active bar
@@ -1001,6 +1011,7 @@
                                                             IsHitTestVisible="False" />
                                                     <Grid Grid.Row="1"
                                                           Margin="12,3,12,7"
+                                                          Opacity="{Binding TabOpacity}"
                                                           ColumnDefinitions="Auto,*,Auto">
                                                         <PathIcon Grid.Column="0"
                                                                   Data="{DynamicResource HelixIconSettingsGeometry}"
@@ -1971,6 +1982,15 @@
                     </Panel>
                 </Grid>
             </Border>
+        </Border>
+        <Border x:Name="TabPreviewOverlay"
+                IsVisible="{Binding IsTabPreviewOpen}"
+                IsHitTestVisible="False"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="16,46,0,0"
+                ZIndex="20">
+            <views:TabPreviewCard DataContext="{Binding PreviewedTab}" />
         </Border>
         <views:CommandPaletteOverlay IsVisible="{Binding IsCommandPaletteOpen}"
                                      IsHitTestVisible="{Binding IsCommandPaletteOpen}"

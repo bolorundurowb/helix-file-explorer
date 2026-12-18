@@ -9,7 +9,10 @@ public sealed record QueuedOperationInfo(
     string Title,
     string? SourceSummary = null,
     string? DestinationPath = null,
-    long EstimatedBytes = -1);
+    long EstimatedBytes = -1,
+    string? StorageLabel = null,
+    bool CanMoveUp = false,
+    bool CanMoveDown = false);
 
 public readonly record struct TransferRateSnapshot(
     double? BytesPerSecond,

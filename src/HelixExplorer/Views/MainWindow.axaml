@@ -1819,6 +1819,11 @@
         <Border IsVisible="{Binding IsWorkspaceManagerOpen}" Background="#55000000">
             <views:WorkspaceSwitcher x:Name="WorkspacePanel" />
         </Border>
+        <Border x:Name="FolderSyncOverlay"
+                IsVisible="{Binding IsFolderSyncOpen}"
+                Background="#55000000">
+            <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
+        </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border Width="630" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"

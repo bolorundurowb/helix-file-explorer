@@ -90,6 +90,17 @@
                                    VerticalAlignment="Center"
                                    TextWrapping="Wrap" />
                         <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="6" LineSpacing="4">
+                            <Button x:Name="OpenFolderSyncButton"
+                                    Command="{Binding OpenFolderSyncCommand}"
+                                    Content="Compare trees &amp; sync…"
+                                    Padding="8,3"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                    BorderThickness="1"
+                                    Cursor="Hand" />
                             <Button x:Name="SelectLeftDifferencesButton"
                                     Command="{Binding SelectLeftDifferencesCommand}"
                                     Content="Select left differences"

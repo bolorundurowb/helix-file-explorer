@@ -140,6 +140,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             () => SelectedTab,
             () => OperationReporter.HasActive,
             () => InactiveTabReclamation);
+        FolderSync = new FolderSyncViewModel(
+            dependencies.FolderTreeSyncEngine,
+            dependencies.FileHistory,
+            () => IsFolderSyncOpen = false,
+            async () =>
+            {
+                if (SelectedTab is { IsDualPane: true, RightPane: { } right } tab)
+                {
+                    await tab.LeftPane.RefreshAsync().ConfigureAwait(true);
+                    await right.RefreshAsync().ConfigureAwait(true);
+                }
+            });
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -720,6 +732,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.LayoutChanged += OnTabLayoutChanged;
         tab.Navigated += OnTabNavigated;
         tab.OpenInNewTabRequested += OnOpenInNewTabRequested;
+        tab.OpenFolderSyncRequested += OnOpenFolderSyncRequested;
         tab.PinPathRequested += OnPinPathRequested;
         tab.SelectionChanged += OnTabSelectionChanged;
         tab.SetSelectionActive(IsWindowActive);
@@ -855,6 +868,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.LayoutChanged -= OnTabLayoutChanged;
         tab.Navigated -= OnTabNavigated;
         tab.OpenInNewTabRequested -= OnOpenInNewTabRequested;
+        tab.OpenFolderSyncRequested -= OnOpenFolderSyncRequested;
         tab.PinPathRequested -= OnPinPathRequested;
         tab.SelectionChanged -= OnTabSelectionChanged;
     }
@@ -1996,12 +2010,43 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         }
     }
 
+    public FolderSyncViewModel FolderSync { get; }
+
+    [ObservableProperty]
+    private bool _isFolderSyncOpen;
+
+    private void OnOpenFolderSyncRequested(object? sender, EventArgs e)
+        => FireAndForgetSafe.Run(OpenFolderSyncAsync(), _batchLogger, "open folder tree sync");
+
+    [RelayCommand]
+    public async Task OpenFolderSyncAsync()
+    {
+        if (SelectedTab is not { IsDualPane: true, RightPane: { } right } tab)
+            return;
+
+        var leftPath = tab.LeftPane.CurrentPath;
+        var rightPath = right.CurrentPath;
+        if (string.IsNullOrWhiteSpace(leftPath) || string.IsNullOrWhiteSpace(rightPath))
+            return;
+
+        IsFolderSyncOpen = true;
+        await FolderSync.OpenForRootsAsync(leftPath, rightPath).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    private void CloseFolderSync()
+    {
+        FolderSync.CancelCompare();
+        IsFolderSyncOpen = false;
+    }
+
     public void Dispose()
     {
         if (_disposed)
             return;
         _disposed = true;
         _batchPreviewScope.Dispose();
+        FolderSync.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;
         _homePage.HistoryCleared -= OnHistoryCleared;

@@ -1565,12 +1565,14 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen))
+            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen))
             return false;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsBatchRenameOpen)
+            if (vm.IsFolderSyncOpen)
+                vm.CloseFolderSyncCommand.Execute(null);
+            else if (vm.IsBatchRenameOpen)
                 vm.CloseBatchRenameCommand.Execute(null);
             else
                 vm.CloseWorkspacesCommand.Execute(null);

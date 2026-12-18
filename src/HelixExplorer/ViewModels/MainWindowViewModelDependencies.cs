@@ -39,6 +39,7 @@ public sealed record MainWindowViewModelDependencies(
     IFileSystemProvider FileSystem,
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
+    FolderTreeSyncEngine FolderTreeSyncEngine,
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
     Func<DateTimeOffset> UtcClock,

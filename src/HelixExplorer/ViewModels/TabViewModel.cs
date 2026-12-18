@@ -730,6 +730,11 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         IsComparingFolders = true;
     }
 
+    public event EventHandler? OpenFolderSyncRequested;
+
+    [RelayCommand(CanExecute = nameof(IsDualPane))]
+    private void OpenFolderSync() => OpenFolderSyncRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand]
     private void ClearComparison()
     {

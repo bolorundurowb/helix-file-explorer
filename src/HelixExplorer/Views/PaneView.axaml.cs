@@ -1859,10 +1859,12 @@ public sealed partial class PaneView : UserControl
 
         if (Pane.ExternalFileDragService is { } nativeDrag)
         {
-            nativeDrag.DoDragDrop(
+            var nativeResult = nativeDrag.DoDragDrop(
                 physicalPaths,
                 HelixExplorer.Core.Infrastructure.DragDropEffects.Copy
                 | HelixExplorer.Core.Infrastructure.DragDropEffects.Move);
+            if (nativeResult == HelixExplorer.Core.Infrastructure.DragDropEffects.None)
+                FindSpringLoadedDrag()?.Cancel();
             return;
         }
 
@@ -1873,7 +1875,9 @@ public sealed partial class PaneView : UserControl
         // Copy is the default/preferred effect so browser upload fields treat the drop as an upload;
         // Move stays available for internal Explorer targets that request it via modifier keys.
         var effects = DragDropEffects.Copy | DragDropEffects.Move;
-        await DragDrop.DoDragDropAsync(pressArgs, transfer, effects).ConfigureAwait(true);
+        var dropResult = await DragDrop.DoDragDropAsync(pressArgs, transfer, effects).ConfigureAwait(true);
+        if (dropResult == DragDropEffects.None)
+            FindSpringLoadedDrag()?.Cancel();
     }
 
     private void ResetPointerInteraction(PointerEventArgs? e = null)
@@ -1956,17 +1960,26 @@ public sealed partial class PaneView : UserControl
         if (string.IsNullOrEmpty(destinationPath))
         {
             ClearDropTarget();
+            FindSpringLoadedDrag()?.LeaveTarget();
             return;
         }
 
         UpdateDropTarget(targetEntry);
+
+        if (targetEntry is { IsDirectory: true })
+            FindSpringLoadedDrag()?.HoverFolder(Pane, targetEntry, ExtractDraggedPaths(e));
+        else
+            FindSpringLoadedDrag()?.LeaveTarget();
 
         e.DragEffects = ResolvePaneDropEffect(e, destinationPath);
         e.Handled = true;
     }
 
     private void OnDragLeave(object? sender, DragEventArgs e)
-        => ClearDropTarget();
+    {
+        ClearDropTarget();
+        FindSpringLoadedDrag()?.LeaveTarget();
+    }
 
     private void UpdateDropTarget(EntryItemViewModel? entry)
     {
@@ -2087,7 +2100,28 @@ public sealed partial class PaneView : UserControl
         if (effect is DragDropEffects.None or DragDropEffects.Link)
             return;
 
+        FindSpringLoadedDrag()?.CommitDrop();
         await Pane.HandleDropAsync(paths, destinationPath, effect == DragDropEffects.Copy);
+    }
+
+    private SpringLoadedDragCoordinator? FindSpringLoadedDrag()
+        => (TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel)?.SpringLoadedDrag;
+
+    private static List<string> ExtractDraggedPaths(DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        var paths = new List<string>(files?.Length ?? 0);
+        if (files is null)
+            return paths;
+
+        foreach (var file in files)
+        {
+            var local = file.TryGetLocalPath();
+            if (!string.IsNullOrEmpty(local))
+                paths.Add(local);
+        }
+
+        return paths;
     }
 
     private static DragDropEffects ResolvePaneDropEffect(DragEventArgs e, string destination)

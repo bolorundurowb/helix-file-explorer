@@ -60,6 +60,8 @@ public static class CommandRegistry
         Window("file.copy", "Copy", "File", vm => vm.CopyCommand.Execute(null), "Ctrl+C", CanCopy),
         Window("file.copyToOtherPane", "Copy to Other Pane", "File", vm => _ = vm.CopyToOtherPaneCommand.ExecuteAsync(null), "Alt+F5", CanCopyToOtherPane),
         Window("file.moveToOtherPane", "Move to Other Pane", "File", vm => _ = vm.MoveToOtherPaneCommand.ExecuteAsync(null), "Alt+F6", CanMoveToOtherPane),
+        Window("file.stageToShelf", "Add Selection to File Shelf", "File", vm => vm.AddSelectionToShelfCommand.Execute(null), "Ctrl+Shift+S", vm => vm.ActivePane?.HasSelectionForOps == true),
+        Window("navigation.restorePreDragLocation", "Return to Pre-Drag Folder", "Navigation", vm => vm.SpringLoadedDrag.RestoreOriginCommand.Execute(null), canExecute: vm => vm.SpringLoadedDrag.HasNavigated),
         Window("file.paste", "Paste", "File", vm => vm.PasteCommand.Execute(null), "Ctrl+V", CanPaste),
         Window("file.delete", "Delete", "File", vm => vm.DeleteCommand.Execute(null), "Delete", CanDelete),
         Window("file.deletePermanently", "Delete Permanently", "File", vm => vm.DeletePermanentlyCommand.Execute(null), "Shift+Delete", CanDeletePermanently),

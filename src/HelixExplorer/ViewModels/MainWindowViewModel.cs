@@ -50,6 +50,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private bool _disposed;
     private TabViewModel? _lastBrowserTab;
 
+    public SpringLoadedDragCoordinator SpringLoadedDrag { get; }
+
     public MainWindowViewModel(MainWindowViewModelDependencies dependencies)
     {
         FileShelf = dependencies.FileShelf;
@@ -86,6 +88,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _windowHost = dependencies.WindowHost;
         _settingsPage = new SettingsPageViewModel(this, _messenger);
         _batchLogger = dependencies.Logger;
+        SpringLoadedDrag = new SpringLoadedDragCoordinator(
+            dependencies.DelayScheduler,
+            () => Tabs,
+            () => SelectedTab,
+            tab => SelectedTab = tab,
+            () => ActivePane);
         _messenger.Register<MainWindowViewModel, GlobalNavigationRequestMessage>(this, static (r, m) => r.HandleGlobalNavigation(m));
         _messenger.Register<MainWindowViewModel, OpenUrlRequestMessage>(this, static (r, m) => r.OpenUrl(m.Url));
         _messenger.Register<MainWindowViewModel, PinAliasRenameRequestMessage>(this, static (r, m) => r.RenamePinnedItem(m.Path, m.Alias));
@@ -1933,11 +1941,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public async Task HandleSidebarDropAsync(IReadOnlyList<string> paths, string destinationPath, bool isCopy)
     {
+        SpringLoadedDrag.CommitDrop();
         var pane = GetOrCreateBrowserTab().ActivePane;
         if (pane is null || !pane.CanAcceptFileDrop)
             return;
 
         await pane.HandleDropAsync(paths, destinationPath, isCopy);
+    }
+
+    public async Task HandleTabDropAsync(TabViewModel tab, IReadOnlyList<string> paths, bool isCopy)
+    {
+        SpringLoadedDrag.CommitDrop();
+        if (!tab.IsBrowserTab)
+            return;
+
+        var pane = tab.ActivePane;
+        if (!pane.CanAcceptFileDrop || string.IsNullOrWhiteSpace(pane.CurrentPath))
+            return;
+
+        SelectedTab = tab;
+        await pane.HandleDropAsync(paths, pane.CurrentPath, isCopy);
     }
 
     public void OpenUrl(string url)
@@ -1976,6 +1999,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _statusCentre.Dispose();
         PreviewPane.PropertyChanged -= OnPreviewPanePropertyChanged;
         PreviewPane.Dispose();
+        SpringLoadedDrag.Dispose();
         _operationReporter.Dispose();
 
         // The history outlives this window, so a window that forgets to unsubscribe keeps its whole

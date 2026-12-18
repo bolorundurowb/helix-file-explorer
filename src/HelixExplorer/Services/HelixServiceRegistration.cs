@@ -28,6 +28,7 @@ public static class HelixServiceRegistration
     {
         services.AddHelixWindowsServices();
         services.AddSingleton<IUiThreadDispatcher, AvaloniaUiThreadDispatcher>();
+        services.AddSingleton<IDelayScheduler, AvaloniaDelayScheduler>();
         // Per-window messenger so cross-component messages (navigation, URL open) stay window-local
         // in a multi-window process; a WeakReferenceMessenger avoids leaking window-scoped recipients.
         services.AddScoped<IMessenger>(_ => new WeakReferenceMessenger());

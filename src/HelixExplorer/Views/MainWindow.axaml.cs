@@ -681,12 +681,19 @@ public partial class MainWindow : Window
         item.IsDropTarget = true;
         _sidebarDropTarget = item;
 
+        if (DataContext is MainWindowViewModel vm)
+            vm.SpringLoadedDrag.HoverFavourite(item, ReadDroppedPaths(e));
+
         e.DragEffects = ToAvaloniaDropEffect(ResolveSidebarDropEffect(e, item.Path));
         e.Handled = true;
     }
 
     private void OnSidebarDragLeave(object? sender, DragEventArgs e)
-        => ClearSidebarDropTarget();
+    {
+        ClearSidebarDropTarget();
+        if (DataContext is MainWindowViewModel vm)
+            vm.SpringLoadedDrag.LeaveTarget();
+    }
 
     private void ClearSidebarDropTarget()
     {
@@ -762,6 +769,106 @@ public partial class MainWindow : Window
     private static SidebarItemViewModel? SidebarItemFrom(object? sender)
         => sender is Control { DataContext: SidebarItemViewModel item } ? item : null;
 
+    private static TabViewModel? TabFromDropSender(object? sender) => sender switch
+    {
+        Control { DataContext: TabViewModel tab } => tab,
+        Control { DataContext: VerticalTabRowViewModel { Tab: { } tab } } => tab,
+        _ => null
+    };
+
+    private static List<string> ReadDroppedPaths(DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        var paths = new List<string>(files?.Length ?? 0);
+        if (files is null)
+            return paths;
+
+        foreach (var file in files)
+        {
+            var local = file.TryGetLocalPath();
+            if (!string.IsNullOrEmpty(local))
+                paths.Add(local);
+        }
+
+        return paths;
+    }
+
+    private void AttachTabDropHandlers(Control control)
+    {
+        if (control.Classes.Contains("tabDropWired"))
+            return;
+
+        control.Classes.Add("tabDropWired");
+        DragDrop.SetAllowDrop(control, true);
+        control.AddHandler(DragDrop.DragOverEvent, OnTabDragOver);
+        control.AddHandler(DragDrop.DragLeaveEvent, OnTabDragLeave);
+        control.AddHandler(DragDrop.DropEvent, OnTabDrop);
+    }
+
+    private void OnTabDragOver(object? sender, DragEventArgs e)
+    {
+        if (TabFromDropSender(sender) is not { IsBrowserTab: true } tab || DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (!e.DataTransfer.Contains(DataFormat.File))
+            return;
+
+        ClearTabDropTarget();
+        tab.IsDropTarget = true;
+        _tabDropTarget = tab;
+        vm.SpringLoadedDrag.HoverTab(tab);
+
+        var destination = tab.ActivePane.CurrentPath;
+        e.DragEffects = string.IsNullOrEmpty(destination)
+            ? DragDropEffects.Copy
+            : ToAvaloniaDropEffect(ResolveSidebarDropEffect(e, destination));
+        e.Handled = true;
+    }
+
+    private void OnTabDragLeave(object? sender, DragEventArgs e)
+    {
+        ClearTabDropTarget();
+        if (DataContext is MainWindowViewModel vm)
+            vm.SpringLoadedDrag.LeaveTarget();
+    }
+
+    private void ClearTabDropTarget()
+    {
+        if (_tabDropTarget is not null)
+        {
+            _tabDropTarget.IsDropTarget = false;
+            _tabDropTarget = null;
+        }
+    }
+
+    private async void OnTabDrop(object? sender, DragEventArgs e)
+    {
+        if (TabFromDropSender(sender) is not { IsBrowserTab: true } tab || DataContext is not MainWindowViewModel vm)
+            return;
+
+        if (!e.DataTransfer.Contains(DataFormat.File))
+            return;
+
+        ClearTabDropTarget();
+
+        var destination = tab.ActivePane.CurrentPath;
+        if (!tab.ActivePane.CanAcceptFileDrop || string.IsNullOrWhiteSpace(destination))
+            return;
+
+        var paths = ReadDroppedPaths(e);
+        if (paths.Count == 0)
+            return;
+
+        var effect = ResolveSidebarDropEffect(e, destination);
+        e.Handled = true;
+
+        if (effect == HelixExplorer.Core.Infrastructure.DragDropEffects.Link)
+            return;
+
+        await vm.HandleTabDropAsync(tab, paths, effect == HelixExplorer.Core.Infrastructure.DragDropEffects.Copy);
+    }
+
+    private TabViewModel? _tabDropTarget;
     private SidebarItemViewModel? _sidebarDropTarget;
     private readonly ObservableCollection<BranchChoice> _branchChoices = new();
     private int _chromeFocusIndex = -1;
@@ -1375,6 +1482,14 @@ public partial class MainWindow : Window
         if (RouteFileEditorInput(e))
             return;
 
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && DataContext is MainWindowViewModel dragVm && dragVm.SpringLoadedDrag.IsActive)
+        {
+            dragVm.SpringLoadedDrag.Cancel();
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None
             && DataContext is MainWindowViewModel batchWindow && batchWindow.TryBeginBatchRename())
         {
@@ -1523,6 +1638,9 @@ public partial class MainWindow : Window
 
     private void OnTabChipLoaded(object? sender, RoutedEventArgs e)
     {
+        if (sender is Control control)
+            AttachTabDropHandlers(control);
+
         if (sender is not Control { ContextMenu: { } menu })
             return;
 
@@ -1531,6 +1649,12 @@ public partial class MainWindow : Window
         CommandMenuBuilder.FillTintSwatches(
             menu.Items,
             new RelayCommand<string>(hex => (menu.DataContext as TabViewModel)?.SetTintCommand.Execute(hex)));
+    }
+
+    private void OnVerticalTabRowLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control control)
+            AttachTabDropHandlers(control);
     }
 
     private void OnSidebarRenameLabelClick(object? sender, RoutedEventArgs e)

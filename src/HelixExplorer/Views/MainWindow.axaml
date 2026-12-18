@@ -432,6 +432,7 @@
                                                         Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}"
                                                         ToolTip.Tip="{Binding Tab.TabToolTip}"
                                                         Cursor="Hand"
+                                                        Loaded="OnVerticalTabRowLoaded"
                                                         PointerPressed="OnVerticalTabRowPressed">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
@@ -455,6 +456,19 @@
                                                         </ContextMenu>
                                                     </Border.ContextMenu>
                                                     <Grid ColumnDefinitions="3,Auto,Auto,*,Auto" MinHeight="28" Margin="0,1">
+                                                        <Border Grid.ColumnSpan="5"
+                                                                CornerRadius="6"
+                                                                Background="{DynamicResource HelixSelectionFillBrush}"
+                                                                BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                                BorderThickness="1.5"
+                                                                IsVisible="{Binding Tab.IsSpringLoading}"
+                                                                IsHitTestVisible="False" />
+                                                        <Border Grid.ColumnSpan="5"
+                                                                CornerRadius="6"
+                                                                BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                                BorderThickness="1"
+                                                                IsVisible="{Binding Tab.IsDropTarget}"
+                                                                IsHitTestVisible="False" />
                                                         <Border Grid.Column="0"
                                                                 Background="{DynamicResource HelixSelectionBarBrush}"
                                                                 IsVisible="{Binding IsSelected}"
@@ -687,6 +701,14 @@
                                                     Margin="2,1"
                                                     IsVisible="{Binding IsDropTarget}"
                                                     IsHitTestVisible="False" />
+                                            <Border Grid.ColumnSpan="3"
+                                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                    BorderThickness="1.5"
+                                                    CornerRadius="4"
+                                                    Margin="2,1"
+                                                    IsVisible="{Binding IsSpringLoading}"
+                                                    IsHitTestVisible="False" />
                                             <PathIcon Grid.Column="1"
                                                       Width="16"
                                                       Height="16"
@@ -742,7 +764,7 @@
                                                     Padding="10,6,8,6"
                                                     Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}">
                                                 <Panel>
-                                                    <Grid ColumnDefinitions="*,Auto"
+                                                    <Grid ColumnDefinitions="*,Auto,Auto"
                                                           ColumnSpacing="6"
                                                           IsVisible="{Binding !IsRenaming}">
                                                         <TextBlock Text="{Binding Title}"
@@ -750,7 +772,20 @@
                                                                    Opacity="{Binding ContentOpacity}"
                                                                    FontSize="{DynamicResource HelixSidebarFontSize}"
                                                                    TextTrimming="CharacterEllipsis" />
-                                                        <PathIcon Grid.Column="1"
+                                                        <Border Grid.Column="1"
+                                                                IsVisible="{Binding IsSpringLoading}"
+                                                                Background="{DynamicResource HelixHomeCardBrush}"
+                                                                BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                Padding="5,1"
+                                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="Opening…"
+                                                                       FontSize="10"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource HelixEntryForegroundBrush}" />
+                                                        </Border>
+                                                        <PathIcon Grid.Column="2"
                                                                   Data="{DynamicResource HelixIconErrorGeometry}"
                                                                   Width="13" Height="13"
                                                                   VerticalAlignment="Center"
@@ -1034,6 +1069,19 @@
                                                             IsHitTestVisible="False"
                                                             Background="{DynamicResource HelixAccentBrush}"
                                                             IsVisible="False" />
+                                                    <Border Grid.RowSpan="2"
+                                                            CornerRadius="8,8,0,0"
+                                                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                            BorderThickness="1.5"
+                                                            Background="{DynamicResource HelixSelectionFillBrush}"
+                                                            IsVisible="{Binding IsSpringLoading}"
+                                                            IsHitTestVisible="False" />
+                                                    <Border Grid.RowSpan="2"
+                                                            CornerRadius="8,8,0,0"
+                                                            BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                            BorderThickness="1"
+                                                            IsVisible="{Binding IsDropTarget}"
+                                                            IsHitTestVisible="False" />
                                                 </Grid>
                                                 <Border.ContextMenu>
                                                     <ContextMenu>
@@ -1535,6 +1583,54 @@
                                 </Button.Flyout>
                             </controls:ToolButton>
                         </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SpringLoadedDragBanner"
+                        DockPanel.Dock="Top"
+                        IsVisible="{Binding SpringLoadedDrag.IsActive}"
+                        Background="{DynamicResource HelixToolbarBrush}"
+                        BorderBrush="{DynamicResource HelixBorderColor}"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,7">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                        <Border Grid.RowSpan="2"
+                                Width="26" Height="26"
+                                CornerRadius="6"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource HelixSelectionFillBrush}">
+                            <PathIcon Data="{DynamicResource HelixIconArrowExportGeometry}"
+                                      Width="14" Height="14"
+                                      Foreground="{DynamicResource HelixAccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock x:Name="SpringLoadedDragTitle"
+                                       Text="{Binding SpringLoadedDrag.StatusTitle}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="SpringLoadedDragDetail"
+                                       Text="{Binding SpringLoadedDrag.StatusDetail}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <WrapPanel Grid.Row="1" Grid.Column="1"
+                                   IsVisible="{Binding SpringLoadedDrag.HasNavigated}"
+                                   ItemSpacing="6" LineSpacing="4">
+                            <Button x:Name="RestorePreDragButton"
+                                    Content="{Binding SpringLoadedDrag.RestoreLabel}"
+                                    Command="{Binding SpringLoadedDrag.RestoreOriginCommand}"
+                                    Background="{DynamicResource HelixSelectionFillBrush}"
+                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10,4"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand" />
+                        </WrapPanel>
                     </Grid>
                 </Border>
 

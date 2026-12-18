@@ -869,7 +869,45 @@ public sealed partial class PaneViewModel :
 
     public bool CanSelectAllHere => CanModifyHere() && Entries.Count > 0;
 
+    public Guid PaneId { get; } = Guid.NewGuid();
+
+    private HashSet<string>? _pendingSelectionRestore;
+    private string? _pendingSelectedEntryPath;
+
     public bool CanAcceptFileDrop => CanModifyHere() && !string.IsNullOrEmpty(CurrentPath);
+
+    public void RestoreNavigationSnapshot(string path, IReadOnlyList<string> selectedPaths)
+    {
+        var isTargetHome = string.IsNullOrWhiteSpace(path)
+            || string.Equals(path, PaneConstants.HomeRoute, StringComparison.Ordinal);
+
+        if (isTargetHome)
+        {
+            _pendingSelectionRestore = null;
+            _pendingSelectedEntryPath = null;
+            if (!IsHome)
+                NavigateToHome();
+            return;
+        }
+
+        var desired = selectedPaths.Count > 0
+            ? new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase)
+            : null;
+        var preferred = selectedPaths.Count > 0 ? selectedPaths[0] : null;
+
+        if (!IsHome && PathUtilities.PathsEqual(CurrentPath, path))
+        {
+            _pendingSelectionRestore = null;
+            _pendingSelectedEntryPath = null;
+            RestoreSelection(Entries, desired, preferred);
+            UpdateSelectionSummary();
+            return;
+        }
+
+        _pendingSelectionRestore = desired;
+        _pendingSelectedEntryPath = preferred;
+        NavigateTo(path);
+    }
 
     public void NavigateTo(string path)
     {
@@ -1046,6 +1084,15 @@ public sealed partial class PaneViewModel :
         var previousSelectedEntryPath = SelectedEntry?.FullPath;
 
         var result = _listing.ApplySortAndPublish(request);
+
+        if (result.Entries.Count > 0 && _pendingSelectionRestore is { } pendingRestore)
+        {
+            previouslySelected = pendingRestore;
+            previousSelectedEntryPath = _pendingSelectedEntryPath;
+            _pendingSelectionRestore = null;
+            _pendingSelectedEntryPath = null;
+            _pendingFocusPath = null;
+        }
 
         _groupingUtcNow = request.GroupingUtcNow;
         TotalCount = result.TotalCount;

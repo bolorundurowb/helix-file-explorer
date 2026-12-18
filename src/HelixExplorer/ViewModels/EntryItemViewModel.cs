@@ -171,6 +171,9 @@ public sealed partial class EntryItemViewModel : ObservableObject
     private bool _isDropTarget;
 
     [ObservableProperty]
+    private bool _isSpringLoading;
+
+    [ObservableProperty]
     private Bitmap? _entryImage;
 
     private int _visualGeneration;

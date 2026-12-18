@@ -16,8 +16,20 @@ public sealed class BreadcrumbItem : StackPanel
     public static readonly StyledProperty<bool> IsLastProperty =
         AvaloniaProperty.Register<BreadcrumbItem, bool>(nameof(IsLast));
 
+    public static readonly StyledProperty<bool> IsDropTargetProperty =
+        AvaloniaProperty.Register<BreadcrumbItem, bool>(nameof(IsDropTarget));
+
+    public static readonly StyledProperty<bool> IsSpringLoadingProperty =
+        AvaloniaProperty.Register<BreadcrumbItem, bool>(nameof(IsSpringLoading));
+
     private readonly Button _segment;
     private readonly Button _separator;
+
+    static BreadcrumbItem()
+    {
+        IsDropTargetProperty.Changed.AddClassHandler<BreadcrumbItem>((crumb, _) => crumb.UpdateDragHighlight());
+        IsSpringLoadingProperty.Changed.AddClassHandler<BreadcrumbItem>((crumb, _) => crumb.UpdateDragHighlight());
+    }
 
     public BreadcrumbItem()
     {
@@ -66,6 +78,51 @@ public sealed class BreadcrumbItem : StackPanel
         set => SetValue(IsLastProperty, value);
     }
 
+    public bool IsDropTarget
+    {
+        get => GetValue(IsDropTargetProperty);
+        set => SetValue(IsDropTargetProperty, value);
+    }
+
+    public bool IsSpringLoading
+    {
+        get => GetValue(IsSpringLoadingProperty);
+        set => SetValue(IsSpringLoadingProperty, value);
+    }
+
+    public string DisplayName { get; private set; } = string.Empty;
+
+    private void UpdateDragHighlight()
+    {
+        if (IsSpringLoading)
+        {
+            _segment.Background = ResolveBrush("HelixSelectionFillBrush");
+            _segment.BorderBrush = ResolveBrush("HelixAccentBrush");
+            _segment.BorderThickness = new Thickness(1.5);
+            _segment.CornerRadius = new CornerRadius(5);
+            return;
+        }
+
+        if (IsDropTarget)
+        {
+            _segment.Background = ResolveBrush("HelixSelectionFillBrush");
+            _segment.BorderBrush = ResolveBrush("HelixAccentBrush");
+            _segment.BorderThickness = new Thickness(1);
+            _segment.CornerRadius = new CornerRadius(5);
+            return;
+        }
+
+        _segment.Background = Brushes.Transparent;
+        _segment.BorderBrush = null;
+        _segment.BorderThickness = new Thickness(0);
+    }
+
+    private static IBrush? ResolveBrush(string key)
+        => Application.Current?.TryGetResource(key, Application.Current.ActualThemeVariant, out var resource) == true
+           && resource is IBrush brush
+            ? brush
+            : null;
+
     internal double LabelMaxWidth { set => _segment.MaxWidth = value; }
 
     public Control SeparatorAnchor => _separator;
@@ -80,6 +137,7 @@ public sealed class BreadcrumbItem : StackPanel
         {
             SegmentPath = segment.Path,
             IsLast = segment.IsLast,
+            DisplayName = segment.DisplayName,
         };
         item._segment.Content = new TextBlock { Text = segment.DisplayName, TextTrimming = TextTrimming.CharacterEllipsis };
         ToolTip.SetTip(item._segment, segment.Path);

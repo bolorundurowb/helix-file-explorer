@@ -40,4 +40,5 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
     IUiThreadDispatcher UiDispatcher,
+    IDelayScheduler DelayScheduler,
     ILogger<MainWindowViewModel> Logger);

@@ -49,6 +49,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         UpdateTitle();
     }
 
+    public Guid TabId { get; } = Guid.NewGuid();
+
     public TabKind Kind { get; }
 
     public HomePageViewModel Home => _home;
@@ -119,6 +121,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private PaneSplitOrientation _orientation = PaneSplitOrientation.Vertical;
 
     [ObservableProperty] private bool _isPinned;
+    [ObservableProperty] private bool _isDropTarget;
+    [ObservableProperty] private bool _isSpringLoading;
     [ObservableProperty] private bool _isEditingLabel;
     [ObservableProperty] private string _labelDraft = string.Empty;
     [ObservableProperty] private string? _label;

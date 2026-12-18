@@ -52,6 +52,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public SpringLoadedDragCoordinator SpringLoadedDrag { get; }
 
+    public TabResourceCoordinator TabResources { get; }
+
+    internal Task PendingTabReactivation { get; private set; } = Task.CompletedTask;
+
     public MainWindowViewModel(MainWindowViewModelDependencies dependencies)
     {
         FileShelf = dependencies.FileShelf;
@@ -127,6 +131,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         AutoCheckForUpdates = settings.AutoCheckForUpdates;
         UpdateChannel = settings.UpdateChannel;
         _tabOrientation = settings.TabOrientation;
+        _showTabPreviews = settings.ShowTabPreviews;
+        ApplyInactiveTabReclamation(settings.InactiveTabReclamation);
+        TabResources = new TabResourceCoordinator(
+            dependencies.DelayScheduler,
+            dependencies.UtcClock,
+            () => Tabs,
+            () => SelectedTab,
+            () => OperationReporter.HasActive,
+            () => InactiveTabReclamation);
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -695,6 +708,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             _homePage,
             kind,
             kind == TabKind.Settings ? _settingsPage : null);
+        TabResources.Touch(tab);
         tab.HeaderChanged += OnTabHeaderChanged;
         tab.MoveEarlierRequested += OnTabMoveEarlierRequested;
         tab.MoveLaterRequested += OnTabMoveLaterRequested;
@@ -989,11 +1003,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         RefreshPreviewPane();
     }
 
-    partial void OnSelectedTabChanged(TabViewModel? value)
+    partial void OnSelectedTabChanged(TabViewModel? oldValue, TabViewModel? newValue)
     {
-        if (value?.IsBrowserTab == true)
-            _lastBrowserTab = value;
+        if (newValue?.IsBrowserTab == true)
+            _lastBrowserTab = newValue;
 
+        HideTabPreview();
+        PendingTabReactivation = TabResources.HandleTabActivatedAsync(oldValue, newValue);
+        FireAndForgetSafe.Run(PendingTabReactivation, _batchLogger);
         SyncChromeToActivePane();
         NotifyGlobalFileCommandsCanExecuteChanged();
         OnPropertyChanged(nameof(IsDualPaneActive));
@@ -1999,6 +2016,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _statusCentre.Dispose();
         PreviewPane.PropertyChanged -= OnPreviewPanePropertyChanged;
         PreviewPane.Dispose();
+        TabResources.Dispose();
         SpringLoadedDrag.Dispose();
         _operationReporter.Dispose();
 

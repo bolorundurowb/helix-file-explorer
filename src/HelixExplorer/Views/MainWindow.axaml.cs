@@ -185,6 +185,8 @@ public partial class MainWindow : Window
                      or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
                      or nameof(MainWindowViewModel.ShowVerticalTabsRail))
                 DispatcherTimer.RunOnce(ScrollToSelectedVerticalTab, TimeSpan.Zero, DispatcherPriority.Loaded);
+            else if (e.PropertyName == nameof(MainWindowViewModel.PreviewedTab) && window.PreviewedTab is { } previewTab)
+                PositionTabPreviewForTab(window, previewTab);
         }
 
         if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
@@ -954,6 +956,9 @@ public partial class MainWindow : Window
 
     private void OnTabPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (DataContext is MainWindowViewModel previewVm)
+            previewVm.HideTabPreview();
+
         if (!e.GetCurrentPoint(TabStrip).Properties.IsLeftButtonPressed)
             return;
 
@@ -1004,6 +1009,105 @@ public partial class MainWindow : Window
 
     private void OnTabPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
         => CancelTabDrag();
+
+    private void OnTabPreviewPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (_isDragging || sender is not Control { DataContext: TabViewModel tab })
+            return;
+
+        ShowAnchoredTabPreview(sender as Control, tab, horizontalAnchor: !ReferenceEquals(sender, null) && (sender as Control)?.Name != "RailTabChip");
+    }
+
+    private void OnTabPreviewPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: TabViewModel tab } && DataContext is MainWindowViewModel vm)
+            vm.HideTabPreview(tab);
+    }
+
+    private void OnTabPreviewGotFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (sender is Control { DataContext: TabViewModel tab })
+            ShowAnchoredTabPreview(sender as Control, tab, horizontalAnchor: true);
+    }
+
+    private void OnVerticalTabPreviewPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: VerticalTabRowViewModel { Tab: { } tab } })
+            ShowAnchoredTabPreview(sender as Control, tab, horizontalAnchor: false);
+    }
+
+    private void OnVerticalTabPreviewPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: VerticalTabRowViewModel { Tab: { } tab } }
+            && DataContext is MainWindowViewModel vm)
+        {
+            vm.HideTabPreview(tab);
+        }
+    }
+
+    private void OnVerticalTabPreviewGotFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (sender is Control { DataContext: VerticalTabRowViewModel { Tab: { } tab } })
+            ShowAnchoredTabPreview(sender as Control, tab, horizontalAnchor: false);
+    }
+
+    private void ShowAnchoredTabPreview(Control? anchor, TabViewModel tab, bool horizontalAnchor)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.ShowTabPreviews || vm.SpringLoadedDrag.IsActive)
+            return;
+
+        vm.ShowTabPreview(tab);
+        PositionTabPreviewOverlay(anchor, horizontalAnchor);
+    }
+
+    private void PositionTabPreviewForTab(MainWindowViewModel vm, TabViewModel tab)
+    {
+        if (vm.ShowVerticalTabsInSidebar)
+        {
+            var verticalAnchor = VerticalTabsList.GetVisualDescendants()
+                .OfType<Border>()
+                .FirstOrDefault(border => border.DataContext is VerticalTabRowViewModel row && ReferenceEquals(row.Tab, tab));
+            if (verticalAnchor is not null)
+            {
+                PositionTabPreviewOverlay(verticalAnchor, horizontalAnchor: false);
+                return;
+            }
+        }
+
+        var idx = vm.Tabs.IndexOf(tab);
+        if (idx >= 0 && TabStrip.ContainerFromIndex(idx) is Control container)
+            PositionTabPreviewOverlay(container, horizontalAnchor: true);
+    }
+
+    private void PositionTabPreviewOverlay(Control? anchor, bool horizontalAnchor)
+    {
+        if (anchor is null || TabPreviewOverlay is null)
+            return;
+
+        var origin = anchor.TranslatePoint(new Point(0, 0), this);
+        if (origin is null)
+            return;
+
+        const double cardWidth = 300;
+        const double estimatedHeight = 200;
+        var windowWidth = Math.Max(Bounds.Width, cardWidth + 24);
+        var windowHeight = Math.Max(Bounds.Height, estimatedHeight + 24);
+
+        double left;
+        double top;
+        if (horizontalAnchor)
+        {
+            left = Math.Clamp(origin.Value.X, 12, Math.Max(12, windowWidth - cardWidth - 12));
+            top = Math.Clamp(origin.Value.Y + anchor.Bounds.Height + 6, 40, Math.Max(40, windowHeight - estimatedHeight - 12));
+        }
+        else
+        {
+            left = Math.Clamp(origin.Value.X + anchor.Bounds.Width + 8, 12, Math.Max(12, windowWidth - cardWidth - 12));
+            top = Math.Clamp(origin.Value.Y, 40, Math.Max(40, windowHeight - estimatedHeight - 12));
+        }
+
+        TabPreviewOverlay.Margin = new Thickness(left, top, 0, 0);
+    }
 
     // The collection is reordered once, on drop. Moving it while the pointer is down is what made dragging feel
     // broken: Avalonia treats ObservableCollection.Move as remove + insert, so the chip holding pointer capture
@@ -1486,6 +1590,22 @@ public partial class MainWindow : Window
             && DataContext is MainWindowViewModel dragVm && dragVm.SpringLoadedDrag.IsActive)
         {
             dragVm.SpringLoadedDrag.Cancel();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None
+            && DataContext is MainWindowViewModel previewVm && previewVm.IsTabPreviewOpen)
+        {
+            previewVm.HideTabPreview();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.P && e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift)
+            && DataContext is MainWindowViewModel shortcutVm)
+        {
+            shortcutVm.ToggleActiveTabPreviewCommand.Execute(null);
             e.Handled = true;
             return;
         }

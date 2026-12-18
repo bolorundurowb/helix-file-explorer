@@ -29,6 +29,9 @@ public sealed class AppSettings
     public double PreviewPaneWidth { get; set; } = 300;
     public double PreviewPaneHeight { get; set; } = 220;
     public TabStripOrientation TabOrientation { get; set; } = TabStripOrientation.Horizontal;
+    public bool ShowTabPreviews { get; set; } = true;
+    public HelixExplorer.Core.Session.InactiveTabReclamationMode InactiveTabReclamation { get; set; } =
+        HelixExplorer.Core.Session.InactiveTabReclamationMode.After15Minutes;
 
     /// <summary>
     /// Whether "Open in new tab" moves the user to the new tab. False opens it in the background and

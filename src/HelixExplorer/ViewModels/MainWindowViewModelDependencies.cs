@@ -41,4 +41,5 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationHistory FileHistory,
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
+    Func<DateTimeOffset> UtcClock,
     ILogger<MainWindowViewModel> Logger);

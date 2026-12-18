@@ -68,6 +68,7 @@ public static class CommandRegistry
         Window("view.nextTab", "Next Tab", "View", vm => vm.SelectNextTabCommand.Execute(null), "Ctrl+Tab"),
         Window("view.previousTab", "Previous Tab", "View", vm => vm.SelectPreviousTabCommand.Execute(null), "Ctrl+Shift+Tab"),
         Window("view.toggleTabOrientation", "Switch Tab Orientation", "View", vm => vm.ToggleTabOrientationCommand.Execute(null)),
+        Window("view.previewTabSummary", "Preview Active Tab Summary", "View", vm => vm.ToggleActiveTabPreviewCommand.Execute(null), "Alt+Shift+P"),
         Window("view.searchTabs", "Search Tabs", "View", vm => vm.OpenTabSearchCommand.Execute(null), "Ctrl+Shift+O"),
         Window("view.newTabGroup", "New Tab Group", "View", vm => vm.CreateTabGroupForSelectedTabCommand.Execute(null)),
         Window("view.moveTabEarlier", "Move Tab Earlier", "View", vm => vm.MoveSelectedTabEarlierCommand.Execute(null), "Ctrl+Shift+PageUp"),

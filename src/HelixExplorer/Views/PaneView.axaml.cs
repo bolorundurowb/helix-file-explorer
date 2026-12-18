@@ -200,6 +200,9 @@ public sealed partial class PaneView : UserControl
             _pane.Navigated -= OnPaneNavigated;
             _pane.SortChanged -= OnPaneSortChanged;
             _pane.BringEntryIntoViewRequested -= OnBringEntryIntoViewRequested;
+            _pane.ScrollRestoreRequested -= OnScrollRestoreRequested;
+            if (GetActiveScrollViewer() is { } prevScroll)
+                _pane.SavedScrollOffset = prevScroll.Offset.Y;
         }
 
         _pane = DataContext as PaneViewModel;
@@ -213,6 +216,7 @@ public sealed partial class PaneView : UserControl
         _pane.Navigated += OnPaneNavigated;
         _pane.SortChanged += OnPaneSortChanged;
         _pane.BringEntryIntoViewRequested += OnBringEntryIntoViewRequested;
+        _pane.ScrollRestoreRequested += OnScrollRestoreRequested;
         UpdateInactiveClass();
         PrefillContextMenus(_pane);
         if (_pane.IsMillerView)
@@ -252,6 +256,22 @@ public sealed partial class PaneView : UserControl
         if (_pane?.IsMillerView == true)
             RebuildMiller();
     }
+
+    private void OnScrollRestoreRequested(object? sender, double offsetY)
+    {
+        var pane = _pane;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(_pane, pane))
+                return;
+
+            if (GetActiveScrollViewer() is { } scroll)
+                scroll.Offset = new Vector(scroll.Offset.X, offsetY);
+        }, DispatcherPriority.Loaded);
+    }
+
+    private ScrollViewer? GetActiveScrollViewer()
+        => GetVisibleControl()?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
     private void OnPanePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

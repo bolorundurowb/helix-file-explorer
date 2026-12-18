@@ -123,6 +123,100 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isPinned;
     [ObservableProperty] private bool _isDropTarget;
     [ObservableProperty] private bool _isSpringLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TabOpacity), nameof(TabToolTip))]
+    private bool _isSuspended;
+
+    public DateTimeOffset LastActiveUtc { get; set; } = DateTimeOffset.UtcNow;
+
+    public double TabOpacity => IsSuspended ? 0.72 : 1.0;
+
+    public bool HasActiveEdits => IsEditingLabel || LeftPane.HasActiveEdits || (RightPane?.HasActiveEdits == true);
+
+    public bool HasActiveOperations => LeftPane.HasActiveWork || (RightPane?.HasActiveWork == true);
+
+    public int RetainedVisualCount => LeftPane.RetainedVisualCount + (RightPane?.RetainedVisualCount ?? 0);
+
+    public int RetainedEntryCount => LeftPane.RetainedEntryCount + (RightPane?.RetainedEntryCount ?? 0);
+
+    public int ActiveWatcherCount => (LeftPane.IsWatcherActive ? 1 : 0) + (RightPane?.IsWatcherActive == true ? 1 : 0);
+
+    public string PreviewPrimaryPath => IsSettingsTab
+        ? "Application preferences"
+        : LeftPane.IsHome ? "Home" : LeftPane.CurrentPath;
+
+    public string? PreviewSecondaryPath => IsDualPane && RightPane is not null
+        ? (RightPane.IsHome ? "Home" : RightPane.CurrentPath)
+        : null;
+
+    public bool HasPreviewSecondaryPath => !string.IsNullOrEmpty(PreviewSecondaryPath);
+
+    public string PreviewStatusLine
+    {
+        get
+        {
+            if (IsSettingsTab)
+                return "Settings";
+
+            var leftSummary = LeftPane.PreviewStatusSummary;
+            if (!IsDualPane || RightPane is null)
+                return string.IsNullOrEmpty(leftSummary) ? "Folder" : leftSummary;
+
+            var rightSummary = RightPane.PreviewStatusSummary;
+            return string.IsNullOrEmpty(rightSummary)
+                ? leftSummary
+                : $"{leftSummary} · {rightSummary}";
+        }
+    }
+
+    public string PreviewSelectionLine
+    {
+        get
+        {
+            var count = ActivePane.PreviewSelectionCount;
+            return count > 0 ? $"{count} selected" : string.Empty;
+        }
+    }
+
+    public bool HasPreviewSelection => !string.IsNullOrEmpty(PreviewSelectionLine);
+
+    public string PreviewSampleEntries => IsSettingsTab ? string.Empty : ActivePane.PreviewSampleEntries;
+
+    public bool HasPreviewSampleEntries => !string.IsNullOrEmpty(PreviewSampleEntries);
+
+    public void SuspendResources()
+    {
+        if (_disposed || !IsBrowserTab || IsSuspended || HasActiveEdits || HasActiveOperations)
+            return;
+
+        LeftPane.SuspendInactiveResources();
+        RightPane?.SuspendInactiveResources();
+        IsSuspended = LeftPane.IsSuspended || (RightPane?.IsSuspended == true);
+    }
+
+    public async Task ReactivateAsync()
+    {
+        if (_disposed || !IsSuspended)
+            return;
+
+        IsSuspended = false;
+        await LeftPane.ReactivateAfterSuspensionAsync().ConfigureAwait(true);
+        if (RightPane is not null)
+            await RightPane.ReactivateAfterSuspensionAsync().ConfigureAwait(true);
+    }
+
+    internal void NotifyPreviewMetadataChanged()
+    {
+        OnPropertyChanged(nameof(PreviewPrimaryPath));
+        OnPropertyChanged(nameof(PreviewSecondaryPath));
+        OnPropertyChanged(nameof(HasPreviewSecondaryPath));
+        OnPropertyChanged(nameof(PreviewStatusLine));
+        OnPropertyChanged(nameof(PreviewSelectionLine));
+        OnPropertyChanged(nameof(HasPreviewSelection));
+        OnPropertyChanged(nameof(PreviewSampleEntries));
+        OnPropertyChanged(nameof(HasPreviewSampleEntries));
+    }
     [ObservableProperty] private bool _isEditingLabel;
     [ObservableProperty] private string _labelDraft = string.Empty;
     [ObservableProperty] private string? _label;

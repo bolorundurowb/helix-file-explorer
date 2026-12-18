@@ -16,6 +16,98 @@ public partial class MainWindowViewModel
     private TabStripOrientation _tabOrientation = TabStripOrientation.Horizontal;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTabPreviewOpen))]
+    private bool _showTabPreviews = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTabPreviewOpen))]
+    private TabViewModel? _previewedTab;
+
+    private static readonly InactiveTabReclamationChoice[] AllReclamationChoices =
+    [
+        new("Off", InactiveTabReclamationMode.Off),
+        new("After 5 minutes", InactiveTabReclamationMode.After5Minutes),
+        new("After 15 minutes", InactiveTabReclamationMode.After15Minutes),
+        new("After 30 minutes", InactiveTabReclamationMode.After30Minutes),
+    ];
+
+    public IReadOnlyList<InactiveTabReclamationChoice> InactiveTabReclamationChoices => AllReclamationChoices;
+
+    private InactiveTabReclamationChoice _inactiveTabReclamationSelection = AllReclamationChoices[2];
+
+    public InactiveTabReclamationMode InactiveTabReclamation
+    {
+        get => _inactiveTabReclamationSelection.Mode;
+        set
+        {
+            var choice = AllReclamationChoices.FirstOrDefault(c => c.Mode == value) ?? AllReclamationChoices[2];
+            InactiveTabReclamationSelection = choice;
+        }
+    }
+
+    public InactiveTabReclamationChoice InactiveTabReclamationSelection
+    {
+        get => _inactiveTabReclamationSelection;
+        set
+        {
+            if (value is null || !SetProperty(ref _inactiveTabReclamationSelection, value))
+                return;
+
+            OnPropertyChanged(nameof(InactiveTabReclamation));
+            _settingsCoordinator.ScheduleSave(settings => settings.InactiveTabReclamation = value.Mode);
+            TabResources?.NotifyPolicyChanged();
+        }
+    }
+
+    private void ApplyInactiveTabReclamation(InactiveTabReclamationMode mode)
+    {
+        _inactiveTabReclamationSelection = AllReclamationChoices.FirstOrDefault(c => c.Mode == mode) ?? AllReclamationChoices[2];
+        OnPropertyChanged(nameof(InactiveTabReclamationSelection));
+        OnPropertyChanged(nameof(InactiveTabReclamation));
+    }
+
+    public bool IsTabPreviewOpen => ShowTabPreviews && PreviewedTab is not null;
+
+    partial void OnShowTabPreviewsChanged(bool value)
+    {
+        if (!value)
+            PreviewedTab = null;
+
+        _settingsCoordinator.ScheduleSave(settings => settings.ShowTabPreviews = value);
+    }
+
+    public void ShowTabPreview(TabViewModel? tab)
+    {
+        if (!ShowTabPreviews || tab is null)
+        {
+            PreviewedTab = null;
+            return;
+        }
+
+        tab.NotifyPreviewMetadataChanged();
+        PreviewedTab = tab;
+    }
+
+    public void HideTabPreview(TabViewModel? tab = null)
+    {
+        if (tab is null || ReferenceEquals(PreviewedTab, tab))
+            PreviewedTab = null;
+    }
+
+    [RelayCommand]
+    private void ToggleActiveTabPreview()
+    {
+        if (IsTabPreviewOpen)
+        {
+            HideTabPreview();
+            return;
+        }
+
+        if (SelectedTab is { } tab)
+            ShowTabPreview(tab);
+    }
+
+    [ObservableProperty]
     private string _tabSearchQuery = string.Empty;
 
     [ObservableProperty]
@@ -418,3 +510,5 @@ public partial class MainWindowViewModel
         OnPropertyChanged(nameof(ShowVerticalTabsRail));
     }
 }
+
+public sealed record InactiveTabReclamationChoice(string Label, InactiveTabReclamationMode Mode);

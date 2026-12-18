@@ -4,6 +4,7 @@ using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Localization;
 using HelixExplorer.Services;
@@ -153,6 +154,54 @@ public sealed partial class EntryItemViewModel : ObservableObject
     public string ComparisonBadgeLabel => FolderMetadataComparer.FormatLabel(ComparisonStatus);
 
     public string ComparisonBadgeToolTip => FolderMetadataComparer.FormatTooltip(ComparisonStatus);
+
+    private SearchMatchContext? _searchContext;
+
+    public string MatchHighlightBefore { get; private set; } = string.Empty;
+
+    public string MatchHighlightText { get; private set; } = string.Empty;
+
+    public string MatchHighlightAfter { get; private set; } = string.Empty;
+
+    public bool HasNameHighlight => !string.IsNullOrEmpty(MatchHighlightText);
+
+    public string MatchSnippet => _searchContext?.FormattedSnippet ?? string.Empty;
+
+    public bool HasMatchSnippet => !string.IsNullOrEmpty(MatchSnippet);
+
+    public string ContainingFolderDisplay => _searchContext?.ParentDirectory ?? string.Empty;
+
+    public bool HasContainingFolderDisplay => !string.IsNullOrEmpty(ContainingFolderDisplay);
+
+    public void ApplySearchContext(SearchMatchContext? context)
+    {
+        if (Equals(_searchContext, context))
+            return;
+
+        _searchContext = context;
+        if (context is { NameHighlights.Count: > 0 })
+        {
+            var (before, match, after) = SearchMatchHighlighter.SplitFirstHighlight(DisplayName, context.NameHighlights);
+            MatchHighlightBefore = before;
+            MatchHighlightText = match;
+            MatchHighlightAfter = after;
+        }
+        else
+        {
+            MatchHighlightBefore = string.Empty;
+            MatchHighlightText = string.Empty;
+            MatchHighlightAfter = string.Empty;
+        }
+
+        OnPropertyChanged(nameof(MatchHighlightBefore));
+        OnPropertyChanged(nameof(MatchHighlightText));
+        OnPropertyChanged(nameof(MatchHighlightAfter));
+        OnPropertyChanged(nameof(HasNameHighlight));
+        OnPropertyChanged(nameof(MatchSnippet));
+        OnPropertyChanged(nameof(HasMatchSnippet));
+        OnPropertyChanged(nameof(ContainingFolderDisplay));
+        OnPropertyChanged(nameof(HasContainingFolderDisplay));
+    }
 
     public bool IsNotRenaming => !IsRenaming;
 

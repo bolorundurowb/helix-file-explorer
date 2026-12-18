@@ -108,7 +108,34 @@ public sealed class WinFileSystemProvider(
             return SearchResult.Empty;
 
         var resolved = ResolvePath(path);
-        return await SearchRecursiveAsyncCore(resolved, query.Trim(), options, cancellationToken).ConfigureAwait(false);
+        var entries = new List<FileSystemEntry>(Math.Min(options.MaxResults, 256));
+        var capped = false;
+        await foreach (var batch in StreamSearchRecursiveAsyncCore(resolved, query.Trim(), options, cancellationToken).ConfigureAwait(false))
+        {
+            foreach (var item in batch.Items)
+                entries.Add(item.Entry);
+            if (batch.Capped)
+                capped = true;
+        }
+
+        return new SearchResult(entries, capped);
+    }
+
+    public async IAsyncEnumerable<SearchBatch> StreamSearchRecursiveAsync(
+        string path,
+        string query,
+        SearchOptions options,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !DirectoryExists(path) || string.IsNullOrWhiteSpace(query))
+        {
+            yield return new SearchBatch([], 0, 0, Capped: false, IsFinal: true);
+            yield break;
+        }
+
+        var resolved = ResolvePath(path);
+        await foreach (var batch in StreamSearchRecursiveAsyncCore(resolved, query.Trim(), options, cancellationToken).ConfigureAwait(false))
+            yield return batch;
     }
 
     public string ExpandPathVariables(string path) => Environment.ExpandEnvironmentVariables(path);
@@ -185,17 +212,25 @@ public sealed class WinFileSystemProvider(
         return normalized;
     }
 
-    private async Task<SearchResult> SearchRecursiveAsyncCore(
+    private async IAsyncEnumerable<SearchBatch> StreamSearchRecursiveAsyncCore(
         string path,
         string query,
         SearchOptions options,
-        CancellationToken token)
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
     {
         var parsed = SearchQueryParser.Parse(query);
         if (parsed.IsEmpty)
-            return SearchResult.Empty;
+        {
+            yield return new SearchBatch([], 0, 0, Capped: false, IsFinal: true);
+            yield break;
+        }
 
-        var results = new List<FileSystemEntry>(Math.Min(options.MaxResults, 256));
+        var batchSize = Math.Max(1, options.StreamBatchSize);
+        var batchBuffer = new List<SearchMatchItem>(batchSize);
+        var totalMatched = 0;
+        var batchScanned = 0;
+        var batchUnreadable = 0;
+
         var dirQueue = new Queue<(string Dir, int Depth)>();
         dirQueue.Enqueue((path, 0));
 
@@ -221,93 +256,15 @@ public sealed class WinFileSystemProvider(
         var capped = false;
         var rootPrefixLength = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length;
 
-        while (dirQueue.Count > 0)
+        while (dirQueue.Count > 0 && !capped)
         {
             token.ThrowIfCancellationRequested();
             var (currentDir, depth) = dirQueue.Dequeue();
 
+            IEnumerable<FileSystemInfo> children;
             try
             {
-                foreach (var info in new DirectoryInfo(currentDir).EnumerateFileSystemInfos("*", opts))
-                {
-                    token.ThrowIfCancellationRequested();
-
-                    var isDir = (info.Attributes & FileAttributes.Directory) != 0;
-                    if (isDir && depth < options.MaxDepth)
-                        dirQueue.Enqueue((info.FullName, depth + 1));
-
-                    long size = 0;
-                    DateTime modified = DateTime.MinValue;
-                    try
-                    {
-                        modified = info.LastWriteTimeUtc;
-                        if (!isDir && info is FileInfo fi)
-                            size = fi.Length;
-                    }
-                    catch (Exception ex) when (ex is not OutOfMemoryException)
-                    {
-                        logger.LogDebug(ex, "Failed to read metadata for '{Path}' during search", info.FullName);
-                    }
-
-                    var ext = isDir ? string.Empty : info.Extension;
-                    var isHidden = (info.Attributes & FileAttributes.Hidden) != 0;
-                    var entry = new FileSystemEntry(info.FullName, info.Name, isDir, size, modified, ext, isHidden);
-
-                    if (!SearchQueryEvaluator.MatchesMetadata(entry, parsed))
-                        continue;
-
-                    var relative = info.FullName.Length > rootPrefixLength
-                        ? info.FullName[(rootPrefixLength + 1)..].Replace('\\', '/')
-                        : info.Name;
-
-                    var nameMatches = !parsed.HasNamePredicates
-                                      || SearchQueryEvaluator.MatchesName(entry, parsed, relative);
-
-                    if (explicitContentTerms.Count > 0)
-                    {
-                        if (!nameMatches || isDir || !TextFileClassifier.IsLikelyTextExtension(ext))
-                            continue;
-
-                        var allContentMatched = true;
-                        for (var c = 0; c < explicitContentTerms.Count; c++)
-                        {
-                            if (!await FileContentSearcher.ContainsAsync(
-                                    info.FullName,
-                                    explicitContentTerms[c],
-                                    options.MaxContentBytes,
-                                    token).ConfigureAwait(false))
-                            {
-                                allContentMatched = false;
-                                break;
-                            }
-                        }
-
-                        if (!allContentMatched)
-                            continue;
-                    }
-                    else if (!nameMatches)
-                    {
-                        if (fallbackContentNeedle is null
-                            || isDir
-                            || !TextFileClassifier.IsLikelyTextExtension(ext)
-                            || !await FileContentSearcher.ContainsAsync(
-                                info.FullName,
-                                fallbackContentNeedle,
-                                options.MaxContentBytes,
-                                token).ConfigureAwait(false))
-                        {
-                            continue;
-                        }
-                    }
-
-                    results.Add(entry);
-
-                    if (results.Count >= options.MaxResults)
-                    {
-                        capped = true;
-                        break;
-                    }
-                }
+                children = new DirectoryInfo(currentDir).EnumerateFileSystemInfos("*", opts);
             }
             catch (OperationCanceledException)
             {
@@ -315,15 +272,175 @@ public sealed class WinFileSystemProvider(
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
+                batchUnreadable++;
                 logger.LogDebug(ex, "Skipping inaccessible directory '{Directory}' during search", currentDir);
                 continue;
             }
 
-            if (capped)
-                break;
+            using var enumerator = children.GetEnumerator();
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                FileSystemInfo info;
+                try
+                {
+                    if (!enumerator.MoveNext())
+                        break;
+                    info = enumerator.Current;
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    batchUnreadable++;
+                    logger.LogDebug(ex, "Skipping inaccessible entry under '{Directory}' during search", currentDir);
+                    break;
+                }
+
+                batchScanned++;
+                var isDir = (info.Attributes & FileAttributes.Directory) != 0;
+                if (isDir && depth < options.MaxDepth)
+                    dirQueue.Enqueue((info.FullName, depth + 1));
+
+                long size = 0;
+                DateTime modified = DateTime.MinValue;
+                try
+                {
+                    modified = info.LastWriteTimeUtc;
+                    if (!isDir && info is FileInfo fi)
+                        size = fi.Length;
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    batchUnreadable++;
+                    logger.LogDebug(ex, "Failed to read metadata for '{Path}' during search", info.FullName);
+                }
+
+                var ext = isDir ? string.Empty : info.Extension;
+                var isHidden = (info.Attributes & FileAttributes.Hidden) != 0;
+                var entry = new FileSystemEntry(info.FullName, info.Name, isDir, size, modified, ext, isHidden);
+
+                if (!SearchQueryEvaluator.MatchesMetadata(entry, parsed))
+                    continue;
+
+                var relative = info.FullName.Length > rootPrefixLength
+                    ? info.FullName[(rootPrefixLength + 1)..].Replace('\\', '/')
+                    : info.Name;
+
+                var nameMatches = !parsed.HasNamePredicates
+                                  || SearchQueryEvaluator.MatchesName(entry, parsed, relative);
+
+                ContentMatchSnippet? snippet = null;
+                if (explicitContentTerms.Count > 0)
+                {
+                    if (!nameMatches || isDir || !TextFileClassifier.IsLikelyTextExtension(ext))
+                        continue;
+
+                    var allContentMatched = true;
+                    for (var c = 0; c < explicitContentTerms.Count; c++)
+                    {
+                        try
+                        {
+                            var found = await FileContentSearcher.FindSnippetAsync(
+                                info.FullName,
+                                explicitContentTerms[c],
+                                options.MaxContentBytes,
+                                options.MaxSnippetLength,
+                                token).ConfigureAwait(false);
+                            if (found is null)
+                            {
+                                allContentMatched = false;
+                                break;
+                            }
+
+                            snippet ??= found;
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            batchUnreadable++;
+                            allContentMatched = false;
+                            logger.LogDebug(ex, "Unreadable file '{Path}' during content search", info.FullName);
+                            break;
+                        }
+                    }
+
+                    if (!allContentMatched)
+                        continue;
+                }
+                else if (!nameMatches)
+                {
+                    if (fallbackContentNeedle is null
+                        || isDir
+                        || !TextFileClassifier.IsLikelyTextExtension(ext))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        snippet = await FileContentSearcher.FindSnippetAsync(
+                            info.FullName,
+                            fallbackContentNeedle,
+                            options.MaxContentBytes,
+                            options.MaxSnippetLength,
+                            token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        batchUnreadable++;
+                        logger.LogDebug(ex, "Unreadable file '{Path}' during content search", info.FullName);
+                        continue;
+                    }
+
+                    if (snippet is null)
+                        continue;
+                }
+
+                var context = new SearchMatchContext(
+                    snippet?.Text,
+                    snippet?.LineNumber,
+                    SearchMatchHighlighter.FindNameHighlights(info.Name, parsed),
+                    Path.GetDirectoryName(info.FullName));
+                batchBuffer.Add(new SearchMatchItem(entry, context));
+                totalMatched++;
+
+                if (totalMatched >= options.MaxResults)
+                {
+                    capped = true;
+                    break;
+                }
+
+                if (batchBuffer.Count >= batchSize)
+                {
+                    yield return new SearchBatch(
+                        batchBuffer.ToList(),
+                        batchScanned,
+                        batchUnreadable,
+                        Capped: false,
+                        IsFinal: false);
+                    batchBuffer.Clear();
+                    batchScanned = 0;
+                    batchUnreadable = 0;
+                }
+            }
         }
 
-        return new SearchResult(results, capped);
+        yield return new SearchBatch(
+            batchBuffer.ToList(),
+            batchScanned,
+            batchUnreadable,
+            capped,
+            IsFinal: true);
     }
 
     private IReadOnlyList<FileSystemEntry> Enumerate(string path, CancellationToken token)

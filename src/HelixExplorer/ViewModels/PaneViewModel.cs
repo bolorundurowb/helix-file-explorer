@@ -567,31 +567,40 @@ public sealed partial class PaneViewModel :
         {
             if (string.IsNullOrWhiteSpace(value) || UsesInListSearch)
             {
-                _searchCoordinator.Cancel();
+                CancelSearch();
                 _allEntries = _directoryEntries;
                 ApplySortAndPublish();
                 return;
             }
 
             var options = DefaultSearchOptions with { IncludeHiddenAndSystem = ShowHiddenFiles };
-            _searchCoordinator.StartSearchRoots(
+            _streamedSearchEntries.Clear();
+            _searchMatchContexts.Clear();
+            IsSearchStreaming = true;
+            IsSearchCapped = false;
+            SearchScannedCount = 0;
+            SearchUnreadableCount = 0;
+
+            _activeSearchGeneration = _searchCoordinator.StartStreamingSearchRoots(
                 _fileSystem,
                 GetEffectiveSearchRoots(),
                 value,
                 options,
-                onResults: (entries, _) =>
-                {
-                    _allEntries = entries;
-                    ApplySortAndPublish();
-                },
+                onBatch: (generation, batch) => TryApplySearchBatch(generation, batch),
                 isAlive: () => !_disposed && IsSearchMode);
+            OnPropertyChanged(nameof(HasSearchStatusBanner));
+            OnPropertyChanged(nameof(SearchStatusBannerText));
             return;
         }
 
-        _searchCoordinator.Cancel();
+        CancelSearch();
     }
 
-    private void CancelSearch() => _searchCoordinator.Cancel();
+    private void CancelSearch()
+    {
+        _searchCoordinator.Cancel();
+        ResetStreamingSearchState();
+    }
 
     partial void OnThumbnailSizeChanged(double value)
     {
@@ -1213,6 +1222,7 @@ public sealed partial class PaneViewModel :
         ListingSizeBytes = result.ListingSizeBytes;
         ClearRenameStateIfTargetGone(result.Entries);
         SyncEntriesCollection(result.Entries);
+        ApplySearchContextsToEntries(result.Entries);
         RebuildGridItems();
         RefreshCutState();
         ItemCount = result.ItemCount;
@@ -1233,6 +1243,7 @@ public sealed partial class PaneViewModel :
 
     private void UpdateSelectionSummary()
     {
+        OnPropertyChanged(nameof(CanOpenContainingFolder));
         if (SelectedEntries.Count == 0)
         {
             SelectionSummary = null;

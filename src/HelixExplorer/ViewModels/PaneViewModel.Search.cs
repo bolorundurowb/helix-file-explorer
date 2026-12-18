@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Search;
 
 namespace HelixExplorer.ViewModels;
@@ -10,12 +11,36 @@ public partial class PaneViewModel
     public const string IndexedScopeUnavailableTooltip =
         "Indexed system search is unavailable until a search index provider is installed.";
 
+    private readonly Dictionary<string, SearchMatchContext> _searchMatchContexts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<FileSystemEntry> _streamedSearchEntries = [];
+    private long _activeSearchGeneration;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCurrentFolderScope))]
     [NotifyPropertyChangedFor(nameof(IsSubfoldersScope))]
     [NotifyPropertyChangedFor(nameof(IsSelectedLocationsScope))]
     [NotifyPropertyChangedFor(nameof(CanResetSearch))]
     private SearchScopeKind _searchScope = SearchScopeKind.CurrentFolder;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchStatusBanner))]
+    [NotifyPropertyChangedFor(nameof(SearchStatusBannerText))]
+    private bool _isSearchStreaming;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchStatusBanner))]
+    [NotifyPropertyChangedFor(nameof(SearchStatusBannerText))]
+    private bool _isSearchCapped;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchStatusBanner))]
+    [NotifyPropertyChangedFor(nameof(SearchStatusBannerText))]
+    private int _searchScannedCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchStatusBanner))]
+    [NotifyPropertyChangedFor(nameof(SearchStatusBannerText))]
+    private int _searchUnreadableCount;
 
     public ObservableCollection<SearchFilterChip> SearchFilterChips { get; } = [];
 
@@ -34,6 +59,41 @@ public partial class PaneViewModel
     public bool HasSearchQueryError => ParsedQuery.HasErrors;
 
     public string SearchQueryErrorText => ParsedQuery.FirstErrorMessage;
+
+    public bool CanOpenContainingFolder => IsSearchMode && SelectedEntry is not null;
+
+    public bool HasSearchStatusBanner =>
+        IsSearchMode && (IsSearchStreaming || IsSearchCapped || SearchUnreadableCount > 0);
+
+    public string SearchStatusBannerText
+    {
+        get
+        {
+            if (!IsSearchMode)
+                return string.Empty;
+
+            var parts = new List<string>(3);
+            if (IsSearchStreaming)
+            {
+                parts.Add($"Searching… {_streamedSearchEntries.Count} match{(_streamedSearchEntries.Count == 1 ? string.Empty : "es")} ({SearchScannedCount} scanned)");
+            }
+            else if (IsSearchCapped)
+            {
+                parts.Add($"Showing first {_streamedSearchEntries.Count} matches (results capped — narrow your query to see more)");
+            }
+            else
+            {
+                parts.Add($"{_streamedSearchEntries.Count} match{(_streamedSearchEntries.Count == 1 ? string.Empty : "es")}");
+            }
+
+            if (SearchUnreadableCount > 0)
+            {
+                parts.Add($"{SearchUnreadableCount} unreadable item{(SearchUnreadableCount == 1 ? string.Empty : "s")} skipped");
+            }
+
+            return string.Join(" · ", parts);
+        }
+    }
 
     public bool CanResetSearch =>
         !string.IsNullOrWhiteSpace(FilterText)
@@ -62,6 +122,98 @@ public partial class PaneViewModel
         OnPropertyChanged(nameof(HasSearchQueryError));
         OnPropertyChanged(nameof(SearchQueryErrorText));
         OnPropertyChanged(nameof(CanResetSearch));
+        OnPropertyChanged(nameof(CanOpenContainingFolder));
+    }
+
+    internal void ResetStreamingSearchState()
+    {
+        _activeSearchGeneration = _searchCoordinator.CurrentGeneration;
+        _streamedSearchEntries.Clear();
+        _searchMatchContexts.Clear();
+        IsSearchStreaming = false;
+        IsSearchCapped = false;
+        SearchScannedCount = 0;
+        SearchUnreadableCount = 0;
+        OnPropertyChanged(nameof(HasSearchStatusBanner));
+        OnPropertyChanged(nameof(SearchStatusBannerText));
+        OnPropertyChanged(nameof(CanOpenContainingFolder));
+    }
+
+    internal long BeginStreamingSearchSession()
+    {
+        _streamedSearchEntries.Clear();
+        _searchMatchContexts.Clear();
+        IsSearchStreaming = true;
+        IsSearchCapped = false;
+        SearchScannedCount = 0;
+        SearchUnreadableCount = 0;
+        _activeSearchGeneration = _searchCoordinator.NextGeneration();
+        OnPropertyChanged(nameof(HasSearchStatusBanner));
+        OnPropertyChanged(nameof(SearchStatusBannerText));
+        return _activeSearchGeneration;
+    }
+
+    /// <summary>
+    /// Applies one streamed search batch if its generation matches the active search. Stale or
+    /// out-of-order batches from superseded queries or folders are silently discarded.
+    /// </summary>
+    internal bool TryApplySearchBatch(long generation, SearchBatch batch)
+    {
+        if (_disposed || !IsSearchMode || generation != _activeSearchGeneration)
+            return false;
+
+        foreach (var item in batch.Items)
+        {
+            if (!_searchMatchContexts.ContainsKey(item.Entry.FullPath))
+                _streamedSearchEntries.Add(item.Entry);
+
+            _searchMatchContexts[item.Entry.FullPath] = item.Context;
+        }
+
+        SearchScannedCount = Math.Max(SearchScannedCount, batch.ScannedCount);
+        SearchUnreadableCount = Math.Max(SearchUnreadableCount, batch.UnreadableCount);
+        IsSearchCapped = batch.Capped;
+        IsSearchStreaming = !batch.IsFinal;
+
+        _allEntries = _streamedSearchEntries.ToList();
+        ApplySortAndPublish();
+
+        OnPropertyChanged(nameof(HasSearchStatusBanner));
+        OnPropertyChanged(nameof(SearchStatusBannerText));
+        OnPropertyChanged(nameof(CanOpenContainingFolder));
+        return true;
+    }
+
+    private void ApplySearchContextsToEntries(IReadOnlyList<EntryItemViewModel> entries)
+    {
+        if (IsSearchMode && _searchMatchContexts.Count > 0)
+        {
+            foreach (var item in entries)
+            {
+                if (_searchMatchContexts.TryGetValue(item.FullPath, out var ctx))
+                    item.ApplySearchContext(ctx);
+                else
+                    item.ApplySearchContext(null);
+            }
+
+            return;
+        }
+
+        if (IsFilterMode && !ParsedQuery.IsEmpty)
+        {
+            foreach (var item in entries)
+            {
+                var highlights = SearchMatchHighlighter.FindNameHighlights(item.DisplayName, ParsedQuery);
+                item.ApplySearchContext(highlights.Count > 0
+                    ? new SearchMatchContext(null, null, highlights, null)
+                    : null);
+            }
+
+            return;
+        }
+
+        foreach (var item in entries)
+            item.ApplySearchContext(null);
     }
 
     internal IReadOnlyList<string> GetEffectiveSearchRoots()
@@ -70,6 +222,25 @@ public partial class PaneViewModel
             return SelectedSearchLocations.ToList();
 
         return string.IsNullOrWhiteSpace(CurrentPath) ? [] : [CurrentPath];
+    }
+
+    [RelayCommand]
+    public async Task OpenContainingFolderAsync(EntryItemViewModel? item = null)
+    {
+        var target = item ?? SelectedEntry;
+        if (target is null || string.IsNullOrWhiteSpace(target.FullPath))
+            return;
+
+        var parent = Path.GetDirectoryName(target.FullPath);
+        if (string.IsNullOrWhiteSpace(parent))
+            return;
+
+        var targetPath = target.FullPath;
+        ClearFilter();
+        _pendingSelectionRestore = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { targetPath };
+        _pendingSelectedEntryPath = targetPath;
+        NavigateTo(parent);
+        await RefreshAsync().ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -101,6 +272,7 @@ public partial class PaneViewModel
                 OnFilterTextChanged(FilterText);
         }
 
+        OnPropertyChanged(nameof(CanOpenContainingFolder));
         FocusQueryInputRequested?.Invoke(this, EventArgs.Empty);
     }
 

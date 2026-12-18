@@ -12,6 +12,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Retry only failed items from Status Centre with separate succeeded, failed, skipped and cancelled counts, source and destination revalidation, normal conflict prompting and Undo history recording.
 - Show determinate, indeterminate, paused, error and pending-decision progress states on the Windows taskbar for the owning window only, clearing indicators automatically on completion, cancellation or window close.
 - Filter and search with unified scopes (Current folder, Subfolders and Selected locations, with unavailable Indexed scope clearly disabled), typed query syntax (`type:`, `ext:`, `size:`, `modified:`, `content:`, quoted phrases, globs, `-exclude` and fuzzy name matching), removable filter chips, inline syntax error feedback and a Reset action.
+- Stream recursive search results in bounded cancellable batches with live progress, capped-result and unreadable-file notices, highlighted match text in names, bounded content snippets, stale-batch discarding and Open containing folder with matched item selection.
 
 ## [2.0.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.4) (2026-12-17)
 

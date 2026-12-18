@@ -84,6 +84,13 @@
                     <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="Open containing folder"
+                      IsVisible="{Binding CanOpenContainingFolder}"
+                      Command="{Binding OpenContainingFolderCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconFolderOpenGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="Cut"
                       Command="{Binding CutCommand}"
@@ -396,66 +403,101 @@
                                         Grid.ColumnSpan="2" />
                                 <controls:EntryVisualView Grid.Column="0"
                                                           Width="16" Height="16" Margin="10,0,8,0" />
-                                <Grid Grid.Column="1"
-                                      ColumnDefinitions="Auto,*,Auto,Auto,Auto"
-                                      HorizontalAlignment="Left"
-                                      VerticalAlignment="Center"
-                                      Margin="0,0,8,0"
-                                      IsVisible="{Binding IsNotRenaming}">
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
-                                               IsVisible="{Binding GitStatus, Converter={StaticResource GitStatusBadgeVisibleConverter}}"
-                                               ToolTip.Tip="{Binding GitStatus, Converter={StaticResource GitStatusTooltipConverter}}"
-                                               FontWeight="SemiBold"
-                                               FontSize="{DynamicResource HelixEntryFontSize}"
-                                               Margin="0,0,6,0"
-                                               VerticalAlignment="Center">
-                                        <TextBlock.Foreground>
-                                            <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
-                                                <Binding Path="GitStatus" />
-                                                <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
-                                            </MultiBinding>
-                                        </TextBlock.Foreground>
-                                    </TextBlock>
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding DisplayStem}"
-                                               FontSize="{DynamicResource HelixEntryFontSize}"
+                                <StackPanel Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,8,0"
+                                            IsVisible="{Binding IsNotRenaming}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding GitStatus, Converter={StaticResource GitStatusLetterConverter}}"
+                                                   IsVisible="{Binding GitStatus, Converter={StaticResource GitStatusBadgeVisibleConverter}}"
+                                                   ToolTip.Tip="{Binding GitStatus, Converter={StaticResource GitStatusTooltipConverter}}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="{DynamicResource HelixEntryFontSize}"
+                                                   Margin="0,0,6,0"
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Foreground>
+                                                <MultiBinding Converter="{StaticResource GitFileStatusBrushConverter}">
+                                                    <Binding Path="GitStatus" />
+                                                    <DynamicResource ResourceKey="{x:Static services:AvaloniaThemeService.ThemeRevisionResourceKey}" />
+                                                </MultiBinding>
+                                            </TextBlock.Foreground>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding DisplayStem}"
+                                                   IsVisible="{Binding !HasNameHighlight}"
+                                                   FontSize="{DynamicResource HelixEntryFontSize}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding DisplayExtension}"
+                                                   IsVisible="{Binding !HasNameHighlight}"
+                                                   FontSize="{DynamicResource HelixEntryFontSize}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1"
+                                                    Grid.ColumnSpan="2"
+                                                    Orientation="Horizontal"
+                                                    IsVisible="{Binding HasNameHighlight}"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding MatchHighlightBefore}"
+                                                       FontSize="{DynamicResource HelixEntryFontSize}"
+                                                       VerticalAlignment="Center" />
+                                            <Border Background="{DynamicResource HelixSelectionFillBrush}"
+                                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                    BorderThickness="0,0,0,1.5"
+                                                    CornerRadius="3"
+                                                    Padding="2,0">
+                                                <TextBlock Text="{Binding MatchHighlightText}"
+                                                           FontSize="{DynamicResource HelixEntryFontSize}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource HelixAccentBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="{Binding MatchHighlightAfter}"
+                                                       FontSize="{DynamicResource HelixEntryFontSize}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Border Grid.Column="3"
+                                                IsVisible="{Binding HasComparisonStatus}"
+                                                Background="{DynamicResource HelixSelectionFillBrush}"
+                                                BorderBrush="{DynamicResource HelixBorderColor}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="4,1"
+                                                Margin="8,0,2,0"
+                                                ToolTip.Tip="{Binding ComparisonBadgeToolTip}"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ComparisonBadgeLabel}"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource HelixAccentBrush}"
+                                                       FontWeight="SemiBold" />
+                                        </Border>
+                                        <Border Grid.Column="4"
+                                                IsVisible="{Binding IsSpringLoading}"
+                                                Background="{DynamicResource HelixHomeCardBrush}"
+                                                BorderBrush="{DynamicResource HelixAccentBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="6,0"
+                                                Margin="8,2,2,2"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="Opening…"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                                       FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock IsVisible="{Binding HasMatchSnippet}"
+                                               Text="{Binding MatchSnippet}"
+                                               FontSize="9.5"
+                                               Margin="0,-2,0,0"
+                                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding DisplayExtension}"
-                                               FontSize="{DynamicResource HelixEntryFontSize}"
-                                               VerticalAlignment="Center" />
-                                    <Border Grid.Column="3"
-                                            IsVisible="{Binding HasComparisonStatus}"
-                                            Background="{DynamicResource HelixSelectionFillBrush}"
-                                            BorderBrush="{DynamicResource HelixBorderColor}"
-                                            BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="4,1"
-                                            Margin="8,0,2,0"
-                                            ToolTip.Tip="{Binding ComparisonBadgeToolTip}"
-                                            VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding ComparisonBadgeLabel}"
-                                                   FontSize="10"
-                                                   Foreground="{DynamicResource HelixAccentBrush}"
-                                                   FontWeight="SemiBold" />
-                                    </Border>
-                                    <Border Grid.Column="4"
-                                            IsVisible="{Binding IsSpringLoading}"
-                                            Background="{DynamicResource HelixHomeCardBrush}"
-                                            BorderBrush="{DynamicResource HelixAccentBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="6,0"
-                                            Margin="8,2,2,2"
-                                            VerticalAlignment="Center">
-                                        <TextBlock Text="Opening…"
-                                                   FontSize="10.5"
-                                                   Foreground="{DynamicResource HelixEntryForegroundBrush}"
-                                                   FontWeight="SemiBold" />
-                                    </Border>
-                                </Grid>
+                                               ToolTip.Tip="{Binding MatchSnippet}" />
+                                </StackPanel>
                                 <TextBox Grid.Column="1"
                                          Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          FontSize="{DynamicResource HelixEntryFontSize}"

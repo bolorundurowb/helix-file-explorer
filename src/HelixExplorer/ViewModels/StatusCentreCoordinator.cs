@@ -44,6 +44,8 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
         _reporter.PropertyChanged += OnReporterPropertyChanged;
         _reporter.Completed.CollectionChanged += OnCompletedChanged;
         _reporter.NoteRaised += OnNoteRaised;
+        if (_attention is not null)
+            _attention.InterventionChanged += OnInterventionChanged;
     }
 
     [ObservableProperty] private bool _isOpen;
@@ -53,6 +55,12 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
     [ObservableProperty] private bool _isHovered;
 
     [ObservableProperty] private bool _hasUnreadFailure;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInterventionPending))]
+    private string? _interventionReason;
+
+    public bool IsInterventionPending => !string.IsNullOrEmpty(InterventionReason);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNote))]
@@ -105,7 +113,9 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
                 else
                     OnOperationEnded();
                 break;
-            case nameof(FileOperationReporter.Progress) or nameof(FileOperationReporter.IsIndeterminate):
+            case nameof(FileOperationReporter.Progress)
+                or nameof(FileOperationReporter.IsIndeterminate)
+                or nameof(FileOperationReporter.IsPaused):
                 if (_reporter.HasActive)
                     ShowTaskbarProgress();
                 break;
@@ -186,8 +196,21 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
         });
     }
 
+    private void OnInterventionChanged(object? sender, string? reason)
+    {
+        if (_disposed)
+            return;
+
+        InterventionReason = reason;
+    }
+
     private void ShowTaskbarProgress()
-        => _attention?.ShowProgress(_reporter.IsIndeterminate ? null : _reporter.Progress);
+    {
+        if (_reporter.IsPaused)
+            _attention?.ShowPaused(_reporter.IsIndeterminate ? null : _reporter.Progress);
+        else
+            _attention?.ShowProgress(_reporter.IsIndeterminate ? null : _reporter.Progress);
+    }
 
     private void ClearTaskbarError()
     {
@@ -240,6 +263,11 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
         _reporter.PropertyChanged -= OnReporterPropertyChanged;
         _reporter.Completed.CollectionChanged -= OnCompletedChanged;
         _reporter.NoteRaised -= OnNoteRaised;
+        if (_attention is not null)
+        {
+            _attention.InterventionChanged -= OnInterventionChanged;
+            _attention.ClearProgress();
+        }
     }
 }
 

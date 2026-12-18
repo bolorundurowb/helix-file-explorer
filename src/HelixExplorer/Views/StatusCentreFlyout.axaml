@@ -105,6 +105,26 @@
                                        FontWeight="SemiBold"
                                        FontSize="12.5"
                                        TextWrapping="Wrap" />
+                            <Border x:Name="InterventionPendingBanner"
+                                    IsVisible="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).StatusCentre.IsInterventionPending}"
+                                    Background="{DynamicResource HelixHomeCardBrush}"
+                                    BorderBrush="{DynamicResource HelixAccentBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,5">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{DynamicResource HelixIconInfoGeometry}"
+                                              Width="13" Height="13"
+                                              Foreground="{DynamicResource HelixAccentBrush}"
+                                              VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).StatusCentre.InterventionReason}"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource HelixEntryForegroundBrush}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
                             <TextBlock x:Name="ActiveEndpointsText"
                                        Text="{Binding ActiveEndpointsText}"
                                        FontSize="11"

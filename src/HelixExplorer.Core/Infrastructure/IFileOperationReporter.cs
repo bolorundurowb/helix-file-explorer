@@ -23,11 +23,41 @@ public interface IFileOperationReporter : IFileOperationControl
 
     void Begin(FileOperationKind kind, int totalItems, string title);
 
+    void Begin(
+        FileOperationKind kind,
+        int totalItems,
+        string title,
+        string? sourceSummary,
+        string? destinationPath,
+        long totalBytes = -1)
+        => Begin(kind, totalItems, title);
+
     void Report(FileOperationProgress progress);
 
     void Complete(FileOperationKind kind, int itemCount, string message);
 
+    void Complete(
+        FileOperationKind kind,
+        int itemCount,
+        string message,
+        string? destinationPath,
+        bool canUndo = false)
+        => Complete(kind, itemCount, message);
+
+    void CompletePartial(
+        FileOperationKind kind,
+        int succeededCount,
+        int failedCount,
+        string message,
+        IReadOnlyList<string> errorDetails,
+        string? destinationPath = null,
+        bool canUndo = false)
+        => Fail(message);
+
     void Fail(string message);
+
+    void Fail(string message, IReadOnlyList<string>? errorDetails, string? destinationPath = null)
+        => Fail(message);
 
     void Cancelled(string message);
 

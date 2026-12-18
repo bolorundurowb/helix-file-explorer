@@ -9,7 +9,16 @@ namespace HelixExplorer.Services;
 public sealed partial class FileOperationReporter : ObservableObject, IFileOperationReporter, IDisposable
 {
     private readonly ManualResetEventSlim _pauseGate = new(initialState: true);
+    private readonly Func<DateTimeOffset> _utcClock;
+    private readonly TransferRateCalculator _rateCalculator = new();
     private CancellationTokenSource? _activeCts;
+    private long _activeTotalBytes = -1;
+    private int _activeTotalItems;
+
+    public FileOperationReporter(Func<DateTimeOffset>? utcClock = null)
+    {
+        _utcClock = utcClock ?? (() => DateTimeOffset.UtcNow);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProgressPercentText))]
@@ -18,6 +27,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProgressPercentText))]
     [NotifyPropertyChangedFor(nameof(ShowDeterminateProgress))]
+    [NotifyPropertyChangedFor(nameof(IndeterminateStatusLabel))]
     private bool _isIndeterminate;
 
     [ObservableProperty]
@@ -29,6 +39,36 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     private string _activeDetail = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveEndpoints))]
+    [NotifyPropertyChangedFor(nameof(ActiveEndpointsText))]
+    private string? _activeSourceSummary;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveEndpoints))]
+    [NotifyPropertyChangedFor(nameof(ActiveEndpointsText))]
+    private string? _activeDestinationPath;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTransferMetrics))]
+    [NotifyPropertyChangedFor(nameof(TransferMetricsLine))]
+    private string _transferredBytesText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTransferMetrics))]
+    [NotifyPropertyChangedFor(nameof(TransferMetricsLine))]
+    private string _remainingItemsText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTransferMetrics))]
+    [NotifyPropertyChangedFor(nameof(TransferMetricsLine))]
+    private string _transferSpeedText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTransferMetrics))]
+    [NotifyPropertyChangedFor(nameof(TransferMetricsLine))]
+    private string _transferEtaText = string.Empty;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
     [NotifyPropertyChangedFor(nameof(CanPauseOperation))]
     [NotifyPropertyChangedFor(nameof(CanResumeOperation))]
@@ -36,6 +76,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     [NotifyPropertyChangedFor(nameof(ShowDeterminateProgress))]
     [NotifyPropertyChangedFor(nameof(ShowIdleEmpty))]
     [NotifyPropertyChangedFor(nameof(ProgressBarOpacity))]
+    [NotifyPropertyChangedFor(nameof(IndeterminateStatusLabel))]
     private bool _hasActive;
 
     [ObservableProperty]
@@ -50,15 +91,58 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     [NotifyPropertyChangedFor(nameof(CanCancelOperation))]
     private bool _isCancelling;
 
+    public ObservableCollection<QueuedOperationInfo> Queued { get; } = new();
+
     public ObservableCollection<OperationEntry> Completed { get; } = new();
 
     public bool IsBusy => HasActive;
 
+    public bool HasQueued => Queued.Count > 0;
+
+    public string QueuedHeaderText => $"Queued ({Queued.Count})";
+
     public bool HasActiveDetail => !string.IsNullOrEmpty(ActiveDetail);
+
+    public bool HasActiveEndpoints => !string.IsNullOrWhiteSpace(ActiveSourceSummary) || !string.IsNullOrWhiteSpace(ActiveDestinationPath);
+
+    public string ActiveEndpointsText
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(ActiveSourceSummary) && !string.IsNullOrWhiteSpace(ActiveDestinationPath))
+                return $"{ActiveSourceSummary} → {ActiveDestinationPath}";
+            if (!string.IsNullOrWhiteSpace(ActiveDestinationPath))
+                return $"Destination: {ActiveDestinationPath}";
+            return ActiveSourceSummary ?? string.Empty;
+        }
+    }
+
+    public bool HasTransferMetrics => !string.IsNullOrEmpty(TransferMetricsLine);
+
+    public string TransferMetricsLine
+    {
+        get
+        {
+            var parts = new List<string>(4);
+            if (!string.IsNullOrEmpty(TransferredBytesText))
+                parts.Add(TransferredBytesText);
+            if (!string.IsNullOrEmpty(RemainingItemsText))
+                parts.Add(RemainingItemsText);
+            if (!string.IsNullOrEmpty(TransferSpeedText))
+                parts.Add(TransferSpeedText);
+            if (!string.IsNullOrEmpty(TransferEtaText))
+                parts.Add(TransferEtaText);
+            return string.Join(" · ", parts);
+        }
+    }
+
+    public string IndeterminateStatusLabel => HasActive && IsIndeterminate
+        ? "Progress unknown — estimating…"
+        : string.Empty;
 
     public bool HasCompleted => Completed.Count > 0;
 
-    public bool ShowIdleEmpty => !HasActive && !HasCompleted;
+    public bool ShowIdleEmpty => !HasActive && !HasQueued && !HasCompleted;
 
     public bool ShowDeterminateProgress => HasActive && !IsIndeterminate;
 
@@ -82,16 +166,35 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     public CancellationToken CancellationToken => _activeCts?.Token ?? CancellationToken.None;
 
     public void Begin(FileOperationKind kind, int totalItems, string title)
+        => Begin(kind, totalItems, title, sourceSummary: null, destinationPath: null, totalBytes: -1);
+
+    public void Begin(
+        FileOperationKind kind,
+        int totalItems,
+        string title,
+        string? sourceSummary,
+        string? destinationPath,
+        long totalBytes = -1)
     {
         _activeCts?.Dispose();
         _activeCts = new CancellationTokenSource();
         _pauseGate.Set();
+        _rateCalculator.Reset(_utcClock());
+        _activeTotalBytes = totalBytes;
+        _activeTotalItems = totalItems;
+
         IsPaused = false;
         IsCancelling = false;
         HasActive = true;
         ActiveTitle = title;
         ActiveDetail = string.Empty;
-        IsIndeterminate = totalItems <= 0;
+        ActiveSourceSummary = sourceSummary;
+        ActiveDestinationPath = destinationPath;
+        TransferredBytesText = totalBytes > 0 ? TransferRateCalculator.FormatBytesProgress(0, totalBytes) : string.Empty;
+        RemainingItemsText = totalItems > 0 ? FormatRemainingItems(totalItems) : string.Empty;
+        TransferSpeedText = string.Empty;
+        TransferEtaText = string.Empty;
+        IsIndeterminate = totalItems <= 0 && totalBytes <= 0;
         Progress = 0;
         NotifyOperationCommandStates();
     }
@@ -101,42 +204,165 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         if (!HasActive)
             return;
 
+        if (!string.IsNullOrWhiteSpace(progress.SourceSummary))
+            ActiveSourceSummary = progress.SourceSummary;
+        if (!string.IsNullOrWhiteSpace(progress.DestinationPath))
+            ActiveDestinationPath = progress.DestinationPath;
+
+        var totalBytes = progress.TotalBytes > 0 ? progress.TotalBytes : _activeTotalBytes;
+        if (progress.TotalBytes > 0)
+            _activeTotalBytes = progress.TotalBytes;
+
+        var totalItems = progress.TotalItems > 0 ? progress.TotalItems : _activeTotalItems;
         if (progress.TotalItems > 0)
+            _activeTotalItems = progress.TotalItems;
+
+        if (totalBytes > 0 && progress.TransferredBytes >= 0)
         {
             IsIndeterminate = false;
-            Progress = (double)progress.CompletedItems / progress.TotalItems;
+            Progress = Math.Clamp((double)progress.TransferredBytes / totalBytes, 0, 1);
+            TransferredBytesText = TransferRateCalculator.FormatBytesProgress(progress.TransferredBytes, totalBytes);
+            var rate = _rateCalculator.Sample(_utcClock(), progress.TransferredBytes, totalBytes);
+            TransferSpeedText = TransferRateCalculator.FormatSpeed(rate.BytesPerSecond);
+            TransferEtaText = TransferRateCalculator.FormatEta(rate.EstimatedRemaining);
+        }
+        else if (totalItems > 0)
+        {
+            IsIndeterminate = false;
+            Progress = Math.Clamp((double)progress.CompletedItems / totalItems, 0, 1);
+            if (progress.TransferredBytes > 0)
+                TransferredBytesText = TransferRateCalculator.FormatBytesProgress(progress.TransferredBytes, -1);
+            TransferSpeedText = string.Empty;
+            TransferEtaText = string.Empty;
+        }
+        else
+        {
+            // Keep unknown progress honest: never fabricate a percentage, speed, or ETA.
+            IsIndeterminate = true;
+            TransferredBytesText = progress.TransferredBytes > 0
+                ? TransferRateCalculator.FormatBytesProgress(progress.TransferredBytes, -1)
+                : string.Empty;
+            TransferSpeedText = string.Empty;
+            TransferEtaText = string.Empty;
+        }
+
+        if (totalItems > 0)
+        {
+            var remaining = Math.Max(0, totalItems - progress.CompletedItems);
+            RemainingItemsText = FormatRemainingItems(remaining);
             ActiveTitle = progress.Kind switch
             {
-                FileOperationKind.Copy => $"Copying {progress.CompletedItems} of {progress.TotalItems} items…",
-                FileOperationKind.Move => $"Moving {progress.CompletedItems} of {progress.TotalItems} items…",
-                FileOperationKind.Delete => $"Deleting {progress.CompletedItems} of {progress.TotalItems} items…",
+                FileOperationKind.Copy => $"Copying {progress.CompletedItems} of {totalItems} items…",
+                FileOperationKind.Move => $"Moving {progress.CompletedItems} of {totalItems} items…",
+                FileOperationKind.Delete => $"Deleting {progress.CompletedItems} of {totalItems} items…",
                 _ => ActiveTitle
             };
+        }
+        else
+        {
+            RemainingItemsText = string.Empty;
         }
 
         if (!string.IsNullOrEmpty(progress.CurrentPath))
             ActiveDetail = Path.GetFileName(progress.CurrentPath);
     }
 
-    public void Complete(FileOperationKind kind, int itemCount, string message)
+    public void SetQueuedOperations(IReadOnlyList<QueuedOperationInfo> queued)
     {
+        Queued.Clear();
+        foreach (var item in queued)
+            Queued.Add(item);
+        OnPropertyChanged(nameof(HasQueued));
+        OnPropertyChanged(nameof(QueuedHeaderText));
+        OnPropertyChanged(nameof(ShowIdleEmpty));
+    }
+
+    public void Complete(FileOperationKind kind, int itemCount, string message)
+        => Complete(kind, itemCount, message, destinationPath: ActiveDestinationPath, canUndo: false);
+
+    public void Complete(
+        FileOperationKind kind,
+        int itemCount,
+        string message,
+        string? destinationPath,
+        bool canUndo = false)
+    {
+        var dest = destinationPath ?? ActiveDestinationPath;
         Progress = 1;
         ActiveDetail = string.Empty;
-        AddCompleted(new OperationEntry(message, Failed: false, Succeeded: true, Cancelled: false, Kind: kind, ItemCount: itemCount, CompletedAt: DateTime.Now));
+        AddCompleted(new OperationEntry(
+            message,
+            Failed: false,
+            Succeeded: true,
+            Cancelled: false,
+            Kind: kind,
+            ItemCount: itemCount,
+            CompletedAt: _utcClock().LocalDateTime,
+            DestinationPath: dest,
+            CanUndo: canUndo));
+        EndActiveOperation();
+    }
+
+    public void CompletePartial(
+        FileOperationKind kind,
+        int succeededCount,
+        int failedCount,
+        string message,
+        IReadOnlyList<string> errorDetails,
+        string? destinationPath = null,
+        bool canUndo = false)
+    {
+        var dest = destinationPath ?? ActiveDestinationPath;
+        ActiveDetail = string.Empty;
+        AddCompleted(new OperationEntry(
+            message,
+            Failed: true,
+            Succeeded: false,
+            Cancelled: false,
+            Kind: kind,
+            ItemCount: succeededCount,
+            CompletedAt: _utcClock().LocalDateTime,
+            DestinationPath: dest,
+            CanUndo: canUndo,
+            IsPartial: succeededCount > 0 && failedCount > 0,
+            FailedCount: failedCount,
+            ErrorDetails: errorDetails));
         EndActiveOperation();
     }
 
     public void Fail(string message)
+        => Fail(message, errorDetails: null, destinationPath: ActiveDestinationPath);
+
+    public void Fail(string message, IReadOnlyList<string>? errorDetails, string? destinationPath = null)
     {
+        var dest = destinationPath ?? ActiveDestinationPath;
         ActiveDetail = string.Empty;
-        AddCompleted(new OperationEntry(message, Failed: true, Succeeded: false, Cancelled: false, Kind: null, ItemCount: 0, CompletedAt: DateTime.Now));
+        AddCompleted(new OperationEntry(
+            message,
+            Failed: true,
+            Succeeded: false,
+            Cancelled: false,
+            Kind: null,
+            ItemCount: 0,
+            CompletedAt: _utcClock().LocalDateTime,
+            DestinationPath: dest,
+            ErrorDetails: errorDetails));
         EndActiveOperation();
     }
 
     public void Cancelled(string message)
     {
+        var dest = ActiveDestinationPath;
         ActiveDetail = string.Empty;
-        AddCompleted(new OperationEntry(message, Failed: false, Succeeded: false, Cancelled: true, Kind: null, ItemCount: 0, CompletedAt: DateTime.Now));
+        AddCompleted(new OperationEntry(
+            message,
+            Failed: false,
+            Succeeded: false,
+            Cancelled: true,
+            Kind: null,
+            ItemCount: 0,
+            CompletedAt: _utcClock().LocalDateTime,
+            DestinationPath: dest));
         EndActiveOperation();
     }
 
@@ -181,6 +407,9 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             return;
 
         IsPaused = true;
+        _rateCalculator.Pause(_utcClock());
+        TransferSpeedText = string.Empty;
+        TransferEtaText = string.Empty;
         _pauseGate.Reset();
         NotifyOperationCommandStates();
     }
@@ -192,6 +421,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             return;
 
         IsPaused = false;
+        _rateCalculator.Resume(_utcClock());
         _pauseGate.Set();
         NotifyOperationCommandStates();
     }
@@ -219,6 +449,14 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         HasActive = false;
         IsPaused = false;
         IsCancelling = false;
+        ActiveSourceSummary = null;
+        ActiveDestinationPath = null;
+        TransferredBytesText = string.Empty;
+        RemainingItemsText = string.Empty;
+        TransferSpeedText = string.Empty;
+        TransferEtaText = string.Empty;
+        _activeTotalBytes = -1;
+        _activeTotalItems = 0;
         _pauseGate.Set();
         _activeCts?.Dispose();
         _activeCts = null;
@@ -232,6 +470,13 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
         CancelOperationCommand.NotifyCanExecuteChanged();
     }
 
+    private static string FormatRemainingItems(int remaining) => remaining switch
+    {
+        0 => "0 items remaining",
+        1 => "1 item remaining",
+        _ => $"{remaining} items remaining"
+    };
+
     public void Dispose()
     {
         _activeCts?.Dispose();
@@ -239,13 +484,69 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     }
 }
 
-/// <param name="Failed">True if the operation failed (legacy flag kept for bindings/tests).</param>
-/// <param name="Succeeded">True if the operation completed successfully. Explicit so the UI can bind a green check vs error glyph.</param>
-public sealed record OperationEntry(
-    string Message,
-    bool Failed,
-    bool Succeeded = true,
-    bool Cancelled = false,
-    FileOperationKind? Kind = null,
-    int ItemCount = 0,
-    DateTime CompletedAt = default);
+/// <summary>
+/// Completed, partial, failed or cancelled entry displayed in Status Centre's Recent list.
+/// Lives in memory only so sensitive paths are never persisted to disk by default.
+/// </summary>
+public sealed partial class OperationEntry : ObservableObject
+{
+    public OperationEntry(
+        string Message,
+        bool Failed,
+        bool Succeeded = true,
+        bool Cancelled = false,
+        FileOperationKind? Kind = null,
+        int ItemCount = 0,
+        DateTime CompletedAt = default,
+        string? DestinationPath = null,
+        bool CanUndo = false,
+        bool IsPartial = false,
+        int FailedCount = 0,
+        IReadOnlyList<string>? ErrorDetails = null)
+    {
+        this.Message = Message;
+        this.Failed = Failed;
+        this.Succeeded = Succeeded;
+        this.Cancelled = Cancelled;
+        this.Kind = Kind;
+        this.ItemCount = ItemCount;
+        this.CompletedAt = CompletedAt;
+        this.DestinationPath = DestinationPath;
+        this.CanUndo = CanUndo;
+        this.IsPartial = IsPartial;
+        this.FailedCount = FailedCount;
+        this.ErrorDetails = ErrorDetails ?? [];
+    }
+
+    public string Message { get; }
+    public bool Failed { get; }
+    public bool Succeeded { get; }
+    public bool Cancelled { get; }
+    public FileOperationKind? Kind { get; }
+    public int ItemCount { get; }
+    public DateTime CompletedAt { get; }
+    public string? DestinationPath { get; }
+    public bool CanUndo { get; }
+    public bool IsPartial { get; }
+    public int FailedCount { get; }
+    public IReadOnlyList<string> ErrorDetails { get; }
+
+    public bool IsFullFailure => Failed && !IsPartial;
+
+    public bool HasDestination => !string.IsNullOrWhiteSpace(DestinationPath);
+
+    public bool HasErrorDetails => ErrorDetails.Count > 0;
+
+    public bool HasActionRow => HasDestination || CanUndo || HasErrorDetails;
+
+    public string ErrorToggleLabel => IsErrorExpanded
+        ? $"Hide details ({ErrorDetails.Count})"
+        : $"Error details ({ErrorDetails.Count})";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorToggleLabel))]
+    private bool _isErrorExpanded;
+
+    [RelayCommand]
+    private void ToggleErrorDetails() => IsErrorExpanded = !IsErrorExpanded;
+}

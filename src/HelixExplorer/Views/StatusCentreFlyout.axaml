@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:services="using:HelixExplorer.Services"
+             xmlns:fs="using:HelixExplorer.Core.FileSystem"
              x:Class="HelixExplorer.Views.StatusCentreFlyout"
              x:DataType="vm:MainWindowViewModel"
              Focusable="True"
@@ -18,25 +19,42 @@
     <UserControl.RenderTransform>
         <TranslateTransform Y="12" />
     </UserControl.RenderTransform>
+    <UserControl.Styles>
+        <Style Selector="Button.statusChipAction">
+            <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.statusChipAction:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+        </Style>
+    </UserControl.Styles>
     <Border Background="{DynamicResource HelixContentCardBrush}"
             BorderBrush="{DynamicResource HelixBorderColor}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="12"
             Padding="16,12"
-            MinWidth="340"
-            MaxWidth="420"
-            MaxHeight="400"
-            BoxShadow="0 8 24 0 #40000000">
-        <Grid RowDefinitions="Auto,Auto,*,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+            MinWidth="360"
+            MaxWidth="440"
+            MaxHeight="520"
+            BoxShadow="0 10 28 0 #40000000">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
                 <TextBlock Text="Status centre"
                            FontWeight="SemiBold"
-                           FontSize="14"
+                           FontSize="14.5"
                            VerticalAlignment="Center" />
                 <Button Grid.Column="1"
                         Command="{Binding StatusCentre.TogglePinCommand}"
                         Classes="toolButton"
                         Padding="6,4"
+                        AutomationProperties.Name="Pin status centre"
                         ToolTip.Tip="Keep the status centre open">
                     <Panel>
                         <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
@@ -52,76 +70,108 @@
                         Command="{Binding CloseStatusCentreCommand}"
                         Classes="toolButton"
                         Padding="6,4"
+                        AutomationProperties.Name="Close status centre"
                         ToolTip.Tip="Close status centre">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
                               Width="14" Height="14" />
                 </Button>
             </Grid>
 
+            <!-- Active operation -->
             <Grid Grid.Row="1" RowDefinitions="Auto,Auto" DataContext="{Binding OperationReporter}">
-                <Border IsVisible="{Binding HasActive}"
-                        Background="{DynamicResource HelixToolbarBrush}"
-                        CornerRadius="6"
-                        Padding="12,10"
-                        Margin="0,0,0,12">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="{Binding ActiveDisplayTitle}"
-                                   FontWeight="SemiBold"
-                                   FontSize="12"
-                                   TextWrapping="Wrap" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <ProgressBar x:Name="ActiveProgressBar"
-                                         Minimum="0"
-                                         Maximum="1"
-                                         Value="{Binding Progress}"
-                                         IsIndeterminate="{Binding IsIndeterminate}"
-                                         Height="4"
-                                         Opacity="{Binding ProgressBarOpacity}"
-                                         VerticalAlignment="Center"
-                                         Margin="0,0,8,0" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding ProgressPercentText}"
+                <StackPanel IsVisible="{Binding HasActive}" Spacing="6" Margin="0,0,0,10">
+                    <TextBlock Text="Active"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    <Border Background="{DynamicResource HelixToolbarBrush}"
+                            BorderBrush="{DynamicResource HelixBorderColor}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10">
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="ActiveOperationTitle"
+                                       Text="{Binding ActiveDisplayTitle}"
+                                       FontWeight="SemiBold"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap" />
+                            <TextBlock x:Name="ActiveEndpointsText"
+                                       Text="{Binding ActiveEndpointsText}"
                                        FontSize="11"
-                                       Opacity="0.7"
-                                       VerticalAlignment="Center"
-                                       IsVisible="{Binding ShowDeterminateProgress}" />
-                        </Grid>
-                        <TextBlock Text="{Binding ActiveDetail}"
-                                   FontSize="11"
-                                   Opacity="0.65"
-                                   TextTrimming="CharacterEllipsis"
-                                   IsVisible="{Binding HasActiveDetail}" />
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    Spacing="6">
-                            <Button Command="{Binding PauseOperationCommand}"
-                                    IsVisible="{Binding CanPauseOperation}"
-                                    Classes="toolButton"
-                                    Padding="6,4"
-                                    ToolTip.Tip="Pause operation">
-                                <PathIcon Data="{DynamicResource HelixIconPauseGeometry}"
-                                          Width="14" Height="14" />
-                            </Button>
-                            <Button Command="{Binding ResumeOperationCommand}"
-                                    IsVisible="{Binding CanResumeOperation}"
-                                    Classes="toolButton"
-                                    Padding="6,4"
-                                    ToolTip.Tip="Resume operation">
-                                <PathIcon Data="{DynamicResource HelixIconPlayGeometry}"
-                                          Width="14" Height="14" />
-                            </Button>
-                            <Button Command="{Binding CancelOperationCommand}"
-                                    IsVisible="{Binding CanCancelOperation}"
-                                    Classes="toolButton"
-                                    Padding="6,4"
-                                    ToolTip.Tip="Cancel operation">
-                                <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
-                                          Width="14" Height="14"
-                                          Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                            </Button>
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding ActiveEndpointsText}"
+                                       IsVisible="{Binding HasActiveEndpoints}" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                                <ProgressBar x:Name="ActiveProgressBar"
+                                             Minimum="0"
+                                             Maximum="1"
+                                             Value="{Binding Progress}"
+                                             IsIndeterminate="{Binding IsIndeterminate}"
+                                             Height="5"
+                                             Opacity="{Binding ProgressBarOpacity}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding ProgressPercentText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Opacity="0.8"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding ShowDeterminateProgress}" />
+                            </Grid>
+                            <TextBlock Text="{Binding IndeterminateStatusLabel}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       IsVisible="{Binding IsIndeterminate}" />
+                            <TextBlock x:Name="ActiveMetricsText"
+                                       Text="{Binding TransferMetricsLine}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HasTransferMetrics}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding ActiveDetail}"
+                                           FontSize="11"
+                                           Opacity="0.65"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsVisible="{Binding HasActiveDetail}" />
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            Spacing="4">
+                                    <Button Command="{Binding PauseOperationCommand}"
+                                            IsVisible="{Binding CanPauseOperation}"
+                                            Classes="toolButton"
+                                            Padding="6,4"
+                                            ToolTip.Tip="Pause operation">
+                                        <PathIcon Data="{DynamicResource HelixIconPauseGeometry}"
+                                                  Width="14" Height="14" />
+                                    </Button>
+                                    <Button Command="{Binding ResumeOperationCommand}"
+                                            IsVisible="{Binding CanResumeOperation}"
+                                            Classes="toolButton"
+                                            Padding="6,4"
+                                            ToolTip.Tip="Resume operation">
+                                        <PathIcon Data="{DynamicResource HelixIconPlayGeometry}"
+                                                  Width="14" Height="14" />
+                                    </Button>
+                                    <Button Command="{Binding CancelOperationCommand}"
+                                            IsVisible="{Binding CanCancelOperation}"
+                                            Classes="toolButton"
+                                            Padding="6,4"
+                                            ToolTip.Tip="Cancel operation">
+                                        <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
+                                                  Width="14" Height="14"
+                                                  Foreground="{DynamicResource HelixIconDeleteBrush}" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                    </Border>
+                </StackPanel>
 
                 <TextBlock Grid.Row="1"
                            Text="No file operations yet."
@@ -131,71 +181,160 @@
                            IsVisible="{Binding ShowIdleEmpty}" />
             </Grid>
 
-            <DockPanel Grid.Row="2"
+            <!-- Queued operations -->
+            <StackPanel Grid.Row="2"
+                        DataContext="{Binding OperationReporter}"
+                        IsVisible="{Binding HasQueued}"
+                        Spacing="6"
+                        Margin="0,0,0,10">
+                <TextBlock Text="{Binding QueuedHeaderText}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                <ItemsControl ItemsSource="{Binding Queued}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="fs:QueuedOperationInfo">
+                            <Border Background="{DynamicResource HelixToolbarBrush}"
+                                    BorderBrush="{DynamicResource HelixBorderColor}"
+                                    BorderThickness="1"
+                                    CornerRadius="7"
+                                    Padding="10,7"
+                                    Margin="0,0,0,4">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DestinationPath}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding DestinationPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Recent operations -->
+            <DockPanel Grid.Row="3"
                        DataContext="{Binding OperationReporter}"
                        IsVisible="{Binding HasCompleted}">
                 <TextBlock DockPanel.Dock="Top"
                            Text="Recent"
                            FontSize="11"
-                           Opacity="0.6"
-                           Margin="0,0,0,8" />
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           Margin="0,0,0,6" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Completed}">
+                    <ItemsControl x:Name="RecentOperationsList" ItemsSource="{Binding Completed}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="services:OperationEntry">
-                                <Grid ColumnDefinitions="Auto,*,Auto"
-                                      Margin="0,4">
-                                    <PathIcon Grid.Column="0"
-                                              Width="16" Height="16"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Top"
-                                              Data="{DynamicResource HelixIconCheckmarkGeometry}"
-                                              Foreground="{DynamicResource HelixSuccessBrush}"
-                                              IsVisible="{Binding Succeeded}" />
-                                    <PathIcon Grid.Column="0"
-                                              Width="16" Height="16"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Top"
-                                              Data="{DynamicResource HelixIconInfoGeometry}"
-                                              Foreground="{DynamicResource HelixDangerBrush}"
-                                              IsVisible="{Binding Failed}" />
-                                    <PathIcon Grid.Column="0"
-                                              Width="16" Height="16"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Top"
-                                              Data="{DynamicResource HelixIconDismissGeometry}"
-                                              Foreground="{DynamicResource HelixSecondaryTextBrush}"
-                                              IsVisible="{Binding Cancelled}" />
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding Message}"
-                                               FontSize="12"
-                                               VerticalAlignment="Top"
-                                               TextWrapping="Wrap"
-                                               MaxLines="2"
-                                               TextTrimming="CharacterEllipsis"
-                                               Foreground="{Binding Failed, Converter={StaticResource BoolToFailureBrushConverter}}" />
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding CompletedAt, Converter={StaticResource RelativeTimeConverter}}"
-                                               FontSize="11"
-                                               Opacity="0.5"
-                                               Margin="8,0,0,0"
-                                               VerticalAlignment="Top" />
-                                </Grid>
+                                <Border Background="{DynamicResource HelixToolbarBrush}"
+                                        BorderBrush="{DynamicResource HelixBorderColor}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10,8"
+                                        Margin="0,0,0,6">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <Panel Grid.Column="0" VerticalAlignment="Top" Margin="0,1,0,0">
+                                                <PathIcon Width="15" Height="15"
+                                                          Data="{DynamicResource HelixIconCheckmarkGeometry}"
+                                                          Foreground="{DynamicResource HelixSuccessBrush}"
+                                                          IsVisible="{Binding Succeeded}" />
+                                                <PathIcon Width="15" Height="15"
+                                                          Data="{DynamicResource HelixIconInfoGeometry}"
+                                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                                          IsVisible="{Binding IsPartial}" />
+                                                <PathIcon Width="15" Height="15"
+                                                          Data="{DynamicResource HelixIconInfoGeometry}"
+                                                          Foreground="{DynamicResource HelixDangerBrush}"
+                                                          IsVisible="{Binding IsFullFailure}" />
+                                                <PathIcon Width="15" Height="15"
+                                                          Data="{DynamicResource HelixIconDismissGeometry}"
+                                                          Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                          IsVisible="{Binding Cancelled}" />
+                                            </Panel>
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Text="{Binding Message}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="{Binding IsFullFailure, Converter={StaticResource BoolToFailureBrushConverter}}" />
+                                                <TextBlock Text="{Binding DestinationPath}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip.Tip="{Binding DestinationPath}"
+                                                           IsVisible="{Binding HasDestination}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding CompletedAt, Converter={StaticResource RelativeTimeConverter}}"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                       VerticalAlignment="Top" />
+                                        </Grid>
+
+                                        <!-- Recovery & inspection actions -->
+                                        <WrapPanel IsVisible="{Binding HasActionRow}" ItemSpacing="6" LineSpacing="4">
+                                            <Button Classes="statusChipAction"
+                                                    Content="Open destination"
+                                                    IsVisible="{Binding HasDestination}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenStatusDestinationCommand}"
+                                                    CommandParameter="{Binding DestinationPath}" />
+                                            <Button Classes="statusChipAction"
+                                                    Content="Undo"
+                                                    IsVisible="{Binding CanUndo}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).UndoFromStatusCentreCommand}" />
+                                            <Button Classes="statusChipAction"
+                                                    Content="{Binding ErrorToggleLabel}"
+                                                    IsVisible="{Binding HasErrorDetails}"
+                                                    Command="{Binding ToggleErrorDetailsCommand}" />
+                                        </WrapPanel>
+
+                                        <!-- Expandable error details -->
+                                        <Border IsVisible="{Binding IsErrorExpanded}"
+                                                Background="{DynamicResource HelixHomeCardBrush}"
+                                                BorderBrush="{DynamicResource HelixBorderColor}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="8,6">
+                                            <ItemsControl ItemsSource="{Binding ErrorDetails}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                                   TextWrapping="Wrap"
+                                                                   Margin="0,1" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
             </DockPanel>
 
-            <Button Grid.Row="3"
-                    Command="{Binding OperationReporter.ClearCompletedCommand}"
-                    Content="Clear all"
-                    Classes="toolButton"
-                    Padding="6,4"
-                    HorizontalAlignment="Left"
-                    Margin="0,12,0,0"
+            <!-- Footer -->
+            <Border Grid.Row="4"
                     IsVisible="{Binding OperationReporter.HasCompleted}"
-                    ToolTip.Tip="Clear completed operations" />
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="0,1,0,0"
+                    Margin="0,8,0,0"
+                    Padding="0,8,0,0">
+                <Button Command="{Binding OperationReporter.ClearCompletedCommand}"
+                        Content="Clear history"
+                        Classes="toolButton"
+                        Padding="8,4"
+                        HorizontalAlignment="Left"
+                        ToolTip.Tip="Clear recent operation history" />
+            </Border>
         </Grid>
     </Border>
 </UserControl>

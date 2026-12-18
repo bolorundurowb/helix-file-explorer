@@ -11,4 +11,8 @@ public sealed record FileOperationProgress(
     int CompletedItems,
     int TotalItems,
     string? CurrentPath,
-    FileOperationKind Kind);
+    FileOperationKind Kind,
+    long TransferredBytes = -1,
+    long TotalBytes = -1,
+    string? SourceSummary = null,
+    string? DestinationPath = null);

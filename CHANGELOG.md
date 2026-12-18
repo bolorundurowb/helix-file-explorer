@@ -9,6 +9,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Compare open folder trees recursively with optional glob filtering and SHA-256 content verification, preview proposed copy directions, conflicts and skipped paths, revalidate sources before writing and record approved syncs in Undo history without deleting implicitly.
 - Inspect active, queued and recent transfers in Status Centre with source, destination, transferred bytes, remaining items, speed and time estimates when known, plus expandable error details, Open destination, safe Undo and Clear history.
 - Automatically queue competing heavy transfers by storage volume while allowing unrelated volumes and small jobs to proceed, with reorder, Pause all, Resume all and cancel controls in Status Centre.
+- Retry only failed items from Status Centre with separate succeeded, failed, skipped and cancelled counts, source and destination revalidation, normal conflict prompting and Undo history recording.
 
 ## [2.0.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v2.0.4) (2026-12-17)
 

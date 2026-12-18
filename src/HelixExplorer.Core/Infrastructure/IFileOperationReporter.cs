@@ -41,7 +41,8 @@ public interface IFileOperationReporter : IFileOperationControl
         int itemCount,
         string message,
         string? destinationPath,
-        bool canUndo = false)
+        bool canUndo = false,
+        FileOperationRetryRequest? retryRequest = null)
         => Complete(kind, itemCount, message);
 
     void CompletePartial(
@@ -51,12 +52,17 @@ public interface IFileOperationReporter : IFileOperationControl
         string message,
         IReadOnlyList<string> errorDetails,
         string? destinationPath = null,
-        bool canUndo = false)
+        bool canUndo = false,
+        FileOperationRetryRequest? retryRequest = null)
         => Fail(message);
 
     void Fail(string message);
 
-    void Fail(string message, IReadOnlyList<string>? errorDetails, string? destinationPath = null)
+    void Fail(
+        string message,
+        IReadOnlyList<string>? errorDetails,
+        string? destinationPath = null,
+        FileOperationRetryRequest? retryRequest = null)
         => Fail(message);
 
     void Cancelled(string message);

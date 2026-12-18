@@ -82,7 +82,12 @@ public sealed class PaneFileOperationCoordinator(
                 ? FileOperationKind.Move
                 : FileOperationKind.Copy;
             var title = kind == FileOperationKind.Move ? UiStrings.MovingItems : UiStrings.CopyingItems;
-            operationReporter.Begin(kind, payload.Paths.Count, title);
+            operationReporter.Begin(
+                kind,
+                payload.Paths.Count,
+                title,
+                SummarizeSource(payload.Paths),
+                currentPath);
             reporting = true;
 
             await PasteFilesAsync(payload, currentPath, kind, refreshAsync, setStatusText);
@@ -142,14 +147,41 @@ public sealed class PaneFileOperationCoordinator(
                 : UiStrings.UndoCopyDescription(result.Changes.Count));
 
         await refreshAsync().ConfigureAwait(true);
-        operationReporter.Complete(
-            kind,
-            result.Succeeded,
-            result.Succeeded > 0
-                ? (kind == FileOperationKind.Move
-                    ? UiStrings.MovedItems(result.Succeeded)
-                    : UiStrings.CopiedItems(result.Succeeded))
-                : UiStrings.NoItemsCopied);
+        if (result.Failed > 0)
+        {
+            var errors = result.Failures.Select(f => $"{Path.GetFileName(f.Path)}: {f.Message}").ToList();
+            if (result.Succeeded > 0)
+            {
+                operationReporter.CompletePartial(
+                    kind,
+                    result.Succeeded,
+                    result.Failed,
+                    $"{result.Succeeded} completed, {result.Failed} failed.",
+                    errors,
+                    currentPath,
+                    canUndo: result.Changes.Count > 0);
+            }
+            else
+            {
+                operationReporter.Fail(
+                    $"{result.Failed} item{(result.Failed == 1 ? string.Empty : "s")} failed.",
+                    errors,
+                    currentPath);
+            }
+        }
+        else
+        {
+            operationReporter.Complete(
+                kind,
+                result.Succeeded,
+                result.Succeeded > 0
+                    ? (kind == FileOperationKind.Move
+                        ? UiStrings.MovedItems(result.Succeeded)
+                        : UiStrings.CopiedItems(result.Succeeded))
+                    : UiStrings.NoItemsCopied,
+                currentPath,
+                canUndo: result.Changes.Count > 0);
+        }
 
         await FileOperationUiHelper.ReportResultAsync(
             dialogs,
@@ -179,10 +211,12 @@ public sealed class PaneFileOperationCoordinator(
             operationReporter.Begin(
                 kind,
                 filtered.Count,
-                isCopy ? UiStrings.CopyingItems : UiStrings.MovingItems);
+                isCopy ? UiStrings.CopyingItems : UiStrings.MovingItems,
+                SummarizeSource(filtered),
+                destinationPath);
 
             var result = await TransferDroppedFilesAsync(filtered, destinationPath, isCopy).ConfigureAwait(true);
-            await ReportDropResultAsync(result, kind, isCopy, reportPartialFailure, setStatusText).ConfigureAwait(true);
+            await ReportDropResultAsync(result, kind, isCopy, reportPartialFailure, destinationPath, setStatusText).ConfigureAwait(true);
             await refreshAsync().ConfigureAwait(true);
             return result;
         }
@@ -215,7 +249,7 @@ public sealed class PaneFileOperationCoordinator(
     }
 
     private async Task ReportDropResultAsync(FileOperationResult result, FileOperationKind kind, bool isCopy,
-        bool reportPartialFailure, Action<string> setStatusText)
+        bool reportPartialFailure, string destinationPath, Action<string> setStatusText)
     {
         PushHistory(
             result,
@@ -223,10 +257,26 @@ public sealed class PaneFileOperationCoordinator(
             isCopy ? UiStrings.UndoCopyDescription(result.Changes.Count) : UiStrings.UndoMoveDescription(result.Changes.Count));
 
         if (reportPartialFailure && result.Failed > 0)
-            operationReporter.Fail($"{result.Succeeded} completed, {result.Failed} failed.");
+        {
+            var errors = result.Failures.Select(f => $"{Path.GetFileName(f.Path)}: {f.Message}").ToList();
+            operationReporter.CompletePartial(
+                kind,
+                result.Succeeded,
+                result.Failed,
+                $"{result.Succeeded} completed, {result.Failed} failed.",
+                errors,
+                destinationPath,
+                canUndo: result.Changes.Count > 0);
+        }
         else
-            operationReporter.Complete(kind, result.Succeeded,
-                isCopy ? UiStrings.CopiedItems(result.Succeeded) : UiStrings.MovedItems(result.Succeeded));
+        {
+            operationReporter.Complete(
+                kind,
+                result.Succeeded,
+                isCopy ? UiStrings.CopiedItems(result.Succeeded) : UiStrings.MovedItems(result.Succeeded),
+                destinationPath,
+                canUndo: result.Changes.Count > 0);
+        }
 
         await FileOperationUiHelper.ReportResultAsync(dialogs, result, isCopy ? "Copy" : "Move", setStatusText)
             .ConfigureAwait(true);
@@ -612,5 +662,19 @@ public sealed class PaneFileOperationCoordinator(
         }
 
         return true;
+    }
+
+    private static string? SummarizeSource(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0)
+            return null;
+
+        var firstDir = Path.GetDirectoryName(paths[0]);
+        if (string.IsNullOrWhiteSpace(firstDir))
+            return Path.GetFileName(paths[0]);
+
+        return paths.Count == 1
+            ? Path.Combine(firstDir, Path.GetFileName(paths[0]))
+            : firstDir;
     }
 }

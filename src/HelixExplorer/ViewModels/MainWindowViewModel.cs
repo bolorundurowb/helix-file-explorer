@@ -1127,6 +1127,34 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     [RelayCommand]
     private void CloseStatusCentre() => _statusCentre.Close();
 
+    [RelayCommand]
+    private void OpenStatusDestination(string? destinationPath)
+    {
+        if (string.IsNullOrWhiteSpace(destinationPath))
+            return;
+
+        if (ActivePane is { } pane && SelectedTab?.IsBrowserTab == true)
+        {
+            pane.NavigateTo(destinationPath);
+        }
+        else
+        {
+            NewTabCommand.Execute(null);
+            SelectedTab?.LeftPane.NavigateTo(destinationPath);
+        }
+
+        _statusCentre.Close();
+    }
+
+    [RelayCommand]
+    private async Task UndoFromStatusCentreAsync()
+    {
+        if (OperationReporter.IsBusy || !_undo.CanUndo)
+            return;
+
+        await UndoCommand.ExecuteAsync(null).ConfigureAwait(true);
+    }
+
     private void OnStatusCentrePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_disposed)

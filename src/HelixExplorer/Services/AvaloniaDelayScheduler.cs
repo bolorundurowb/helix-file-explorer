@@ -1,10 +1,11 @@
-using Avalonia.Threading;
 using HelixExplorer.Core.Infrastructure;
 
 namespace HelixExplorer.Services;
 
 /// <summary>
-/// UI-thread delay scheduler backed by Avalonia's <see cref="DispatcherTimer"/>.
+/// UI-thread delay scheduler backed by a one-shot <see cref="Timer"/> that marshals firing back
+/// onto <see cref="IUiThreadDispatcher"/>. Using a thread-pool timer avoids touching Avalonia's
+/// dispatcher on schedule or disposal, so ViewModels stay safe to create and dispose off-thread.
 /// </summary>
 public sealed class AvaloniaDelayScheduler(IUiThreadDispatcher uiDispatcher) : IDelayScheduler
 {
@@ -12,35 +13,26 @@ public sealed class AvaloniaDelayScheduler(IUiThreadDispatcher uiDispatcher) : I
     {
         ArgumentNullException.ThrowIfNull(callback);
 
+        var effectiveDelay = delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
         var cancelled = 0;
-        IDisposable? timer = null;
+        Timer? timer = null;
 
-        void Arm()
-        {
-            if (Volatile.Read(ref cancelled) != 0)
-                return;
-
-            timer = DispatcherTimer.RunOnce(() =>
-            {
-                if (Interlocked.Exchange(ref cancelled, 1) == 0)
-                    callback();
-            }, delay);
-        }
-
-        if (uiDispatcher.CheckAccess())
-            Arm();
-        else
-            uiDispatcher.Post(Arm);
-
-        return new Cancellation(() =>
+        timer = new Timer(_ =>
         {
             if (Interlocked.Exchange(ref cancelled, 1) != 0)
                 return;
 
+            timer?.Dispose();
             if (uiDispatcher.CheckAccess())
-                timer?.Dispose();
+                callback();
             else
-                uiDispatcher.Post(() => timer?.Dispose());
+                uiDispatcher.Post(callback);
+        }, null, effectiveDelay, Timeout.InfiniteTimeSpan);
+
+        return new Cancellation(() =>
+        {
+            if (Interlocked.Exchange(ref cancelled, 1) == 0)
+                timer.Dispose();
         });
     }
 

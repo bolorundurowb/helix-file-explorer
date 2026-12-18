@@ -13,7 +13,7 @@ namespace HelixExplorer.Core.Persistence;
 /// </summary>
 public sealed class SqliteAppDatabase : IAppDatabase
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
 
     private static readonly JsonSerializerOptions LegacyJsonOptions = new()
     {
@@ -110,6 +110,9 @@ public sealed class SqliteAppDatabase : IAppDatabase
 
         if (currentVersion < 2)
             ApplySchemaV2();
+
+        if (currentVersion < 3)
+            ApplySchemaV3();
     }
 
     private void ApplySchemaV1()
@@ -147,6 +150,37 @@ public sealed class SqliteAppDatabase : IAppDatabase
             );
 
             PRAGMA user_version = 2;
+            """;
+        batch.ExecuteNonQuery();
+    }
+
+    private void ApplySchemaV3()
+    {
+        using var batch = _connection.CreateCommand();
+        batch.CommandText = """
+            CREATE TABLE IF NOT EXISTS saved_searches (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                query TEXT NOT NULL,
+                scope INTEGER NOT NULL,
+                roots_json TEXT NOT NULL DEFAULT '[]',
+                definition_version INTEGER NOT NULL DEFAULT 1,
+                created_utc TEXT NOT NULL,
+                updated_utc TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS search_history (
+                id TEXT PRIMARY KEY,
+                query TEXT NOT NULL,
+                scope INTEGER NOT NULL,
+                roots_json TEXT NOT NULL DEFAULT '[]',
+                executed_utc TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_search_history_executed_utc
+                ON search_history(executed_utc DESC);
+
+            PRAGMA user_version = 3;
             """;
         batch.ExecuteNonQuery();
     }

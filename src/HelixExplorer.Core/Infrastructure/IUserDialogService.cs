@@ -131,4 +131,22 @@ public interface IUserDialogService
     /// Returns the selected file path, or null when cancelled or no file was chosen.
     /// </summary>
     Task<string?> PickFolderIconAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lets the user pick a folder path (for example when replacing a missing saved search root).
+    /// Returns the chosen local folder path, or null when cancelled.
+    /// </summary>
+    Task<string?> PickFolderAsync(string title, string? initialPath = null, CancellationToken cancellationToken = default)
+        => Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Prompts for a single line of text input. Returns the trimmed value or null when cancelled.
+    /// </summary>
+    Task<string?> PromptTextAsync(
+        string title,
+        string message,
+        string? initialValue = null,
+        string? placeholder = null,
+        string? confirmLabel = null)
+        => Task.FromResult<string?>(null);
 }

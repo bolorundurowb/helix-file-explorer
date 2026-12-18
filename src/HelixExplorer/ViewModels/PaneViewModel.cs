@@ -52,6 +52,7 @@ public sealed partial class PaneViewModel :
     private readonly IExternalFileDragService? _externalFileDragService;
     private readonly IExternalFileDragPayloadBuilder? _dragPayloadBuilder;
     private readonly IFileOperationReporter _reporter;
+    private readonly ISearchLibraryStore? _searchLibrary;
     private readonly PaneSelectionModel _selection = new();
     private readonly PaneNavigationController _navigation;
     private readonly PaneListingCoordinator _listing = new();
@@ -122,6 +123,7 @@ public sealed partial class PaneViewModel :
         _externalFileDragService = dependencies.ExternalFileDragService;
         _dragPayloadBuilder = dependencies.DragPayloadBuilder;
         _reporter = dependencies.OperationReporter;
+        _searchLibrary = dependencies.SearchLibrary;
         _navigation = new PaneNavigationController(dependencies.FileSystem, dependencies.Archive);
         _fileOperations = dependencies.CoordinatorFactory.CreateFileOperationCoordinator();
         _refreshCoordinator = dependencies.CoordinatorFactory.CreateRefreshCoordinator();
@@ -136,6 +138,7 @@ public sealed partial class PaneViewModel :
         // once per selection operation. Reacting to individual collection changes instead made every
         // range extension re-sync all entries and the native list control per added item.
         _selection.SelectionChanged += OnSelectionModelChanged;
+        InitializeSearchLibrary();
     }
 
     private void OnRecycleBinChanged(object? sender, EventArgs e)
@@ -2693,6 +2696,7 @@ public sealed partial class PaneViewModel :
         _folderPrefPersistCts?.Dispose();
         _folderPrefPersistCts = null;
         _selection.SelectionChanged -= OnSelectionModelChanged;
+        DisposeSearchLibrary();
         _clipboard.Changed -= OnClipboardChanged;
         _watcher.Changed -= OnWatcherChanged;
         _watcher.Dispose();

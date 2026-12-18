@@ -86,6 +86,17 @@ public sealed class AvaloniaUserDialogService(
     public Task<string?> PickFolderIconAsync(CancellationToken cancellationToken = default)
         => RunOnUiAsync(() => ShowPickFolderIconAsync(cancellationToken));
 
+    public Task<string?> PickFolderAsync(string title, string? initialPath = null, CancellationToken cancellationToken = default)
+        => RunOnUiAsync(() => ShowPickFolderAsync(title, initialPath, cancellationToken));
+
+    public Task<string?> PromptTextAsync(
+        string title,
+        string message,
+        string? initialValue = null,
+        string? placeholder = null,
+        string? confirmLabel = null)
+        => RunOnUiAsync(() => ShowPromptTextAsync(title, message, initialValue, placeholder, confirmLabel));
+
     private static async Task RunOnUiAsync(Func<Task> action)
     {
         if (Dispatcher.UIThread.CheckAccess())
@@ -358,6 +369,91 @@ public sealed class AvaloniaUserDialogService(
 
         cancellationToken.ThrowIfCancellationRequested();
         return files[0].TryGetLocalPath();
+    }
+
+    private async Task<string?> ShowPickFolderAsync(string title, string? initialPath, CancellationToken cancellationToken)
+    {
+        var owner = GetOwnerWindow();
+        if (owner is null)
+            return null;
+
+        var storage = owner.StorageProvider;
+        if (storage is null)
+            return null;
+
+        IStorageFolder? startFolder = null;
+        if (!string.IsNullOrWhiteSpace(initialPath) && Directory.Exists(initialPath))
+            startFolder = await storage.TryGetFolderFromPathAsync(initialPath).ConfigureAwait(true);
+
+        var options = new FolderPickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = false,
+            SuggestedStartLocation = startFolder,
+        };
+
+        var folders = await storage.OpenFolderPickerAsync(options).ConfigureAwait(true);
+        if (folders.Count == 0)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return folders[0].TryGetLocalPath();
+    }
+
+    private async Task<string?> ShowPromptTextAsync(
+        string title,
+        string message,
+        string? initialValue,
+        string? placeholder,
+        string? confirmLabel)
+    {
+        var owner = GetOwnerWindow();
+        if (owner is null)
+            return null;
+
+        var dialog = BuildDialog(owner, title, 440);
+        var input = new TextBox
+        {
+            Text = initialValue ?? string.Empty,
+            PlaceholderText = placeholder,
+        };
+
+        var confirm = CreateButton(
+            confirmLabel ?? "Save",
+            () => dialog.Close(input.Text?.Trim()),
+            primary: true,
+            isDefault: true);
+
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                input,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children =
+                    {
+                        CreateButton("Cancel", () => dialog.Close(null), isCancel: true),
+                        confirm,
+                    }
+                }
+            }
+        };
+
+        dialog.Opened += (_, _) =>
+        {
+            input.Focus();
+            input.SelectAll();
+        };
+
+        using var _ = attention?.BeginIntervention(title);
+        return await dialog.ShowDialog<string?>(owner).ConfigureAwait(true);
     }
 
     private static Window BuildDialog(Window? owner, string title, double width)

@@ -77,6 +77,12 @@ public sealed class AppSettings
     /// Empty or invalid values fall back to the default (<c>Ctrl+OemTilde</c>) at load time.
     /// </summary>
     public string OpenInTerminalGesture { get; set; } = "Ctrl+OemTilde";
+    /// <summary>
+    /// Whether executed search queries are recorded in recent search history.
+    /// Saved searches remain available even when history recording is disabled.
+    /// </summary>
+    public bool SearchHistoryEnabled { get; set; } = true;
+
     public bool AutoCheckForUpdates { get; set; } = true;
 
     /// <summary>

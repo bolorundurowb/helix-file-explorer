@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using HelixExplorer.Core.Theming;
-using HelixExplorer.Windows.Theming;
 
 namespace HelixExplorer.Services;
 
@@ -24,6 +23,7 @@ public sealed class AvaloniaThemeService : IThemeService
     public static readonly ThemeVariant HighContrastDark = new(HighContrastKey, ThemeVariant.Dark);
 
     private readonly IHighContrastSource? _highContrast;
+    private readonly ISystemThemeWatcher? _systemTheme;
 
     public ThemeMode CurrentMode { get; private set; } = ThemeMode.System;
 
@@ -37,9 +37,10 @@ public sealed class AvaloniaThemeService : IThemeService
 
     public event Action<ThemeMode>? ThemeChanged;
 
-    public AvaloniaThemeService(IHighContrastSource? highContrast = null)
+    public AvaloniaThemeService(IHighContrastSource? highContrast = null, ISystemThemeWatcher? systemTheme = null)
     {
         _highContrast = highContrast;
+        _systemTheme = systemTheme;
         PublishRevision();
     }
 
@@ -135,7 +136,7 @@ public sealed class AvaloniaThemeService : IThemeService
         Application.Current.Resources[ThemeRevisionResourceKey] = ThemeRevision;
     }
 
-    private static ThemeVariant ResolveEffectiveVariant()
+    private ThemeVariant ResolveEffectiveVariant()
     {
         var requested = Application.Current?.RequestedThemeVariant;
         if (requested == ThemeVariant.Light || requested == ThemeVariant.Dark || IsHighContrast(requested))
@@ -143,10 +144,10 @@ public sealed class AvaloniaThemeService : IThemeService
 
         // System mode leaves the request at Default. ActualThemeVariant does not track the OS
         // flip, so the app theme bit is the variant name brushes must use.
-        return WinThemeWatcher.TryReadAppsUseLightTheme() switch
+        return _systemTheme?.TryReadIsLightTheme() switch
         {
-            0 => ThemeVariant.Dark,
-            1 => ThemeVariant.Light,
+            false => ThemeVariant.Dark,
+            true => ThemeVariant.Light,
             _ => EffectiveVariant
         };
     }

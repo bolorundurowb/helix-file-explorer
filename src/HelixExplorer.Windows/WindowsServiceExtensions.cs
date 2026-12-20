@@ -27,11 +27,11 @@ public static class WindowsServiceExtensions
         services.AddSingleton<IExternalFileDragService, WinFormsExternalFileDragService>();
         services.AddSingleton<IFileVisualProvider, Shell.WinFileVisualProvider>();
         services.AddSingleton<IFileAssociationWatcher, Shell.WinFileAssociationWatcher>();
-        services.AddTransient<IFileChangeWatcher, FileSystem.FileChangeWatcherService>();
-        services.AddScoped<Func<IFileChangeWatcher>>(sp => () => sp.GetRequiredService<IFileChangeWatcher>());
         services.AddSingleton<IStaTaskScheduler, Shell.StaTaskScheduler>();
         services.AddSingleton<IAccentColorSource, WinAccentColorSource>();
         services.AddSingleton<IHighContrastSource, WinHighContrastSource>();
+        services.AddSingleton<ISystemThemeWatcher, WinThemeWatcher>();
+        services.AddSingleton<IPointerScreenPositionSource, WinPointerScreenPositionSource>();
         // Scoped like IUiHost, which it reads the window handle from: taskbar state is per window.
         services.AddScoped<IAttentionService, Shell.WinAttentionService>();
         return services;

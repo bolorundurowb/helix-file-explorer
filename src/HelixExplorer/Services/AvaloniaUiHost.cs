@@ -3,12 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using HelixExplorer.Core.Infrastructure;
-using Vanara.PInvoke;
-using static Vanara.PInvoke.User32;
 
 namespace HelixExplorer.Services;
 
-public sealed class AvaloniaUiHost(IWindowOwnerContext ownerContext) : IUiHost
+public sealed class AvaloniaUiHost(IWindowOwnerContext ownerContext, IPointerScreenPositionSource? pointerSource = null) : IUiHost
 {
     public nint GetMainWindowHandle()
     {
@@ -21,16 +19,15 @@ public sealed class AvaloniaUiHost(IWindowOwnerContext ownerContext) : IUiHost
 
     public (int X, int Y) GetPointerScreenPosition()
     {
-        // The previous implementation returned the centre of the owner window, which placed the
-        // native shell context menu (TrackPopupMenuEx) at an arbitrary spot — usually behind the
-        // window — so "Show more options" appeared to do nothing. Use the OS cursor position
-        // instead; the user has just right-clicked at the cursor, so that is exactly where the
-        // shell menu should appear.
-        if (TryGetCursorPos(out var pt))
+        // Native menus need the current screen-space cursor, even if the pointer has left the window.
+        if (pointerSource?.TryGetPosition(out var pt) == true)
             return (pt.X, pt.Y);
 
         try
         {
+            if (ownerContext.PointerScreenPosition is { } pointer)
+                return (pointer.X, pointer.Y);
+
             if (GetOwnerWindow() is { } window)
             {
                 var point = window.PointToScreen(new Point(0, 0));
@@ -62,23 +59,5 @@ public sealed class AvaloniaUiHost(IWindowOwnerContext ownerContext) : IUiHost
             return desktop.MainWindow;
 
         return null;
-    }
-
-    private static bool TryGetCursorPos(out (int X, int Y) point)
-    {
-        try
-        {
-            if (GetCursorPos(out POINT pt))
-            {
-                point = (pt.X, pt.Y);
-                return true;
-            }
-        }
-        catch
-        {
-        }
-
-        point = default;
-        return false;
     }
 }

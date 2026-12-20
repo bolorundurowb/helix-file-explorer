@@ -1,7 +1,7 @@
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.ViewModels;
-using HelixExplorer.Windows.Theming;
 
 namespace HelixExplorer.Services;
 
@@ -14,10 +14,11 @@ public sealed class ApplicationStartupCoordinator(
     IUiFontService uiFontService,
     IAccentBrushService accentBrushes,
     IFolderColorService folderColors,
-    WinThemeWatcher themeWatcher)
+    ISystemThemeWatcher themeWatcher,
+    IUiThreadDispatcher dispatcher)
     : IDisposable
 {
-    private readonly WinThemeWatcher _themeWatcher = themeWatcher;
+    private bool _disposed;
     private Action<ThemeMode>? _onThemeChanged;
 
     public void Initialize(Avalonia.Application application, MainWindowViewModel mainWindowViewModel)
@@ -32,6 +33,7 @@ public sealed class ApplicationStartupCoordinator(
         // singleton theme service keeps this coordinator — and its graph — alive for the app's life).
         _onThemeChanged = _ => accentBrushes.ApplyCustomAccent(accentBrushes.CustomAccentArgb);
         themeService.ThemeChanged += _onThemeChanged;
+        themeWatcher.Changed += OnSystemThemeChanged;
 
         WireResourceConverters(application, settings);
         WireMainWindowViewModel(mainWindowViewModel);
@@ -88,14 +90,29 @@ public sealed class ApplicationStartupCoordinator(
         };
     }
 
+    private void OnSystemThemeChanged()
+    {
+        void Apply()
+        {
+            if (!_disposed)
+                themeService.ApplyTheme(settingsStore.Load().Theme);
+        }
+
+        if (dispatcher.CheckAccess())
+            Apply();
+        else
+            dispatcher.Post(Apply);
+    }
+
     public void Dispose()
     {
+        _disposed = true;
+        themeWatcher.Changed -= OnSystemThemeChanged;
         if (_onThemeChanged is not null)
         {
             themeService.ThemeChanged -= _onThemeChanged;
             _onThemeChanged = null;
         }
 
-        _themeWatcher.Dispose();
     }
 }

@@ -7,10 +7,12 @@
   <Folder Name="/src/">
     <Project Path="src/HelixExplorer.Core/HelixExplorer.Core.csproj" />
     <Project Path="src/HelixExplorer.Windows/HelixExplorer.Windows.csproj" />
+    <Project Path="src/HelixExplorer.MacOS/HelixExplorer.MacOS.csproj" />
     <Project Path="src/HelixExplorer/HelixExplorer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HelixExplorer.Core.Tests/HelixExplorer.Core.Tests.csproj" />
+    <Project Path="tests/HelixExplorer.MacOS.Tests/HelixExplorer.MacOS.Tests.csproj" />
     <Project Path="tests/HelixExplorer.ViewModels.Tests/HelixExplorer.ViewModels.Tests.csproj" />
   </Folder>
 </Solution>

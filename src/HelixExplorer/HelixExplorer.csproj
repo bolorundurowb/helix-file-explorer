@@ -1,17 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../HelixTargetPlatform.props" />
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net11.0-windows</TargetFramework>
-    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType Condition="'$(HelixTargetPlatform)' == 'Windows'">WinExe</OutputType>
+    <TargetFramework Condition="'$(HelixTargetPlatform)' == 'Windows'">net11.0-windows</TargetFramework>
+    <BuiltInComInteropSupport Condition="'$(HelixTargetPlatform)' == 'Windows'">true</BuiltInComInteropSupport>
+    <ApplicationManifest Condition="'$(HelixTargetPlatform)' == 'Windows'">app.manifest</ApplicationManifest>
     <!-- Dev builds (anything but Release) use the dev icon. A Release build also uses it when
          $(Version) is still a preview (-preview.N): preview installs publish from the same Release
          configuration as stable, so the icon has to key off the version, not the configuration, to
          tell them apart. Only a deliberate stable-version bump gets the standard icon. -->
     <IsPreviewVersion Condition="$(Version.Contains('-preview.'))">true</IsPreviewVersion>
     <IsPreviewVersion Condition="'$(IsPreviewVersion)' == ''">false</IsPreviewVersion>
-    <ApplicationIcon Condition="'$(Configuration)' == 'Release' and '$(IsPreviewVersion)' != 'true'">..\..\assets\helix-explorer-icon.ico</ApplicationIcon>
-    <ApplicationIcon Condition="'$(Configuration)' != 'Release' or '$(IsPreviewVersion)' == 'true'">..\..\assets\helix-explorer-icon-dev.ico</ApplicationIcon>
+    <ApplicationIcon Condition="'$(HelixTargetPlatform)' == 'Windows' and '$(Configuration)' == 'Release' and '$(IsPreviewVersion)' != 'true'">..\..\assets\helix-explorer-icon.ico</ApplicationIcon>
+    <ApplicationIcon Condition="'$(HelixTargetPlatform)' == 'Windows' and ('$(Configuration)' != 'Release' or '$(IsPreviewVersion)' == 'true')">..\..\assets\helix-explorer-icon-dev.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Product>Helix Explorer</Product>
   </PropertyGroup>
@@ -31,12 +34,12 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
-    <PackageReference Include="Vanara.PInvoke.User32" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\HelixExplorer.Core\HelixExplorer.Core.csproj" />
-    <ProjectReference Include="..\HelixExplorer.Windows\HelixExplorer.Windows.csproj" />
+    <ProjectReference Include="..\HelixExplorer.Windows\HelixExplorer.Windows.csproj" Condition="'$(HelixTargetPlatform)' == 'Windows'" />
+    <ProjectReference Include="..\HelixExplorer.MacOS\HelixExplorer.MacOS.csproj" Condition="'$(HelixTargetPlatform)' == 'MacOS'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -45,4 +48,7 @@
     <AvaloniaResource Include="..\..\assets\helix-explorer-icon.png" Link="Assets\helix-explorer-icon.png" />
     <AvaloniaResource Include="..\..\assets\helix-explorer-icon-dev.png" Link="Assets\helix-explorer-icon-dev.png" />
   </ItemGroup>
+  <Target Name="ValidateHelixTargetPlatform" BeforeTargets="PrepareForBuild" Condition="'$(HelixTargetPlatform)' == ''">
+    <Error Text="Helix Explorer supports Windows and Apple Silicon macOS. Specify a supported target runtime identifier." />
+  </Target>
 </Project>

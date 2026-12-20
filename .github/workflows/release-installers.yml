@@ -24,14 +24,15 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: release-publish-${{ inputs.version }}
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  preflight:
     runs-on: windows-latest
     permissions:
       contents: write
-    concurrency:
-      group: release-publish-${{ inputs.version }}
-      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       HELIX_TAG: v${{ inputs.version }}
@@ -79,6 +80,17 @@ jobs:
           # `exit $LASTEXITCODE` does not fail the step on gh's 404.
           exit 0
 
+  windows:
+    needs: preflight
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout build commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -125,15 +137,92 @@ jobs:
           }
           $artifacts | ForEach-Object { Write-Host "Installer artifact: $($_.FullName)" }
 
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/**
+          if-no-files-found: error
+
+  macos:
+    needs: preflight
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout build commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Publish application
+        run: >-
+          dotnet publish src/HelixExplorer/HelixExplorer.csproj
+          -c Release -r osx-arm64 --self-contained true
+          -p:Version=${{ inputs.version }} -p:DebugType=none -p:DebugSymbols=false
+          -o publish/osx-arm64
+
+      - name: Package macOS application
+        run: bash scripts/package-macos.sh "${{ inputs.version }}" publish/osx-arm64 dist
+
+      - name: Upload macOS application
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-application
+          path: dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [windows, macos]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      HELIX_TAG: v${{ inputs.version }}
+    steps:
+      - name: Checkout build commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify both platform assets
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -File -Recurse
+          if (-not ($files | Where-Object Name -Like '*.exe') -or -not ($files | Where-Object Name -Like '*osx-arm64.zip')) {
+            throw 'Both Windows and macOS release artefacts are required.'
+          }
+          $json = gh release view $env:HELIX_TAG --json isDraft 2>$null
+          if ($LASTEXITCODE -eq 0 -and -not ($json | ConvertFrom-Json).isDraft) {
+            throw "Refusing to replace published release $env:HELIX_TAG."
+          }
+          exit 0
+
       - name: Delete leftover draft
         shell: pwsh
         run: |
-          # GitHub's look-up-by-tag API does not return drafts, so action-gh-release
-          # below may not find a leftover draft from an interrupted run and could
-          # create a second, duplicate draft next to it. Deleting unconditionally
-          # first and recreating is simpler and costs only a re-upload.
-          gh release delete $env:HELIX_TAG --yes
-          Write-Host "Checked for a leftover draft/release at $env:HELIX_TAG (deleted if present)."
+          $json = gh release view $env:HELIX_TAG --json isDraft,databaseId 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $release = $json | ConvertFrom-Json
+            if (-not $release.isDraft) {
+              throw "Refusing to delete published release $env:HELIX_TAG."
+            }
+            gh api --method DELETE "repos/${{ github.repository }}/releases/$($release.databaseId)"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the previous draft.' }
+          }
           exit 0
 
       - name: Create draft release with assets
@@ -172,4 +261,13 @@ jobs:
           $actual = (git rev-parse "$env:HELIX_TAG^{commit}").Trim()
           if ($actual -ne $buildSha) {
             throw "After publishing, $env:HELIX_TAG points at $actual instead of the build commit $buildSha."
+          }
+
+      - name: Verify published assets
+        shell: pwsh
+        run: |
+          $release = gh release view $env:HELIX_TAG --json isDraft,assets | ConvertFrom-Json
+          $names = $release.assets | ForEach-Object { $_.name }
+          if ($release.isDraft -or -not ($names -like '*.exe') -or -not ($names -like '*osx-arm64.zip')) {
+            throw 'Published release does not contain both platform assets.'
           }

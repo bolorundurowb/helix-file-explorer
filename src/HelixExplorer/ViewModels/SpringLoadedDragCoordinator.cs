@@ -230,22 +230,10 @@ public sealed partial class SpringLoadedDragCoordinator : ObservableObject, IDis
         if (draggedPaths is null || draggedPaths.Count == 0)
             return true;
 
-        var normalizedDest = PathUtilities.NormalizePath(destinationPath).TrimEnd('\\', '/');
         foreach (var source in draggedPaths)
         {
-            if (string.IsNullOrWhiteSpace(source))
-                continue;
-
-            var normalizedSource = PathUtilities.NormalizePath(source).TrimEnd('\\', '/');
-            if (string.Equals(normalizedDest, normalizedSource, StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrWhiteSpace(source) && PathUtilities.IsSameOrChildPath(source, destinationPath))
                 return false;
-
-            if (normalizedDest.Length > normalizedSource.Length
-                && normalizedDest.StartsWith(normalizedSource, StringComparison.OrdinalIgnoreCase)
-                && normalizedDest[normalizedSource.Length] is '\\' or '/')
-            {
-                return false;
-            }
         }
 
         return true;

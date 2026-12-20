@@ -40,6 +40,11 @@ public static class UiStrings
     public static string ShowPropertiesFailed => "Could not open properties";
 
     public static string ShowMoreOptionsFailed => "Could not show more options";
+    public static string FinderMoreOptions => "More options";
+    public static string RevealInFinder => "Reveal in Finder";
+    public static string QuickLook => "Quick Look";
+    public static string OpenWith => "Open with…";
+    public static string GetInfo => "Get Info";
 
     public static string ListBranchesFailed => "Could not list branches";
 
@@ -77,19 +82,23 @@ public static class UiStrings
         return $"{count} {noun} will be permanently deleted and cannot be restored.";
     }
 
-    public static string EmptyRecycleBinTitle => "Empty Recycle Bin?";
+    public static string RecycleBinName => OperatingSystem.IsMacOS() ? "Trash" : "Recycle Bin";
 
-    public static string EmptyRecycleBinButton => "Empty Recycle Bin";
+    public static string EmptyRecycleBinTitle => $"Empty {RecycleBinName}?";
 
-    public static string EmptyRecycleBinMessage => "All items in the Recycle Bin will be permanently deleted.";
+    public static string EmptyRecycleBinButton => $"Empty {RecycleBinName}";
 
-    public static string RecycleBinEmptied => "Recycle Bin emptied";
+    public static string EmptyRecycleBinMessage => $"All items in the {RecycleBinName} will be permanently deleted.";
+
+    public static string RecycleBinEmptied => $"{RecycleBinName} emptied";
 
     public static string RestoredFromRecycleBin => "Restored selected item(s)";
 
+    public static string RestoreDestination => "Choose a folder to restore the item to";
+
     public static string RestoreFailed => "Restore failed";
 
-    public static string EmptyRecycleBinFailed => "Empty Recycle Bin failed";
+    public static string EmptyRecycleBinFailed => $"Empty {RecycleBinName} failed";
 
     public static string PathCopied => "Path copied";
 
@@ -122,6 +131,10 @@ public static class UiStrings
     public static string NetworkDiscoveryBanner => "Discovering network shares…";
 
     public static string NetworkDiscoveryFailed => "Network discovery unavailable";
+
+    public static string PartialListing => "Some locations or items could not be accessed; results may be incomplete.";
+
+    public static string NetworkConnectionFailed => "Could not connect to the network location";
 
     public const string MoveToNewFolder = "Move to new folder";
     public static string NewFolderDefaultName => "New Folder";

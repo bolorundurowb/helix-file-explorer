@@ -13,6 +13,24 @@ public sealed class PaneShellActionCoordinator(
     ITerminalLauncher terminalLauncher,
     ILogger<PaneShellActionCoordinator> logger)
 {
+    public bool SupportsFinderActions => shellContextMenu.SupportsFinderActions;
+
+    public async Task ShowFinderActionAsync(string path, bool quickLook, Action<string> setStatus)
+    {
+        try
+        {
+            if (quickLook)
+                await shellContextMenu.QuickLookAsync(path).ConfigureAwait(true);
+            else
+                await shellContextMenu.OpenWithAsync(path).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not complete the native file action for {Path}", path);
+            setStatus(UiStrings.ShowMoreOptionsFailed);
+        }
+    }
+
     public async Task ShowPropertiesAsync(IReadOnlyList<string> paths, nint ownerHandle, Action<string> setStatus)
     {
         if (paths.Count == 0)

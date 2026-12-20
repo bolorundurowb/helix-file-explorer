@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Models;
 
@@ -5,7 +6,7 @@ namespace HelixExplorer.ViewModels.Pane;
 
 public sealed class PaneListingCoordinator
 {
-    private readonly Dictionary<string, EntryItemViewModel> _entryPool = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, EntryItemViewModel> _entryPool = new(PathUtilities.PathComparer);
     private readonly List<FileSystemEntry> _viewBuffer = new();
     private readonly List<FileSystemEntry> _visibleBuffer = new();
 

@@ -210,7 +210,7 @@ public static class SidebarFactory
                         directoryExists);
 
                     var knownByPath = defaults
-                        .ToDictionary(t => NormalizePath(t.Path), t => t, StringComparer.OrdinalIgnoreCase);
+                        .ToDictionary(t => NormalizePath(t.Path), t => t, PathUtilities.PathComparer);
 
                     foreach (var pin in resolvedPins)
                     {
@@ -269,7 +269,7 @@ public static class SidebarFactory
                     }
                     else
                     {
-                        items.Add(new SidebarItemViewModel("Network", @"\\", SidebarItemKind.Network, isRail: isRail));
+                        items.Add(new SidebarItemViewModel("Network", NetworkPath.Root, SidebarItemKind.Network, isRail: isRail));
                     }
                     break;
             }
@@ -286,14 +286,14 @@ public static class SidebarFactory
             return $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
         if (pin.HasCustomAlias)
             return $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
-        return kind == KnownFolderKind.RecycleBin ? "Opens Recycle Bin in Helix Explorer" : pin.Path;
+        return kind == KnownFolderKind.RecycleBin ? $"Opens {UiStrings.RecycleBinName} in Helix Explorer" : pin.Path;
     }
 
     private static bool PathsEqual(string? a, string? b)
     {
         if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b))
             return false;
-        return string.Equals(NormalizePath(a), NormalizePath(b), StringComparison.OrdinalIgnoreCase);
+        return PathUtilities.PathsEqual(a, b);
     }
 
     private static string NormalizePath(string path)

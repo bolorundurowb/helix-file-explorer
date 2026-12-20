@@ -43,6 +43,7 @@ public sealed class PaneViewModelFactory(IServiceProvider serviceProvider) : IPa
             serviceProvider.GetRequiredService<IExternalFileDragService>(),
             serviceProvider.GetRequiredService<IExternalFileDragPayloadBuilder>(),
             serviceProvider.GetRequiredService<IFileOperationReporter>(),
-            serviceProvider.GetRequiredService<ISearchLibraryStore>()));
+            serviceProvider.GetRequiredService<ISearchLibraryStore>(),
+            serviceProvider.GetRequiredService<INetworkConnectionService>()));
     }
 }

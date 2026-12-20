@@ -14,6 +14,12 @@ public sealed class FileOpenCoordinator(
     public void Open(string path, Action<string> reportFailure)
         => FireAndForgetSafe.Run(OpenAsync(path, reportFailure), logger);
 
+    public void OpenUrl(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http")
+            FireAndForgetSafe.Run(launcher.OpenUrlAsync(uri), logger);
+    }
+
     public async Task OpenAsync(string path, Action<string> reportFailure)
     {
         var isMember = ArchivePath.IsVirtual(path);

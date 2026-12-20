@@ -87,7 +87,7 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
 
         var validRoots = rootPaths
             .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Distinct(PathUtilities.PathComparer)
             .ToList();
         if (validRoots.Count == 0)
             return CurrentGeneration;
@@ -137,7 +137,7 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
             if (ct.IsCancellationRequested || !isAlive() || !IsGenerationCurrent(generation))
                 return;
 
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seen = new HashSet<string>(PathUtilities.PathComparer);
             var totalMatched = 0;
             var totalScanned = 0;
             var totalUnreadable = 0;

@@ -1,3 +1,4 @@
+using HelixExplorer.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -563,7 +564,7 @@ public sealed partial class Omnibar : UserControl
         return DropEffectPolicy.Resolve(
             FirstDroppedPath(e),
             destination,
-            modifiers.HasFlag(KeyModifiers.Control),
+            modifiers.HasFlag(PlatformGestures.PrimaryModifier),
             modifiers.HasFlag(KeyModifiers.Shift),
             modifiers.HasFlag(KeyModifiers.Alt));
     }

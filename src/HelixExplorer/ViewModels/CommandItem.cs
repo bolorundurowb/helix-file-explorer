@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using HelixExplorer.Core.Search;
+using HelixExplorer.Input;
 
 namespace HelixExplorer.ViewModels;
 
@@ -20,7 +21,7 @@ public sealed class CommandItem : ObservableObject
         CommandId = commandId;
         Title = title;
         Category = category;
-        Shortcut = shortcut;
+        Shortcut = PlatformGestures.Display(shortcut);
         Execute = execute;
         _canExecute = canExecute;
     }
@@ -58,7 +59,7 @@ public sealed class CommandItem : ObservableObject
         if (string.IsNullOrEmpty(CommandId))
             return;
 
-        var resolved = CommandRegistry.ResolveGesture(CommandId, vm);
+        var resolved = PlatformGestures.Display(CommandRegistry.ResolveGesture(CommandId, vm));
         if (string.Equals(resolved, Shortcut, StringComparison.Ordinal))
             return;
 

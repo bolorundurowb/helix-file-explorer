@@ -4,6 +4,8 @@ using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Models;
 using HelixExplorer.ViewModels.Pane;
+using HelixExplorer.Services;
+using HelixExplorer.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace HelixExplorer.ViewModels.Tests;
@@ -55,6 +57,19 @@ public sealed class PaneRefreshLoadingTests
 
         RunRefresh(coordinator, host).Must().BeEmpty();
         host.PublishCount.Must().Be(1);
+    }
+
+    [Fact]
+    public void RefreshAsync_shouldPublishAnIncompleteListingWithAStatusNotice()
+    {
+        var host = new FakeHost(FolderPath);
+        var fileSystem = new FakeFileSystem((path, _) => new DirectoryListing(path, [], isPartial: true));
+        using var coordinator = CreateCoordinator(fileSystem);
+
+        RunRefresh(coordinator, host);
+
+        host.PublishCount.Must().Be(1);
+        host.Status.Must().Be(UiStrings.PartialListing);
     }
 
     [Fact]
@@ -110,12 +125,13 @@ public sealed class PaneRefreshLoadingTests
         });
 
     private static PaneRefreshCoordinator CreateCoordinator(IFileSystemProvider fileSystem)
-        => new(fileSystem, new FakeArchive(), new FakeGit(), NullLogger<PaneRefreshCoordinator>.Instance);
+        => new(fileSystem, new FakeArchive(), new FakeGit(), new AvaloniaUiThreadDispatcher(), NullLogger<PaneRefreshCoordinator>.Instance);
 
     private sealed class FakeHost(string path) : IPaneRefreshHost
     {
         public List<bool> LoadingHistory { get; } = [];
         public int PublishCount { get; private set; }
+        public string? Status { get; private set; }
 
         public bool IsDisposed => false;
         public string CurrentPath { get; set; } = path;
@@ -132,7 +148,7 @@ public sealed class PaneRefreshLoadingTests
         public GroupByMode GroupBy => GroupByMode.None;
 
         public void SetLoading(bool loading) => LoadingHistory.Add(loading);
-        public void SetStatusText(string text) { }
+        public void SetStatusText(string text) => Status = text;
         public void SetRefreshActive(bool active) { }
         public void SetRefreshFault(string? message, bool accessDenied) { }
 

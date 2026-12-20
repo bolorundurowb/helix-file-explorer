@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
              x:Class="HelixExplorer.Views.FileShelfPanel" x:DataType="vm:MainWindowViewModel"
              Width="390">
@@ -28,7 +29,7 @@
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <Button Classes="shelfTool" Command="{Binding AddSelectionToShelfCommand}"
-                        IsEnabled="{Binding ActivePane.HasSelectionForOps}" ToolTip.Tip="Add selection (Ctrl+Shift+S)">
+                        IsEnabled="{Binding ActivePane.HasSelectionForOps}" ToolTip.Tip="{input:PlatformShortcutText 'Add selection (Ctrl+Shift+S)'}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
                         <TextBlock Text="Add selection" />
@@ -53,7 +54,7 @@
             <Grid>
                 <StackPanel Margin="18,22" Spacing="6" HorizontalAlignment="Center" IsVisible="{Binding !FileShelf.HasItems}">
                     <TextBlock Text="Your shelf is empty" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Select files or folders and press Ctrl+Shift+S to collect them here."
+                    <TextBlock Text="{input:PlatformShortcutText 'Select files or folders and press Ctrl+Shift+S to collect them here.'}"
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="270"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                 </StackPanel>

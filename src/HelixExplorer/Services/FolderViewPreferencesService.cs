@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
 
@@ -5,7 +6,7 @@ namespace HelixExplorer.Services;
 
 public sealed class FolderViewPreferencesService(IFolderViewPreferencesStore store) : IFolderViewPreferencesService
 {
-    private readonly Dictionary<string, FolderViewPreferences> _prefs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, FolderViewPreferences> _prefs = new(PathUtilities.PathComparer);
     private readonly Lock _gate = new();
 
     public bool TryGet(string path, out FolderViewPreferences preferences)
@@ -76,6 +77,6 @@ public sealed class FolderViewPreferencesService(IFolderViewPreferencesStore sto
         if (string.IsNullOrWhiteSpace(path))
             return null;
 
-        return path.TrimEnd('\\', '/');
+        return PathUtilities.NormalizePath(path);
     }
 }

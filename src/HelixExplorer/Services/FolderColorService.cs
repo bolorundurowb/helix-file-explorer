@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
 
@@ -51,7 +52,7 @@ public sealed class FolderColorService : IFolderColorService
 
     private Dictionary<string, uint> LoadAll()
     {
-        var result = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, uint>(PathUtilities.PathComparer);
         foreach (var (path, color) in _store.LoadAll())
             result[path] = color;
         return result;
@@ -62,6 +63,6 @@ public sealed class FolderColorService : IFolderColorService
         if (string.IsNullOrWhiteSpace(path))
             return null;
 
-        return path.TrimEnd('\\', '/');
+        return PathUtilities.NormalizePath(path);
     }
 }

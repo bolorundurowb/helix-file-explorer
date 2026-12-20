@@ -32,6 +32,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ApplyBuildIcon();
+        if (OperatingSystem.IsMacOS())
+        {
+            ExtendClientAreaToDecorationsHint = false;
+            TabStripChrome.Padding = new Thickness(4, 0);
+        }
         Activated += OnActivated;
         Deactivated += (_, _) => SetWindowActive(false);
         Opened += OnOpened;
@@ -754,7 +759,7 @@ public partial class MainWindow : Window
         return DropEffectPolicy.Resolve(
             source,
             destination,
-            e.KeyModifiers.HasFlag(KeyModifiers.Control),
+            e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier),
             e.KeyModifiers.HasFlag(KeyModifiers.Shift),
             e.KeyModifiers.HasFlag(KeyModifiers.Alt));
     }
@@ -893,7 +898,7 @@ public partial class MainWindow : Window
 
     private void OnTabStripWheel(object? sender, PointerWheelEventArgs e)
     {
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
         {
             if (DataContext is not MainWindowViewModel vm)
                 return;
@@ -1411,7 +1416,7 @@ public partial class MainWindow : Window
                 vm.UnpinPath(path);
                 break;
             case Key.Enter when item.IsNavigable:
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                if (e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
                     vm.OpenSidebarInNewTabCommand.Execute(item);
                 else
                     vm.NavigateSidebarCommand.Execute(item);

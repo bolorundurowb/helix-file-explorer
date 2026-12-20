@@ -13,6 +13,9 @@ namespace HelixExplorer.ViewModels.Tests;
 
 public sealed class HeadlessUiTests
 {
+    private static readonly string HomePath = Path.Combine(Path.GetTempPath(), "helix-headless-home");
+    private static readonly string DocumentsPath = Path.Combine(HomePath, "Documents");
+
     [Fact]
     public void MainWindow_ShowsHeadlessly()
     {
@@ -52,14 +55,14 @@ public sealed class HeadlessUiTests
             var button = window.GetVisualDescendants()
                 .OfType<Button>()
                 .First(b => b.Classes.Contains("homeCard")
-                            && string.Equals(b.CommandParameter as string, @"C:\home\Documents", StringComparison.OrdinalIgnoreCase));
+                            && string.Equals(b.CommandParameter as string, DocumentsPath, StringComparison.OrdinalIgnoreCase));
 
             button.Command!.Execute(button.CommandParameter);
 
             window.Close();
         });
 
-        received.Must().Be(@"C:\home\Documents");
+        received.Must().Be(DocumentsPath);
     }
 
     [Fact]
@@ -96,10 +99,10 @@ public sealed class HeadlessUiTests
 
     private sealed class StubQuickAccessProvider : IQuickAccessProvider
     {
-        public string? GetPath(KnownFolderKind folder) => folder == KnownFolderKind.Home ? @"C:\home" : null;
+        public string? GetPath(KnownFolderKind folder) => folder == KnownFolderKind.Home ? HomePath : null;
 
         public IReadOnlyList<(KnownFolderKind Kind, string Path, string DisplayName)> GetPinnedDefaults()
-            => [(KnownFolderKind.Documents, @"C:\home\Documents", "Documents")];
+            => [(KnownFolderKind.Documents, DocumentsPath, "Documents")];
     }
 
     private sealed class StubVolumeProvider : IVolumeProvider

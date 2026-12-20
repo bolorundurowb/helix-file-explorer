@@ -32,4 +32,5 @@ public sealed record PaneViewModelDependencies(
     IExternalFileDragService ExternalFileDragService,
     IExternalFileDragPayloadBuilder DragPayloadBuilder,
     IFileOperationReporter OperationReporter,
-    ISearchLibraryStore? SearchLibrary = null);
+    ISearchLibraryStore? SearchLibrary = null,
+    INetworkConnectionService? NetworkConnections = null);

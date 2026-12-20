@@ -387,7 +387,7 @@ public sealed partial class ToolbarCommandEditorItem : ObservableObject
     {
         CommandId = commandId;
         Label = label;
-        Shortcut = shortcut;
+        Shortcut = HelixExplorer.Input.PlatformGestures.Display(shortcut);
         _isVisible = isVisible;
         CanMoveUp = canMoveUp;
         CanMoveDown = canMoveDown;

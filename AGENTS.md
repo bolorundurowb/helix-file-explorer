@@ -1,14 +1,14 @@
 # AGENTS.md
 
-Instructions for coding agents working in **Helix Explorer** — a fast, modern file manager built with Avalonia + .NET 11 (Windows-only today, designed to be portable across desktop OSes). Prefer this file over inventing project conventions. Humans should still use `README.md` and `CONTRIBUTING.md`.
+Instructions for coding agents working in **Helix Explorer** — a fast, modern file manager built with Avalonia + .NET 11 (Windows and Apple Silicon macOS, designed to be portable across desktop OSes). Prefer this file over inventing project conventions. Humans should still use `README.md` and `CONTRIBUTING.md`.
 
 **Speed and performance are the priority.** Prefer efficient enumeration, allocation-conscious code, and UI that stays responsive under large folders and heavy file ops. Do not trade away responsiveness for convenience abstractions.
 
-**Portability is a design goal.** Helix Explorer targets all major desktop OSes (Windows, macOS, Linux); only Windows is supported today, but write every change as if another platform adapter is coming. Keep OS-specific behavior behind Core `I*` contracts and platform adapters (`Win*`, `Avalonia*`), and do not let Windows assumptions (paths, separators, drive letters, shell semantics, P/Invoke, `System.Windows.Forms`) leak outside `HelixExplorer.Windows`. New Core/ViewModel code should be reusable unchanged by a future platform project.
+**Portability is a design goal.** Helix Explorer targets all major desktop OSes (Windows, macOS, Linux); Windows and Apple Silicon macOS have platform adapters; write every change as if another platform adapter is coming. Keep OS-specific behavior behind Core `I*` contracts and platform adapters (`Win*`, `Mac*`, `Avalonia*`), and do not let Windows assumptions (paths, separators, drive letters, shell semantics, P/Invoke, `System.Windows.Forms`) leak outside `HelixExplorer.Windows`. New Core/ViewModel code should be reusable unchanged by a future platform project.
 
 ## Setup and commands
 
-Requires Windows 10/11 and the .NET 11 SDK. The solution is `HelixExplorer.slnx` (the XML solution format — there is no `.sln`).
+Requires Windows 10/11 or Apple Silicon macOS 15 or later and the .NET 11 SDK. The solution is `HelixExplorer.slnx` (the XML solution format — there is no `.sln`).
 
 ```powershell
 dotnet restore HelixExplorer.slnx
@@ -26,23 +26,27 @@ dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r win-x64 --se
 
 Bump the product version only in `Directory.Build.props`. A push to `master` does not publish. Push a `v*` tag to release that version; if `Directory.Build.props` on `master` is strictly behind the tag, the tag workflow commits the tag version into it. See "Releases".
 
+On macOS, build `src/HelixExplorer/HelixExplorer.csproj` and run the Core, MacOS and ViewModels test projects individually. The full solution includes Windows-only projects.
+
 ## Architecture (keep boundaries)
 
 | Project | Role |
 |---------|------|
 | `src/HelixExplorer.Core` | Domain, models, interfaces, and **cross-platform** concrete implementations (settings/session JSON, SQLite app DB, SharpCompress archives, `git` CLI, rolling file logging, undo history, formatting/sorting/filtering/search). **No** Avalonia/WinForms/COM. |
 | `src/HelixExplorer.Windows` | `Win*` implementations of Core contracts; shell, filesystem, COM, P/Invoke, STA threading. `net11.0-windows`, `UseWindowsForms=true`. |
+| `src/HelixExplorer.MacOS` | `Mac*` implementations of Core contracts; filesystem, native shell and AppKit interop. `net11.0`. |
 | `src/HelixExplorer` | Avalonia UI, ViewModels, UI adapters (`Avalonia*`), DI composition root. |
 | `tests/HelixExplorer.Core.Tests` | Core logic tests (`net11.0`). |
-| `tests/HelixExplorer.ViewModels.Tests` | DI/ViewModel/UI regression tests (`net11.0-windows`, Avalonia.Headless); also exercises Windows internals via `InternalsVisibleTo`. |
+| `tests/HelixExplorer.ViewModels.Tests` | DI/ViewModel/UI regression tests (platform-conditional TFM, Avalonia.Headless); Windows target also exercises Windows internals via `InternalsVisibleTo`. |
+| `tests/HelixExplorer.MacOS.Tests` | macOS provider and native-platform regression tests (`net11.0`). |
 
-- **Composition root:** `AddHelixApplicationServices()` (`Services/HelixServiceRegistration.cs`) wires *everything*, including a call to `AddHelixWindowsServices()` at the top. Call only `AddHelixApplicationServices()`; do not register Windows services separately. Tests share this exact method.
+- **Composition root:** `AddHelixApplicationServices()` (`Services/HelixServiceRegistration.cs`) wires *everything*, including the compile-time-selected `AddHelixWindowsServices()` or `AddHelixMacServices()` at the top. Call only `AddHelixApplicationServices()`; do not register platform services separately. Tests share this exact method.
 - **Lifetimes matter.** Singletons for process-wide services (`ISettingsStore`, `IAppDatabase`, `CliGitProvider`, `IArchiveProvider`, `FileVisualService`, `IFileOperationHistory`, `IWindowHostService`). Scoped per window for the window graph (`MainWindowViewModel`, `HomePageViewModel`, `IMessenger`, `IWindowOwnerContext`, `IUiHost`, `IUserDialogService`, `FileOperationReporter`, window/app coordinators). Transient for per-pane coordinators. Pass a scoped dependency into a factory record rather than resolving it from the root.
 - **Per-window scopes:** `WindowHostService` creates one `IServiceScope` per window. On window close, use the **captured** VM instance; never re-resolve `MainWindowViewModel` from the scope. Only the last closing window saves the session.
 - **Pane VMs are not DI-registered.** Build them with `IPaneViewModelFactory`; build their coordinators with `IPaneCoordinatorFactory`. Each pane gets its own watcher via the scoped `Func<IFileChangeWatcher>` factory — do not inject `IFileChangeWatcher` directly into a pane.
 - Prefer Core `I*` interfaces from UI/ViewModels. The only platform type allowed to surface in a Core contract is an opaque `nint` window handle (`IShellContextMenuService`, `IUiHost`); never reference Avalonia, WinForms, or COM types from Core.
-- **Platform services should implement a Core `I*` contract.** `WinThemeWatcher` is a known exception — registered as a concrete singleton in `HelixServiceRegistration` because it needs a callback closure; give it a Core interface if another consumer needs to abstract it.
-- **Keep it portable.** OS-specific behavior belongs behind a Core `I*` contract with a `Win*` adapter (a future platform gets its own adapter). Do not encode Windows-only assumptions (path separators, drive letters, reserved names, registry, shell) in Core or the ViewModels — they must compile and run unchanged on another platform once that project exists.
+- **Platform services should implement a Core `I*` contract.** Theme watchers and pointer-screen position sources are platform services exposed through Core contracts.
+- **Keep it portable.** OS-specific behavior belongs behind a Core `I*` contract with a `Win*` or `Mac*` adapter (a future platform gets its own adapter). Do not encode Windows-only assumptions (path separators, drive letters, reserved names, registry, shell) in Core or the ViewModels — they must compile and run unchanged on another platform once that project exists.
 
 ## Threading and platform boundaries
 
@@ -78,6 +82,8 @@ Bump the product version only in `Directory.Build.props`. A push to `master` doe
 
 ## Runtime paths
 
+On macOS, application data lives in `~/Library/Application Support/HelixExplorer`, logs in `~/Library/Logs/HelixExplorer`, and scratch in the system temp directory. Debug/development profiles use `HelixExplorer.Dev`. To isolate a development smoke test, set `HELIX_DEV_PROFILE=1` and `HELIX_DEV_PROFILE_ROOT` to a temporary directory; settings, logs and scratch then use its separate `data`, `logs` and `scratch` children. The following table describes Windows locations.
+
 | Data | Location |
 |------|----------|
 | Settings / session | `%AppData%\HelixExplorer\` (`settings.json`, `session.json`) |
@@ -90,6 +96,8 @@ Debug builds (F5 / `dotnet run`) and any process with `HELIX_DEV_PROFILE=1` use 
 Use `AppPaths` / `AppVersion` instead of hard-coding paths. Do not write anything durable under `AppPaths.TempRoot` — it is wiped on shutdown.
 
 ## Releases
+
+The tag publisher builds both Windows installers and the Apple Silicon macOS `.app` ZIP before publishing a shared release. Build the macOS artefact with `dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r osx-arm64 --self-contained true -o publish/osx-arm64`, then run `bash scripts/package-macos.sh <version> publish/osx-arm64 dist`. Validate the bundle and signatures before release.
 
 - Every feature must add one user-facing bullet to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) in the same pull request. Use a separate bullet for each feature and describe what users can do or see. When preparing a release, move the entries it includes under a heading with the version and release date, and keep `Unreleased` at the top for future changes.
 - A push to `master` does not publish. `release-on-tag.yml` runs on a `v*` tag push and decides *what* to publish (`prerelease`, `make_latest`); `release-installers.yml` is a `workflow_call`-only publisher that *builds and ships* the version it is told. The tag caller uses `scripts/Resolve-ReleaseVersion.ps1` for parsing, `make_latest`, and the props-sync decision — do not duplicate that logic inline in the workflow. The props commit/push/retry loop lives in `release-on-tag.yml`.
@@ -108,7 +116,7 @@ Use `AppPaths` / `AppVersion` instead of hard-coding paths. Do not write anythin
 
 ## Testing
 
-- Core logic: `tests/HelixExplorer.Core.Tests` (`net11.0`). DI/ViewModel/UI regressions: `tests/HelixExplorer.ViewModels.Tests` (`net11.0-windows`, Avalonia.Headless). CI is Windows-only.
+- Core logic: `tests/HelixExplorer.Core.Tests` (`net11.0`). DI/ViewModel/UI regressions: `tests/HelixExplorer.ViewModels.Tests` (`net11.0-windows`, Avalonia.Headless). CI runs Windows and macOS; macOS selects the platform-compatible application and test projects explicitly.
 - Stack is xUnit + **OmniAssert** (both projects have `global using OmniAssert;`). Prefer `.Must()…` assertions; use `Ensure.ThrowsAsync<T>` for async throws. Avoid introducing other assertion libraries, and never write a no-op assertion (`true.Must().BeTrue()` — see `SqliteAppDatabaseTests`).
 - Structure a test the way idiomatic C# and xUnit expect:
   - One `public sealed` class per production type, named `{Type}Tests`, in a file of the same name. Mirror a production subfolder when the type already has one (`Persistence/SqliteAppDatabaseTests`).

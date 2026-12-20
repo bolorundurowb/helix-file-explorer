@@ -14,7 +14,7 @@ Windows-specific implementations of Core interfaces.
 | Quick access | `WinQuickAccessProvider`: known folders and pinned defaults |
 | Volumes | `WinVolumeProvider`: drive enumeration |
 | Network | `WinNetworkLocationProvider`: network share discovery |
-| File watcher | `FileChangeWatcherService`: directory change notifications |
+| File watcher | `FileChangeWatcherService` (shared Core): directory change notifications |
 | Theme | `WinThemeWatcher`: OS light/dark theme sync |
 
 Register all services via `WindowsServiceExtensions.AddHelixWindowsServices()`.

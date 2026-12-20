@@ -229,14 +229,39 @@ public sealed class PathUtilitiesTests
         PathUtilities.Classify("smb://server/share").Must().Be(PathKind.Remote);
     }
 
+    [Theory]
+    [InlineData(@"C:\Backup.zip")]
+    [InlineData(@"\\server\share\Backup.zip")]
+    public void PathsEqual_shouldPreserveWindowsArchiveCaseInsensitivity(string archive)
+    {
+        var first = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "Docs/File.txt");
+        var second = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "docs/file.txt");
+
+        PathUtilities.PathsEqual(first, second).Must().BeTrue();
+        PathUtilities.PathComparer.GetHashCode(first).Must().Be(PathUtilities.PathComparer.GetHashCode(second));
+        PathUtilities.IsSameOrChildPath(
+            HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "DOCS"), second).Must().BeTrue();
+    }
+
     [Fact]
-    public void PathsEqual_shouldPreserveArchiveEntryCase()
+    public void PathsEqual_shouldApplyTheHostArchiveCasePolicy()
     {
         var archive = Path.Combine(Path.GetTempPath(), "example.zip");
         var first = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "File.txt");
         var second = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "file.txt");
 
-        PathUtilities.PathsEqual(first, second).Must().BeFalse();
+        PathUtilities.PathsEqual(first, second).Must().Be(OperatingSystem.IsWindows());
+    }
+
+    [Theory]
+    [InlineData(@"C:\Projects\Report.txt", @"c:/projects/report.txt")]
+    [InlineData(@"\\SERVER\Share\Folder", @"//server/share/folder/")]
+    public void PathComparer_shouldTreatWindowsPathsCaseInsensitively(string first, string second)
+    {
+        var comparer = PathUtilities.PathComparer;
+
+        comparer.Equals(first, second).Must().BeTrue();
+        comparer.GetHashCode(first).Must().Be(comparer.GetHashCode(second));
     }
 
     [Fact]

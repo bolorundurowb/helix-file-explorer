@@ -15,7 +15,11 @@ public static class PathUtilities
         var kind = Classify(path);
         if (kind == PathKind.Archive &&
             ArchivePath.TryParse(normalized, out var host, out var inner))
+        {
+            if (ArchivePath.GetEntryComparison(host) == StringComparison.OrdinalIgnoreCase)
+                inner = inner.ToUpperInvariant();
             return ArchivePath.Combine(GetPathKey(host), inner);
+        }
 
         return kind switch
         {
@@ -29,9 +33,13 @@ public static class PathUtilities
     }
 
     public static StringComparison GetComparison(string path)
-        => (!OperatingSystem.IsWindows() && IsLegacyWindowsDrivePath(path)) || IsUncPath(path)
+    {
+        if (ArchivePath.TryParse(path, out var host, out _))
+            return ArchivePath.GetEntryComparison(host);
+        return (!OperatingSystem.IsWindows() && IsLegacyWindowsDrivePath(path)) || IsUncPath(path)
             ? StringComparison.OrdinalIgnoreCase
             : Identity.GetComparison(path);
+    }
 
     internal static bool IsLegacyWindowsDrivePath(string path) =>
         path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
@@ -49,6 +57,8 @@ public static class PathUtilities
             var normalized = NormalizePath(obj);
             if (Classify(obj) is PathKind.Shell or PathKind.RecycleBin)
                 normalized = normalized.TrimEnd('\\', '/');
+            if (OperatingSystem.IsWindows() && Identity is DefaultPathIdentity)
+                return StringComparer.OrdinalIgnoreCase.GetHashCode(normalized);
             try
             {
                 normalized = normalized.Normalize(NormalizationForm.FormD);
@@ -145,6 +155,10 @@ public static class PathUtilities
         var kindB = Classify(b);
         if (kindA != kindB)
             return false;
+
+        if (OperatingSystem.IsWindows() && Identity is DefaultPathIdentity
+            && kindA is PathKind.Physical or PathKind.Unc)
+            return string.Equals(NormalizePath(a), NormalizePath(b), StringComparison.OrdinalIgnoreCase);
 
         return string.Equals(GetPathKey(a), GetPathKey(b), StringComparison.Ordinal);
     }
@@ -295,10 +309,11 @@ public static class PathUtilities
         if (string.IsNullOrEmpty(pathInnerNorm))
             return false;
 
-        if (string.Equals(dirInnerNorm, pathInnerNorm, StringComparison.Ordinal))
+        var comparison = ArchivePath.GetEntryComparison(dirArchive);
+        if (string.Equals(dirInnerNorm, pathInnerNorm, comparison))
             return true;
 
-        return pathInnerNorm.StartsWith(dirInnerNorm + "/", StringComparison.Ordinal);
+        return pathInnerNorm.StartsWith(dirInnerNorm + "/", comparison);
     }
 
     private static string NormalizePhysicalPath(string path)
@@ -349,7 +364,8 @@ public static class PathUtilities
         if (!ArchivePath.TryParse(path, out var archiveFile, out var inner))
             return path;
 
-        var normalizedArchive = NormalizePhysicalPath(archiveFile);
+        var normalizedArchive = NetworkPath.IsUnc(archiveFile)
+            ? NetworkPath.Normalize(archiveFile) : NormalizePhysicalPath(archiveFile);
         var normalizedInner = inner.Replace('\\', '/').Trim('/');
 
         return string.IsNullOrEmpty(normalizedInner)

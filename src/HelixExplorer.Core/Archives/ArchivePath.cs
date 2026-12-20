@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 namespace HelixExplorer.Core.Archives;
 
 /// <summary>
@@ -12,6 +14,18 @@ public static class ArchivePath
     {
         "zip", "7z", "rar", "tar", "gz", "bz2", "tgz", "txz", "xz"
     };
+
+    // Windows has historically treated archive member paths as case-insensitive. Keep that
+    // behaviour for Windows archives while allowing case-distinct members on macOS.
+    internal static StringComparison GetEntryComparison(string archiveFilePath)
+        => OperatingSystem.IsWindows() || PathUtilities.IsLegacyWindowsDrivePath(archiveFilePath)
+            || NetworkPath.IsUnc(archiveFilePath)
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+    internal static StringComparer GetEntryComparer(string archiveFilePath)
+        => GetEntryComparison(archiveFilePath) == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     public static bool IsVirtual(string path)
         => !string.IsNullOrEmpty(path)

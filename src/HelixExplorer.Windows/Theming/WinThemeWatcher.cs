@@ -58,7 +58,12 @@ public sealed class WinThemeWatcher : ISystemThemeWatcher
         {
             using var key = Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is int value ? value != 0 : null;
+            return key?.GetValue("AppsUseLightTheme") switch
+            {
+                0 => false,
+                1 => true,
+                _ => null
+            };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {

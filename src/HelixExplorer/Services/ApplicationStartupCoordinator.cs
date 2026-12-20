@@ -95,7 +95,7 @@ public sealed class ApplicationStartupCoordinator(
         void Apply()
         {
             if (!_disposed)
-                themeService.ApplyTheme(settingsStore.Load().Theme);
+                themeService.ApplyTheme(themeService.CurrentMode);
         }
 
         if (dispatcher.CheckAccess())

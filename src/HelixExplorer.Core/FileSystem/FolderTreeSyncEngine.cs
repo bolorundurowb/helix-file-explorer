@@ -497,6 +497,12 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
         ArgumentNullException.ThrowIfNull(comparison);
 
         var items = new List<FolderSyncPlanItem>(comparison.Entries.Count);
+        var needsCollisionCheck = !OperatingSystem.IsWindows()
+            || PathUtilities.GetComparison(comparison.LeftRoot) != PathUtilities.GetComparison(comparison.RightRoot);
+        var leftCollisions = needsCollisionCheck && direction != SyncDirection.LeftToRight
+            ? FindDestinationCollisions(comparison.LeftRoot, comparison.Entries) : null;
+        var rightCollisions = needsCollisionCheck && direction != SyncDirection.RightToLeft
+            ? FindDestinationCollisions(comparison.RightRoot, comparison.Entries) : null;
         foreach (var entry in comparison.Entries)
         {
             var leftDest = Path.Combine(comparison.LeftRoot, entry.RelativePath);
@@ -710,10 +716,64 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     default),
             };
 
+            var collision = planItem.Action switch
+            {
+                SyncAction.CopyLeftToRight => HasDestinationCollision(comparison.RightRoot, entry.RelativePath, rightCollisions),
+                SyncAction.CopyRightToLeft => HasDestinationCollision(comparison.LeftRoot, entry.RelativePath, leftCollisions),
+                _ => false
+            };
+            if (collision)
+            {
+                planItem = planItem with
+                {
+                    Status = FolderTreeEntryStatus.Conflict,
+                    Action = SyncAction.Skip,
+                    IsConflict = true,
+                    DefaultIncluded = false,
+                    Reason = "Distinct names refer to the same destination on this volume. Rename the conflicting items before syncing."
+                };
+            }
             items.Add(planItem);
         }
 
         return new FolderSyncPlan(comparison.LeftRoot, comparison.RightRoot, direction, comparison, items);
+    }
+
+    private static HashSet<string>? FindDestinationCollisions(string root, IReadOnlyList<FolderTreeEntryComparison> entries)
+    {
+        // Distinct files or parent folders can alias on the target volume. Walking relative
+        // ancestors also catches folder names that were omitted from the comparison results.
+        var seen = new Dictionary<string, string>(PathUtilities.PathComparer);
+        HashSet<string>? collisions = null;
+        foreach (var entry in entries)
+        {
+            for (string? relative = entry.RelativePath; !string.IsNullOrEmpty(relative); relative = Path.GetDirectoryName(relative))
+            {
+                var destination = Path.Combine(root, relative);
+                if (seen.TryGetValue(destination, out var existing))
+                {
+                    if (string.Equals(existing, destination, StringComparison.Ordinal))
+                        break;
+                    collisions ??= new HashSet<string>(PathUtilities.PathComparer);
+                    collisions.Add(destination);
+                }
+                else
+                    seen.Add(destination, destination);
+            }
+        }
+        return collisions;
+    }
+
+    private static bool HasDestinationCollision(string root, string relativePath, HashSet<string>? collisions)
+    {
+        if (collisions is null)
+            return false;
+        for (string? relative = relativePath; !string.IsNullOrEmpty(relative); relative = Path.GetDirectoryName(relative))
+        {
+            if (collisions.Contains(Path.Combine(root, relative)))
+                return true;
+        }
+        return false;
     }
 
     public async Task<SyncExecutionResult> ExecutePlanAsync(

@@ -28,7 +28,7 @@ public static class ArchivePath
 
     public static string Mount(string archiveFilePath)
     {
-        var normalized = archiveFilePath.TrimEnd('\\', '/');
+        var normalized = Path.TrimEndingDirectorySeparator(archiveFilePath);
         return Scheme + EscapeHost(normalized) + "!";
     }
 

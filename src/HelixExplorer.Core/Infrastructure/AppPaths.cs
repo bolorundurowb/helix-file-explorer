@@ -15,18 +15,25 @@ public static class AppPaths
     private static readonly string ProfileFolderName =
         IsDevelopmentProfile ? DevelopmentFolderName : ProductionFolderName;
 
-    private static readonly string AppDataFolder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    private static readonly string? DevelopmentProfileRoot = GetDevelopmentProfileRoot();
+
+    private static readonly string AppDataFolder = DevelopmentProfileRoot is not null
+        ? Path.Combine(DevelopmentProfileRoot, "data")
+        : Path.Combine(
+        OperatingSystem.IsMacOS()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support")
+            : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         ProfileFolderName);
 
-    private static readonly string LogsRootFolder = Path.Combine(
-        Path.GetTempPath(),
-        ProfileFolderName,
-        "logs");
+    private static readonly string LogsRootFolder = DevelopmentProfileRoot is not null
+        ? Path.Combine(DevelopmentProfileRoot, "logs")
+        : OperatingSystem.IsMacOS()
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Logs", ProfileFolderName)
+        : Path.Combine(Path.GetTempPath(), ProfileFolderName, "logs");
 
-    private static readonly string TempRootFolder = Path.Combine(
-        Path.GetTempPath(),
-        ProfileFolderName);
+    private static readonly string TempRootFolder = DevelopmentProfileRoot is not null
+        ? Path.Combine(DevelopmentProfileRoot, "scratch")
+        : Path.Combine(Path.GetTempPath(), ProfileFolderName);
 
     private static readonly string FolderIconsFolder = Path.Combine(
         AppDataFolder,
@@ -48,7 +55,7 @@ public static class AppPaths
     public static string TempRoot => TempRootFolder;
 
     /// <summary>
-    /// Root folder for application log files under the system temp directory.
+    /// Root folder for application log files.
     /// </summary>
     public static string LogsRoot => LogsRootFolder;
 
@@ -63,6 +70,15 @@ public static class AppPaths
     {
         Directory.CreateDirectory(AppDataFolder);
         Directory.CreateDirectory(GetVersionedLogsDirectory());
+    }
+
+    private static string? GetDevelopmentProfileRoot()
+    {
+        if (!IsDevelopmentProfile)
+            return null;
+
+        var path = Environment.GetEnvironmentVariable("HELIX_DEV_PROFILE_ROOT");
+        return string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
     }
 
     private static bool DetectDevelopmentProfile()

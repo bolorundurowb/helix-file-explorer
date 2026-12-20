@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 namespace HelixExplorer.Core.Git;
 
 /// <summary>
@@ -13,8 +15,8 @@ public sealed class GitStatusSnapshot(
         repoRoot: null,
         new Dictionary<string, GitFileStatus>(0, StringComparer.OrdinalIgnoreCase));
 
-    private readonly IReadOnlyDictionary<string, GitFileStatus> _folderStatuses = BuildFolderIndex(files);
-    private readonly string? _normalizedRepoRoot = repoRoot is null ? null : NormalizeDirectory(repoRoot);
+    private readonly IReadOnlyDictionary<string, GitFileStatus> _folderStatuses = BuildFolderIndex(files, repoRoot);
+    private readonly string? _normalizedRepoRoot = repoRoot is null ? null : NormalizeDirectory(repoRoot, UsesWindowsSeparators(repoRoot));
 
     public GitStatus Status { get; } = status;
 
@@ -30,7 +32,7 @@ public sealed class GitStatusSnapshot(
         if (!IsRepository || string.IsNullOrEmpty(fullPath) || root is null)
             return GitFileStatus.None;
 
-        var relative = TryMakeRelative(root.AsSpan(), fullPath.AsSpan());
+        var relative = TryMakeRelative(root.AsSpan(), fullPath.AsSpan(), UsesWindowsSeparators(RepoRoot!), PathUtilities.GetComparison(RepoRoot!));
         if (relative is null)
             return GitFileStatus.None;
 
@@ -40,9 +42,10 @@ public sealed class GitStatusSnapshot(
         return _folderStatuses.GetValueOrDefault(relative + "/", GitFileStatus.None);
     }
 
-    private static Dictionary<string, GitFileStatus> BuildFolderIndex(IReadOnlyDictionary<string, GitFileStatus> files)
+    private static Dictionary<string, GitFileStatus> BuildFolderIndex(IReadOnlyDictionary<string, GitFileStatus> files, string? repoRoot)
     {
-        var index = new Dictionary<string, GitFileStatus>(StringComparer.OrdinalIgnoreCase);
+        var index = new Dictionary<string, GitFileStatus>(repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         foreach (var (path, status) in files)
         {
             var start = 0;
@@ -65,44 +68,44 @@ public sealed class GitStatusSnapshot(
         return index;
     }
 
-    private static string? TryMakeRelative(ReadOnlySpan<char> root, ReadOnlySpan<char> full)
+    private static string? TryMakeRelative(ReadOnlySpan<char> root, ReadOnlySpan<char> full, bool windowsSeparators, StringComparison comparison)
     {
         if (full.Length < root.Length)
             return null;
 
         for (var i = 0; i < root.Length; i++)
         {
-            if (!PathCharEqualsIgnoreCase(root[i], full[i]))
+            if (!PathCharEquals(root[i], full[i], windowsSeparators, comparison))
                 return null;
         }
 
         var rest = full[root.Length..];
 
-        while (!rest.IsEmpty && IsSeparator(rest[0]))
+        while (!rest.IsEmpty && IsSeparator(rest[0], windowsSeparators))
             rest = rest[1..];
 
-        while (!rest.IsEmpty && IsSeparator(rest[^1]))
+        while (!rest.IsEmpty && IsSeparator(rest[^1], windowsSeparators))
             rest = rest[..^1];
 
-        return rest.IsEmpty ? null : NormalizeRelative(rest);
+        return rest.IsEmpty ? null : NormalizeRelative(rest, windowsSeparators);
     }
 
-    private static bool PathCharEqualsIgnoreCase(char a, char b)
+    private static bool PathCharEquals(char a, char b, bool windowsSeparators, StringComparison comparison)
     {
         if (a == b)
             return true;
 
-        if ((a is '/' or '\\') && (b is '/' or '\\'))
+        if (windowsSeparators && (a is '/' or '\\') && (b is '/' or '\\'))
             return true;
 
-        return char.ToUpperInvariant(a) == char.ToUpperInvariant(b);
+        return comparison == StringComparison.OrdinalIgnoreCase && char.ToUpperInvariant(a) == char.ToUpperInvariant(b);
     }
 
-    private static bool IsSeparator(char c) => c is '/' or '\\';
+    private static bool IsSeparator(char c, bool windowsSeparators) => c == '/' || (windowsSeparators && c == '\\');
 
-    private static string NormalizeRelative(ReadOnlySpan<char> span)
+    private static string NormalizeRelative(ReadOnlySpan<char> span, bool windowsSeparators)
     {
-        if (span.IndexOf('\\') < 0)
+        if (!windowsSeparators || span.IndexOf('\\') < 0)
             return span.ToString();
 
         return string.Create(span.Length, span, static (chars, src) =>
@@ -112,8 +115,11 @@ public sealed class GitStatusSnapshot(
         });
     }
 
-    private static string NormalizeDirectory(string path)
-        => path.Replace('\\', '/').TrimEnd('/') + "/";
+    private static bool UsesWindowsSeparators(string path)
+        => OperatingSystem.IsWindows() || PathUtilities.IsLegacyWindowsDrivePath(path);
+
+    private static string NormalizeDirectory(string path, bool windowsSeparators)
+        => (windowsSeparators ? path.Replace('\\', '/') : path).TrimEnd('/') + "/";
 
     internal static GitFileStatus Max(GitFileStatus a, GitFileStatus b)
     {

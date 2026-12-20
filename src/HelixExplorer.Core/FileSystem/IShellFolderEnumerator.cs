@@ -6,6 +6,9 @@ public interface IShellFolderEnumerator
 {
     ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(string shellPath, CancellationToken ct = default);
 
+    async ValueTask<DirectoryListing> EnumerateListingAsync(string shellPath, CancellationToken ct = default)
+        => new(shellPath, await EnumerateAsync(shellPath, ct).ConfigureAwait(false));
+
     /// <summary>
     /// Moves a recycle-bin item back to <paramref name="destinationPath"/>, or to its recorded
     /// original path when none is given.

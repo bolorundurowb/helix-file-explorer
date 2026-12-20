@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
@@ -29,7 +30,7 @@ public sealed class CliGitProvider(ILogger<CliGitProvider> logger) : IGitProvide
     private readonly GitStatusCache _statusCache = new(StatusCacheTtl);
 
     /// <summary>Null roots are stored as empty string so negative lookups stay cached.</summary>
-    private readonly ConcurrentDictionary<string, string?> _rootCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string?> _rootCache = new(PathUtilities.PathComparer);
 
     public bool IsInsideRepository(string path) => ResolveRepoRoot(path) is not null;
 

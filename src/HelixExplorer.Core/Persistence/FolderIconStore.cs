@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 namespace HelixExplorer.Core.Persistence;
 
 /// <summary>
@@ -8,7 +10,7 @@ public sealed class FolderIconStore(IAppDatabase db) : IFolderIconStore
 {
     public IReadOnlyDictionary<string, string> LoadAll()
     {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, string>(PathUtilities.PathComparer);
         lock (db.ConnectionGate)
         {
             using var cmd = db.Connection.CreateCommand();
@@ -30,11 +32,12 @@ public sealed class FolderIconStore(IAppDatabase db) : IFolderIconStore
         {
             using var cmd = db.Connection.CreateCommand();
             cmd.CommandText = """
-                INSERT INTO folder_icons (path, icon_file)
-                VALUES (@path, @iconFile)
-                ON CONFLICT(path) DO UPDATE SET icon_file = excluded.icon_file;
+                INSERT INTO folder_icons (path, path_key, icon_file)
+                VALUES (@path, @pathKey, @iconFile)
+                ON CONFLICT(path_key) DO UPDATE SET icon_file = excluded.icon_file;
                 """;
             cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.Parameters.AddWithValue("@iconFile", iconFilePath);
             cmd.ExecuteNonQuery();
         }
@@ -45,8 +48,8 @@ public sealed class FolderIconStore(IAppDatabase db) : IFolderIconStore
         lock (db.ConnectionGate)
         {
             using var cmd = db.Connection.CreateCommand();
-            cmd.CommandText = "DELETE FROM folder_icons WHERE path = @path;";
-            cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.CommandText = "DELETE FROM folder_icons WHERE path_key = @pathKey;";
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.ExecuteNonQuery();
         }
     }

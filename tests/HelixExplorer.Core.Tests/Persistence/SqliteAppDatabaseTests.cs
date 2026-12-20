@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
@@ -7,6 +8,7 @@ using HelixExplorer.Core.Theming;
 
 namespace HelixExplorer.Core.Tests.Persistence;
 
+[Collection("Path identity policy")]
 public class SqliteAppDatabaseTests
 {
     private static string NewTempDbPath()
@@ -20,6 +22,41 @@ public class SqliteAppDatabaseTests
         foreach (var p in new[] { path, path + "-wal", path + "-shm" })
         {
             try { File.Delete(p); } catch { }
+        }
+    }
+
+    [Fact]
+    public void Initialize_shouldPreserveDistinctPathKeys_whenVolumeIsCaseSensitive()
+    {
+        var before = PathUtilities.Identity;
+        var dbPath = NewTempDbPath();
+        var settingsPath = NewTempSettingsPath();
+        var first = Path.Combine(Path.GetTempPath(), "Files");
+        var second = Path.Combine(Path.GetTempPath(), "files");
+        try
+        {
+            PathUtilities.Identity = new TestIdentity(caseSensitive: true);
+            using (var db = new SqliteAppDatabase(new JsonSettingsStore(settingsPath), dbPath, settingsPath))
+            {
+                db.Initialize();
+                var colors = new FolderColorStore(db);
+                colors.Upsert(first, 1);
+                colors.Upsert(second, 2);
+            }
+
+            using var reopened = new SqliteAppDatabase(new JsonSettingsStore(settingsPath), dbPath, settingsPath);
+            reopened.Initialize();
+            var entries = new FolderColorStore(reopened).LoadAll();
+
+            entries.Count.Must().Be(2);
+            entries[first].Must().Be(1u);
+            entries[second].Must().Be(2u);
+        }
+        finally
+        {
+            PathUtilities.Identity = before;
+            CleanupDb(dbPath);
+            try { File.Delete(settingsPath); } catch { }
         }
     }
 
@@ -54,7 +91,7 @@ public class SqliteAppDatabaseTests
     }
 
     [Fact]
-    public void Initialize_SetsUserVersionToThree()
+    public void Initialize_shouldSetUserVersionToFour()
     {
         var dbPath = NewTempDbPath();
         var settingsPath = NewTempSettingsPath();
@@ -66,7 +103,7 @@ public class SqliteAppDatabaseTests
             using var cmd = db.Connection.CreateCommand();
             cmd.CommandText = "PRAGMA user_version;";
             var version = Convert.ToInt32(cmd.ExecuteScalar() ?? 0, System.Globalization.CultureInfo.InvariantCulture);
-            version.Must().Be(3);
+            version.Must().Be(4);
         }
         finally
         {
@@ -641,7 +678,7 @@ public class LegacyJsonMigrationTests
             using var versionCmd = migrated.Connection.CreateCommand();
             versionCmd.CommandText = "PRAGMA user_version;";
             var version = Convert.ToInt32(versionCmd.ExecuteScalar() ?? 0, System.Globalization.CultureInfo.InvariantCulture);
-            version.Must().Be(3);
+            version.Must().Be(4);
 
             var colorStore = new FolderColorStore(migrated);
             colorStore.LoadAll()[@"C:\Users\docs"].Must().Be(0xFF0078D4u);

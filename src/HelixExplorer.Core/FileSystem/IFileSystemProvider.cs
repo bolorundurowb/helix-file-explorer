@@ -40,6 +40,8 @@ public interface IFileSystemProvider
         => !string.IsNullOrWhiteSpace(name) && name != "." && name != ".."
            && name.AsSpan().IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
 
+    bool IsApplicationBundle(string path) => false;
+
     string ResolvePath(string path);
 
     string ExpandPathVariables(string path) => path;

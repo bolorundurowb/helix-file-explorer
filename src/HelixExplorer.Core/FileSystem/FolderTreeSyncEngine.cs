@@ -284,7 +284,10 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
         CancellationToken cancellationToken = default)
     {
         options ??= new FolderTreeCompareOptions();
-        var comparer = StringComparer.OrdinalIgnoreCase;
+        var comparer = PathUtilities.GetComparison(leftRoot) == StringComparison.OrdinalIgnoreCase
+            && PathUtilities.GetComparison(rightRoot) == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
 
         var leftEntries = new Dictionary<string, FolderTreeEntrySide>(comparer);
         var rightEntries = new Dictionary<string, FolderTreeEntrySide>(comparer);
@@ -792,7 +795,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
         CancellationToken cancellationToken)
     {
         var canonicalRoot = _accessor.ResolveCanonicalDirectoryPath(rootPath) ?? rootPath;
-        var activeAncestors = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { canonicalRoot };
+        var activeAncestors = new HashSet<string>(PathUtilities.PathComparer) { canonicalRoot };
         ScanDirectory(rootPath, string.Empty, destination, issues, activeAncestors, options, progress, ref scannedCount, cancellationToken);
     }
 
@@ -867,7 +870,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
             return true;
 
         var trimmed = filter.Trim();
-        var normalized = relativePath.Replace('\\', '/');
+        var normalized = relativePath.Replace(Path.DirectorySeparatorChar, '/');
         var fileName = Path.GetFileName(relativePath);
         var normalizedFilter = trimmed.Replace('\\', '/');
 

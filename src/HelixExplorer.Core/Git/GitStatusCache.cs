@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using System.Collections.Concurrent;
 
 namespace HelixExplorer.Core.Git;
@@ -10,7 +11,7 @@ namespace HelixExplorer.Core.Git;
 public sealed class GitStatusCache(TimeSpan ttl, Func<DateTime>? clock = null)
 {
     private readonly Func<DateTime> _clock = clock ?? (() => DateTime.UtcNow);
-    private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Entry> _entries = new(PathUtilities.PathComparer);
 
     public bool TryGet(string root, out GitStatusSnapshot snapshot)
     {

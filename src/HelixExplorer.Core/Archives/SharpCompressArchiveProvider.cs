@@ -81,7 +81,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                         continue;
 
                     var key = (entry.Key ?? string.Empty).Replace('\\', '/').Trim('/');
-                    if (!key.Equals(wanted, StringComparison.OrdinalIgnoreCase))
+                    if (!key.Equals(wanted, StringComparison.Ordinal))
                         continue;
 
                     var tempDir = GetArchiveTempDir(archivePath);
@@ -96,7 +96,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                     // entries that escape the per-archive temp directory.
                     var fullDest = Path.GetFullPath(dest);
                     var fullBase = Path.GetFullPath(tempDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-                    if (!fullDest.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+                    if (!fullDest.StartsWith(fullBase, StringComparison.Ordinal))
                         return null;
 
                     await using var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
@@ -134,7 +134,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 Directory.CreateDirectory(directory);
 
             using var archive = ZipArchive.CreateArchive();
-            var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var entryNames = new HashSet<string>(StringComparer.Ordinal);
             foreach (var source in sourcePaths)
             {
                 token.ThrowIfCancellationRequested();
@@ -183,7 +183,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         {
             Directory.CreateDirectory(destinationDirectory);
 
-            var grouped = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            var grouped = new Dictionary<string, List<string>>(PathUtilities.PathComparer);
             foreach (var virtualPath in virtualPaths)
             {
                 if (!ArchivePath.TryParse(virtualPath, out var archiveFile, out var inner))
@@ -232,7 +232,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
         var fullDest = Path.GetFullPath(destPath);
         var fullBase = Path.GetFullPath(destinationDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!fullDest.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+        if (!fullDest.StartsWith(fullBase, StringComparison.Ordinal))
             return;
 
         if (File.Exists(destPath))
@@ -290,8 +290,8 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         if (string.IsNullOrEmpty(wantedPrefix))
             return true;
 
-        return entryKey.Equals(wantedPrefix, StringComparison.OrdinalIgnoreCase)
-               || entryKey.StartsWith(wantedPrefix + "/", StringComparison.OrdinalIgnoreCase);
+        return entryKey.Equals(wantedPrefix, StringComparison.Ordinal)
+               || entryKey.StartsWith(wantedPrefix + "/", StringComparison.Ordinal);
     }
 
     private IReadOnlyList<FileSystemEntry> Enumerate(
@@ -305,7 +305,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         using var poolList = new ArrayPoolList<FileSystemEntry>(128);
         var normalizedFilter = innerFilter.Replace('\\', '/').Trim('/');
         var filterPrefix = string.IsNullOrEmpty(normalizedFilter) ? string.Empty : normalizedFilter + "/";
-        var seenChildren = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenChildren = new HashSet<string>(StringComparer.Ordinal);
 
         try
         {
@@ -317,7 +317,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 if (string.IsNullOrEmpty(key))
                     continue;
 
-                if (!key.StartsWith(filterPrefix, StringComparison.OrdinalIgnoreCase))
+                if (!key.StartsWith(filterPrefix, StringComparison.Ordinal))
                     continue;
 
                 var tail = key[filterPrefix.Length..].TrimEnd('/');

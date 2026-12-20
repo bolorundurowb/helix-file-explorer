@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 namespace HelixExplorer.Core.Persistence;
 
 /// <summary>
@@ -8,7 +10,7 @@ public sealed class FolderColorStore(IAppDatabase db) : IFolderColorStore
 {
     public IReadOnlyDictionary<string, uint> LoadAll()
     {
-        var result = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, uint>(PathUtilities.PathComparer);
         lock (db.ConnectionGate)
         {
             using var cmd = db.Connection.CreateCommand();
@@ -30,11 +32,12 @@ public sealed class FolderColorStore(IAppDatabase db) : IFolderColorStore
         {
             using var cmd = db.Connection.CreateCommand();
             cmd.CommandText = """
-                INSERT INTO folder_colors (path, color_argb)
-                VALUES (@path, @color)
-                ON CONFLICT(path) DO UPDATE SET color_argb = excluded.color_argb;
+                INSERT INTO folder_colors (path, path_key, color_argb)
+                VALUES (@path, @pathKey, @color)
+                ON CONFLICT(path_key) DO UPDATE SET color_argb = excluded.color_argb;
                 """;
             cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.Parameters.AddWithValue("@color", (long)argb);
             cmd.ExecuteNonQuery();
         }
@@ -45,8 +48,8 @@ public sealed class FolderColorStore(IAppDatabase db) : IFolderColorStore
         lock (db.ConnectionGate)
         {
             using var cmd = db.Connection.CreateCommand();
-            cmd.CommandText = "DELETE FROM folder_colors WHERE path = @path;";
-            cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.CommandText = "DELETE FROM folder_colors WHERE path_key = @pathKey;";
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.ExecuteNonQuery();
         }
     }

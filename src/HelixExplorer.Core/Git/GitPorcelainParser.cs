@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 namespace HelixExplorer.Core.Git;
 
 public static class GitPorcelainParser
@@ -14,7 +16,11 @@ public static class GitPorcelainParser
         var unstaged = 0;
         var untracked = 0;
         var hasUpstream = false;
-        var files = new Dictionary<string, GitFileStatus>(StringComparer.OrdinalIgnoreCase);
+        var windowsSeparators = OperatingSystem.IsWindows() || (repoRoot is not null && PathUtilities.IsLegacyWindowsDrivePath(repoRoot));
+        var comparer = repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
+        var files = new Dictionary<string, GitFileStatus>(comparer);
 
         var span = output.AsSpan();
         while (!span.IsEmpty)
@@ -45,16 +51,16 @@ public static class GitPorcelainParser
             {
                 case '?':
                     untracked++;
-                    Upsert(files, ExtractUntrackedPath(line), GitFileStatus.Untracked);
+                    Upsert(files, ExtractUntrackedPath(line, windowsSeparators), GitFileStatus.Untracked);
                     break;
                 case 'u':
-                    Upsert(files, ExtractOrdinaryPath(line), GitFileStatus.Conflict);
+                    Upsert(files, ExtractOrdinaryPath(line, windowsSeparators), GitFileStatus.Conflict);
                     CountXy(line, ref staged, ref unstaged);
                     break;
                 case '1':
                 case '2':
                     var fileStatus = ClassifyOrdinary(line);
-                    Upsert(files, ExtractOrdinaryPath(line), fileStatus);
+                    Upsert(files, ExtractOrdinaryPath(line, windowsSeparators), fileStatus);
                     CountXy(line, ref staged, ref unstaged);
                     break;
             }
@@ -146,14 +152,14 @@ public static class GitPorcelainParser
         return GitFileStatus.None;
     }
 
-    private static string? ExtractUntrackedPath(ReadOnlySpan<char> line)
+    private static string? ExtractUntrackedPath(ReadOnlySpan<char> line, bool windowsSeparators)
     {
         if (line.Length < 3 || line[1] != ' ')
             return null;
-        return DequotePath(line[2..]);
+        return DequotePath(line[2..], windowsSeparators);
     }
 
-    private static string? ExtractOrdinaryPath(ReadOnlySpan<char> line)
+    private static string? ExtractOrdinaryPath(ReadOnlySpan<char> line, bool windowsSeparators)
     {
         var tab = line.IndexOf('\t');
         var body = tab >= 0 ? line[..tab] : line;
@@ -162,10 +168,10 @@ public static class GitPorcelainParser
         if (start < 0 || start >= body.Length)
             return null;
 
-        return DequotePath(body[start..]);
+        return DequotePath(body[start..], windowsSeparators);
     }
 
-    private static string? DequotePath(ReadOnlySpan<char> raw)
+    private static string? DequotePath(ReadOnlySpan<char> raw, bool windowsSeparators)
     {
         if (raw.Length == 0)
             return string.Empty;
@@ -177,13 +183,13 @@ public static class GitPorcelainParser
         if (s.Length >= 2 && s[0] == '"' && s[^1] == '"')
         {
             var inner = s[1..^1];
-            return UnescapeGitPath(inner);
+            return UnescapeGitPath(inner, windowsSeparators);
         }
 
-        return NormalizePath(s);
+        return NormalizePath(s, windowsSeparators);
     }
 
-    private static string? UnescapeGitPath(ReadOnlySpan<char> s)
+    private static string? UnescapeGitPath(ReadOnlySpan<char> s, bool windowsSeparators)
     {
         // Octal/escape decoding shrinks the input, so a byte-per-char buffer is always large enough.
         var bytes = new byte[s.Length];
@@ -232,18 +238,18 @@ public static class GitPorcelainParser
             }
         }
 
-        return NormalizePath(System.Text.Encoding.UTF8.GetString(bytes, 0, count));
+        return NormalizePath(System.Text.Encoding.UTF8.GetString(bytes, 0, count), windowsSeparators);
     }
 
-    private static string NormalizePath(ReadOnlySpan<char> path)
+    private static string NormalizePath(ReadOnlySpan<char> path, bool windowsSeparators)
     {
         var end = path.Length;
-        while (end > 0 && (path[end - 1] is '/' or '\\'))
+        while (end > 0 && (path[end - 1] == '/' || (windowsSeparators && path[end - 1] == '\\')))
             end--;
 
         path = path[..end];
 
-        if (path.IndexOf('\\') < 0)
+        if (!windowsSeparators || path.IndexOf('\\') < 0)
             return path.ToString();
 
         return string.Create(path.Length, path, static (chars, src) =>

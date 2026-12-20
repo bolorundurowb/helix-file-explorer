@@ -1,3 +1,5 @@
+using HelixExplorer.Core.FileSystem;
+
 using System.Text.Json;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Settings;
@@ -25,9 +27,9 @@ public sealed class FolderViewPreferencesStore(IAppDatabase db) : IFolderViewPre
                 SELECT view_mode, sort_column, sort_descending, directory_sort,
                        thumbnail_size, group_by, collapsed_group_keys
                 FROM folder_view_preferences
-                WHERE path = @path;
+                WHERE path_key = @pathKey;
                 """;
-            cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             using var reader = cmd.ExecuteReader();
             if (!reader.Read())
                 return false;
@@ -52,12 +54,12 @@ public sealed class FolderViewPreferencesStore(IAppDatabase db) : IFolderViewPre
             using var cmd = db.Connection.CreateCommand();
             cmd.CommandText = """
                 INSERT INTO folder_view_preferences
-                    (path, view_mode, sort_column, sort_descending, directory_sort,
+                    (path, path_key, view_mode, sort_column, sort_descending, directory_sort,
                      thumbnail_size, group_by, collapsed_group_keys)
                 VALUES
-                    (@path, @viewMode, @sortColumn, @sortDescending, @directorySort,
+                    (@path, @pathKey, @viewMode, @sortColumn, @sortDescending, @directorySort,
                      @thumbnailSize, @groupBy, @collapsedGroupKeys)
-                ON CONFLICT(path) DO UPDATE SET
+                ON CONFLICT(path_key) DO UPDATE SET
                     view_mode = excluded.view_mode,
                     sort_column = excluded.sort_column,
                     sort_descending = excluded.sort_descending,
@@ -67,6 +69,7 @@ public sealed class FolderViewPreferencesStore(IAppDatabase db) : IFolderViewPre
                     collapsed_group_keys = excluded.collapsed_group_keys;
                 """;
             cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.Parameters.AddWithValue("@viewMode", (int)preferences.ViewMode);
             cmd.Parameters.AddWithValue("@sortColumn", (int)preferences.SortColumn);
             cmd.Parameters.AddWithValue("@sortDescending", preferences.SortDescending ? 1 : 0);
@@ -84,8 +87,8 @@ public sealed class FolderViewPreferencesStore(IAppDatabase db) : IFolderViewPre
         lock (db.ConnectionGate)
         {
             using var cmd = db.Connection.CreateCommand();
-            cmd.CommandText = "DELETE FROM folder_view_preferences WHERE path = @path;";
-            cmd.Parameters.AddWithValue("@path", normalizedPath);
+            cmd.CommandText = "DELETE FROM folder_view_preferences WHERE path_key = @pathKey;";
+            cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalizedPath));
             cmd.ExecuteNonQuery();
         }
     }

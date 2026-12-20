@@ -15,6 +15,8 @@ public enum FileSystemError
     NetworkUnavailable,
     NotSupported,
     Unknown,
+    InvalidName,
+    CrossDevice,
 }
 
 public static class FileSystemErrorClassifier
@@ -45,6 +47,8 @@ public static class FileSystemErrorClassifier
             FileNotFoundException => FileSystemError.PathNotFound,
             PathTooLongException => FileSystemError.PathTooLong,
             NotSupportedException => FileSystemError.NotSupported,
+            ArgumentException => FileSystemError.InvalidName,
+            IOException io when !OperatingSystem.IsWindows() && io.HResult == 18 => FileSystemError.CrossDevice,
             IOException io when IsFileInUse(io) => FileSystemError.FileInUse,
             IOException io when IsDiskFull(io) => FileSystemError.DiskFull,
             IOException io when IsNetworkUnavailable(io, path) => FileSystemError.NetworkUnavailable,
@@ -63,12 +67,14 @@ public static class FileSystemErrorClassifier
 
     private static bool IsDiskFull(IOException ex)
         => ex.HResult is ErrorHandleDiskFull or ErrorDiskFull
+           || (!OperatingSystem.IsWindows() && ex.HResult == 28)
            || ex.Message.Contains("disk full", StringComparison.OrdinalIgnoreCase)
            || ex.Message.Contains("not enough space", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsNetworkUnavailable(IOException ex, string? path)
     {
-        if (ex.HResult is ErrorBadNetpath or ErrorNetnameDeleted or ErrorSemTimeout)
+        if (ex.HResult is ErrorBadNetpath or ErrorNetnameDeleted or ErrorSemTimeout
+            || (!OperatingSystem.IsWindows() && ex.HResult is 50 or 51 or 54 or 57 or 60 or 64 or 65 or 70))
             return true;
 
         if (!string.IsNullOrEmpty(path) && path.StartsWith(@"\\", StringComparison.Ordinal))

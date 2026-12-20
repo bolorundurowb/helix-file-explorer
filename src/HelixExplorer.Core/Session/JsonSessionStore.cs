@@ -17,6 +17,7 @@ public sealed class JsonSessionStore(string path) : ISessionStore
     };
 
     private readonly object _gate = new();
+    private readonly ProfileFileLock _mutex = new(path, "Session");
 
     public JsonSessionStore() : this(AppPaths.SessionFile)
     {
@@ -51,6 +52,7 @@ public sealed class JsonSessionStore(string path) : ISessionStore
         var tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
         lock (_gate)
+        _mutex.Execute(() =>
         {
             try
             {
@@ -62,6 +64,6 @@ public sealed class JsonSessionStore(string path) : ISessionStore
                 try { File.Delete(tempPath); } catch { /* best-effort */ }
                 throw;
             }
-        }
+        });
     }
 }

@@ -204,25 +204,40 @@ public sealed class MacFileOperationService(MacTrash trash, ILogger<MacFileOpera
                     target = Unique(target, original.IsDirectory);
                     break;
                 case FileConflictChoice.Merge when original.IsDirectory && targetInfo.IsDirectory:
-                    batch.Merge = true;
-                    var skipped = false;
-                    foreach (var child in Directory.EnumerateFileSystemEntries(source))
-                    {
-                        var transferred = TransferOne(child, Path.Combine(target, Path.GetFileName(child)), move, false, conflicts, batch, ct, control);
-                        if (transferred is null)
-                            skipped = true;
-                        else if (!string.Equals(child, transferred, StringComparison.Ordinal))
-                            batch.Changes.Add(new FileOperationChange(child, transferred));
-                    }
-                    if (move && !skipped)
-                        Directory.Delete(source, recursive: false);
-                    return skipped ? null : target;
+                    return MergeDirectories(source, target, move, conflicts, batch, ct, control);
                 default:
                     replace = true;
                     break;
             }
         }
 
+        return TransferPreparedItem(source, target, parent, original, targetInfo, move, replace, batch, ct, control);
+    }
+
+    private string? MergeDirectories(string source, string target, bool move, IFileConflictResolver? conflicts,
+        TransferState batch, CancellationToken ct, IFileOperationControl? control)
+    {
+        batch.Merge = true;
+        var skipped = false;
+        foreach (var child in Directory.EnumerateFileSystemEntries(source))
+        {
+            var transferred = TransferOne(child, Path.Combine(target, Path.GetFileName(child)), move, false, conflicts, batch, ct, control);
+            if (transferred is null)
+                skipped = true;
+            else if (!string.Equals(child, transferred, StringComparison.Ordinal))
+                batch.Changes.Add(new FileOperationChange(child, transferred));
+        }
+        if (move && !skipped)
+            Directory.Delete(source, recursive: false);
+        return skipped ? null : target;
+    }
+
+    // The conflict choice has been made; this scope owns the displaced destination and must
+    // restore it if publication fails before a replacement becomes visible.
+    private string TransferPreparedItem(string source, string target, string parent, MacNative.Stat original,
+        MacNative.Stat targetInfo, bool move, bool replace, TransferState batch,
+        CancellationToken ct, IFileOperationControl? control)
+    {
         Check(ct, control);
         string? displaced = null;
         try
@@ -334,7 +349,7 @@ public sealed class MacFileOperationService(MacTrash trash, ILogger<MacFileOpera
         if (snapshots is not null && (!snapshots.TryGetValue(source, out var expected) || !SameSnapshot(expected, first)))
             throw new IOException("The source changed during transfer. Both copies were retained.");
         if (first.Device != sourceDevice || first.IsDirectory != second.IsDirectory || first.IsLink != second.IsLink
-            || first.IsRegular != second.IsRegular || first.IsRegular && first.Size != second.Size)
+            || first.IsRegular != second.IsRegular || (first.IsRegular && first.Size != second.Size))
             throw new IOException("The copied item could not be verified.");
         if (first.IsLink && new FileInfo(source).LinkTarget != new FileInfo(destination).LinkTarget)
             throw new IOException("The copied link could not be verified.");
@@ -540,5 +555,4 @@ public sealed class MacFileOperationService(MacTrash trash, ILogger<MacFileOpera
             throw;
         }
     }
-
 }

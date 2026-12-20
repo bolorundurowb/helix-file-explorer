@@ -52,6 +52,37 @@ public sealed class MacFileSystemProviderTests : IDisposable
     }
 
     [MacFact]
+    public async Task StreamSearchRecursiveAsync_shouldRequireAllExplicitContentPredicates()
+    {
+        File.WriteAllText(Path.Combine(_root, "both.txt"), "alpha and beta");
+        File.WriteAllText(Path.Combine(_root, "partial.txt"), "alpha only");
+        var matches = new List<SearchMatchItem>();
+
+        await foreach (var batch in _provider.StreamSearchRecursiveAsync(_root, "content:alpha content:beta", SearchOptions.Default))
+            matches.AddRange(batch.Items);
+
+        matches.Select(match => match.Entry.Name).Must().BeSequenceEqual(["both.txt"]);
+        matches.Single().Context.ContentSnippet.Must().NotBeNull();
+    }
+
+    [MacFact]
+    public async Task StreamSearchRecursiveAsync_shouldUseContentFallbackOnlyForNonMatchingNames()
+    {
+        File.WriteAllText(Path.Combine(_root, "rare-needle.txt"), "ordinary contents");
+        File.WriteAllText(Path.Combine(_root, "notes.txt"), "contains rare-needle");
+        File.WriteAllText(Path.Combine(_root, "unrelated.txt"), "unrelated contents");
+        var matches = new List<SearchMatchItem>();
+        var options = new SearchOptions { SearchFileContents = true };
+
+        await foreach (var batch in _provider.StreamSearchRecursiveAsync(_root, "rare-needle", options))
+            matches.AddRange(batch.Items);
+
+        matches.Count.Must().Be(2);
+        matches.Single(match => match.Entry.Name == "rare-needle.txt").Context.ContentSnippet.Must().BeNull();
+        matches.Single(match => match.Entry.Name == "notes.txt").Context.ContentSnippet.Must().NotBeNull();
+    }
+
+    [MacFact]
     public async Task StreamSearchRecursiveAsync_shouldObserveCancellation()
     {
         File.WriteAllText(Path.Combine(_root, "match.txt"), "");

@@ -235,23 +235,7 @@ public sealed class MacFileSystemProvider(
                 if (isDir && depth < options.MaxDepth && info.LinkTarget is null && !info.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
                     dirQueue.Enqueue((info.FullName, depth + 1));
 
-                long size = 0;
-                DateTime modified = DateTime.MinValue;
-                try
-                {
-                    modified = info.LastWriteTimeUtc;
-                    if (!isDir && info is FileInfo fi)
-                        size = fi.Length;
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    batchUnreadable++;
-                    logger.LogDebug(ex, "Failed to read metadata for '{Path}' during search", info.FullName);
-                }
-
-                var ext = isDir && !info.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? string.Empty : info.Extension;
-                var isHidden = (info.Attributes & FileAttributes.Hidden) != 0 || info.Name.StartsWith('.');
-                var entry = new FileSystemEntry(info.FullName, info.Name, isDir, size, modified, ext, isHidden);
+                var entry = ReadSearchEntry(info, isDir, ref batchUnreadable);
 
                 if (!SearchQueryEvaluator.MatchesMetadata(entry, parsed))
                     continue;
@@ -263,78 +247,24 @@ public sealed class MacFileSystemProvider(
                 var nameMatches = !parsed.HasNamePredicates
                                   || SearchQueryEvaluator.MatchesName(entry, parsed, relative);
 
+                if (explicitContentTerms.Count > 0 && !nameMatches)
+                    continue;
+
                 ContentMatchSnippet? snippet = null;
-                if (explicitContentTerms.Count > 0)
+                if (explicitContentTerms.Count > 0 || !nameMatches)
                 {
-                    if (!nameMatches || isDir || !TextFileClassifier.IsLikelyTextExtension(ext) || !CanReadContent(info.FullName))
+                    if ((explicitContentTerms.Count == 0 && fallbackContentNeedle is null)
+                        || isDir || !TextFileClassifier.IsLikelyTextExtension(entry.Extension)
+                        || !CanReadContent(info.FullName))
                         continue;
 
-                    var allContentMatched = true;
-                    for (var c = 0; c < explicitContentTerms.Count; c++)
-                    {
-                        try
-                        {
-                            var found = await FileContentSearcher.FindSnippetAsync(
-                                info.FullName,
-                                explicitContentTerms[c],
-                                options.MaxContentBytes,
-                                options.MaxSnippetLength,
-                                token).ConfigureAwait(false);
-                            if (found is null)
-                            {
-                                allContentMatched = false;
-                                break;
-                            }
-
-                            snippet ??= found;
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            throw;
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                        {
-                            batchUnreadable++;
-                            allContentMatched = false;
-                            logger.LogDebug(ex, "Unreadable file '{Path}' during content search", info.FullName);
-                            break;
-                        }
-                    }
-
-                    if (!allContentMatched)
-                        continue;
-                }
-                else if (!nameMatches)
-                {
-                    if (fallbackContentNeedle is null
-                        || isDir
-                        || !TextFileClassifier.IsLikelyTextExtension(ext) || !CanReadContent(info.FullName))
-                    {
-                        continue;
-                    }
-
-                    try
-                    {
-                        snippet = await FileContentSearcher.FindSnippetAsync(
-                            info.FullName,
-                            fallbackContentNeedle,
-                            options.MaxContentBytes,
-                            options.MaxSnippetLength,
-                            token).ConfigureAwait(false);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
+                    var content = await MatchContentAsync(info.FullName, explicitContentTerms, fallbackContentNeedle, options, token)
+                        .ConfigureAwait(false);
+                    if (content.Unreadable)
                         batchUnreadable++;
-                        logger.LogDebug(ex, "Unreadable file '{Path}' during content search", info.FullName);
+                    if (content.Snippet is null)
                         continue;
-                    }
-
-                    if (snippet is null)
-                        continue;
+                    snippet = content.Snippet;
                 }
 
                 var context = new SearchMatchContext(
@@ -372,6 +302,60 @@ public sealed class MacFileSystemProvider(
             batchUnreadable,
             capped,
             IsFinal: true);
+    }
+
+    private FileSystemEntry ReadSearchEntry(FileSystemInfo info, bool isDirectory, ref int unreadable)
+    {
+        long size = 0;
+        var modified = DateTime.MinValue;
+        try
+        {
+            modified = info.LastWriteTimeUtc;
+            if (!isDirectory && info is FileInfo file)
+                size = file.Length;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            unreadable++;
+            logger.LogDebug(ex, "Failed to read metadata for '{Path}' during search", info.FullName);
+        }
+
+        var extension = isDirectory && !info.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase)
+            ? string.Empty : info.Extension;
+        var isHidden = (info.Attributes & FileAttributes.Hidden) != 0 || info.Name.StartsWith('.');
+        return new FileSystemEntry(info.FullName, info.Name, isDirectory, size, modified, extension, isHidden);
+    }
+
+    // Called only when a content match is required, so ordinary name matches stay synchronous.
+    // Explicit content predicates must all match; fallback content search uses one needle.
+    private async ValueTask<(ContentMatchSnippet? Snippet, bool Unreadable)> MatchContentAsync(
+        string path, IReadOnlyList<string> terms, string? fallbackNeedle, SearchOptions options, CancellationToken token)
+    {
+        try
+        {
+            if (terms.Count == 0)
+            {
+                var match = await FileContentSearcher.FindSnippetAsync(path, fallbackNeedle!,
+                    options.MaxContentBytes, options.MaxSnippetLength, token).ConfigureAwait(false);
+                return (match, false);
+            }
+
+            ContentMatchSnippet? firstMatch = null;
+            for (var i = 0; i < terms.Count; i++)
+            {
+                var match = await FileContentSearcher.FindSnippetAsync(path, terms[i],
+                    options.MaxContentBytes, options.MaxSnippetLength, token).ConfigureAwait(false);
+                if (match is null)
+                    return (null, false);
+                firstMatch ??= match;
+            }
+            return (firstMatch, false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogDebug(ex, "Unreadable file '{Path}' during content search", path);
+            return (null, true);
+        }
     }
 
     private static bool CanReadContent(string path)

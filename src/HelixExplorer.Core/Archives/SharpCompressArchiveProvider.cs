@@ -81,7 +81,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                         continue;
 
                     var key = (entry.Key ?? string.Empty).Replace('\\', '/').Trim('/');
-                    if (!key.Equals(wanted, StringComparison.OrdinalIgnoreCase))
+                    if (!key.Equals(wanted, ArchivePath.GetEntryComparison(archivePath)))
                         continue;
 
                     var tempDir = GetArchiveTempDir(archivePath);
@@ -96,7 +96,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                     // entries that escape the per-archive temp directory.
                     var fullDest = Path.GetFullPath(dest);
                     var fullBase = Path.GetFullPath(tempDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-                    if (!fullDest.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+                    if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
                         return null;
 
                     await using var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
@@ -134,6 +134,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 Directory.CreateDirectory(directory);
 
             using var archive = ZipArchive.CreateArchive();
+            // SharpCompress rejects case-only duplicate keys even on case-sensitive volumes.
             var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in sourcePaths)
             {
@@ -183,7 +184,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         {
             Directory.CreateDirectory(destinationDirectory);
 
-            var grouped = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            var grouped = new Dictionary<string, List<string>>(PathUtilities.PathComparer);
             foreach (var virtualPath in virtualPaths)
             {
                 if (!ArchivePath.TryParse(virtualPath, out var archiveFile, out var inner))
@@ -204,6 +205,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 if (!File.Exists(archiveFile))
                     continue;
 
+                var comparison = ArchivePath.GetEntryComparison(archiveFile);
                 using var archive = ArchiveFactory.OpenArchive(new FileInfo(archiveFile));
                 foreach (var entry in archive.Entries)
                 {
@@ -215,7 +217,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                     if (string.IsNullOrEmpty(key))
                         continue;
 
-                    if (!prefixes.Any(prefix => EntryMatches(key, prefix)))
+                    if (!prefixes.Any(prefix => EntryMatches(key, prefix, comparison)))
                         continue;
 
                     ExtractEntryToDestination(entry, key, destinationDirectory);
@@ -232,7 +234,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
         var fullDest = Path.GetFullPath(destPath);
         var fullBase = Path.GetFullPath(destinationDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!fullDest.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+        if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
             return;
 
         if (File.Exists(destPath))
@@ -285,13 +287,13 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         }
     }
 
-    private static bool EntryMatches(string entryKey, string wantedPrefix)
+    private static bool EntryMatches(string entryKey, string wantedPrefix, StringComparison comparison)
     {
         if (string.IsNullOrEmpty(wantedPrefix))
             return true;
 
-        return entryKey.Equals(wantedPrefix, StringComparison.OrdinalIgnoreCase)
-               || entryKey.StartsWith(wantedPrefix + "/", StringComparison.OrdinalIgnoreCase);
+        return entryKey.Equals(wantedPrefix, comparison)
+               || entryKey.StartsWith(wantedPrefix + "/", comparison);
     }
 
     private IReadOnlyList<FileSystemEntry> Enumerate(
@@ -305,7 +307,8 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         using var poolList = new ArrayPoolList<FileSystemEntry>(128);
         var normalizedFilter = innerFilter.Replace('\\', '/').Trim('/');
         var filterPrefix = string.IsNullOrEmpty(normalizedFilter) ? string.Empty : normalizedFilter + "/";
-        var seenChildren = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var comparison = ArchivePath.GetEntryComparison(archivePath);
+        var seenChildren = new HashSet<string>(ArchivePath.GetEntryComparer(archivePath));
 
         try
         {
@@ -317,7 +320,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 if (string.IsNullOrEmpty(key))
                     continue;
 
-                if (!key.StartsWith(filterPrefix, StringComparison.OrdinalIgnoreCase))
+                if (!key.StartsWith(filterPrefix, comparison))
                     continue;
 
                 var tail = key[filterPrefix.Length..].TrimEnd('/');

@@ -1,3 +1,4 @@
+using HelixExplorer.Input;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Input;
@@ -53,6 +54,8 @@ public sealed partial class PaneViewModel :
     private readonly IExternalFileDragPayloadBuilder? _dragPayloadBuilder;
     private readonly IFileOperationReporter _reporter;
     private readonly ISearchLibraryStore? _searchLibrary;
+    private readonly INetworkConnectionService? _networkConnections;
+    private readonly CancellationTokenScope _networkNavigationScope = new();
     private readonly PaneSelectionModel _selection = new();
     private readonly PaneNavigationController _navigation;
     private readonly PaneListingCoordinator _listing = new();
@@ -124,6 +127,7 @@ public sealed partial class PaneViewModel :
         _dragPayloadBuilder = dependencies.DragPayloadBuilder;
         _reporter = dependencies.OperationReporter;
         _searchLibrary = dependencies.SearchLibrary;
+        _networkConnections = dependencies.NetworkConnections;
         _navigation = new PaneNavigationController(dependencies.FileSystem, dependencies.Archive);
         _fileOperations = dependencies.CoordinatorFactory.CreateFileOperationCoordinator();
         _refreshCoordinator = dependencies.CoordinatorFactory.CreateRefreshCoordinator();
@@ -142,7 +146,15 @@ public sealed partial class PaneViewModel :
     }
 
     private void OnRecycleBinChanged(object? sender, EventArgs e)
-        => FireAndForgetSafe.Run(RefreshAsync(showLoading: false), _logger);
+    {
+        if (_disposed)
+            return;
+        _dispatcher.Post(() =>
+        {
+            if (!_disposed && IsRecycleBin)
+                _refreshCoordinator.NotifyContentChanged(this);
+        });
+    }
 
     private void OnSelectionModelChanged(object? sender, EventArgs e)
     {
@@ -479,6 +491,7 @@ public sealed partial class PaneViewModel :
 
     public void NavigateToHome()
     {
+        _networkNavigationScope.Cancel();
         if (IsHome)
             return;
 
@@ -701,7 +714,7 @@ public sealed partial class PaneViewModel :
             await Task.Delay(300, cts.Token).ConfigureAwait(true);
             if (_disposed || !ReferenceEquals(_folderPrefPersistCts, cts))
                 return;
-            if (!string.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase))
+            if (!PathUtilities.PathsEqual(path, CurrentPath))
                 return;
 
             _folderViewPrefs.Set(path, new FolderViewPreferences
@@ -780,7 +793,7 @@ public sealed partial class PaneViewModel :
 
     public void SelectEntry(EntryItemViewModel entry, KeyModifiers modifiers)
     {
-        if (modifiers.HasFlag(KeyModifiers.Control))
+        if (modifiers.HasFlag(PlatformGestures.PrimaryModifier))
             _selection.Toggle(entry, Entries);
         else if (modifiers.HasFlag(KeyModifiers.Shift) && SelectedEntry is not null)
             _selection.SelectRange(entry, Entries);
@@ -972,7 +985,7 @@ public sealed partial class PaneViewModel :
 
         if (_suspendedSelectedPaths.Length > 0)
         {
-            _pendingSelectionRestore = new HashSet<string>(_suspendedSelectedPaths, StringComparer.OrdinalIgnoreCase);
+            _pendingSelectionRestore = new HashSet<string>(_suspendedSelectedPaths, PathUtilities.PathComparer);
             _pendingSelectedEntryPath = _suspendedSelectedEntryPath;
             _suspendedSelectedPaths = [];
             _suspendedSelectedEntryPath = null;
@@ -1017,7 +1030,7 @@ public sealed partial class PaneViewModel :
         }
 
         var desired = selectedPaths.Count > 0
-            ? new HashSet<string>(selectedPaths, StringComparer.OrdinalIgnoreCase)
+            ? new HashSet<string>(selectedPaths, PathUtilities.PathComparer)
             : null;
         var preferred = selectedPaths.Count > 0 ? selectedPaths[0] : null;
 
@@ -1040,11 +1053,44 @@ public sealed partial class PaneViewModel :
         if (string.IsNullOrWhiteSpace(path))
             return;
 
+        _networkNavigationScope.Cancel();
+        if (PathUtilities.Classify(path) == PathKind.Remote)
+        {
+            FireAndForgetSafe.Run(ConnectAndNavigateAsync(path, _networkNavigationScope.Renew()), _logger);
+            return;
+        }
+
         var resolved = _navigation.ResolveDestination(path, CurrentPath);
-        if (string.Equals(resolved, CurrentPath, StringComparison.OrdinalIgnoreCase))
+        if (PathUtilities.PathsEqual(resolved, CurrentPath))
             return;
 
         RecordNavigation(resolved);
+    }
+
+    private async Task ConnectAndNavigateAsync(string path, CancellationToken token)
+    {
+        try
+        {
+            var connected = _networkConnections is null ? null
+                : await _networkConnections.ResolveConnectedPathAsync(path, token).ConfigureAwait(true);
+            if (_disposed || token.IsCancellationRequested)
+                return;
+            if (string.IsNullOrEmpty(connected))
+            {
+                ShowUnavailablePath(UiStrings.NetworkConnectionFailed);
+                return;
+            }
+            var resolved = _navigation.ResolveDestination(connected, CurrentPath);
+            if (!PathUtilities.PathsEqual(resolved, CurrentPath))
+                RecordNavigation(resolved);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not connect to the requested network location");
+            if (!_disposed && !token.IsCancellationRequested)
+                ShowUnavailablePath(UiStrings.NetworkConnectionFailed);
+        }
     }
 
     private void RecordNavigation(string resolved)
@@ -1061,6 +1107,7 @@ public sealed partial class PaneViewModel :
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void GoBack()
     {
+        _networkNavigationScope.Cancel();
         var origin = CurrentPath;
         var transition = _navigation.GoBack(origin);
         if (transition is null)
@@ -1075,6 +1122,7 @@ public sealed partial class PaneViewModel :
     [RelayCommand(CanExecute = nameof(CanGoForward))]
     private void GoForward()
     {
+        _networkNavigationScope.Cancel();
         var origin = CurrentPath;
         var transition = _navigation.GoForward(origin);
         if (transition is null)
@@ -1205,7 +1253,7 @@ public sealed partial class PaneViewModel :
 
         // Capture selection by stable path so it survives sort/filter/refresh within the same folder.
         HashSet<string>? previouslySelected = SelectedEntries.Count > 0
-            ? new HashSet<string>(SelectedEntries.Select(e => e.FullPath), StringComparer.OrdinalIgnoreCase)
+            ? new HashSet<string>(SelectedEntries.Select(e => e.FullPath), PathUtilities.PathComparer)
             : null;
         var previousSelectedEntryPath = SelectedEntry?.FullPath;
 
@@ -1306,7 +1354,7 @@ public sealed partial class PaneViewModel :
 
             restored.Add(entry);
             if (selectedEntryPath is not null
-                && string.Equals(entry.FullPath, selectedEntryPath, StringComparison.OrdinalIgnoreCase))
+                && PathUtilities.PathsEqual(entry.FullPath, selectedEntryPath))
             {
                 single = entry;
             }
@@ -1356,7 +1404,7 @@ public sealed partial class PaneViewModel :
 
     public void ActivateEntry(FileSystemEntry entry)
     {
-        if (entry.IsDirectory || _archive.IsArchiveFile(entry.FullPath))
+        if ((entry.IsDirectory && !_fileSystem.IsApplicationBundle(entry.FullPath)) || _archive.IsArchiveFile(entry.FullPath))
         {
             NavigateTo(entry.FullPath);
             return;
@@ -1493,7 +1541,8 @@ public sealed partial class PaneViewModel :
         // their existing navigation.
         if (!ShellPath.IsShellPath(target)
             && !ArchivePath.IsVirtual(target)
-            && !NetworkPath.IsUnc(target))
+            && !NetworkPath.IsUnc(target)
+            && PathUtilities.Classify(target) != PathKind.Remote)
         {
             try
             {
@@ -1979,7 +2028,7 @@ public sealed partial class PaneViewModel :
                 var before = SnapshotTopLevelNames(hostDir);
                 await _archive.ExtractVirtualEntriesAsync(virtualPaths, hostDir).ConfigureAwait(true);
 
-                foreach (var created in SnapshotTopLevelNames(hostDir).Except(before, StringComparer.OrdinalIgnoreCase))
+                foreach (var created in SnapshotTopLevelNames(hostDir).Except(before, before.Comparer))
                     extractChanges.Add(new FileOperationChange(hostDir, Path.Combine(hostDir, created)));
             }
 
@@ -2046,7 +2095,7 @@ public sealed partial class PaneViewModel :
                 Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.TopDirectoryOnly)
                     .Select(Path.GetFileName)
                     .OfType<string>(),
-                StringComparer.OrdinalIgnoreCase);
+                PathUtilities.GetComparison(directory) == StringComparison.OrdinalIgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -2378,6 +2427,16 @@ public sealed partial class PaneViewModel :
             status => StatusText = status).ConfigureAwait(true);
     }
 
+    public bool SupportsFinderActions => _shellActions.SupportsFinderActions;
+
+    private bool CanShowFinderAction() => SupportsFinderActions && CanModifyHere() && HasSingleSelection();
+
+    [RelayCommand(CanExecute = nameof(CanShowFinderAction))]
+    private Task QuickLook() => _shellActions.ShowFinderActionAsync(SelectedEntries[0].FullPath, true, status => StatusText = status);
+
+    [RelayCommand(CanExecute = nameof(CanShowFinderAction))]
+    private Task OpenWith() => _shellActions.ShowFinderActionAsync(SelectedEntries[0].FullPath, false, status => StatusText = status);
+
     [RelayCommand(CanExecute = nameof(CanShowMoreOptions))]
     private async Task ShowMoreOptions()
     {
@@ -2419,11 +2478,19 @@ public sealed partial class PaneViewModel :
         try
         {
             var failed = 0;
-            foreach (var entry in SelectedEntries)
+            foreach (var entry in SelectedEntries.ToArray())
             {
                 var destination = entry.OriginalPath;
                 if (string.IsNullOrEmpty(destination))
-                    destination = entry.FullPath;
+                {
+                    var folder = await _dialogs.PickFolderAsync(UiStrings.RestoreDestination).ConfigureAwait(true);
+                    if (string.IsNullOrEmpty(folder))
+                    {
+                        failed++;
+                        continue;
+                    }
+                    destination = Path.Combine(folder, entry.Name);
+                }
 
                 // Restore reports failure rather than throwing, so one unrestorable item no longer
                 // abandons the rest of the selection.
@@ -2517,6 +2584,8 @@ public sealed partial class PaneViewModel :
         EmptyRecycleBinCommand.NotifyCanExecuteChanged();
         BeginRenameCommand.NotifyCanExecuteChanged();
         ShowMoreOptionsCommand.NotifyCanExecuteChanged();
+        QuickLookCommand.NotifyCanExecuteChanged();
+        OpenWithCommand.NotifyCanExecuteChanged();
         CompressToZipCommand.NotifyCanExecuteChanged();
         ExtractHereCommand.NotifyCanExecuteChanged();
         NewFolderCommand.NotifyCanExecuteChanged();
@@ -2691,6 +2760,7 @@ public sealed partial class PaneViewModel :
         if (Interlocked.Exchange(ref _disposed, true))
             return;
         CancelSearch();
+        _networkNavigationScope.Dispose();
         _thumbnails.Dispose();
         try { _folderPrefPersistCts?.Cancel(); } catch (ObjectDisposedException) { }
         _folderPrefPersistCts?.Dispose();

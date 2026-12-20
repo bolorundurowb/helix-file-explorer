@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+- Browse and manage files on Apple Silicon macOS with a self-contained Helix Explorer application bundle.
+- Use macOS Command shortcuts, native window decorations, Trash labels and file URL drag and clipboard integration.
+- Keep folder preferences and file identity consistent across case-sensitive and case-insensitive mounted filesystems.
+
 ## [3.0.0-preview.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.0) (2026-12-18)
 
 ### Added

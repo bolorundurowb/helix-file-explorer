@@ -7,7 +7,7 @@ using SharpCompress.Common;
 
 namespace HelixExplorer.Core.Tests;
 
-public class SharpCompressArchiveProviderTests
+public sealed class SharpCompressArchiveProviderTests
 {
     [Fact]
     public async Task ExtractArchiveToDirectoryAsync_ExistingFile_KeepsBoth()
@@ -55,6 +55,52 @@ public class SharpCompressArchiveProviderTests
             first!.Must().NotBe(second!);
             (await File.ReadAllTextAsync(first!)).Must().Be("one");
             (await File.ReadAllTextAsync(second!)).Must().Be("two");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task EnumerateAsync_shouldApplyTheHostArchiveCasePolicy()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archivePath = Path.Combine(root, "mixed.zip");
+            using (var archive = System.IO.Compression.ZipFile.Open(archivePath, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                using (var first = new StreamWriter(archive.CreateEntry("Docs/Report.txt").Open()))
+                    first.Write("first");
+                using (var second = new StreamWriter(archive.CreateEntry("docs/report.txt").Open()))
+                    second.Write("second");
+            }
+            var provider = CreateProvider();
+
+            var entries = await provider.EnumerateAsync(ArchivePath.Mount(archivePath));
+
+            entries.Count.Must().Be(OperatingSystem.IsWindows() ? 1 : 2);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task ExtractEntryAsync_shouldRespectTheHostArchiveCasePolicy()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archivePath = Path.Combine(root, "mixed.zip");
+            CreateZip(archivePath, ("Docs/Report.txt", "contents"));
+            var provider = CreateProvider();
+
+            var result = await provider.ExtractEntryAsync(ArchivePath.Combine(archivePath, "docs/report.txt"));
+
+            (result is not null).Must().Be(OperatingSystem.IsWindows());
         }
         finally
         {

@@ -52,7 +52,7 @@ public static class FileSystemErrorMessages
         IEnumerable<string> deleted,
         int? failureHResult)
     {
-        var deletedSet = new HashSet<string>(deleted, StringComparer.OrdinalIgnoreCase);
+        var deletedSet = new HashSet<string>(deleted, PathUtilities.PathComparer);
         var message = MessageForShellDeleteFailure(failureHResult);
         var failures = new List<FileOperationFailure>();
         var succeeded = 0;
@@ -97,6 +97,8 @@ public static class FileSystemErrorMessages
         FileSystemError.PathTooLong => "Path is too long",
         FileSystemError.NetworkUnavailable => "Network location is unavailable",
         FileSystemError.NotSupported => "This location is not supported",
+        FileSystemError.InvalidName => "The name or path is invalid",
+        FileSystemError.CrossDevice => "The source and destination are on different volumes",
         _ => "Could not open this location",
     };
 
@@ -126,6 +128,8 @@ public static class FileSystemErrorMessages
         FileSystemError.PathTooLong => "Path is too long",
         FileSystemError.NetworkUnavailable => "Network location is unavailable",
         FileSystemError.NotSupported => "This location is not supported",
+        FileSystemError.InvalidName => "The name or path is invalid",
+        FileSystemError.CrossDevice => "The source and destination are on different volumes",
         FileSystemError.Unknown when exception is IOException io && !string.IsNullOrWhiteSpace(io.Message) => io.Message,
         _ => "The file operation failed",
     };

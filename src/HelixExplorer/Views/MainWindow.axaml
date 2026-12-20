@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:input="using:HelixExplorer.Input"
         xmlns:vm="using:HelixExplorer.ViewModels"
         xmlns:views="using:HelixExplorer.Views"
         xmlns:controls="using:HelixExplorer.Controls"
@@ -68,46 +69,46 @@
     </Window.Styles>
 
     <Window.KeyBindings>
-        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding AddSelectionToShelfCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleCommandPaletteCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+T" Command="{Binding ReopenClosedTabCommand}" />
-        <KeyBinding Gesture="Ctrl+N" Command="{Binding NewWindowCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding CloseWindowCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+S}" Command="{Binding AddSelectionToShelfCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+P}" Command="{Binding ToggleCommandPaletteCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+T}" Command="{Binding ReopenClosedTabCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+N}" Command="{Binding NewWindowCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+W}" Command="{Binding CloseWindowCommand}" />
         <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
         <KeyBinding Gesture="Alt+Right" Command="{Binding GoForwardCommand}" />
         <KeyBinding Gesture="Alt+D" Command="{Binding EditPathCommand}" />
-        <KeyBinding Gesture="Ctrl+L" Command="{Binding EditPathCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+L}" Command="{Binding EditPathCommand}" />
         <KeyBinding Gesture="F4" Command="{Binding EditPathCommand}" />
-        <KeyBinding Gesture="Alt+Enter" Command="{Binding ShowPropertiesCommand}" />
-        <KeyBinding Gesture="Ctrl+T" Command="{Binding NewTabCommand}" />
-        <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseSelectedTabCommand}" />
-        <KeyBinding Gesture="Ctrl+D" Command="{Binding ToggleDualPaneCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Alt+Enter}" Command="{Binding ShowPropertiesCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+T}" Command="{Binding NewTabCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+W}" Command="{Binding CloseSelectedTabCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+D}" Command="{Binding ToggleDualPaneCommand}" />
         <KeyBinding Gesture="Alt+P" Command="{Binding TogglePreviewPaneCommand}" />
-        <KeyBinding Gesture="Ctrl+F" Command="{Binding FocusFilterCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding FocusSearchCommand}" />
-        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
-        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
-        <KeyBinding Gesture="Ctrl+X" Command="{Binding CutCommand}" />
-        <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}" />
-        <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteCommand}" />
-        <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
-        <KeyBinding Gesture="Shift+Delete" Command="{Binding DeletePermanentlyCommand}" />
-        <KeyBinding Gesture="Ctrl+Tab" Command="{Binding SelectNextTabCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding SelectPreviousTabCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding OpenTabSearchCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+PageUp" Command="{Binding MoveSelectedTabEarlierCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+PageDown" Command="{Binding MoveSelectedTabLaterCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+F}" Command="{Binding FocusFilterCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+F}" Command="{Binding FocusSearchCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Z}" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Y}" Command="{Binding RedoCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+Z}" Command="{Binding RedoCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+X}" Command="{Binding CutCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+C}" Command="{Binding CopyCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+V}" Command="{Binding PasteCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Delete}" Command="{Binding DeleteCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Shift+Delete}" Command="{Binding DeletePermanentlyCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Tab}" Command="{Binding SelectNextTabCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+Tab}" Command="{Binding SelectPreviousTabCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+O}" Command="{Binding OpenTabSearchCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+PageUp}" Command="{Binding MoveSelectedTabEarlierCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+PageDown}" Command="{Binding MoveSelectedTabLaterCommand}" />
         <KeyBinding Gesture="F2" Command="{Binding RenameCommand}" />
         <KeyBinding Gesture="Alt+Up" Command="{Binding GoUpCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewFolderCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding CopyPathCommand}" />
-        <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+A" Command="{Binding InvertSelectionCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+N}" Command="{Binding NewFolderCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+C}" Command="{Binding CopyPathCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+A}" Command="{Binding SelectAllCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+A}" Command="{Binding InvertSelectionCommand}" />
         <KeyBinding Gesture="Alt+F5" Command="{Binding CopyToOtherPaneCommand}" />
         <KeyBinding Gesture="Alt+F6" Command="{Binding MoveToOtherPaneCommand}" />
-        <KeyBinding Gesture="Ctrl+Shift+J" Command="{Binding ToggleStatusCentreCommand}" />
-        <KeyBinding Gesture="Ctrl+OemTilde"
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+Shift+J}" Command="{Binding ToggleStatusCentreCommand}" />
+        <KeyBinding Gesture="{input:PlatformGesture Ctrl+OemTilde}"
                     Command="{Binding OpenInTerminalCommand}" />
     </Window.KeyBindings>
 
@@ -318,7 +319,7 @@
                                                      Classes="toolButton"
                                                      Padding="4"
                                                      Command="{Binding NewTabCommand}"
-                                                     ToolTip.Tip="New Tab (Ctrl+T)"
+                                                     ToolTip.Tip="{input:PlatformShortcutText 'New Tab (Ctrl+T)'}"
                                                      AutomationProperties.Name="New Tab">
                                     <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
                                 </controls:ToolButton>
@@ -444,10 +445,10 @@
                                                             <MenuItem Header="Unpin tab" IsVisible="{Binding Tab.IsPinned}"
                                                                       Command="{Binding Tab.TogglePinCommand}" />
                                                             <MenuItem Header="Move up"
-                                                                      InputGesture="Ctrl+Shift+PageUp"
+                                                                      InputGesture="{input:PlatformGesture Ctrl+Shift+PageUp}"
                                                                       Command="{Binding Tab.MoveEarlierCommand}" />
                                                             <MenuItem Header="Move down"
-                                                                      InputGesture="Ctrl+Shift+PageDown"
+                                                                      InputGesture="{input:PlatformGesture Ctrl+Shift+PageDown}"
                                                                       Command="{Binding Tab.MoveLaterCommand}" />
                                                             <MenuItem Header="Remove from group"
                                                                       IsVisible="{Binding Tab.HasGroup}"
@@ -605,7 +606,7 @@
                             <controls:ToolButton Classes="toolButton"
                                                  HorizontalAlignment="Center"
                                                  Command="{Binding NewTabCommand}"
-                                                 ToolTip.Tip="New Tab (Ctrl+T)"
+                                                 ToolTip.Tip="{input:PlatformShortcutText 'New Tab (Ctrl+T)'}"
                                                  AutomationProperties.Name="New Tab">
                                 <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
                             </controls:ToolButton>
@@ -834,7 +835,7 @@
             <DockPanel Grid.Column="2" LastChildFill="True">
 
                 <!-- Tab Strip: right padding reserves the caption-button cluster (3×46px). -->
-                <Border DockPanel.Dock="Top"
+                <Border x:Name="TabStripChrome" DockPanel.Dock="Top"
                         Background="{DynamicResource HelixTabStripBrush}"
                         Padding="{DynamicResource HelixTabStripPadding}"
                         Height="{DynamicResource HelixTitleBarHeight}"
@@ -874,7 +875,7 @@
                         <controls:ToolButton Grid.Column="1"
                                              Classes="toolButton"
                                              Command="{Binding OpenTabSearchCommand}"
-                                             ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
+                                             ToolTip.Tip="{input:PlatformShortcutText 'Search tabs (Ctrl+Shift+O)'}"
                                              AutomationProperties.Name="All tabs"
                                              WindowDecorationProperties.ElementRole="User">
                             <TextBlock Text="All tabs" FontSize="12" />
@@ -1056,7 +1057,7 @@
                                                         <controls:ToolButton x:Name="TabClose"
                                                                              Grid.Column="2"
                                                                              Label="Close tab"
-                                                                             Gesture="Ctrl+W"
+                                                                             Gesture="{input:PlatformShortcutText Ctrl+W}"
                                                                              Command="{Binding CloseCommand}"
                                                                              Width="24"
                                                                              Height="24"
@@ -1138,9 +1139,9 @@
                                         BorderThickness="0"
                                         VerticalAlignment="Center"
                                         Cursor="Hand"
-                                        ToolTip.Tip="New Tab (Ctrl+T)"
+                                        ToolTip.Tip="{input:PlatformShortcutText 'New Tab (Ctrl+T)'}"
                                         AutomationProperties.Name="New Tab"
-                                        AutomationProperties.AcceleratorKey="Ctrl+T"
+                                        AutomationProperties.AcceleratorKey="{input:PlatformShortcutText 'Ctrl+T'}"
                                         WindowDecorationProperties.ElementRole="User">
                                     <PathIcon Data="{DynamicResource HelixIconAddGeometry}"
                                               Width="12" Height="12"
@@ -1174,7 +1175,7 @@
                                              Margin="4,0,4,0"
                                              VerticalAlignment="Center"
                                              Command="{Binding OpenTabSearchCommand}"
-                                             ToolTip.Tip="Search tabs (Ctrl+Shift+O)"
+                                             ToolTip.Tip="{input:PlatformShortcutText 'Search tabs (Ctrl+Shift+O)'}"
                                              AutomationProperties.Name="All tabs"
                                              WindowDecorationProperties.ElementRole="User">
                             <TextBlock Text="All tabs" FontSize="12" />
@@ -1332,7 +1333,7 @@
                                         <TextBlock Text="Restore" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                     </StackPanel>
                                 </controls:ToolButton>
-                                <controls:ToolButton Label="Empty Recycle Bin" IsVisible="{Binding IsRecycleBinActive}"
+                                <controls:ToolButton Label="{x:Static loc:UiStrings.EmptyRecycleBinButton}" IsVisible="{Binding IsRecycleBinActive}"
                                                      Command="{Binding EmptyRecycleBinCommand}"
                                                      Padding="6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -1479,7 +1480,7 @@
                                                         Maximum="256"
                                                         Padding="0, -10, 0, 0"
                                                         Value="{Binding ActiveThumbnailSize, Mode=TwoWay}"
-                                                        ToolTip.Tip="Thumbnail size (Ctrl+Scroll in grid view)" />
+                                                        ToolTip.Tip="{input:PlatformShortcutText 'Thumbnail size (Ctrl+Scroll in grid view)'}" />
                                                 <Grid ColumnDefinitions="*,*,*,*" Margin="0, -15, 0, 10">
                                                     <PathIcon Grid.Column="0"
                                                               Data="{DynamicResource HelixIconListGeometry}"
@@ -1577,7 +1578,7 @@
                                         <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}" controls:CommandShortcut.CommandId="file.openInTerminal" />
                                         <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
-                                        <MenuItem Header="Empty Recycle Bin" Command="{Binding EmptyRecycleBinCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.EmptyRecycleBinButton}" Command="{Binding EmptyRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <Separator />
                                         <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
@@ -1738,8 +1739,8 @@
                                     Classes="toolButton"
                                     Command="{Binding ToggleStatusCentreCommand}"
                                     AutomationProperties.Name="Status centre"
-                                    AutomationProperties.AcceleratorKey="Ctrl+Shift+J"
-                                    ToolTip.Tip="Status centre (Ctrl+Shift+J)"
+                                    AutomationProperties.AcceleratorKey="{input:PlatformShortcutText 'Ctrl+Shift+J'}"
+                                    ToolTip.Tip="{input:PlatformShortcutText 'Status centre (Ctrl+Shift+J)'}"
                                     Padding="6,2"
                                     Cursor="Hand">
                                 <StackPanel Orientation="Horizontal" Spacing="8">

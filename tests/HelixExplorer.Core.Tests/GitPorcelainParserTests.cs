@@ -2,7 +2,7 @@ using HelixExplorer.Core.Git;
 
 namespace HelixExplorer.Core.Tests;
 
-public class GitPorcelainParserTests
+public sealed class GitPorcelainParserTests
 {
     private static string NulDelimited(params string[] lines)
         => string.Join("\0", lines) + "\0";
@@ -60,6 +60,17 @@ public class GitPorcelainParserTests
         var snapshot = GitPorcelainParser.Parse(output, @"C:\repo");
         snapshot.GetStatusForPath(@"C:\repo\src").Must().Be(GitFileStatus.Modified);
         snapshot.Status.Display.Must().Be("feature · 1 modified");
+    }
+
+    [Fact]
+    public void Parse_shouldResolveWindowsUncPathsCaseInsensitively()
+    {
+        var output = NulDelimited("# branch.head main", "? Docs/Report.txt");
+
+        var snapshot = GitPorcelainParser.Parse(output, @"\\Server\Share\Repo");
+
+        snapshot.GetStatusForPath(@"\\server\share\repo\docs\report.txt").Must().Be(GitFileStatus.Untracked);
+        snapshot.GetStatusForPath(@"\\server\share\repo\DOCS").Must().Be(GitFileStatus.Untracked);
     }
 
     [Fact]

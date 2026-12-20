@@ -178,7 +178,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         Tabs.CollectionChanged += OnTabsCollectionChanged;
     }
 
-    public const string AppDefaultTerminalGesture = "Ctrl+OemTilde";
+    public static string AppDefaultTerminalGesture => PlatformGestures.Default("Ctrl+OemTilde");
 
     /// <summary>
     /// Bound by <see cref="Views.MainWindow"/> to a rebuildable <see cref="KeyBinding"/>.
@@ -220,7 +220,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     {
         OpenInTerminalGesture = string.IsNullOrWhiteSpace(persisted) || !IsValidKeyGesture(persisted)
             ? AppDefaultTerminalGesture
-            : persisted!;
+            : persisted == "Ctrl+OemTilde" ? AppDefaultTerminalGesture : persisted!;
     }
 
     [ObservableProperty]
@@ -1043,7 +1043,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             || string.Equals(path, PaneConstants.HomeRoute, StringComparison.Ordinal))
             return;
 
-        _recentPaths.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        _recentPaths.RemoveAll(p => PathUtilities.PathsEqual(p, path));
         _recentPaths.Insert(0, path);
         if (_recentPaths.Count > 12)
             _recentPaths.RemoveAt(_recentPaths.Count - 1);
@@ -1383,7 +1383,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         if (string.IsNullOrWhiteSpace(path))
             return;
 
-        if (string.Equals(path.TrimEnd('\\', '/'), _homePath.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+        if (PathUtilities.PathsEqual(path, _homePath))
         {
             NavigateActivePane(pane => pane.NavigateToHome());
             return;
@@ -2150,21 +2150,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         await pane.HandleDropAsync(paths, pane.CurrentPath, isCopy);
     }
 
-    public void OpenUrl(string url)
-    {
-        try
-        {
-            var psi = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            };
-            System.Diagnostics.Process.Start(psi);
-        }
-        catch
-        {
-        }
-    }
+    public void OpenUrl(string url) => _fileOpen.OpenUrl(url);
 
     public FolderSyncViewModel FolderSync { get; }
 

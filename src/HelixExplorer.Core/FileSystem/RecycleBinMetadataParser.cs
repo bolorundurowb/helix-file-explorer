@@ -73,20 +73,19 @@ public static class RecycleBinMetadataParser
         if (string.IsNullOrEmpty(contentPath))
             return null;
 
-        var trimmed = contentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var fileName = Path.GetFileName(trimmed);
+        var trimmed = contentPath.TrimEnd('\\', '/');
+        var components = trimmed.Split(['\\', '/']);
+        if (components.Length < 4)
+            return null;
+
+        var fileName = components[^1];
         if (fileName.Length <= 2 || !fileName.StartsWith("$R", StringComparison.OrdinalIgnoreCase))
             return null;
 
-        var sidFolder = Path.GetDirectoryName(trimmed);
-        if (string.IsNullOrEmpty(sidFolder))
+        if (!string.Equals(components[^3], "$RECYCLE.BIN", StringComparison.OrdinalIgnoreCase))
             return null;
 
-        var binRoot = Path.GetFileName(Path.GetDirectoryName(sidFolder));
-        if (!string.Equals(binRoot, "$RECYCLE.BIN", StringComparison.OrdinalIgnoreCase))
-            return null;
-
-        return Path.Combine(sidFolder, "$I" + fileName[2..]);
+        return trimmed[..^fileName.Length] + "$I" + fileName[2..];
     }
 
     public static (long Size, DateTime DeletedAtUtc, string OriginalPath)? TryParseFile(string iFilePath)

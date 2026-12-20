@@ -13,4 +13,11 @@ public sealed class WinFileLauncher(IStaTaskScheduler scheduler) : IFileLauncher
 
         using var process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     });
+
+    public Task OpenUrlAsync(Uri url) => scheduler.Run(() =>
+    {
+        if (!url.IsAbsoluteUri || url.Scheme is not ("https" or "http"))
+            throw new ArgumentException("Invalid web address.", nameof(url));
+        using var process = Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
+    });
 }

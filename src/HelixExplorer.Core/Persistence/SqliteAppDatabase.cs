@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Settings;
 using Microsoft.Data.Sqlite;
 
@@ -13,7 +14,7 @@ namespace HelixExplorer.Core.Persistence;
 /// </summary>
 public sealed class SqliteAppDatabase : IAppDatabase
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 4;
 
     private static readonly JsonSerializerOptions LegacyJsonOptions = new()
     {
@@ -113,6 +114,9 @@ public sealed class SqliteAppDatabase : IAppDatabase
 
         if (currentVersion < 3)
             ApplySchemaV3();
+
+        if (currentVersion < 4)
+            ApplySchemaV4();
     }
 
     private void ApplySchemaV1()
@@ -185,6 +189,56 @@ public sealed class SqliteAppDatabase : IAppDatabase
         batch.ExecuteNonQuery();
     }
 
+    private void ApplySchemaV4()
+    {
+        _connection.CreateFunction<string, string>("helix_path_key", PathUtilities.GetPathKey);
+        using var transaction = _connection.BeginTransaction();
+        using var batch = _connection.CreateCommand();
+        batch.Transaction = transaction;
+        batch.CommandText = """
+            ALTER TABLE folder_view_preferences RENAME TO old_folder_view_preferences;
+            ALTER TABLE folder_colors RENAME TO old_folder_colors;
+            ALTER TABLE folder_icons RENAME TO old_folder_icons;
+
+            CREATE TABLE folder_view_preferences (
+                path TEXT NOT NULL,
+                path_key TEXT PRIMARY KEY,
+                view_mode INTEGER NOT NULL,
+                sort_column INTEGER NOT NULL,
+                sort_descending INTEGER NOT NULL,
+                directory_sort INTEGER NOT NULL,
+                thumbnail_size REAL NOT NULL,
+                group_by INTEGER NOT NULL,
+                collapsed_group_keys TEXT NOT NULL DEFAULT '[]'
+            );
+            CREATE TABLE folder_colors (
+                path TEXT NOT NULL,
+                path_key TEXT PRIMARY KEY,
+                color_argb INTEGER NOT NULL
+            );
+            CREATE TABLE folder_icons (
+                path TEXT NOT NULL,
+                path_key TEXT PRIMARY KEY,
+                icon_file TEXT NOT NULL
+            );
+            INSERT OR REPLACE INTO folder_view_preferences
+                SELECT path, helix_path_key(path), view_mode, sort_column, sort_descending,
+                    directory_sort, thumbnail_size, group_by, collapsed_group_keys
+                FROM old_folder_view_preferences;
+            INSERT OR REPLACE INTO folder_colors
+                SELECT path, helix_path_key(path), color_argb FROM old_folder_colors;
+            INSERT OR REPLACE INTO folder_icons
+                SELECT path, helix_path_key(path), icon_file FROM old_folder_icons;
+
+            DROP TABLE old_folder_view_preferences;
+            DROP TABLE old_folder_colors;
+            DROP TABLE old_folder_icons;
+            PRAGMA user_version = 4;
+            """;
+        batch.ExecuteNonQuery();
+        transaction.Commit();
+    }
+
     private void MigrateLegacyJson()
     {
         if (!File.Exists(_settingsFile))
@@ -225,12 +279,12 @@ public sealed class SqliteAppDatabase : IAppDatabase
                 using var cmd = _connection.CreateCommand();
                 cmd.CommandText = """
                     INSERT INTO folder_view_preferences
-                        (path, view_mode, sort_column, sort_descending, directory_sort,
+                        (path, path_key, view_mode, sort_column, sort_descending, directory_sort,
                          thumbnail_size, group_by, collapsed_group_keys)
                     VALUES
-                        (@path, @viewMode, @sortColumn, @sortDescending, @directorySort,
+                        (@path, @pathKey, @viewMode, @sortColumn, @sortDescending, @directorySort,
                          @thumbnailSize, @groupBy, @collapsedGroupKeys)
-                    ON CONFLICT(path) DO UPDATE SET
+                    ON CONFLICT(path_key) DO UPDATE SET
                         view_mode = excluded.view_mode,
                         sort_column = excluded.sort_column,
                         sort_descending = excluded.sort_descending,
@@ -240,6 +294,7 @@ public sealed class SqliteAppDatabase : IAppDatabase
                         collapsed_group_keys = excluded.collapsed_group_keys;
                     """;
                 cmd.Parameters.AddWithValue("@path", normalized);
+                cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalized));
                 cmd.Parameters.AddWithValue("@viewMode", (int)p.ViewMode);
                 cmd.Parameters.AddWithValue("@sortColumn", (int)p.SortColumn);
                 cmd.Parameters.AddWithValue("@sortDescending", p.SortDescending ? 1 : 0);
@@ -263,11 +318,12 @@ public sealed class SqliteAppDatabase : IAppDatabase
 
                 using var cmd = _connection.CreateCommand();
                 cmd.CommandText = """
-                    INSERT INTO folder_colors (path, color_argb)
-                    VALUES (@path, @color)
-                    ON CONFLICT(path) DO UPDATE SET color_argb = excluded.color_argb;
+                    INSERT INTO folder_colors (path, path_key, color_argb)
+                    VALUES (@path, @pathKey, @color)
+                    ON CONFLICT(path_key) DO UPDATE SET color_argb = excluded.color_argb;
                     """;
                 cmd.Parameters.AddWithValue("@path", normalized);
+                cmd.Parameters.AddWithValue("@pathKey", PathUtilities.GetPathKey(normalized));
                 cmd.Parameters.AddWithValue("@color", (long)color);
                 cmd.ExecuteNonQuery();
             }
@@ -295,7 +351,7 @@ public sealed class SqliteAppDatabase : IAppDatabase
     {
         if (string.IsNullOrWhiteSpace(path))
             return null;
-        return path.TrimEnd('\\', '/');
+        return PathUtilities.NormalizePath(path);
     }
 
     public void Dispose()

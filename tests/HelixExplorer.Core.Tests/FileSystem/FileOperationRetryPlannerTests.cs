@@ -5,16 +5,19 @@ namespace HelixExplorer.Core.Tests.FileSystem;
 
 public sealed class FileOperationRetryPlannerTests
 {
+    private static string TestPath(params string[] segments)
+        => Path.Combine([Path.GetTempPath(), .. segments]);
+
     [Fact]
     public void BuildRequest_shouldSeparateSucceededFailedAndSkippedItems()
     {
         var sources = new[]
         {
-            @"C:\Src\a.txt",
-            @"C:\Src\b.txt",
-            @"C:\Src\c.txt",
-            @"C:\Src\d.txt",
-            @"C:\Src\e.txt",
+            TestPath("Src", "a.txt"),
+            TestPath("Src", "b.txt"),
+            TestPath("Src", "c.txt"),
+            TestPath("Src", "d.txt"),
+            TestPath("Src", "e.txt"),
         };
         var result = new FileOperationResult(
             Succeeded: 2,
@@ -22,21 +25,21 @@ public sealed class FileOperationRetryPlannerTests
             Failed: 2,
             Failures:
             [
-                new FileOperationFailure(@"C:\Src\c.txt", "File in use"),
-                new FileOperationFailure(@"C:\Src\d.txt", "Access denied"),
+                new FileOperationFailure(TestPath("Src", "c.txt"), "File in use"),
+                new FileOperationFailure(TestPath("Src", "d.txt"), "Access denied"),
             ])
         {
             Changes =
             [
-                new FileOperationChange(@"C:\Src\a.txt", @"C:\Dst\a.txt"),
-                new FileOperationChange(@"C:\Src\b.txt", @"C:\Dst\b.txt"),
+                new FileOperationChange(TestPath("Src", "a.txt"), TestPath("Dst", "a.txt")),
+                new FileOperationChange(TestPath("Src", "b.txt"), TestPath("Dst", "b.txt")),
             ],
         };
 
         var request = FileOperationRetryPlanner.BuildRequest(
             FileOperationKind.Move,
             sources,
-            @"C:\Dst",
+            TestPath("Dst"),
             result);
 
         request.SucceededCount.Must().Be(2);
@@ -51,27 +54,27 @@ public sealed class FileOperationRetryPlannerTests
     {
         var request = new FileOperationRetryRequest(
             FileOperationKind.Move,
-            @"C:\Dst",
+            TestPath("Dst"),
             [
-                new FileOperationItemOutcome(@"C:\Src\a.txt", @"C:\Dst\a.txt", FileOperationItemStatus.Succeeded),
-                new FileOperationItemOutcome(@"C:\Src\b.txt", @"C:\Dst\b.txt", FileOperationItemStatus.Skipped, "Skipped"),
-                new FileOperationItemOutcome(@"C:\Src\c.txt", @"C:\Dst\c.txt", FileOperationItemStatus.Failed, "Locked"),
-                new FileOperationItemOutcome(@"C:\Src\d.txt", @"C:\Dst\d.txt", FileOperationItemStatus.Failed, "Locked"),
-                new FileOperationItemOutcome(@"C:\Src\e.txt", @"C:\Dst\e.txt", FileOperationItemStatus.Failed, "Missing"),
+                new FileOperationItemOutcome(TestPath("Src", "a.txt"), TestPath("Dst", "a.txt"), FileOperationItemStatus.Succeeded),
+                new FileOperationItemOutcome(TestPath("Src", "b.txt"), TestPath("Dst", "b.txt"), FileOperationItemStatus.Skipped, "Skipped"),
+                new FileOperationItemOutcome(TestPath("Src", "c.txt"), TestPath("Dst", "c.txt"), FileOperationItemStatus.Failed, "Locked"),
+                new FileOperationItemOutcome(TestPath("Src", "d.txt"), TestPath("Dst", "d.txt"), FileOperationItemStatus.Failed, "Locked"),
+                new FileOperationItemOutcome(TestPath("Src", "e.txt"), TestPath("Dst", "e.txt"), FileOperationItemStatus.Failed, "Missing"),
             ]);
         var checker = new FakePathChecker(
-            directories: [@"C:\Dst"],
-            paths: [@"C:\Src\a.txt", @"C:\Src\b.txt", @"C:\Src\c.txt", @"C:\Src\d.txt", @"C:\Dst\d.txt"]);
+            directories: [TestPath("Dst")],
+            paths: [TestPath("Src", "a.txt"), TestPath("Src", "b.txt"), TestPath("Src", "c.txt"), TestPath("Src", "d.txt"), TestPath("Dst", "d.txt")]);
 
         var plan = FileOperationRetryPlanner.PrepareRetry(request, checker);
 
         plan.EligibleSources.Count.Must().Be(2);
-        plan.EligibleSources[0].Must().Be(@"C:\Src\c.txt");
-        plan.EligibleSources[1].Must().Be(@"C:\Src\d.txt");
+        plan.EligibleSources[0].Must().Be(TestPath("Src", "c.txt"));
+        plan.EligibleSources[1].Must().Be(TestPath("Src", "d.txt"));
         plan.NewConflictDestinations.Count.Must().Be(1);
-        plan.NewConflictDestinations[0].Must().Be(@"C:\Dst\d.txt");
+        plan.NewConflictDestinations[0].Must().Be(TestPath("Dst", "d.txt"));
         plan.PreflightIssues.Count.Must().Be(1);
-        plan.PreflightIssues[0].SourcePath.Must().Be(@"C:\Src\e.txt");
+        plan.PreflightIssues[0].SourcePath.Must().Be(TestPath("Src", "e.txt"));
     }
 
     [Fact]
@@ -79,19 +82,19 @@ public sealed class FileOperationRetryPlannerTests
     {
         var original = new FileOperationRetryRequest(
             FileOperationKind.Copy,
-            @"C:\Dst",
+            TestPath("Dst"),
             [
-                new FileOperationItemOutcome(@"C:\Src\1.txt", @"C:\Dst\1.txt", FileOperationItemStatus.Succeeded),
-                new FileOperationItemOutcome(@"C:\Src\2.txt", @"C:\Dst\2.txt", FileOperationItemStatus.Succeeded),
-                new FileOperationItemOutcome(@"C:\Src\3.txt", @"C:\Dst\3.txt", FileOperationItemStatus.Succeeded),
-                new FileOperationItemOutcome(@"C:\Src\4.txt", @"C:\Dst\4.txt", FileOperationItemStatus.Failed, "Busy"),
-                new FileOperationItemOutcome(@"C:\Src\5.txt", @"C:\Dst\5.txt", FileOperationItemStatus.Failed, "Busy"),
+                new FileOperationItemOutcome(TestPath("Src", "1.txt"), TestPath("Dst", "1.txt"), FileOperationItemStatus.Succeeded),
+                new FileOperationItemOutcome(TestPath("Src", "2.txt"), TestPath("Dst", "2.txt"), FileOperationItemStatus.Succeeded),
+                new FileOperationItemOutcome(TestPath("Src", "3.txt"), TestPath("Dst", "3.txt"), FileOperationItemStatus.Succeeded),
+                new FileOperationItemOutcome(TestPath("Src", "4.txt"), TestPath("Dst", "4.txt"), FileOperationItemStatus.Failed, "Busy"),
+                new FileOperationItemOutcome(TestPath("Src", "5.txt"), TestPath("Dst", "5.txt"), FileOperationItemStatus.Failed, "Busy"),
             ]);
         var plan = new PreparedRetryPlan(
             FileOperationKind.Copy,
-            @"C:\Dst",
-            [@"C:\Src\4.txt", @"C:\Src\5.txt"],
-            [@"C:\Dst\5.txt"],
+            TestPath("Dst"),
+            [TestPath("Src", "4.txt"), TestPath("Src", "5.txt")],
+            [TestPath("Dst", "5.txt")],
             []);
         var retryResult = new FileOperationResult(
             Succeeded: 1,
@@ -99,7 +102,7 @@ public sealed class FileOperationRetryPlannerTests
             Failed: 0,
             Failures: [])
         {
-            Changes = [new FileOperationChange(@"C:\Src\4.txt", @"C:\Dst\4.txt")],
+            Changes = [new FileOperationChange(TestPath("Src", "4.txt"), TestPath("Dst", "4.txt"))],
         };
 
         var reconciled = FileOperationRetryPlanner.ReconcileOutcome(original, plan, retryResult);

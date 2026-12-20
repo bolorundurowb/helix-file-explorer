@@ -3,6 +3,7 @@ using HelixExplorer.Core.FileSystem.Undo;
 
 namespace HelixExplorer.Core.Tests.FileSystem;
 
+[Collection("Path identity policy")]
 public sealed class FolderTreeSyncEngineTests
 {
     private sealed class SyntheticCycleAndAccessAccessor(string blockedSubdir, string cycleDir, string cycleTarget)
@@ -34,6 +35,38 @@ public sealed class FolderTreeSyncEngineTests
 
         public Task CopyFileAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
             => _inner.CopyFileAsync(sourcePath, destinationPath, cancellationToken);
+    }
+
+    [Theory]
+    [InlineData("Report.txt", "report.txt")]
+    [InlineData("Docs/first.txt", "docs/second.txt")]
+    public void BuildPlan_shouldBlockWrites_whenDistinctSourceNamesCollideOnDestination(string first, string second)
+    {
+        var left = Path.Combine(Path.GetTempPath(), "case-sensitive");
+        const string right = @"\\server\share";
+        var stamp = new DateTime(2026, 12, 18, 8, 0, 0, DateTimeKind.Utc);
+        var comparison = new FolderTreeCompareResult(left, right, new FolderTreeCompareOptions(),
+        [
+            new(first, false, FolderTreeEntryStatus.LeftOnly,
+                new FolderTreeEntrySide(Path.Combine(left, first), false, 1, stamp), null),
+            new(second, false, FolderTreeEntryStatus.LeftOnly,
+                new FolderTreeEntrySide(Path.Combine(left, second), false, 1, stamp), null)
+        ]);
+        var original = PathUtilities.Identity;
+        try
+        {
+            PathUtilities.Identity = new TestIdentity(caseSensitive: true);
+
+            var plan = FolderTreeSyncEngine.BuildPlan(comparison, SyncDirection.LeftToRight);
+
+            plan.ConflictCount.Must().Be(2);
+            plan.CopyLeftToRightCount.Must().Be(0);
+            plan.Items.All(item => item.Action == SyncAction.Skip && !item.DefaultIncluded).Must().BeTrue();
+        }
+        finally
+        {
+            PathUtilities.Identity = original;
+        }
     }
 
     [Fact]

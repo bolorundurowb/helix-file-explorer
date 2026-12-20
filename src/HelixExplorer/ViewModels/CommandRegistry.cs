@@ -1,3 +1,4 @@
+using HelixExplorer.Input;
 using Avalonia.Input;
 using HelixExplorer.Core.Models;
 
@@ -162,7 +163,7 @@ public static class CommandRegistry
         if (overrides is not null && overrides.TryGetValue(commandId, out var overridden))
             return overridden?.Trim() ?? string.Empty;
 
-        return DefaultGestures.TryGetValue(commandId, out var gesture) ? gesture : string.Empty;
+        return DefaultGestures.TryGetValue(commandId, out var gesture) ? PlatformGestures.Default(gesture) : string.Empty;
     }
 
     public static bool TryParseGesture(string? gesture, out KeyGesture? parsed)
@@ -187,7 +188,7 @@ public static class CommandRegistry
     }
 
     public static string FormatTooltip(string label, string? gesture)
-        => string.IsNullOrWhiteSpace(gesture) ? label : $"{label} ({gesture})";
+        => string.IsNullOrWhiteSpace(gesture) ? label : $"{label} ({PlatformGestures.Display(gesture)})";
 
     private static CommandDefinition<MainWindowViewModel> Window(
         string id,
@@ -196,7 +197,7 @@ public static class CommandRegistry
         Action<MainWindowViewModel> execute,
         string gesture = "",
         Func<MainWindowViewModel, bool>? canExecute = null)
-        => new(id, label, category, null, gesture, execute, canExecute);
+        => new(id, label, category, null, PlatformGestures.Default(gesture), execute, canExecute);
 
     private static CommandDefinition<PaneViewModel> Option(
         string id,

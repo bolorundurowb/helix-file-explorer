@@ -298,7 +298,7 @@
                     <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Empty Recycle Bin" Command="{Binding EmptyRecycleBinCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.EmptyRecycleBinButton}" Command="{Binding EmptyRecycleBinCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Foreground="{DynamicResource HelixIconDeleteBrush}" />
                 </MenuItem.Icon>

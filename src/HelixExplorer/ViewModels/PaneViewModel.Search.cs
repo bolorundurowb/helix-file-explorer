@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +12,7 @@ public partial class PaneViewModel
     public const string IndexedScopeUnavailableTooltip =
         "Indexed system search is unavailable until a search index provider is installed.";
 
-    private readonly Dictionary<string, SearchMatchContext> _searchMatchContexts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SearchMatchContext> _searchMatchContexts = new(PathUtilities.PathComparer);
     private readonly List<FileSystemEntry> _streamedSearchEntries = [];
     private long _activeSearchGeneration;
 
@@ -246,7 +247,7 @@ public partial class PaneViewModel
 
         var targetPath = target.FullPath;
         ClearFilter();
-        _pendingSelectionRestore = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { targetPath };
+        _pendingSelectionRestore = new HashSet<string>(PathUtilities.PathComparer) { targetPath };
         _pendingSelectedEntryPath = targetPath;
         NavigateTo(parent);
         await RefreshAsync().ConfigureAwait(true);
@@ -299,7 +300,7 @@ public partial class PaneViewModel
         if (string.IsNullOrWhiteSpace(path))
             return;
 
-        if (!SelectedSearchLocations.Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)))
+        if (!SelectedSearchLocations.Any(p => PathUtilities.PathsEqual(p, path)))
         {
             SelectedSearchLocations.Add(path);
             OnPropertyChanged(nameof(SelectedLocationsSummary));
@@ -315,7 +316,7 @@ public partial class PaneViewModel
         if (string.IsNullOrWhiteSpace(path))
             return;
 
-        var existing = SelectedSearchLocations.FirstOrDefault(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        var existing = SelectedSearchLocations.FirstOrDefault(p => PathUtilities.PathsEqual(p, path));
         if (existing is null)
             return;
 
@@ -769,7 +770,7 @@ public partial class PaneViewModel
             if (roots.Count > 0)
             {
                 var targetRoot = roots[0];
-                if (!string.Equals(CurrentPath, targetRoot, StringComparison.OrdinalIgnoreCase))
+                if (!PathUtilities.PathsEqual(CurrentPath, targetRoot))
                     NavigateTo(targetRoot);
 
                 await RefreshAsync().ConfigureAwait(true);

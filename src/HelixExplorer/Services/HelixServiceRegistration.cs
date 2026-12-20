@@ -1,4 +1,3 @@
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
@@ -12,9 +11,13 @@ using HelixExplorer.Core.Theming;
 using HelixExplorer.ViewModels;
 using HelixExplorer.ViewModels.Pane;
 using HelixExplorer.Views;
+#if HELIX_WINDOWS
 using HelixExplorer.Windows;
-using HelixExplorer.Windows.Theming;
+#elif HELIX_MACOS
+using HelixExplorer.MacOS;
+#endif
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace HelixExplorer.Services;
 
@@ -26,7 +29,13 @@ public static class HelixServiceRegistration
 {
     public static IServiceCollection AddHelixApplicationServices(this IServiceCollection services)
     {
+#if HELIX_WINDOWS
         services.AddHelixWindowsServices();
+#elif HELIX_MACOS
+        services.AddHelixMacServices();
+#endif
+        services.AddTransient<IFileChangeWatcher, FileChangeWatcherService>();
+        services.AddScoped<Func<IFileChangeWatcher>>(sp => () => sp.GetRequiredService<IFileChangeWatcher>());
         services.AddSingleton<IUiThreadDispatcher, AvaloniaUiThreadDispatcher>();
         services.AddSingleton<IDelayScheduler, AvaloniaDelayScheduler>();
         services.AddSingleton<Func<DateTimeOffset>>(() => DateTimeOffset.UtcNow);
@@ -57,21 +66,6 @@ public static class HelixServiceRegistration
         services.AddSingleton<IFolderViewPreferencesService, FolderViewPreferencesService>();
         services.AddSingleton<FileVisualService>();
         services.AddSingleton<AvaloniaFilePreviewProvider>();
-        services.AddSingleton(sp =>
-        {
-            var themes = sp.GetRequiredService<IThemeService>();
-            var store = sp.GetRequiredService<ISettingsStore>();
-            return new WinThemeWatcher(
-                mode =>
-                {
-                    if (Dispatcher.UIThread.CheckAccess())
-                        themes.ApplyTheme(mode);
-                    else
-                        Dispatcher.UIThread.Post(() => themes.ApplyTheme(mode));
-                },
-                () => store.Load().Theme,
-                sp.GetRequiredService<IHighContrastSource>());
-        });
         services.AddTransient<PaneRefreshCoordinator>();
         services.AddTransient<PaneFileOperationCoordinator>();
         services.AddTransient<PaneSearchCoordinator>();
@@ -98,7 +92,7 @@ public static class HelixServiceRegistration
         // undoable from another, because they act on the same filesystem. The executor stays scoped so
         // progress appears in the window the user pressed the shortcut in.
         services.AddSingleton<IFileOperationHistory, FileOperationHistory>();
-        services.AddSingleton<IStorageIdentityResolver>(PathRootStorageIdentityResolver.Instance);
+        services.TryAddSingleton<IStorageIdentityResolver>(PathRootStorageIdentityResolver.Instance);
         services.AddSingleton<IFileOperationQueueScheduler, FileOperationQueueScheduler>();
         services.AddSingleton<ITreeSyncFileAccessor>(LocalTreeSyncFileAccessor.Instance);
         services.AddSingleton<FolderTreeSyncEngine>();

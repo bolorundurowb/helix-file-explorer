@@ -11,4 +11,12 @@ public interface IShellContextMenuService
         CancellationToken cancellationToken = default);
 
     ValueTask ShowPropertiesAsync(string path, nint ownerHwnd, CancellationToken cancellationToken = default);
+
+    bool SupportsFinderActions => false;
+
+    ValueTask QuickLookAsync(string path, CancellationToken cancellationToken = default)
+        => ValueTask.FromException(new NotSupportedException());
+
+    ValueTask OpenWithAsync(string path, CancellationToken cancellationToken = default)
+        => ValueTask.FromException(new NotSupportedException());
 }

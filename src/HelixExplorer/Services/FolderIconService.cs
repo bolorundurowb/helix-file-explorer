@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Persistence;
 
 namespace HelixExplorer.Services;
@@ -56,7 +57,7 @@ public sealed class FolderIconService : IFolderIconService
 
     private Dictionary<string, string> LoadAll()
     {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, string>(PathUtilities.PathComparer);
         foreach (var (path, iconFile) in _store.LoadAll())
             result[path] = iconFile;
         return result;
@@ -67,6 +68,6 @@ public sealed class FolderIconService : IFolderIconService
         if (string.IsNullOrWhiteSpace(path))
             return null;
 
-        return path.TrimEnd('\\', '/');
+        return PathUtilities.NormalizePath(path);
     }
 }

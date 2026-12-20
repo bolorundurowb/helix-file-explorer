@@ -141,7 +141,7 @@ public sealed class LinkedNavigationCoordinator
             ? root
             : root + Path.DirectorySeparatorChar;
 
-        if (candidate.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+        if (candidate.StartsWith(rootWithSep, PathUtilities.GetComparison(root)))
         {
             relative = candidate[rootWithSep.Length..];
             return true;

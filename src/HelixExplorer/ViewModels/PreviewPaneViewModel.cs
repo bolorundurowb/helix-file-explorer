@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -369,7 +370,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (string.Equals(_loadedPath, item.FullPath, StringComparison.OrdinalIgnoreCase)
+        if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
             && (HasImage || HasText || IsLoading || IsUnavailable))
         {
             return;

@@ -1,3 +1,4 @@
+using HelixExplorer.Core.FileSystem;
 using System.Globalization;
 using System.Text.Json;
 using HelixExplorer.Core.Search;
@@ -230,7 +231,7 @@ public sealed class SearchLibraryStore(IAppDatabase db) : ISearchLibraryStore
         if (roots.Count == 0)
             return [];
 
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(PathUtilities.PathComparer);
         var list = new List<string>(roots.Count);
         foreach (var root in roots)
         {

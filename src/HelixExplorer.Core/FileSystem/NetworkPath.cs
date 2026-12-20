@@ -17,7 +17,8 @@ public static class NetworkPath
 
         var a = path[0];
         var b = path[1];
-        return (a == '\\' || a == '/') && (b == '\\' || b == '/');
+        return (a == b && a is '\\' or '/') ||
+               (OperatingSystem.IsWindows() && (a is '\\' or '/') && (b is '\\' or '/'));
     }
 
     public static bool IsNetworkRoot(string? path)
@@ -131,7 +132,7 @@ public static class NetworkPath
 
     public static IReadOnlyList<NetworkLocationInfo> Deduplicate(IEnumerable<NetworkLocationInfo> locations)
     {
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(PathUtilities.PathComparer);
         var unique = new List<NetworkLocationInfo>();
         foreach (var location in locations)
         {

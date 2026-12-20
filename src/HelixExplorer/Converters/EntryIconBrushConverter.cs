@@ -111,6 +111,9 @@ public sealed class EntryIconBrushConverter : IValueConverter
 
     private IBrush BrushFor(bool isDirectory, string extension, string fullPath)
     {
+        if (OperatingSystem.IsMacOS() && extension.Equals(".app", StringComparison.OrdinalIgnoreCase))
+            return DefaultFileBrush;
+
         if (isDirectory)
         {
             if (FolderColors?.TryGetColor(fullPath, out var argb) == true)

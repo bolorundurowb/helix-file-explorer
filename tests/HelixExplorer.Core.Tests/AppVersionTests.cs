@@ -40,7 +40,7 @@ public sealed class AppVersionTests
     [Fact]
     public void SanitizeForPath_ReplacesInvalidFileNameCharacters()
     {
-        AppVersion.SanitizeForPath("1.2.1:beta").Must().Be("1.2.1_beta");
+        AppVersion.SanitizeForPath("1.2.1:beta").Must().Be(OperatingSystem.IsWindows() ? "1.2.1_beta" : "1.2.1:beta");
     }
 
     [Fact]

@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../HelixTargetPlatform.props" />
   <PropertyGroup>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework Condition="'$(HelixTargetPlatform)' == 'Windows'">net11.0-windows</TargetFramework>
+    <EnableDefaultCompileItems Condition="'$(HelixTargetPlatform)' == 'MacOS'">false</EnableDefaultCompileItems>
     <IsPackable>false</IsPackable>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -22,6 +25,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HelixExplorer\HelixExplorer.csproj" />
+  </ItemGroup>
+
+  <!-- Start with platform-independent scenarios; Windows continues to run the complete suite. -->
+  <ItemGroup Condition="'$(HelixTargetPlatform)' == 'MacOS'">
+    <Compile Include="GlobalUsings.cs;HeadlessSession.cs;HeadlessWindowServices.cs;HeadlessScreenshot.cs;VirtualFileChangeWatcher.cs;
+                     MacWindowChromeTests.cs;
+                     PortableCompositionTests.cs;PlatformGestureTests.cs;PaneRefreshLoadingTests.cs;AvaloniaThemeServiceTests.cs;HighContrastThemeTests.cs;ThemeRevisionNameBrushTests.cs;
+                     HeadlessUiTests.cs;ObservableCollectionDiffTests.cs;ObservableCollectionDiffEscapeHatchTests.cs" />
   </ItemGroup>
 
   <!-- One headless Avalonia dispatcher for the assembly. Parallel collections rebind it mid-run. -->

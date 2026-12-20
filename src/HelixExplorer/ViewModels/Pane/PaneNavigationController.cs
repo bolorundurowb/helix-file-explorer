@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
@@ -24,7 +25,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
 
     private readonly Stack<string> _backStack = new();
     private readonly Stack<string> _forwardStack = new();
-    private readonly Dictionary<string, string> _focusByPath = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _focusByPath = new(PathUtilities.PathComparer);
     private readonly Queue<string> _focusOrder = new();
 
     public bool CanGoBack => _backStack.Count > 0;
@@ -57,7 +58,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
         while (_focusOrder.Count > MaxRememberedFolders)
         {
             var evicted = _focusOrder.Dequeue();
-            if (!string.Equals(evicted, key, StringComparison.OrdinalIgnoreCase))
+            if (!PathUtilities.PathsEqual(evicted, key))
                 _focusByPath.Remove(evicted);
         }
     }
@@ -122,7 +123,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
         if (ShellPath.IsShellPath(path))
             return null;
 
-        var trimmed = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var trimmed = Path.TrimEndingDirectorySeparator(path);
         var parent = Directory.GetParent(trimmed);
         return parent is null ? null : EnsureTrailingSeparator(parent.FullName);
     }
@@ -151,7 +152,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
         if (NetworkPath.IsUnc(path))
             return NetworkPath.HasShare(path);
 
-        var trimmed = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var trimmed = Path.TrimEndingDirectorySeparator(path);
         return Directory.GetParent(trimmed) is not null;
     }
 
@@ -171,7 +172,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
             if (ArchivePath.IsVirtual(currentPath))
                 return ArchivePath.GetParent(currentPath);
 
-            var parent = Directory.GetParent(currentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            var parent = Directory.GetParent(Path.TrimEndingDirectorySeparator(currentPath));
             return parent is null
                 ? currentPath
                 : EnsureTrailingSeparator(parent.FullName);
@@ -247,7 +248,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
 
         if (ShellPath.IsRecycleBin(path))
         {
-            breadcrumbs.Add(new BreadcrumbSegment("Recycle Bin", path, IsLast: true));
+            breadcrumbs.Add(new BreadcrumbSegment(UiStrings.RecycleBinName, path, IsLast: true));
             return breadcrumbs;
         }
 
@@ -256,7 +257,9 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
 
         var parts = path.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
             StringSplitOptions.RemoveEmptyEntries);
-        var accumulator = string.Empty;
+        var accumulator = Path.IsPathRooted(path) && !OperatingSystem.IsWindows() ? Path.DirectorySeparatorChar.ToString() : string.Empty;
+        if (accumulator.Length > 0)
+            breadcrumbs.Add(new BreadcrumbSegment(accumulator, accumulator, IsLast: parts.Length == 0));
 
         for (var i = 0; i < parts.Length; i++)
         {
@@ -264,7 +267,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
             var isDrive = part.Length == 2 && part[1] == ':';
             accumulator = isDrive
                 ? part + Path.DirectorySeparatorChar
-                : Path.Combine(accumulator.TrimEnd(Path.DirectorySeparatorChar), part) + Path.DirectorySeparatorChar;
+                : Path.Combine(accumulator, part) + Path.DirectorySeparatorChar;
 
             breadcrumbs.Add(new BreadcrumbSegment(
                 DisplayName: part,

@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia;
@@ -396,6 +397,22 @@ public sealed partial class PaneView : UserControl
             if (raw is not MenuItem item)
                 continue;
 
+            if (CommandShortcut.GetCommandId(item) == "file.showMoreOptions" && pane.SupportsFinderActions)
+            {
+                item.Command = null;
+                item.Header = UiStrings.FinderMoreOptions;
+                item.Items.Clear();
+                item.Items.Add(new MenuItem { Header = UiStrings.RevealInFinder, Command = pane.ShowMoreOptionsCommand });
+                if (count == 1)
+                {
+                    item.Items.Add(new MenuItem { Header = UiStrings.QuickLook, Command = pane.QuickLookCommand });
+                    item.Items.Add(new MenuItem { Header = UiStrings.OpenWith, Command = pane.OpenWithCommand });
+                    item.Items.Add(new MenuItem { Header = UiStrings.GetInfo, Command = pane.ShowPropertiesCommand });
+                }
+                item.IsVisible = pane.ShowMoreOptionsCommand.CanExecute(null);
+                continue;
+            }
+
             if (item.Tag is "SelectionCount")
             {
                 item.Header = $"{count} selected";
@@ -577,7 +594,7 @@ public sealed partial class PaneView : UserControl
 
     private void OnGridPointerWheel(object? sender, PointerWheelEventArgs e)
     {
-        if (Pane is null || (e.KeyModifiers & KeyModifiers.Control) == 0)
+        if (Pane is null || (e.KeyModifiers & PlatformGestures.PrimaryModifier) == 0)
             return;
 
         Pane.AdjustThumbnailSize(e.Delta.Y > 0 ? WheelThumbnailStep : -WheelThumbnailStep);
@@ -592,7 +609,7 @@ public sealed partial class PaneView : UserControl
         // Ctrl+A must select the name inside the editor, never the files behind it.
         if (sender is TextBox textBox
             && e.Key == Key.A
-            && e.KeyModifiers == KeyModifiers.Control)
+            && e.KeyModifiers == PlatformGestures.PrimaryModifier)
         {
             textBox.SelectAll();
             e.Handled = true;
@@ -704,13 +721,13 @@ public sealed partial class PaneView : UserControl
                 Pane.DeleteCommand.Execute(null);
             e.Handled = true;
         }
-        else if (e.Key == Key.A && e.KeyModifiers == KeyModifiers.Control)
+        else if (e.Key == Key.A && e.KeyModifiers == PlatformGestures.PrimaryModifier)
         {
             Pane.SelectAll();
             SyncSelectionToView();
             e.Handled = true;
         }
-        else if (e.Key == Key.A && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+        else if (e.Key == Key.A && e.KeyModifiers == (PlatformGestures.PrimaryModifier | KeyModifiers.Shift))
         {
             Pane.InvertSelection();
             SyncSelectionToView();
@@ -1527,7 +1544,7 @@ public sealed partial class PaneView : UserControl
         else
         {
             CancelPendingRenameClick();
-            if (!e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            if (!e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
                 ClearSelectionAndSync();
 
             _interactionMode = PointerInteractionMode.MarqueePending;
@@ -1561,14 +1578,14 @@ public sealed partial class PaneView : UserControl
             || TryGetGroupHeaderFromSource(e.Source) is not null)
             return;
 
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
             return;
 
         var positionInControl = e.GetPosition(GridView);
         if (IsPointOnHeaderOrScrollbar(GridView, positionInControl))
             return;
 
-        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (!e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
             ClearSelectionAndSync();
 
         _pressHost = GridView;
@@ -1626,7 +1643,7 @@ public sealed partial class PaneView : UserControl
 
         // Ctrl-click on blank space extends the existing selection rather than clearing it,
         // matching Explorer's behaviour.
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier))
             return;
 
         // The grid's tile container handles its own press for selection; we still want blank-area
@@ -1746,7 +1763,7 @@ public sealed partial class PaneView : UserControl
         SelectionMarquee.SelectionRect = MapRectToMarquee(host, rectInHost);
 
         var hits = CollectEntriesInRect(host, rectInHost);
-        Pane.SelectByBounds(hits, modifiers.HasFlag(KeyModifiers.Control));
+        Pane.SelectByBounds(hits, modifiers.HasFlag(PlatformGestures.PrimaryModifier));
         SyncSelectionToView();
     }
 
@@ -1877,7 +1894,7 @@ public sealed partial class PaneView : UserControl
 
         var physicalPaths = await Pane.ResolvePhysicalPathsAsync(virtualPaths).ConfigureAwait(true);
 
-        if (Pane.ExternalFileDragService is { } nativeDrag)
+        if (OperatingSystem.IsWindows() && Pane.ExternalFileDragService is { } nativeDrag)
         {
             var nativeResult = nativeDrag.DoDragDrop(
                 physicalPaths,
@@ -2149,7 +2166,7 @@ public sealed partial class PaneView : UserControl
         var effect = DropEffectPolicy.Resolve(
             FirstLocalDropPath(e),
             destination,
-            e.KeyModifiers.HasFlag(KeyModifiers.Control),
+            e.KeyModifiers.HasFlag(PlatformGestures.PrimaryModifier),
             e.KeyModifiers.HasFlag(KeyModifiers.Shift),
             e.KeyModifiers.HasFlag(KeyModifiers.Alt));
 

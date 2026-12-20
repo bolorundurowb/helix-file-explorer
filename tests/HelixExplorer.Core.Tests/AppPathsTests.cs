@@ -7,10 +7,15 @@ public class AppPathsTests
     private static string ExpectedProfileFolderName =>
         AppPaths.IsDevelopmentProfile ? "HelixExplorer.Dev" : "HelixExplorer";
 
+    private static string? ExpectedOverrideRoot => AppPaths.IsDevelopmentProfile
+        && Environment.GetEnvironmentVariable("HELIX_DEV_PROFILE_ROOT") is { Length: > 0 } root
+            ? Path.GetFullPath(root) : null;
+
     [Fact]
-    public void AppData_UsesProfileFolder()
+    public void AppData_shouldUseProfileDirectory()
     {
-        Path.GetFileName(AppPaths.AppData).Must().Be(ExpectedProfileFolderName);
+        var expected = ExpectedOverrideRoot is null ? ExpectedProfileFolderName : "data";
+        Path.GetFileName(AppPaths.AppData).Must().Be(expected);
     }
 
     [Fact]
@@ -20,15 +25,22 @@ public class AppPathsTests
     }
 
     [Fact]
-    public void TempRoot_MatchesProfileFolder()
+    public void TempRoot_shouldUseDedicatedScratchDirectory()
     {
-        AppPaths.TempRoot.Must().Be(Path.Combine(Path.GetTempPath(), ExpectedProfileFolderName));
+        var expected = ExpectedOverrideRoot is null
+            ? Path.Combine(Path.GetTempPath(), ExpectedProfileFolderName)
+            : Path.Combine(ExpectedOverrideRoot, "scratch");
+        AppPaths.TempRoot.Must().Be(expected);
     }
 
     [Fact]
-    public void LogsRoot_IsUnderTempDirectory()
+    public void LogsRoot_shouldUsePlatformLogDirectory()
     {
-        var expectedPrefix = Path.Combine(Path.GetTempPath(), ExpectedProfileFolderName, "logs");
+        var expectedPrefix = ExpectedOverrideRoot is not null
+            ? Path.Combine(ExpectedOverrideRoot, "logs")
+            : OperatingSystem.IsMacOS()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Logs", ExpectedProfileFolderName)
+            : Path.Combine(Path.GetTempPath(), ExpectedProfileFolderName, "logs");
         AppPaths.LogsRoot.Must().Be(expectedPrefix);
     }
 

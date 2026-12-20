@@ -1,3 +1,4 @@
+using System.Text;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Models;
 
@@ -5,6 +6,92 @@ namespace HelixExplorer.Core.FileSystem;
 
 public static class PathUtilities
 {
+    public static IPathIdentity Identity { get; set; } = new DefaultPathIdentity();
+    public static StringComparer PathComparer { get; } = new IdentityComparer();
+
+    public static string GetPathKey(string path)
+    {
+        var normalized = NormalizePath(path);
+        var kind = Classify(path);
+        if (kind == PathKind.Archive &&
+            ArchivePath.TryParse(normalized, out var host, out var inner))
+        {
+            if (ArchivePath.GetEntryComparison(host) == StringComparison.OrdinalIgnoreCase)
+                inner = inner.ToUpperInvariant();
+            return ArchivePath.Combine(GetPathKey(host), inner);
+        }
+
+        return kind switch
+        {
+            PathKind.Physical => !OperatingSystem.IsWindows() && IsLegacyWindowsDrivePath(normalized)
+                ? normalized.ToUpperInvariant()
+                : Identity.GetKey(normalized),
+            PathKind.Unc => normalized.ToUpperInvariant(),
+            PathKind.Shell or PathKind.RecycleBin => normalized.TrimEnd('\\', '/').ToUpperInvariant(),
+            _ => normalized
+        };
+    }
+
+    public static StringComparison GetComparison(string path)
+    {
+        if (ArchivePath.TryParse(path, out var host, out _))
+            return ArchivePath.GetEntryComparison(host);
+        return (!OperatingSystem.IsWindows() && IsLegacyWindowsDrivePath(path)) || IsUncPath(path)
+            ? StringComparison.OrdinalIgnoreCase
+            : Identity.GetComparison(path);
+    }
+
+    internal static bool IsLegacyWindowsDrivePath(string path) =>
+        path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
+        (path.Length == 2 || path[2] is '\\' or '/');
+
+    private sealed class IdentityComparer : StringComparer
+    {
+        public override int Compare(string? x, string? y) =>
+            string.CompareOrdinal(x is null ? null : GetPathKey(x), y is null ? null : GetPathKey(y));
+        public override bool Equals(string? x, string? y) => PathsEqual(x, y);
+        // The mounted filesystem's identity rules can change while a cache is still alive.
+        // A case-folded, Unicode-normalised hash remains valid under either policy.
+        public override int GetHashCode(string obj)
+        {
+            var normalized = NormalizePath(obj);
+            if (Classify(obj) is PathKind.Shell or PathKind.RecycleBin)
+                normalized = normalized.TrimEnd('\\', '/');
+            if (OperatingSystem.IsWindows() && Identity is DefaultPathIdentity)
+                return StringComparer.OrdinalIgnoreCase.GetHashCode(normalized);
+            try
+            {
+                normalized = normalized.Normalize(NormalizationForm.FormD);
+            }
+            catch (ArgumentException)
+            {
+                // An invalid path can still be a key while reporting an operation failure.
+            }
+
+            return StringComparer.OrdinalIgnoreCase.GetHashCode(normalized);
+        }
+    }
+
+    private sealed class DefaultPathIdentity : IPathIdentity
+    {
+        public string GetKey(string normalizedPath) => OperatingSystem.IsWindows()
+            ? normalizedPath.ToUpperInvariant()
+            : normalizedPath;
+
+        public StringComparison GetComparison(string path) => OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        public bool IsSameVolume(string source, string destination)
+        {
+            if (!OperatingSystem.IsWindows())
+                return false;
+
+            return string.Equals(Path.GetPathRoot(source), Path.GetPathRoot(destination),
+                StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     public static PathKind Classify(string? path)
     {
         if (string.IsNullOrEmpty(path))
@@ -21,6 +108,11 @@ public static class PathUtilities
 
         if (ShellPath.IsShellPath(path))
             return PathKind.Shell;
+
+        if (path.StartsWith("smb://", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("afp://", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("nfs://", StringComparison.OrdinalIgnoreCase))
+            return PathKind.Remote;
 
         if (IsUncPath(path))
             return PathKind.Unc;
@@ -64,19 +156,11 @@ public static class PathUtilities
         if (kindA != kindB)
             return false;
 
-        return kindA switch
-        {
-            PathKind.Archive =>
-                string.Equals(NormalizeArchivePath(a), NormalizeArchivePath(b), StringComparison.OrdinalIgnoreCase),
-            PathKind.Shell or PathKind.RecycleBin =>
-                string.Equals(a.TrimEnd('\\', '/'), b.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase),
-            PathKind.Unc =>
-                string.Equals(NetworkPath.Normalize(a), NetworkPath.Normalize(b), StringComparison.OrdinalIgnoreCase),
-            PathKind.Physical =>
-                string.Equals(NormalizePhysicalPath(a), NormalizePhysicalPath(b), StringComparison.OrdinalIgnoreCase),
-            PathKind.Home or PathKind.Empty => true,
-            _ => string.Equals(a, b, StringComparison.OrdinalIgnoreCase)
-        };
+        if (OperatingSystem.IsWindows() && Identity is DefaultPathIdentity
+            && kindA is PathKind.Physical or PathKind.Unc)
+            return string.Equals(NormalizePath(a), NormalizePath(b), StringComparison.OrdinalIgnoreCase);
+
+        return string.Equals(GetPathKey(a), GetPathKey(b), StringComparison.Ordinal);
     }
 
     public static string NormalizePath(string? path)
@@ -100,7 +184,7 @@ public static class PathUtilities
         if (string.IsNullOrEmpty(path))
             return false;
 
-        var normalized = path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar).TrimEnd(Path.DirectorySeparatorChar);
+        var normalized = path.TrimEnd('\\', '/');
         return normalized.Length == 2
                && char.IsLetter(normalized[0])
                && normalized[1] == ':';
@@ -120,10 +204,16 @@ public static class PathUtilities
 
         try
         {
-            var sourceRoot = Path.GetPathRoot(Path.GetFullPath(source));
-            var destRoot = Path.GetPathRoot(Path.GetFullPath(destination));
-            return !string.IsNullOrEmpty(sourceRoot)
-                   && string.Equals(sourceRoot, destRoot, StringComparison.OrdinalIgnoreCase);
+            var normalizedSource = NormalizePath(source);
+            var normalizedDestination = NormalizePath(destination);
+            if (IsLegacyWindowsDrivePath(normalizedSource) || IsLegacyWindowsDrivePath(normalizedDestination))
+                return IsLegacyWindowsDrivePath(normalizedSource) && IsLegacyWindowsDrivePath(normalizedDestination)
+                    && string.Equals(normalizedSource[..2], normalizedDestination[..2], StringComparison.OrdinalIgnoreCase);
+            if (IsUncPath(normalizedSource) || IsUncPath(normalizedDestination))
+                return NetworkPath.HasShare(normalizedSource) && NetworkPath.HasShare(normalizedDestination)
+                    && string.Equals(NetworkPath.GetServer(normalizedSource), NetworkPath.GetServer(normalizedDestination), StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(NetworkPath.GetShare(normalizedSource), NetworkPath.GetShare(normalizedDestination), StringComparison.OrdinalIgnoreCase);
+            return Identity.IsSameVolume(normalizedSource, normalizedDestination);
         }
         catch
         {
@@ -173,7 +263,7 @@ public static class PathUtilities
         var depth = 0;
         foreach (var c in normalized)
         {
-            if (c is '\\' or '/')
+            if (c == '/' || (c == '\\' && (IsLegacyWindowsDrivePath(normalized) || IsUncPath(normalized) || OperatingSystem.IsWindows())))
                 depth++;
         }
 
@@ -186,14 +276,17 @@ public static class PathUtilities
         var dir = kind == PathKind.Unc ? NetworkPath.Normalize(directory) : NormalizePhysicalPath(directory);
         var candidate = kind == PathKind.Unc ? NetworkPath.Normalize(path) : NormalizePhysicalPath(path);
 
-        if (string.Equals(dir, candidate, StringComparison.OrdinalIgnoreCase))
+        if (PathsEqual(dir, candidate))
             return true;
 
-        if (!dir.EndsWith(Path.DirectorySeparatorChar))
-            dir += Path.DirectorySeparatorChar;
+        var separator = kind == PathKind.Unc || IsLegacyWindowsDrivePath(dir) ? '\\' : Path.DirectorySeparatorChar;
+        var directoryKey = GetPathKey(dir);
+        var candidateKey = GetPathKey(candidate);
+        if (!directoryKey.EndsWith(separator))
+            directoryKey += separator;
 
-        return candidate.StartsWith(dir, StringComparison.OrdinalIgnoreCase)
-               && candidate.Length > dir.Length;
+        return candidateKey.StartsWith(directoryKey, StringComparison.Ordinal)
+               && candidateKey.Length > directoryKey.Length;
     }
 
     private static bool IsSameOrChildArchivePath(string directory, string path)
@@ -216,28 +309,41 @@ public static class PathUtilities
         if (string.IsNullOrEmpty(pathInnerNorm))
             return false;
 
-        if (string.Equals(dirInnerNorm, pathInnerNorm, StringComparison.OrdinalIgnoreCase))
+        var comparison = ArchivePath.GetEntryComparison(dirArchive);
+        if (string.Equals(dirInnerNorm, pathInnerNorm, comparison))
             return true;
 
-        return pathInnerNorm.StartsWith(dirInnerNorm + "/", StringComparison.OrdinalIgnoreCase);
+        return pathInnerNorm.StartsWith(dirInnerNorm + "/", comparison);
     }
 
     private static string NormalizePhysicalPath(string path)
     {
+        if (!OperatingSystem.IsWindows() && IsLegacyWindowsDrivePath(path))
+        {
+            var parts = new List<string>();
+            foreach (var part in path[2..].Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (part == "..")
+                {
+                    if (parts.Count > 0)
+                        parts.RemoveAt(parts.Count - 1);
+                }
+                else if (part != ".")
+                    parts.Add(part);
+            }
+            return path[..2] + "\\" + string.Join('\\', parts);
+        }
         try
         {
             var normalized = path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
 
             // Path.GetFullPath interprets a lone "C:" as the current directory on that drive.
             // Treat it as the drive root instead.
-            if (normalized.Length == 2 && normalized[1] == ':')
+            if (OperatingSystem.IsWindows() && normalized.Length == 2 && normalized[1] == ':')
                 normalized += Path.DirectorySeparatorChar;
 
             var full = Path.GetFullPath(normalized);
-            if (IsDriveRoot(full))
-                return full;
-
-            return full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return Path.TrimEndingDirectorySeparator(full);
         }
         catch
         {
@@ -246,7 +352,7 @@ public static class PathUtilities
             var normalized = path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
                                  .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-            if (normalized.Length == 2 && normalized[1] == ':')
+            if (OperatingSystem.IsWindows() && normalized.Length == 2 && normalized[1] == ':')
                 normalized += Path.DirectorySeparatorChar;
 
             return normalized;
@@ -258,8 +364,9 @@ public static class PathUtilities
         if (!ArchivePath.TryParse(path, out var archiveFile, out var inner))
             return path;
 
-        var normalizedArchive = NormalizePhysicalPath(archiveFile).Replace(Path.DirectorySeparatorChar, '/');
-        var normalizedInner = inner.Replace(Path.DirectorySeparatorChar, '/').Trim('/');
+        var normalizedArchive = NetworkPath.IsUnc(archiveFile)
+            ? NetworkPath.Normalize(archiveFile) : NormalizePhysicalPath(archiveFile);
+        var normalizedInner = inner.Replace('\\', '/').Trim('/');
 
         return string.IsNullOrEmpty(normalizedInner)
             ? ArchivePath.Mount(normalizedArchive)
@@ -275,5 +382,6 @@ public enum PathKind
     Shell,
     RecycleBin,
     Archive,
-    Unc
+    Unc,
+    Remote
 }

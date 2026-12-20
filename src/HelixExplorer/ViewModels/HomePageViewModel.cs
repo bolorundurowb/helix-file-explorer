@@ -357,7 +357,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     public void SetRecentFiles(IEnumerable<string> paths)
     {
         _recentFiles.Clear();
-        _recentFiles.AddRange(paths.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(12));
+        _recentFiles.AddRange(paths.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(PathUtilities.PathComparer).Take(12));
         PublishFiles();
     }
 

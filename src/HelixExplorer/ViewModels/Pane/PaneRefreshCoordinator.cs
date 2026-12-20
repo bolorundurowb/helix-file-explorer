@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using Avalonia.Threading;
+using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Localization;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Git;
@@ -55,6 +56,7 @@ public sealed class PaneRefreshCoordinator(
     IFileSystemProvider fileSystem,
     IArchiveProvider archive,
     IGitProvider git,
+    IUiThreadDispatcher dispatcher,
     ILogger<PaneRefreshCoordinator> logger)
     : IDisposable
 {
@@ -100,7 +102,7 @@ public sealed class PaneRefreshCoordinator(
 
         try
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await dispatcher.InvokeAsync(() =>
             {
                 if (generation == _refreshGeneration && !host.IsDisposed)
                     host.SetRefreshActive(true);
@@ -141,7 +143,7 @@ public sealed class PaneRefreshCoordinator(
             if (IsTokenCancelled(token) || host.IsDisposed || generation != _refreshGeneration)
                 return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await dispatcher.InvokeAsync(() =>
             {
                 if (IsTokenCancelled(token) || host.IsDisposed || generation != _refreshGeneration)
                     return;
@@ -170,6 +172,8 @@ public sealed class PaneRefreshCoordinator(
 
                 if (!string.IsNullOrEmpty(errorMessage))
                     host.SetStatusText(errorMessage);
+                else if (listing.IsPartial)
+                    host.SetStatusText(UiStrings.PartialListing);
 
                 host.OnNavigated();
 
@@ -215,7 +219,7 @@ public sealed class PaneRefreshCoordinator(
                 // the overlay, it would otherwise stay up.
                 if (shown && !loadingCleared && !host.IsDisposed)
                 {
-                    Dispatcher.UIThread.Post(() =>
+                    dispatcher.Post(() =>
                     {
                         if (generation == _refreshGeneration && !host.IsDisposed)
                             host.SetLoading(false);
@@ -225,7 +229,7 @@ public sealed class PaneRefreshCoordinator(
                 if (!host.IsDisposed)
                 {
                     host.RestartWatcher();
-                    Dispatcher.UIThread.Post(() =>
+                    dispatcher.Post(() =>
                     {
                         if (generation == _refreshGeneration && !host.IsDisposed)
                             host.SetRefreshActive(false);
@@ -258,7 +262,7 @@ public sealed class PaneRefreshCoordinator(
         if (signal.IsSuppressed || host.IsDisposed || generation != _refreshGeneration)
             return;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await dispatcher.InvokeAsync(() =>
         {
             if (signal.IsSuppressed || host.IsDisposed || generation != _refreshGeneration)
                 return;
@@ -347,7 +351,7 @@ public sealed class PaneRefreshCoordinator(
     {
         if (!git.IsInsideRepository(path))
         {
-            Dispatcher.UIThread.Post(() =>
+            dispatcher.Post(() =>
             {
                 if (generation != _refreshGeneration || host.IsDisposed)
                     return;
@@ -371,7 +375,7 @@ public sealed class PaneRefreshCoordinator(
         {
             var snapshot = await git.GetStatusAsync(path, token).ConfigureAwait(false);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await dispatcher.InvokeAsync(() =>
             {
                 if (IsTokenCancelled(token) || host.IsDisposed || generation != _refreshGeneration)
                     return;

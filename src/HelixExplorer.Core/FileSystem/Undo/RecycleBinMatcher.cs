@@ -43,10 +43,10 @@ public static class RecycleBinMatcher
 
         // Index candidates by original path so each source is an O(1) lookup rather than a scan of the
         // whole bin, which can hold thousands of entries.
-        var candidates = new Dictionary<string, Queue<RecycleBinEntry>>(StringComparer.OrdinalIgnoreCase);
+        var candidates = new Dictionary<string, Queue<RecycleBinEntry>>(PathUtilities.PathComparer);
         foreach (var group in binEntries
                      .Where(e => e.DeletedAtUtc >= batchStartUtc)
-                     .GroupBy(e => PathUtilities.NormalizePath(e.OriginalPath), StringComparer.OrdinalIgnoreCase))
+                     .GroupBy(e => PathUtilities.NormalizePath(e.OriginalPath), PathUtilities.PathComparer))
         {
             // Oldest first, so deleting two same-named items in one batch hands them out in the order
             // the shell created them rather than an arbitrary directory-enumeration order.

@@ -8,7 +8,11 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout
@@ -20,17 +24,39 @@ jobs:
           dotnet-version: "11.0.x"
 
       - name: Restore dependencies
+        if: runner.os == 'Windows'
         run: dotnet restore HelixExplorer.slnx
 
       - name: Build
+        if: runner.os == 'Windows'
         run: dotnet build HelixExplorer.slnx --no-restore -c Release
 
       - name: Run tests
+        if: runner.os == 'Windows'
         run: >
           dotnet test HelixExplorer.slnx --no-build -c Release --verbosity normal
           --collect:"XPlat Code Coverage"
           --results-directory ./coverage
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
+
+      - name: Build macOS application
+        if: runner.os == 'macOS'
+        run: dotnet build src/HelixExplorer/HelixExplorer.csproj -c Release
+
+      - name: Run macOS tests
+        if: runner.os == 'macOS'
+        env:
+          HELIX_DEV_PROFILE: 1
+          HELIX_DEV_PROFILE_ROOT: ${{ runner.temp }}/helix-test-profile
+        run: |
+          dotnet test tests/HelixExplorer.Core.Tests/HelixExplorer.Core.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
+          mount_dir="$RUNNER_TEMP/helix-case-sensitive-volume"
+          mkdir -p "$mount_dir"
+          hdiutil create -size 128m -fs 'Case-sensitive APFS' -volname HelixTestVolume "$RUNNER_TEMP/helix-case-sensitive.dmg"
+          hdiutil attach -nobrowse -mountpoint "$mount_dir" "$RUNNER_TEMP/helix-case-sensitive.dmg"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          HELIX_TEST_CASE_SENSITIVE_VOLUME="$mount_dir" dotnet test tests/HelixExplorer.MacOS.Tests/HelixExplorer.MacOS.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
+          dotnet test tests/HelixExplorer.ViewModels.Tests/HelixExplorer.ViewModels.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5

@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <HelixTargetPlatform Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">Windows</HelixTargetPlatform>
+    <HelixTargetPlatform Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">MacOS</HelixTargetPlatform>
+    <HelixTargetPlatform Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">Windows</HelixTargetPlatform>
+    <HelixTargetPlatform Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">MacOS</HelixTargetPlatform>
+    <DefineConstants Condition="'$(HelixTargetPlatform)' == 'Windows'">$(DefineConstants);HELIX_WINDOWS</DefineConstants>
+    <DefineConstants Condition="'$(HelixTargetPlatform)' == 'MacOS'">$(DefineConstants);HELIX_MACOS</DefineConstants>
+  </PropertyGroup>
+</Project>

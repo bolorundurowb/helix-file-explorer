@@ -180,14 +180,14 @@ public sealed class CrashLoggerTests : IDisposable
     }
 
     [Fact]
-    public void MarkCleanShutdown_shouldLeaveTheMarker_whenItCannotBeDeleted()
+    public void MarkCleanShutdown_shouldRespectPlatformDeletionSemantics_whenMarkerIsOpen()
     {
         var marker = MarkerPath();
         using (new FileStream(marker, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
         {
             CrashLogger.MarkCleanShutdown();
 
-            File.Exists(marker).Must().BeTrue();
+            File.Exists(marker).Must().Be(OperatingSystem.IsWindows());
         }
     }
 

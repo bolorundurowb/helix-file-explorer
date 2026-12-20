@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:search="using:HelixExplorer.Core.Search"
              x:Class="HelixExplorer.Views.SearchBarControl"
@@ -62,13 +63,13 @@
                             Classes.active="{Binding IsCurrentFolderScope}"
                             Content="Current folder"
                             Command="{Binding SelectCurrentFolderScopeCommand}"
-                            ToolTip.Tip="Filter items in this folder (Ctrl+F)" />
+                            ToolTip.Tip="{input:PlatformShortcutText 'Filter items in this folder (Ctrl+F)'}" />
                     <Button x:Name="ScopeSubfoldersButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsSubfoldersScope}"
                             Content="Subfolders"
                             Command="{Binding SelectSubfoldersScopeCommand}"
-                            ToolTip.Tip="Search this folder and all subfolders (Ctrl+Shift+F)" />
+                            ToolTip.Tip="{input:PlatformShortcutText 'Search this folder and all subfolders (Ctrl+Shift+F)'}" />
                     <Button x:Name="ScopeSelectedLocationsButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsSelectedLocationsScope}"

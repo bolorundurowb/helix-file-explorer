@@ -701,11 +701,14 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         var leftSnapshot = LeftPane.CaptureEntrySnapshot();
         var rightSnapshot = RightPane.CaptureEntrySnapshot();
 
+        var comparison = PathUtilities.GetComparison(LeftPane.CurrentPath) == StringComparison.OrdinalIgnoreCase
+            && PathUtilities.GetComparison(RightPane.CurrentPath) == StringComparison.OrdinalIgnoreCase
+            ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         FolderComparisonResult result;
         try
         {
             result = await Task.Run(
-                () => FolderMetadataComparer.Compare(leftSnapshot, rightSnapshot, StringComparison.OrdinalIgnoreCase, token),
+                () => FolderMetadataComparer.Compare(leftSnapshot, rightSnapshot, comparison, token),
                 token).ConfigureAwait(true);
         }
         catch (OperationCanceledException)

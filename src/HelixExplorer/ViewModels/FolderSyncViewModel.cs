@@ -256,7 +256,9 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         var approved = Rows
             .Where(r => r.IsIncluded && r.CanInclude)
             .Select(r => r.RelativePath)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .ToHashSet(PathUtilities.GetComparison(_currentPlan.LeftRoot) == StringComparison.OrdinalIgnoreCase
+                && PathUtilities.GetComparison(_currentPlan.RightRoot) == StringComparison.OrdinalIgnoreCase
+                ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
         if (approved.Count == 0)
             return SyncExecutionResult.Empty;

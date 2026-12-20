@@ -29,6 +29,9 @@ public sealed class PathRootStorageIdentityResolver : IStorageIdentityResolver
             return parts.Length == 1 ? $@"\\{parts[0].ToUpperInvariant()}" : "unc";
         }
 
+        if (PathUtilities.IsLegacyWindowsDrivePath(trimmed))
+            return trimmed[..2].ToUpperInvariant();
+
         var root = Path.GetPathRoot(trimmed);
         if (string.IsNullOrWhiteSpace(root))
             return "default";
@@ -555,20 +558,10 @@ public sealed class FileOperationQueueScheduler : IFileOperationQueueScheduler
     }
 
     private static string NormalizePath(string path)
-        => path.Trim().Replace('/', '\\').TrimEnd('\\');
+        => PathUtilities.NormalizePath(path);
 
     private static bool PathsConflict(string a, string b)
-    {
-        if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        return IsDescendant(a, b) || IsDescendant(b, a);
-    }
-
-    private static bool IsDescendant(string parent, string candidate)
-        => candidate.Length > parent.Length
-           && candidate.StartsWith(parent, StringComparison.OrdinalIgnoreCase)
-           && candidate[parent.Length] == '\\';
+        => PathUtilities.IsSameOrChildPath(a, b) || PathUtilities.IsSameOrChildPath(b, a);
 
     private IReadOnlyList<string> ResolveAllStorageIds(QueuedFileOperationRequest request)
     {

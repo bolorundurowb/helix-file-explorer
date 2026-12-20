@@ -73,11 +73,14 @@ public sealed class AvaloniaExternalFileDragPayloadBuilder(ILogger<AvaloniaExter
             }
 
             var dragItem = DataTransferItem.CreateFile(item);
-            dragItem.Set(PreferredDropEffectFormat, PreferredCopyDropEffectBytes);
+            if (OperatingSystem.IsWindows())
+            {
+                dragItem.Set(PreferredDropEffectFormat, PreferredCopyDropEffectBytes);
 
-            // Several Windows targets still probe the legacy single-file format before CF_HDROP.
-            if (physicalPaths.Count == 1)
-                dragItem.Set(FileNameWFormat, path);
+                // Several Windows targets still probe the legacy single-file format before CF_HDROP.
+                if (physicalPaths.Count == 1)
+                    dragItem.Set(FileNameWFormat, path);
+            }
 
             transfer.Add(dragItem);
             added++;

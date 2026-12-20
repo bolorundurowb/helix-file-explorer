@@ -93,11 +93,11 @@ public static class FileOperationRetryPlanner
         ArgumentNullException.ThrowIfNull(submittedSources);
         ArgumentNullException.ThrowIfNull(result);
 
-        var succeededBySource = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var succeededBySource = new Dictionary<string, string>(PathUtilities.PathComparer);
         foreach (var change in result.Changes)
             succeededBySource[change.SourcePath] = change.DestinationPath;
 
-        var failedBySource = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var failedBySource = new Dictionary<string, string>(PathUtilities.PathComparer);
         foreach (var failure in result.Failures)
             failedBySource[failure.Path] = failure.Message;
 
@@ -199,10 +199,10 @@ public static class FileOperationRetryPlanner
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(retryResult);
 
-        var preflightBySource = plan.PreflightIssues.ToDictionary(i => i.SourcePath, i => i.Reason, StringComparer.OrdinalIgnoreCase);
-        var retrySucceeded = retryResult.Changes.ToDictionary(c => c.SourcePath, c => c.DestinationPath, StringComparer.OrdinalIgnoreCase);
-        var retryFailed = retryResult.Failures.ToDictionary(f => f.Path, f => f.Message, StringComparer.OrdinalIgnoreCase);
-        var eligibleSet = new HashSet<string>(plan.EligibleSources, StringComparer.OrdinalIgnoreCase);
+        var preflightBySource = plan.PreflightIssues.ToDictionary(i => i.SourcePath, i => i.Reason, PathUtilities.PathComparer);
+        var retrySucceeded = retryResult.Changes.ToDictionary(c => c.SourcePath, c => c.DestinationPath, PathUtilities.PathComparer);
+        var retryFailed = retryResult.Failures.ToDictionary(f => f.Path, f => f.Message, PathUtilities.PathComparer);
+        var eligibleSet = new HashSet<string>(plan.EligibleSources, PathUtilities.PathComparer);
         var extraSuccesses = retryResult.Succeeded - retrySucceeded.Count;
 
         var reconciled = new List<FileOperationItemOutcome>(original.Outcomes.Count);

@@ -1,3 +1,4 @@
+using HelixExplorer.Input;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -127,7 +128,7 @@ public static class BuiltInGestureConflict
 
         foreach (var (candidate, command) in Bindings)
         {
-            if (TryParse(candidate, out var other) && parsed == other)
+            if (TryParse(PlatformGestures.Default(candidate), out var other) && parsed == other)
                 return $"Already used by {command}.";
         }
 

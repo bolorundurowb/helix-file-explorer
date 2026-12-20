@@ -2,6 +2,7 @@ using HelixExplorer.Core.FileSystem;
 
 namespace HelixExplorer.Core.Tests;
 
+[Collection("Path identity policy")]
 public sealed class PathUtilitiesTests
 {
     [Theory]
@@ -214,4 +215,95 @@ public sealed class PathUtilitiesTests
         PathUtilities.OrderDeepestFirst([]).Count.Must().Be(0);
         PathUtilities.OrderDeepestFirst([@"C:\only"]).Count.Must().Be(1);
     }
+    [Fact]
+    public void NormalizePath_shouldPreserveRoot()
+    {
+        var root = Path.GetPathRoot(Path.GetFullPath(Path.GetTempPath()))!;
+
+        PathUtilities.NormalizePath(root).Must().Be(root);
+    }
+
+    [Fact]
+    public void Classify_shouldReturnRemote_whenPathIsSmbUrl()
+    {
+        PathUtilities.Classify("smb://server/share").Must().Be(PathKind.Remote);
+    }
+
+    [Theory]
+    [InlineData(@"C:\Backup.zip")]
+    [InlineData(@"\\server\share\Backup.zip")]
+    public void PathsEqual_shouldPreserveWindowsArchiveCaseInsensitivity(string archive)
+    {
+        var first = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "Docs/File.txt");
+        var second = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "docs/file.txt");
+
+        PathUtilities.PathsEqual(first, second).Must().BeTrue();
+        PathUtilities.PathComparer.GetHashCode(first).Must().Be(PathUtilities.PathComparer.GetHashCode(second));
+        PathUtilities.IsSameOrChildPath(
+            HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "DOCS"), second).Must().BeTrue();
+    }
+
+    [Fact]
+    public void PathsEqual_shouldApplyTheHostArchiveCasePolicy()
+    {
+        var archive = Path.Combine(Path.GetTempPath(), "example.zip");
+        var first = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "File.txt");
+        var second = HelixExplorer.Core.Archives.ArchivePath.Combine(archive, "file.txt");
+
+        PathUtilities.PathsEqual(first, second).Must().Be(OperatingSystem.IsWindows());
+    }
+
+    [Theory]
+    [InlineData(@"C:\Projects\Report.txt", @"c:/projects/report.txt")]
+    [InlineData(@"\\SERVER\Share\Folder", @"//server/share/folder/")]
+    public void PathComparer_shouldTreatWindowsPathsCaseInsensitively(string first, string second)
+    {
+        var comparer = PathUtilities.PathComparer;
+
+        comparer.Equals(first, second).Must().BeTrue();
+        comparer.GetHashCode(first).Must().Be(comparer.GetHashCode(second));
+    }
+
+    [Fact]
+    public void PathComparer_shouldKeepHashesStable_whenVolumePolicyChanges()
+    {
+        var before = PathUtilities.Identity;
+        var first = "/mounted/Caf\u00e9";
+        var second = "/mounted/cafe\u0301";
+        var comparer = PathUtilities.PathComparer;
+
+        try
+        {
+            PathUtilities.Identity = new TestIdentity(caseSensitive: true);
+            var firstHash = comparer.GetHashCode(first);
+            comparer.Equals(first, second).Must().BeFalse();
+
+            PathUtilities.Identity = new TestIdentity(caseSensitive: false);
+
+            comparer.Equals(first, second).Must().BeTrue();
+            comparer.GetHashCode(first).Must().Be(firstHash);
+            comparer.GetHashCode(second).Must().Be(firstHash);
+        }
+        finally
+        {
+            PathUtilities.Identity = before;
+        }
+    }
+}
+
+[CollectionDefinition("Path identity policy", DisableParallelization = true)]
+public sealed class PathIdentityPolicyCollection;
+
+internal sealed class TestIdentity(bool caseSensitive) : IPathIdentity
+{
+    public string GetKey(string path)
+    {
+        var normalized = path.Normalize(System.Text.NormalizationForm.FormD);
+        return caseSensitive ? normalized : normalized.ToUpperInvariant();
+    }
+
+    public StringComparison GetComparison(string path) =>
+        caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    public bool IsSameVolume(string source, string destination) => true;
 }

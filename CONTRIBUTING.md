@@ -8,20 +8,20 @@ For changes to layouts, commands or interactions, follow the [Helix Explorer des
 
 - Search [existing issues](https://github.com/bolorundurowb/helix-file-explorer/issues) before opening a new one.
 - Use the bug report or feature request template when it fits.
-- For bugs, include steps to reproduce, expected vs actual behavior, Helix Explorer version, and Windows version.
+- For bugs, include steps to reproduce, expected vs actual behavior, Helix Explorer version and operating system version.
 
 ## Development setup
 
 Requirements:
 
-- Windows 10 or 11
+- Windows 10 or 11, or Apple Silicon macOS 15 or later
 - [.NET 11 SDK](https://dot.net)
 
-Clone the repository, then from the repo root:
+Clone the repository, then from the repository root on Windows:
 
 ```powershell
-dotnet restore HelixExplorer.sln
-dotnet build HelixExplorer.sln
+dotnet restore HelixExplorer.slnx
+dotnet build HelixExplorer.slnx
 dotnet run --project src/HelixExplorer
 ```
 
@@ -34,8 +34,20 @@ dotnet run --project src/HelixExplorer -- --path "C:\Users"
 Run tests:
 
 ```powershell
-dotnet test HelixExplorer.sln
+dotnet test HelixExplorer.slnx
 ```
+
+On macOS, build and test the compatible projects individually:
+
+```sh
+dotnet build src/HelixExplorer/HelixExplorer.csproj -c Release
+dotnet run --project src/HelixExplorer -- --path /Users
+dotnet test tests/HelixExplorer.Core.Tests -c Release
+dotnet test tests/HelixExplorer.MacOS.Tests -c Release
+dotnet test tests/HelixExplorer.ViewModels.Tests -c Release
+```
+
+The full solution includes Windows-native projects. For macOS packaging and additional native integration checks, see the [macOS platform notes](src/HelixExplorer.MacOS/README.md).
 
 ## Capture headless screenshots
 
@@ -45,7 +57,7 @@ On Windows, run this command from the repository root to capture Home at 800 × 
 dotnet test tests/HelixExplorer.ViewModels.Tests -c Release --filter FullyQualifiedName~HeadlessScreenshotTests --logger "console;verbosity=detailed"
 ```
 
-The test log prints each PNG path under `%TEMP%\HelixScreenshots\`. Each run uses unique filenames. Inspect the frames and embed the relevant images in the pull request.
+On macOS, run `dotnet test tests/HelixExplorer.ViewModels.Tests -c Release --filter FullyQualifiedName~MacWindowChromeTests --logger "console;verbosity=detailed"` to capture horizontal and vertical tab layouts. The test log prints each PNG path under the platform temporary directory in `HelixScreenshots`. Each run uses unique filenames. Inspect the frames and embed the relevant images in the pull request.
 
 For another scenario, call `HeadlessScreenshot.Capture` from a test with a filename stem, pixel size, theme, service overrides and an asynchronous interaction callback. Use synthetic locations, await the expected state and assert the effect of the input in the callback. The helper already runs the callback on the shared headless UI thread, closes the window and restores the theme. See `HeadlessScreenshotTests.cs` for examples.
 

@@ -31,8 +31,9 @@ public sealed class ArchivePathTests
     [Fact]
     public void GetParent_AtRoot_ReturnsPhysicalArchiveFolder()
     {
-        var parent = ArchivePath.GetParent("archive://C:\\backup.zip!");
-        parent.Must().Be(@"C:\backup.zip\");
+        var host = Path.Combine(Path.GetTempPath(), "backup.zip");
+        var parent = ArchivePath.GetParent(ArchivePath.Mount(host));
+        parent.Must().Be(host + Path.DirectorySeparatorChar);
     }
 
     [Fact]
@@ -45,7 +46,8 @@ public sealed class ArchivePathTests
     [Fact]
     public void GetBreadcrumbs_BuildsArchiveSegments()
     {
-        var crumbs = ArchivePath.GetBreadcrumbs("archive://C:\\backup.zip!docs/sub/");
+        var host = Path.Combine(Path.GetTempPath(), "backup.zip");
+        var crumbs = ArchivePath.GetBreadcrumbs(ArchivePath.Combine(host, "docs/sub/"));
         crumbs.Count.Must().Be(3);
         crumbs[0].DisplayName.Must().Be("backup.zip");
         crumbs[1].DisplayName.Must().Be("docs");

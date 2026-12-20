@@ -58,6 +58,19 @@ jobs:
           HELIX_TEST_CASE_SENSITIVE_VOLUME="$mount_dir" dotnet test tests/HelixExplorer.MacOS.Tests/HelixExplorer.MacOS.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
           dotnet test tests/HelixExplorer.ViewModels.Tests/HelixExplorer.ViewModels.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
 
+      - name: Validate Windows portable packaging
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r win-x64 --self-contained true -p:Version=0.0.0 -p:DebugType=none -p:DebugSymbols=false -o publish/win-x64
+          ./scripts/package-windows-portable.ps1 -Version 0.0.0 -PublishDirectory publish/win-x64 -DistDirectory dist
+
+      - name: Validate macOS release packaging
+        if: runner.os == 'macOS' && github.event_name == 'pull_request'
+        run: |
+          dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r osx-arm64 --self-contained true -p:Version=0.0.0 -p:DebugType=none -p:DebugSymbols=false -o publish/osx-arm64
+          bash scripts/package-macos.sh 0.0.0 publish/osx-arm64 dist
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:

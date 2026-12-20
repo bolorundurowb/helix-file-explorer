@@ -20,7 +20,7 @@ dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r osx-arm64 --
 bash scripts/package-macos.sh 3.0.0-preview.0 publish/osx-arm64 dist
 ```
 
-Use the actual publish version for both commands when packaging a release (add `-p:Version=<version>` to `dotnet publish`). The script packages a `.app` bundle, applies an ad-hoc signature, verifies its signature and architecture, and produces a ZIP. Developer ID signing and notarisation require separate release credentials and validation. macOS may require explicit approval to open an ad-hoc-signed download. No production tag is needed to test the package locally.
+Use the actual publish version for both commands when packaging a release (add `-p:Version=<version>` to `dotnet publish`). The script packages a `.app` bundle, applies an ad-hoc signature, verifies its signature and architecture, and produces a drag-to-Applications DMG and a portable ZIP. Both contain the same signed bundle. Developer ID signing and notarisation require separate release credentials and validation. macOS may require explicit approval to open an ad-hoc-signed download. No production tag is needed to test the package locally.
 
 ## Platform coverage
 

@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Install Helix Explorer on macOS from a disk image, or run the self-contained portable ZIP on Windows and macOS without installing it.
+
 ## [3.0.0-preview.1](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.1) (2026-12-20)
 
 ### Added

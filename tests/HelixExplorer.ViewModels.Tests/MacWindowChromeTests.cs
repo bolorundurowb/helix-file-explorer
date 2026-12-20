@@ -13,14 +13,18 @@ namespace HelixExplorer.ViewModels.Tests;
 public sealed class MacWindowChromeTests(ITestOutputHelper output)
 {
     [Theory]
-    [InlineData(false, ThemeMode.Light)]
-    [InlineData(true, ThemeMode.Light)]
-    [InlineData(false, ThemeMode.Dark)]
-    [InlineData(true, ThemeMode.Dark)]
+    [InlineData(false, ThemeMode.Light, 1200)]
+    [InlineData(true, ThemeMode.Light, 1200)]
+    [InlineData(false, ThemeMode.Dark, 1200)]
+    [InlineData(true, ThemeMode.Dark, 1200)]
+    [InlineData(false, ThemeMode.Light, 800)]
+    [InlineData(true, ThemeMode.Light, 800)]
+    [InlineData(false, ThemeMode.Dark, 800)]
+    [InlineData(true, ThemeMode.Dark, 800)]
     public void Capture_shouldRenderBothTabLayouts_whenNativeWindowDecorationsAreEnabled(
-        bool vertical, ThemeMode mode)
+        bool vertical, ThemeMode mode, int width)
     {
-        var size = new PixelSize(1200, 720);
+        var size = new PixelSize(width, width == 800 ? 600 : 720);
         var layout = vertical ? "Vertical" : "Horizontal";
         var path = HeadlessScreenshot.Capture(
             $"MacOS-NativeDecorations-{layout}-{mode}-{size.Width}-after", size, mode, services =>

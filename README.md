@@ -43,13 +43,14 @@ Switch between Details, List, Grid and Miller columns. Choose a light, dark or s
 
 1. Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest) and download the Windows x64 installer under **Assets**.
 2. Run the installer, then open **Helix Explorer** from the Start menu.
-3. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
+3. Alternatively, download the `windows-x64-portable.zip`, extract the entire archive and run `HelixExplorer.exe` directly.
+4. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
 
 ### macOS (Apple Silicon)
 
 The initial distribution targets macOS 15 or later.
 
-Download the `osx-arm64.zip` release asset, extract it and move **Helix Explorer.app** into Applications. The initial macOS build is ad-hoc signed and has not been notarised by Apple, so Gatekeeper may require approval for this application before first launch. The app uses Cmd for common shortcuts, such as **Cmd+T** and **Cmd+D**. Use **Ctrl+Tab** to switch tabs.
+Download the `osx-arm64.dmg` release asset, open it and drag **Helix Explorer.app** into Applications. Alternatively, extract the `osx-arm64-portable.zip` and run the app from the extracted folder. The initial macOS build is ad-hoc signed and has not been notarised by Apple, so Gatekeeper may require approval for this application before first launch. The app uses Cmd for common shortcuts, such as **Cmd+T** and **Cmd+D**. Use **Ctrl+Tab** to switch tabs.
 
 For development on an Apple Silicon Mac with the .NET 11 SDK, run:
 
@@ -59,6 +60,8 @@ dotnet test tests/HelixExplorer.Core.Tests -c Release
 dotnet test tests/HelixExplorer.MacOS.Tests -c Release
 dotnet test tests/HelixExplorer.ViewModels.Tests -c Release
 ```
+
+Both portable downloads are self-contained and can run without installation. Settings, sessions and application data continue to use the normal per-user profile on each platform.
 
 macOS settings and sessions use `~/Library/Application Support/HelixExplorer`, with a separate `HelixExplorer.Dev` development profile. Grant individual folder permissions through the normal macOS prompts if access is restricted. Trash restoration requires a known original path or an explicit destination. Native integration and distribution limitations are recorded in the [macOS platform notes](src/HelixExplorer.MacOS/README.md).
 

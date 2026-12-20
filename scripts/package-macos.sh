@@ -31,6 +31,7 @@ if [[ "$version" == *-preview.* ]]; then
     icon="$root/assets/helix-explorer-icon-dev.png"
 fi
 sips -s format icns "$icon" --out "$contents/Resources/Helix.icns" >/dev/null
+cp "$root/LICENSE" "$contents/Resources/LICENSE"
 
 numeric_version=${version%%-*}
 /usr/libexec/PlistBuddy -c 'Clear dict' "$contents/Info.plist"
@@ -60,6 +61,12 @@ done < <(find "$contents" -type f -print0)
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 file "$contents/MacOS/HelixExplorer" | grep -q arm64
-zip_path="$dist_dir/Helix-Explorer-${version}-osx-arm64.zip"
+zip_path="$dist_dir/Helix-Explorer-${version}-osx-arm64-portable.zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$zip_path"
 unzip -tq "$zip_path"
+
+# The disk image contains the same signed app and the standard drag-to-Applications shortcut.
+ln -s /Applications "$work_dir/Applications"
+dmg_path="$dist_dir/Helix-Explorer-${version}-osx-arm64.dmg"
+hdiutil create -ov -volname "Helix Explorer" -srcfolder "$work_dir" -format UDZO -fs HFS+ "$dmg_path"
+hdiutil verify "$dmg_path"

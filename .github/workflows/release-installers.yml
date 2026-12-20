@@ -137,10 +137,14 @@ jobs:
           }
           $artifacts | ForEach-Object { Write-Host "Installer artifact: $($_.FullName)" }
 
-      - name: Upload Windows installer
+      - name: Package Windows portable application
+        shell: pwsh
+        run: ./scripts/package-windows-portable.ps1 -Version "${{ inputs.version }}" -PublishDirectory publish/win-x64 -DistDirectory dist
+
+      - name: Upload Windows release assets
         uses: actions/upload-artifact@v4
         with:
-          name: windows-installer
+          name: windows-release
           path: dist/**
           if-no-files-found: error
 
@@ -170,11 +174,13 @@ jobs:
       - name: Package macOS application
         run: bash scripts/package-macos.sh "${{ inputs.version }}" publish/osx-arm64 dist
 
-      - name: Upload macOS application
+      - name: Upload macOS release assets
         uses: actions/upload-artifact@v4
         with:
           name: macos-application
-          path: dist/*.zip
+          path: |
+            dist/*.dmg
+            dist/*.zip
           if-no-files-found: error
 
   publish:
@@ -198,12 +204,15 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Verify both platform assets
+      - name: Verify release assets
         shell: pwsh
         run: |
           $files = Get-ChildItem -Path dist -File -Recurse
-          if (-not ($files | Where-Object Name -Like '*.exe') -or -not ($files | Where-Object Name -Like '*osx-arm64.zip')) {
-            throw 'Both Windows and macOS release artefacts are required.'
+          $names = $files.Name
+          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
+            if (@($names -like $pattern).Count -ne 1) {
+              throw "Expected exactly one release artefact matching $pattern."
+            }
           }
           $json = gh release view $env:HELIX_TAG --json isDraft 2>$null
           if ($LASTEXITCODE -eq 0 -and -not ($json | ConvertFrom-Json).isDraft) {
@@ -268,6 +277,11 @@ jobs:
         run: |
           $release = gh release view $env:HELIX_TAG --json isDraft,assets | ConvertFrom-Json
           $names = $release.assets | ForEach-Object { $_.name }
-          if ($release.isDraft -or -not ($names -like '*.exe') -or -not ($names -like '*osx-arm64.zip')) {
-            throw 'Published release does not contain both platform assets.'
+          if ($release.isDraft) {
+            throw 'The release is still a draft.'
+          }
+          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
+            if (@($names -like $pattern).Count -ne 1) {
+              throw "Published release must contain exactly one asset matching $pattern."
+            }
           }

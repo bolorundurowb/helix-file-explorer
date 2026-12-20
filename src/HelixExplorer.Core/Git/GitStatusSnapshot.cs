@@ -44,7 +44,7 @@ public sealed class GitStatusSnapshot(
 
     private static Dictionary<string, GitFileStatus> BuildFolderIndex(IReadOnlyDictionary<string, GitFileStatus> files, string? repoRoot)
     {
-        var index = new Dictionary<string, GitFileStatus>(OperatingSystem.IsWindows() || repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase
+        var index = new Dictionary<string, GitFileStatus>(OperatingSystem.IsWindows() || (repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase)
             ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         foreach (var (path, status) in files)
         {

@@ -30,7 +30,7 @@ internal static class MacMounts
             var mounts = new List<Mount>(count);
             for (var index = 0; index < Math.Min(count, capacity / StatSize); index++)
             {
-                var item = buffer + index * StatSize;
+                var item = buffer + (index * StatSize);
                 var flags = unchecked((uint)Marshal.ReadInt32(item, 64));
                 var blockSize = (uint)Marshal.ReadInt32(item);
                 mounts.Add(new Mount(

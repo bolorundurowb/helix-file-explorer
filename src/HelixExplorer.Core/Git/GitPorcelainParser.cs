@@ -17,7 +17,7 @@ public static class GitPorcelainParser
         var untracked = 0;
         var hasUpstream = false;
         var windowsSeparators = OperatingSystem.IsWindows() || (repoRoot is not null && (PathUtilities.IsLegacyWindowsDrivePath(repoRoot) || PathUtilities.IsUncPath(repoRoot)));
-        var comparer = OperatingSystem.IsWindows() || repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase
+        var comparer = OperatingSystem.IsWindows() || (repoRoot is not null && PathUtilities.GetComparison(repoRoot) == StringComparison.OrdinalIgnoreCase)
             ? StringComparer.OrdinalIgnoreCase
             : StringComparer.Ordinal;
         var files = new Dictionary<string, GitFileStatus>(comparer);

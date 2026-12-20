@@ -113,6 +113,5 @@ public sealed class ApplicationStartupCoordinator(
             themeService.ThemeChanged -= _onThemeChanged;
             _onThemeChanged = null;
         }
-
     }
 }

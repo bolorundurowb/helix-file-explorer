@@ -25,7 +25,7 @@
             </Viewbox>
         </Grid>
         <Border x:Name="TransportControls" Grid.Row="1" Background="{DynamicResource HelixChromeBrush}"
-                CornerRadius="8" Padding="8,7" MaxWidth="480"
+                CornerRadius="8" Padding="8,7" MaxWidth="480" VerticalAlignment="Center"
                 BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
             <StackPanel Spacing="6">
                 <Grid IsVisible="{Binding CanPlay}" ColumnDefinitions="Auto,*" ColumnSpacing="8">

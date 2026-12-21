@@ -9,7 +9,9 @@ public sealed class FileVisualRulesTests
     {
         FileVisualRules.SupportsThumbnail("photo.jpg").Must().BeTrue();
         FileVisualRules.SupportsThumbnail("photo.JPEG").Must().BeTrue();
-        FileVisualRules.SupportsThumbnail("doc.pdf").Must().BeFalse();
+        FileVisualRules.SupportsThumbnail("doc.pdf").Must().BeTrue();
+        FileVisualRules.SupportsThumbnail("book.epub").Must().BeTrue();
+        FileVisualRules.SupportsThumbnail("doc.docx").Must().BeFalse();
     }
 
     [Fact]

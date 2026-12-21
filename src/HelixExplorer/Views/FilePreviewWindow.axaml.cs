@@ -65,6 +65,12 @@ public sealed partial class FilePreviewWindow : Window
             return;
         }
 
+        if (result.UnavailableReason is { } unavailable)
+        {
+            SetNotice(unavailable, loading: false);
+            return;
+        }
+
         ShowPreview(result);
     }
 
@@ -85,7 +91,15 @@ public sealed partial class FilePreviewWindow : Window
         PreviewNotice.IsVisible = false;
         PreviewStatus.Text = FileName.Text;
         PreviewText.Text = result.Text;
-        CopyText.IsVisible = result.Text is not null;
+        CopyText.IsVisible = result.Text is not null && result.Caption is null;
+
+        if (result.Pdf is { } pdf)
+        {
+            PdfPreview.DataContext = pdf;
+            PdfPreview.IsVisible = true;
+            FileDetail.Text = $"PDF · {pdf.PageCount:N0} pages";
+            return;
+        }
 
         if (result.Image is { } image)
         {
@@ -99,9 +113,9 @@ public sealed partial class FilePreviewWindow : Window
             _zoom = 1;
             FileGlyph.IsVisible = false;
             ImageGlyph.IsVisible = true;
-            FileDetail.Text = !string.IsNullOrWhiteSpace(result.FontSummary)
+            FileDetail.Text = result.Caption ?? (!string.IsNullOrWhiteSpace(result.FontSummary)
                 ? result.FontSummary
-                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
+                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px");
             ApplyZoom();
             return;
         }
@@ -130,6 +144,8 @@ public sealed partial class FilePreviewWindow : Window
     private void ClearPreview()
     {
         PreviewScroll.IsVisible = false;
+        PdfPreview.IsVisible = false;
+        PdfPreview.DataContext = null;
         RichPreview.IsVisible = false;
         RichPreview.Document = null;
         PreviewImage.Source = null;
@@ -165,6 +181,14 @@ public sealed partial class FilePreviewWindow : Window
             case Key.Escape:
             case Key.Space:
                 Close();
+                break;
+            case Key.PageUp when _preview?.Pdf is { } previous:
+                if (previous.CanGoBack)
+                    previous.PreviousPageCommand.Execute(null);
+                break;
+            case Key.PageDown when _preview?.Pdf is { } next:
+                if (next.CanGoForward)
+                    next.NextPageCommand.Execute(null);
                 break;
             case Key.Left:
             case Key.Up:

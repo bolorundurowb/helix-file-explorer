@@ -34,6 +34,8 @@
     <!--Other packages-->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="moment.net" Version="2.1.1" />
+    <PackageVersion Include="bblanchon.PDFium.macOS" Version="160.0.8193" />
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="160.0.8193" />
     <PackageVersion Include="SharpCompress" Version="0.50.12" />
     <!--Testing Deps-->
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />

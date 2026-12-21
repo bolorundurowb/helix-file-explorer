@@ -73,50 +73,54 @@ internal static class ArchivePreview
                 return new([], 0, 0, LimitNotice);
 
             expandedBytes += entry.Size;
-            var key = entry.Key ?? string.Empty;
-            if (key.Length > 1024)
+            if (!TryAddEntry(roots, directories, entry, index, ref nodeCount))
                 return new([], 0, 0, LimitNotice);
-
-            string[] segments = key.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Length > MaximumDepth)
-                return new([], 0, 0, LimitNotice);
-            if (segments.Length == 0)
-            {
-                index++;
-                continue;
-            }
-
-            var current = roots;
-            var prefix = string.Empty;
-            for (var part = 0; part < segments.Length; part++)
-            {
-                var isDirectory = part < segments.Length - 1 || entry.IsDirectory;
-                var segment = segments[part];
-                prefix += "/" + segment;
-                if (isDirectory && directories.TryGetValue(prefix, out var existing))
-                {
-                    current = existing.MutableChildren;
-                    continue;
-                }
-
-                if (++nodeCount > MaximumNodes)
-                    return new([], 0, 0, LimitNotice);
-
-                var node = new ArchivePreviewNode(SafeDisplayName(segment), isDirectory ? -1 : index,
-                    isDirectory ? 0 : entry.Size, isDirectory, !isDirectory && entry.IsEncrypted);
-                current.Add(node);
-                if (isDirectory)
-                {
-                    directories.Add(prefix, node);
-                    current = node.MutableChildren;
-                }
-            }
 
             index++;
         }
 
         SortNodes(roots);
         return new(roots, index, expandedBytes);
+    }
+
+    private static bool TryAddEntry(List<ArchivePreviewNode> roots,
+        Dictionary<string, ArchivePreviewNode> directories, IArchiveEntry entry, int index, ref int nodeCount)
+    {
+        var key = entry.Key ?? string.Empty;
+        if (key.Length > 1024)
+            return false;
+
+        string[] segments = key.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length > MaximumDepth)
+            return false;
+
+        var current = roots;
+        var prefix = string.Empty;
+        for (var part = 0; part < segments.Length; part++)
+        {
+            var isDirectory = part < segments.Length - 1 || entry.IsDirectory;
+            var segment = segments[part];
+            prefix += "/" + segment;
+            if (isDirectory && directories.TryGetValue(prefix, out var existing))
+            {
+                current = existing.MutableChildren;
+                continue;
+            }
+
+            if (++nodeCount > MaximumNodes)
+                return false;
+
+            var node = new ArchivePreviewNode(SafeDisplayName(segment), isDirectory ? -1 : index,
+                isDirectory ? 0 : entry.Size, isDirectory, !isDirectory && entry.IsEncrypted);
+            current.Add(node);
+            if (isDirectory)
+            {
+                directories.Add(prefix, node);
+                current = node.MutableChildren;
+            }
+        }
+
+        return true;
     }
 
     public static ArchiveMemberPreview ReadMember(byte[] bytes, string path, int entryIndex, int maximumBytes, CancellationToken token)
@@ -143,23 +147,28 @@ internal static class ArchivePreview
             if (currentIndex++ != entryIndex)
                 continue;
 
-            if (entry.IsEncrypted)
-                return new(null, "This member is password protected. Use an archive tool with password support.");
-            if (entry.IsDirectory || entry.LinkTarget is not null)
-                return new(null, "This member does not contain previewable file data.");
-            if (entry.Size > maximumBytes)
-                return new(null, "This member is too large to preview safely.");
-            if (archive.IsSolid)
-                return new(null, "Members of solid archives need to be opened in the archive.");
-
-            using var source = entry.OpenEntryStream();
-            using var output = new MemoryStream((int)entry.Size);
-            return CopyBounded(source, output, maximumBytes, token)
-                ? new(output.ToArray())
-                : new(null, "This member exceeds the safe preview size.");
+            return ReadSelectedEntry(archive, entry, maximumBytes, token);
         }
 
         return new(null, "This member is no longer available.");
+    }
+
+    private static ArchiveMemberPreview ReadSelectedEntry(IArchive archive, IArchiveEntry entry, int maximumBytes, CancellationToken token)
+    {
+        if (entry.IsEncrypted)
+            return new(null, "This member is password protected. Use an archive tool with password support.");
+        if (entry.IsDirectory || entry.LinkTarget is not null)
+            return new(null, "This member does not contain previewable file data.");
+        if (entry.Size > maximumBytes)
+            return new(null, "This member is too large to preview safely.");
+        if (archive.IsSolid)
+            return new(null, "Members of solid archives need to be opened in the archive.");
+
+        using var source = entry.OpenEntryStream();
+        using var output = new MemoryStream((int)entry.Size);
+        return CopyBounded(source, output, maximumBytes, token)
+            ? new(output.ToArray())
+            : new(null, "This member exceeds the safe preview size.");
     }
 
     private static IArchive OpenPreparedArchive(Stream stream, string path)
@@ -207,7 +216,7 @@ internal static class ArchivePreview
                 continue;
             if (digit is < (byte)'0' or > (byte)'7')
                 return false;
-            checksum = checksum * 8 + digit - '0';
+            checksum = (checksum * 8) + (digit - '0');
         }
 
         var computed = 0;

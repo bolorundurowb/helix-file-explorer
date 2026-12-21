@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Changed
+
+- Download a smaller Windows installer built with the updated PolyInstall runtime.
+
 ## [3.0.0-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.2) (2026-12-20)
 
 ### Added

@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Inspect PDF pages with navigation and zoom, read bounded Office document text, and view EPUB covers and document thumbnails from Quick Look and the preview pane.
+
 ### Changed
 
 - Download a smaller Windows installer built with the updated PolyInstall runtime.

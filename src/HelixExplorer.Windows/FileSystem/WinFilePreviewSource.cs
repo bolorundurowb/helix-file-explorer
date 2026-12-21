@@ -6,9 +6,12 @@ public sealed class WinFilePreviewSource : IFilePreviewSource
 {
     private const FileAttributes OnlineOnly = FileAttributes.Offline | (FileAttributes)0x00440000;
 
+    internal static bool IsAvailableLocally(FileAttributes attributes)
+        => (attributes & (OnlineOnly | FileAttributes.Directory | FileAttributes.Device)) == 0;
+
     public async Task<byte[]?> ReadAsync(string path, int maximumBytes, CancellationToken cancellationToken)
     {
-        if ((File.GetAttributes(path) & (OnlineOnly | FileAttributes.Directory | FileAttributes.Device)) != 0)
+        if (!IsAvailableLocally(File.GetAttributes(path)))
             return null;
 
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,

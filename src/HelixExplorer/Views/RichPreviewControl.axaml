@@ -98,6 +98,11 @@
 
         <!-- Content host -->
         <Grid>
+            <ScrollViewer x:Name="DocumentTextScroll" IsVisible="False"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <SelectableTextBlock x:Name="DocumentText" Margin="14,12" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+            </ScrollViewer>
+
             <!-- Rendered Markdown view -->
             <ScrollViewer x:Name="MarkdownScroll"
                           IsVisible="False"

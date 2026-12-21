@@ -24,6 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="bblanchon.PDFium.macOS" Condition="'$(HelixTargetPlatform)' == 'MacOS'" />
+    <PackageReference Include="bblanchon.PDFium.Win32" Condition="'$(HelixTargetPlatform)' == 'Windows'" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
@@ -45,6 +47,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\Fonts\**\*.ttf" />
     <None Update="Assets\Fonts\Figtree\OFL.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="ThirdPartyLicenses\PDFium\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <AvaloniaResource Include="..\..\assets\helix-explorer-icon.png" Link="Assets\helix-explorer-icon.png" />
     <AvaloniaResource Include="..\..\assets\helix-explorer-icon-dev.png" Link="Assets\helix-explorer-icon-dev.png" />
   </ItemGroup>

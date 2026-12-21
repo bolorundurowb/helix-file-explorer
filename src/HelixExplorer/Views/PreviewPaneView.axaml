@@ -172,6 +172,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Border IsVisible="{Binding HasPdf}" Height="236">
+                                <views:PdfPreviewControl DataContext="{Binding Pdf}" />
+                            </Border>
                             <views:RichPreviewControl x:Name="RightRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       MaxHeight="236"
@@ -286,6 +289,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Border IsVisible="{Binding HasPdf}">
+                                <views:PdfPreviewControl DataContext="{Binding Pdf}" />
+                            </Border>
                             <views:RichPreviewControl x:Name="BottomRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       Document="{Binding PreviewDocument}" />

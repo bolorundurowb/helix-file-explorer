@@ -254,7 +254,7 @@ public sealed class MacFileSystemProvider(
                 if (explicitContentTerms.Count > 0 || !nameMatches)
                 {
                     if ((explicitContentTerms.Count == 0 && fallbackContentNeedle is null)
-                        || isDir || !TextFileClassifier.IsLikelyTextExtension(entry.Extension)
+                        || isDir || !FileContentSearcher.IsSearchableExtension(entry.Extension)
                         || !CanReadContent(info.FullName))
                         continue;
 

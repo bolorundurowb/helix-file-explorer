@@ -1,11 +1,17 @@
 using System.Text;
 using HelixExplorer.Core.Filtering;
+using HelixExplorer.Core.Preview;
+using System.Xml;
 
 namespace HelixExplorer.Core.Search;
 
 public static class FileContentSearcher
 {
     public const int DefaultMaxSnippetLength = 120;
+
+    public static bool IsSearchableExtension(string? extension)
+        => !string.IsNullOrEmpty(extension)
+           && (TextFileClassifier.IsLikelyTextExtension(extension) || DocumentPackageReader.IsPackageExtension(extension));
 
     public static async Task<bool> ContainsAsync(
         string path,
@@ -41,13 +47,33 @@ public static class FileContentSearcher
         if (stream.Length == 0 || stream.Length > maxBytes)
             return null;
 
-        var length = (int)Math.Min(stream.Length, maxBytes);
-        var buffer = new byte[length];
-        var read = await stream.ReadAsync(buffer.AsMemory(0, length), cancellationToken).ConfigureAwait(false);
-        if (read <= 0 || TextFileClassifier.LooksBinary(buffer.AsSpan(0, read)))
+        var extension = Path.GetExtension(path);
+        var isPackage = DocumentPackageReader.IsPackageExtension(extension);
+        if (isPackage && stream.Length > DocumentPackageReader.MaxPackageBytes)
             return null;
 
-        var text = Encoding.UTF8.GetString(buffer, 0, read);
+        var length = (int)Math.Min(stream.Length, maxBytes);
+        var buffer = new byte[length];
+        var read = await stream.ReadAtLeastAsync(buffer, length, false, cancellationToken).ConfigureAwait(false);
+        string text;
+        if (isPackage)
+        {
+            try
+            {
+                if (read != buffer.Length) return null;
+                text = DocumentPackageReader.Read(extension, buffer, cancellationToken, includeCover: false).Text;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or XmlException or NotSupportedException or OverflowException)
+            {
+                return null;
+            }
+        }
+        else
+        {
+            if (read <= 0 || TextFileClassifier.LooksBinary(buffer.AsSpan(0, read)))
+                return null;
+            text = Encoding.UTF8.GetString(buffer, 0, read);
+        }
         var matchIndex = text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
         if (matchIndex < 0)
             return null;

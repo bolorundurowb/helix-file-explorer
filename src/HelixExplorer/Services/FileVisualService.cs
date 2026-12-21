@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
@@ -14,6 +13,8 @@ public sealed class FileVisualService : IDisposable
     private const int MaxCacheEntries = 512;
 
     private readonly IFileVisualProvider _provider;
+    private readonly IUiThreadDispatcher _uiDispatcher;
+    private readonly AvaloniaFilePreviewProvider _previews;
     private readonly IFileAssociationWatcher _associations;
     private readonly IFolderIconService _folderIcons;
     private readonly IFolderColorService _folderColors;
@@ -32,9 +33,13 @@ public sealed class FileVisualService : IDisposable
         IFileVisualProvider provider,
         IFileAssociationWatcher associations,
         IFolderIconService folderIcons,
-        IFolderColorService folderColors)
+        IFolderColorService folderColors,
+        IUiThreadDispatcher uiDispatcher,
+        AvaloniaFilePreviewProvider previews)
     {
         _provider = provider;
+        _uiDispatcher = uiDispatcher;
+        _previews = previews;
         _associations = associations;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
@@ -133,7 +138,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _uiDispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(bytes);
                     var source = new Bitmap(stream);
@@ -174,7 +179,17 @@ public sealed class FileVisualService : IDisposable
         try
         {
             var request = new FileVisualRequest(requestPath, isDirectory, key.Size, key.PreferThumbnail);
-            var data = await _provider.GetAsync(request, CancellationToken.None).ConfigureAwait(false);
+            FileVisualData? data = null;
+            if (key.PreferThumbnail && Path.GetExtension(requestPath).ToLowerInvariant() is ".pdf" or ".epub")
+            {
+                var thumbnail = await _previews.LoadDocumentThumbnailAsync(requestPath, key.Size, CancellationToken.None).ConfigureAwait(false);
+                if (thumbnail is not null)
+                    data = new FileVisualData(thumbnail);
+                else
+                    request = new FileVisualRequest(requestPath, isDirectory, key.Size, false);
+            }
+
+            data ??= await _provider.GetAsync(request, CancellationToken.None).ConfigureAwait(false);
             if (data is null || data.Png.Length == 0)
             {
                 _cache.TryRemove(key, out _);
@@ -190,7 +205,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _uiDispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(data.Png);
                     return new Bitmap(stream);
@@ -260,10 +275,10 @@ public sealed class FileVisualService : IDisposable
             return;
 
         InvalidateExtensionCache();
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -289,10 +304,10 @@ public sealed class FileVisualService : IDisposable
             RemoveFromLru(key);
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -319,10 +334,10 @@ public sealed class FileVisualService : IDisposable
             }
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);

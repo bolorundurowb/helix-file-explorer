@@ -52,6 +52,7 @@
                     BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                     CornerRadius="10" ClipToBounds="True" SizeChanged="OnStageSizeChanged">
                 <Grid>
+                    <views:PdfPreviewControl x:Name="PdfPreview" IsVisible="False" />
                     <views:RichPreviewControl x:Name="RichPreview" IsVisible="False" />
                     <ScrollViewer x:Name="PreviewScroll" IsVisible="False"
                                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
@@ -76,7 +77,7 @@
                             </Grid>
                         </Border>
                         <TextBlock x:Name="PreviewStatus" FontSize="14" FontWeight="Medium"
-                                   HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                   HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                         <ProgressBar x:Name="PreviewProgress" IsIndeterminate="True" Width="88" Height="3" />
                         <Button x:Name="OpenFileButton" Content="Open file" IsVisible="False"
                                 Click="OnOpenFile" HorizontalAlignment="Center" />

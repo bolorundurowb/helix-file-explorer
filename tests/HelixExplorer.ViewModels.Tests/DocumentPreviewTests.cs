@@ -185,6 +185,31 @@ public sealed class DocumentPreviewTests(ITestOutputHelper output)
         });
     }
 
+    [Theory]
+    [InlineData(ThemeMode.Light)]
+    [InlineData(ThemeMode.Dark)]
+    public void Grid_shouldRenderFirstPageAndBookCoverThumbnails(ThemeMode theme)
+    {
+        output.WriteLine(HeadlessScreenshot.Capture($"DocumentGrid-{theme}-1000-after",
+            new PixelSize(1000, 620), theme, services =>
+            {
+                services.AddSingleton<IFileSystemProvider>(new FixtureFileSystem(includeAll: true));
+                services.AddSingleton<IFilePreviewSource, FixtureSource>();
+            }, async (window, vm) =>
+            {
+                var pane = vm.ActivePane!;
+                pane.NavigateTo(Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "Studio", "Project Atlas"));
+                await pane.RefreshAsync();
+                pane.ViewMode = LayoutMode.Grid;
+                pane.ThumbnailSize = 128;
+                var pdf = pane.Entries.Single(e => e.Name == "Field-notes.pdf");
+                var epub = pane.Entries.Single(e => e.Name == "Field-guide.epub");
+                await WaitUntilAsync(() => pdf.EntryImage is not null && epub.EntryImage is not null);
+                pdf.EntryImage!.PixelSize.Height.Must().Be(128);
+                epub.EntryImage!.PixelSize.Height.Must().Be(128);
+            }));
+    }
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         for (var i = 0; i < 300 && !condition(); i++)
@@ -273,6 +298,10 @@ public sealed class DocumentPreviewTests(ITestOutputHelper output)
 
     private sealed class FixtureFileSystem : IFileSystemProvider
     {
+        private readonly bool _includeAll;
+        public FixtureFileSystem() : this(false) { }
+        public FixtureFileSystem(bool includeAll) => _includeAll = includeAll;
+
         public bool DirectoryExists(string path) => true;
         public bool FileExists(string path) => true;
         public string ResolvePath(string path) => path;
@@ -280,8 +309,11 @@ public sealed class DocumentPreviewTests(ITestOutputHelper output)
             => ValueTask.FromResult(SearchResult.Empty);
         public ValueTask<DirectoryListing> GetDirectoryContentsAsync(string path, CancellationToken cancellationToken = default)
         {
-            var entries = new[] { "Field-notes.pdf", "Broken.pdf" }.Select(name =>
-                new FileSystemEntry(Path.Combine(path, name), name, false, 1_024, new DateTime(2026, 12, 16, 10, 0, 0, DateTimeKind.Utc), ".pdf")).ToArray();
+            var names = _includeAll
+                ? new[] { "Field-notes.pdf", "Broken.pdf", "Project-brief.docx", "Field-guide.epub" }
+                : ["Field-notes.pdf", "Broken.pdf"];
+            var entries = names.Select(name =>
+                new FileSystemEntry(Path.Combine(path, name), name, false, 1_024, new DateTime(2026, 12, 16, 10, 0, 0, DateTimeKind.Utc), Path.GetExtension(name))).ToArray();
             return ValueTask.FromResult(new DirectoryListing(path, entries));
         }
     }

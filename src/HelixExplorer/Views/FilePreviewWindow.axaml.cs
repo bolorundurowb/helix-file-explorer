@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Services;
 
 namespace HelixExplorer.Views;
@@ -50,6 +52,7 @@ public sealed partial class FilePreviewWindow : Window
         FilePosition.Text = $"{_index + 1} / {_paths.Length}";
         PreviousFile.IsEnabled = _index > 0;
         NextFile.IsEnabled = _index + 1 < _paths.Length;
+        OpenFileButton.Content = ArchivePath.HasArchiveExtension(path) ? "Open archive" : "Open file";
         SetNotice("Loading preview…", loading: true);
         var result = await _provider.LoadAsync(path, token);
         if (token.IsCancellationRequested)
@@ -62,6 +65,12 @@ public sealed partial class FilePreviewWindow : Window
         if (result is null)
         {
             SetNotice("Preview unavailable", loading: false);
+            return;
+        }
+
+        if (result.UnavailableReason is { } notice)
+        {
+            SetNotice(notice, loading: false);
             return;
         }
 
@@ -86,6 +95,22 @@ public sealed partial class FilePreviewWindow : Window
         PreviewStatus.Text = FileName.Text;
         PreviewText.Text = result.Text;
         CopyText.IsVisible = result.Text is not null;
+
+        if (result.Archive is { } archive)
+        {
+            var path = _paths[_index];
+            archive.SetOpenArchiveAction(_openFile is null ? null : () =>
+            {
+                _openFile(path);
+                Close();
+            });
+            ArchivePreview.DataContext = archive;
+            ArchivePreview.IsVisible = true;
+            FileDetail.Text = $"{Path.GetExtension(_paths[_index]).TrimStart('.').ToUpperInvariant()} archive";
+            FileGlyph.IsVisible = false;
+            ArchiveGlyph.IsVisible = true;
+            return;
+        }
 
         if (result.Image is { } image)
         {
@@ -130,6 +155,9 @@ public sealed partial class FilePreviewWindow : Window
     private void ClearPreview()
     {
         PreviewScroll.IsVisible = false;
+        ArchivePreview.IsVisible = false;
+        ArchiveGlyph.IsVisible = false;
+        ArchivePreview.DataContext = null;
         RichPreview.IsVisible = false;
         RichPreview.Document = null;
         PreviewImage.Source = null;
@@ -152,6 +180,11 @@ public sealed partial class FilePreviewWindow : Window
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyModifiers != KeyModifiers.None)
+            return;
+
+        if (e.Key != Key.Escape && ArchivePreview.IsVisible
+            && FocusManager?.GetFocusedElement() is Visual focused
+            && focused.GetVisualAncestors().Contains(ArchivePreview))
             return;
 
         if (e.Source is TextBox && e.Key != Key.Escape)

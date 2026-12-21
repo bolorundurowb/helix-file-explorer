@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Services;
 
@@ -7,7 +8,13 @@ namespace HelixExplorer.ViewModels;
 public partial class MainWindowViewModel
 {
     internal AvaloniaFilePreviewProvider FilePreview { get; }
-    internal void OpenPreviewedFile(string path) => _fileOpen.Open(path, _operationReporter.Fail);
+    internal void OpenPreviewedFile(string path)
+    {
+        if (!ArchivePath.IsVirtual(path) && ArchivePath.HasArchiveExtension(path) && ActivePane is { } pane)
+            pane.NavigateTo(path);
+        else
+            _fileOpen.Open(path, _operationReporter.Fail);
+    }
 
     public PreviewPaneViewModel PreviewPane { get; private set; } = null!;
 

@@ -162,7 +162,7 @@
                             BorderThickness="1"
                             CornerRadius="8"
                             MinHeight="140"
-                            MaxHeight="240"
+                            MaxHeight="{Binding PreviewCardHeight}"
                             ClipToBounds="True">
                         <Grid>
                             <Image x:Name="RightPreviewImage"
@@ -172,6 +172,10 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasArchive}">
+                                <views:ArchivePreviewControl x:Name="RightArchivePreview" Height="420"
+                                                             DataContext="{Binding ArchivePreview}" />
+                            </Grid>
                             <views:RichPreviewControl x:Name="RightRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       MaxHeight="236"
@@ -286,6 +290,10 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasArchive}">
+                                <views:ArchivePreviewControl x:Name="BottomArchivePreview"
+                                                             DataContext="{Binding ArchivePreview}" />
+                            </Grid>
                             <views:RichPreviewControl x:Name="BottomRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       Document="{Binding PreviewDocument}" />

@@ -30,7 +30,7 @@
   <!-- Start with platform-independent scenarios; Windows continues to run the complete suite. -->
   <ItemGroup Condition="'$(HelixTargetPlatform)' == 'MacOS'">
     <Compile Include="GlobalUsings.cs;HeadlessSession.cs;HeadlessWindowServices.cs;HeadlessScreenshot.cs;VirtualFileChangeWatcher.cs;
-                     MacWindowChromeTests.cs;
+                     MacWindowChromeTests.cs;ArchivePreviewTests.cs;
                      PortableCompositionTests.cs;PlatformGestureTests.cs;PaneRefreshLoadingTests.cs;AvaloniaThemeServiceTests.cs;HighContrastThemeTests.cs;ThemeRevisionNameBrushTests.cs;
                      HeadlessUiTests.cs;ObservableCollectionDiffTests.cs;ObservableCollectionDiffEscapeHatchTests.cs" />
   </ItemGroup>

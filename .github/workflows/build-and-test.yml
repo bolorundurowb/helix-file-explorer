@@ -65,6 +65,22 @@ jobs:
           dotnet publish src/HelixExplorer/HelixExplorer.csproj -c Release -r win-x64 --self-contained true -p:Version=0.0.0 -p:DebugType=none -p:DebugSymbols=false -o publish/win-x64
           ./scripts/package-windows-portable.ps1 -Version 0.0.0 -PublishDirectory publish/win-x64 -DistDirectory dist
 
+      - name: Setup PolyInstall
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        uses: bolorundurowb/PolyInstall/.github/actions/setup-polyinstall@v3.1.0
+        with:
+          version: v3.1.0
+          rid: win-x64
+
+      - name: Validate Windows installer packaging
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        env:
+          HELIX_VERSION: 0.0.0
+          POLYINSTALL_TARGET: windows-x64
+        run: |
+          polyinstall validate installer/helix-explorer.install.yaml --base .
+          polyinstall build installer/helix-explorer.install.yaml --base .
+
       - name: Validate macOS release packaging
         if: runner.os == 'macOS' && github.event_name == 'pull_request'
         run: |

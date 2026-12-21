@@ -1,12 +1,15 @@
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.ViewModels;
 using HelixExplorer.Core.Preview;
 using Microsoft.Extensions.Logging;
 using SkiaSharp;
 
 namespace HelixExplorer.Services;
 
-public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger)
+public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger,
+    IMediaPreviewProvider mediaProvider, FileVisualService visuals, IUiThreadDispatcher dispatcher)
 {
     private const int MaxFontBytes = 8 * 1024 * 1024;
 
@@ -17,11 +20,21 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
 
     internal void Run(Task task) => HelixExplorer.Core.Infrastructure.FireAndForgetSafe.Run(task, logger);
 
-    internal Task<FilePreview?> LoadAsync(string path, CancellationToken cancellationToken)
+    internal Task<FilePreview?> LoadAsync(string path, CancellationToken cancellationToken, bool isDirectory = false)
         => Task.Run(async () =>
         {
             try
             {
+                if (isDirectory || MediaPreviewRules.IsRaw(path))
+                {
+                    var thumbnail = await visuals.GetBitmapAsync(path, isDirectory, FileVisualRules.MediaThumbnailSize,
+                        preferThumbnail: true, cancellationToken).ConfigureAwait(false);
+                    return thumbnail is null ? null : new FilePreview(null, thumbnail, OwnsImage: false);
+                }
+
+                if (MediaPreviewRules.IsAudio(path) || MediaPreviewRules.IsVideo(path))
+                    return await LoadMediaAsync(path, cancellationToken).ConfigureAwait(false);
+
                 var extension = Path.GetExtension(path);
                 if (ImageExtensions.Contains(extension))
                 {
@@ -69,6 +82,36 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return null;
             }
         }, cancellationToken);
+
+    private async Task<FilePreview> LoadMediaAsync(string path, CancellationToken cancellationToken)
+    {
+        IMediaPreviewSession? session = null;
+        try
+        {
+            var video = MediaPreviewRules.IsVideo(path);
+            // Opening a player never starts playback, and a missing codec can still have a poster.
+            try
+            {
+                session = await mediaProvider.OpenAsync(path, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogDebug(ex, "Media session could not be opened");
+            }
+            var poster = video
+                ? await visuals.GetBitmapAsync(path, false, FileVisualRules.MediaThumbnailSize, true, cancellationToken).ConfigureAwait(false)
+                : null;
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var media = new MediaPreviewViewModel(session, poster, video, dispatcher, logger);
+            session = null;
+            return new FilePreview(null, null, Media: media);
+        }
+        finally
+        {
+            session?.Dispose();
+        }
+    }
 
     private static FilePreview? RenderFontSample(byte[] fontBytes)
     {
@@ -124,7 +167,14 @@ internal sealed record FilePreview(
     int? ImageHeight = null,
     string? ImageFormat = null,
     string? FontSummary = null,
-    StructuredPreviewDocument? Document = null) : IDisposable
+    StructuredPreviewDocument? Document = null,
+    MediaPreviewViewModel? Media = null,
+    bool OwnsImage = true) : IDisposable
 {
-    public void Dispose() => Image?.Dispose();
+    public void Dispose()
+    {
+        Media?.Dispose();
+        if (OwnsImage)
+            Image?.Dispose();
+    }
 }

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -77,7 +78,7 @@ public sealed partial class FilePreviewWindow : Window
         LoadingGlyph.IsVisible = loading;
         UnavailableGlyph.IsVisible = !loading;
         FileGlyph.IsVisible = true;
-        ImageGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = AudioGlyph.IsVisible = VideoGlyph.IsVisible = false;
     }
 
     private void ShowPreview(FilePreview result)
@@ -86,6 +87,19 @@ public sealed partial class FilePreviewWindow : Window
         PreviewStatus.Text = FileName.Text;
         PreviewText.Text = result.Text;
         CopyText.IsVisible = result.Text is not null;
+
+        if (result.Media is { } media)
+        {
+            if (_openFile is not null)
+                media.SetOpenFile(() => { _openFile(_paths[_index]); Close(); });
+            MediaPreview.DataContext = media;
+            MediaPreview.IsVisible = true;
+            FileGlyph.IsVisible = false;
+            AudioGlyph.IsVisible = !media.IsVideo;
+            VideoGlyph.IsVisible = media.IsVideo;
+            FileDetail.Text = $"{media.MediaLabel} · {media.DurationText}";
+            return;
+        }
 
         if (result.Image is { } image)
         {
@@ -129,6 +143,8 @@ public sealed partial class FilePreviewWindow : Window
 
     private void ClearPreview()
     {
+        MediaPreview.IsVisible = false;
+        MediaPreview.DataContext = null;
         PreviewScroll.IsVisible = false;
         RichPreview.IsVisible = false;
         RichPreview.Document = null;
@@ -155,6 +171,10 @@ public sealed partial class FilePreviewWindow : Window
             return;
 
         if (e.Source is TextBox && e.Key != Key.Escape)
+            return;
+
+        if (e.Key != Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && (focused is Slider || focused.GetVisualAncestors().Any(ancestor => ancestor is Slider)))
             return;
 
         if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)

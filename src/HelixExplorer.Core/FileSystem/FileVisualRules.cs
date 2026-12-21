@@ -1,3 +1,5 @@
+using HelixExplorer.Core.Preview;
+
 namespace HelixExplorer.Core.FileSystem;
 
 public static class FileVisualRules
@@ -18,11 +20,17 @@ public static class FileVisualRules
         ".lnk", ".url", ".ico", ".ani", ".cur", ".msi"
     };
 
+    public const int MediaThumbnailSize = 256;
+
     public static bool SupportsThumbnail(string path)
-        => ImageExtensions.Contains(Path.GetExtension(path));
+        => ImageExtensions.Contains(Path.GetExtension(path)) || MediaPreviewRules.IsVideo(path) || MediaPreviewRules.IsRaw(path);
 
     public static bool PreferThumbnail(string path, bool isDirectory, bool gridView)
-        => gridView && !isDirectory && SupportsThumbnail(path);
+        => gridView && (isDirectory || SupportsThumbnail(path));
+
+    public static int GetThumbnailSize(string path, bool isDirectory, int requestedSize)
+        => isDirectory || MediaPreviewRules.IsVideo(path) || MediaPreviewRules.IsRaw(path)
+            ? MediaThumbnailSize : requestedSize;
 
     public static bool HasPerFileIcon(string path)
     {

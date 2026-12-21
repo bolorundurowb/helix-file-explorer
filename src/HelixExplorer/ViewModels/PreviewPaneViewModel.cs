@@ -86,6 +86,12 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _isLoading;
 
     [ObservableProperty]
+    private bool _hasMedia;
+
+    [ObservableProperty]
+    private MediaPreviewViewModel? _mediaPreview;
+
+    [ObservableProperty]
     private bool _hasImage;
 
     [ObservableProperty]
@@ -362,24 +368,16 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         ItemLocation = Path.GetDirectoryName(item.FullPath) ?? pane.CurrentPath;
         Subheading = item.IsDirectory ? ItemType : $"{ItemType} · {ItemSize}";
 
-        if (item.IsDirectory)
-        {
-            CancelAndClearPreview();
-            IsUnavailable = true;
-            StatusNote = "Folder selected";
-            return;
-        }
-
         if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
-            && (HasImage || HasText || IsLoading || IsUnavailable))
+            && (HasImage || HasMedia || HasText || IsLoading || IsUnavailable))
         {
             return;
         }
 
-        BeginLoadPreview(item.FullPath);
+        BeginLoadPreview(item.FullPath, item.IsDirectory);
     }
 
-    private void BeginLoadPreview(string path)
+    private void BeginLoadPreview(string path, bool isDirectory)
     {
         var token = _loadScope.Renew();
         var generation = ++_loadGeneration;
@@ -387,6 +385,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
         DisposeCurrentPreview();
         IsLoading = true;
+        HasMedia = false;
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
@@ -398,17 +397,17 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         FontSummary = string.Empty;
         StatusNote = "Loading preview…";
 
-        var task = LoadAndPublishAsync(path, generation, token);
+        var task = LoadAndPublishAsync(path, generation, token, isDirectory);
         PendingLoad = task;
         _previewProvider.Run(task);
     }
 
-    private async Task LoadAndPublishAsync(string path, int generation, CancellationToken cancellationToken)
+    private async Task LoadAndPublishAsync(string path, int generation, CancellationToken cancellationToken, bool isDirectory)
     {
         FilePreview? preview = null;
         try
         {
-            preview = await _previewProvider.LoadAsync(path, cancellationToken).ConfigureAwait(false);
+            preview = await _previewProvider.LoadAsync(path, cancellationToken, isDirectory).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -428,12 +427,18 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             if (preview is null)
             {
                 IsUnavailable = true;
-                StatusNote = "Preview is not available for this file.";
+                StatusNote = isDirectory ? "Folder selected" : "Preview is not available for this file.";
                 return;
             }
 
             _currentPreview = preview;
-            if (preview.Image is not null)
+            if (preview.Media is { } media)
+            {
+                media.SetOpenFile(() => _openFile(path));
+                MediaPreview = media;
+                HasMedia = true;
+            }
+            else if (preview.Image is not null)
             {
                 PreviewImage = preview.Image;
                 HasImage = true;
@@ -476,6 +481,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         _loadedPath = null;
         DisposeCurrentPreview();
         IsLoading = false;
+        HasMedia = false;
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
@@ -490,6 +496,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     private void DisposeCurrentPreview()
     {
+        MediaPreview = null;
         PreviewImage = null;
         PreviewText = null;
         PreviewDocument = null;

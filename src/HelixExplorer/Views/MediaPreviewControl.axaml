@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             x:Class="HelixExplorer.Views.MediaPreviewControl"
+             x:DataType="vm:MediaPreviewViewModel">
+    <Grid x:Name="MediaLayout" RowDefinitions="*,Auto" Margin="10" RowSpacing="8" ColumnSpacing="8">
+        <Grid MinHeight="32">
+            <Image IsVisible="{Binding HasPoster}" Source="{Binding Poster}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" Stretch="Uniform" />
+            <Viewbox IsVisible="{Binding !HasPoster}" StretchDirection="DownOnly"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" MaxHeight="110">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource HelixSelectionFillBrush}" CornerRadius="18"
+                            Width="72" Height="72" HorizontalAlignment="Center">
+                        <Grid>
+                            <PathIcon IsVisible="{Binding !IsVideo}" Data="{DynamicResource HelixIconMusicGeometry}"
+                                      Width="33" Height="33" Foreground="{DynamicResource HelixAccentBrush}" />
+                            <PathIcon IsVisible="{Binding IsVideo}" Data="{DynamicResource HelixIconPlayGeometry}"
+                                      Width="33" Height="33" Foreground="{DynamicResource HelixAccentBrush}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding MediaLabel}" FontWeight="Medium" HorizontalAlignment="Center"
+                               FontSize="15" />
+                </StackPanel>
+            </Viewbox>
+        </Grid>
+        <Border x:Name="TransportControls" Grid.Row="1" Background="{DynamicResource HelixChromeBrush}"
+                CornerRadius="8" Padding="8,7" MaxWidth="480"
+                BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1">
+            <StackPanel Spacing="6">
+                <Grid IsVisible="{Binding CanPlay}" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Button x:Name="PlayPause" Command="{Binding TogglePlaybackCommand}"
+                            Width="34" Height="34" MinWidth="34" MinHeight="34" Padding="0" CornerRadius="7"
+                            Background="{DynamicResource HelixSelectionFillBrush}" Foreground="{DynamicResource HelixAccentBrush}"
+                            AutomationProperties.Name="{Binding PlayLabel}" ToolTip.Tip="{Binding PlayLabel}"
+                            VerticalAlignment="Center">
+                        <Grid>
+                            <PathIcon IsVisible="{Binding !IsPlaying}" Data="{DynamicResource HelixIconPlayGeometry}"
+                                      Width="19" Height="19" />
+                            <PathIcon IsVisible="{Binding IsPlaying}" Data="{DynamicResource HelixIconPauseGeometry}"
+                                      Width="19" Height="19" />
+                        </Grid>
+                    </Button>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <Slider x:Name="PositionSlider" Minimum="0" Maximum="{Binding DurationSeconds}"
+                                Value="{Binding PositionSeconds, Mode=TwoWay}" SmallChange="1" LargeChange="5"
+                                AutomationProperties.Name="Playback position" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                            <TextBlock Text="{Binding PositionText}" FontSize="10.5"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Status}" TextTrimming="CharacterEllipsis"
+                                       FontSize="10.5" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="10.5"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+                <TextBlock IsVisible="{Binding !CanPlay}" Text="{Binding Status}"
+                           TextWrapping="Wrap" FontSize="11" TextAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                <Button IsVisible="{Binding ShowOpenFile}" Command="{Binding OpenFileCommand}"
+                        Content="{Binding OpenLabel}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

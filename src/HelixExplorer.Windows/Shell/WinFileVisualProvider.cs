@@ -5,6 +5,8 @@ using System.Runtime.InteropServices;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Preview;
+using Vanara.PInvoke;
 using static Vanara.PInvoke.ComCtl32;
 using static Vanara.PInvoke.Shell32;
 using static Vanara.PInvoke.User32;
@@ -19,6 +21,19 @@ public sealed class WinFileVisualProvider(IStaTaskScheduler sta) : IFileVisualPr
     {
         if (!CanQueryShell(request.Path))
             return null;
+
+        if (request.PreferThumbnail)
+        {
+            if (request.IsDirectory)
+                return await GetFolderThumbnailAsync(request, cancellationToken).ConfigureAwait(false);
+
+            var size = Math.Clamp(request.Size, 16, 512);
+            if (!await Task.Run(() => IsLocal(request.Path, false), cancellationToken).ConfigureAwait(false))
+                return null;
+
+            var image = await Task.Run(() => TryLoadImageThumbnail(request.Path, size), cancellationToken).ConfigureAwait(false);
+            return image ?? await sta.Run(() => TryLoadShellThumbnail(request.Path, size), cancellationToken).ConfigureAwait(false);
+        }
 
         return await Task.Run(() => GetSync(request), cancellationToken).ConfigureAwait(false);
     }
@@ -37,13 +52,6 @@ public sealed class WinFileVisualProvider(IStaTaskScheduler sta) : IFileVisualPr
     private FileVisualData? GetSync(FileVisualRequest request)
     {
         var size = Math.Clamp(request.Size, 16, 512);
-
-        if (request.PreferThumbnail && !request.IsDirectory)
-        {
-            var thumbnail = TryLoadImageThumbnail(request.Path, size);
-            if (thumbnail is not null)
-                return thumbnail;
-        }
 
         // The system image list stores one shared "application" slot for every exe. A hit there
         // skips the embedded icon Explorer shows, so per-file types are extracted from the file.
@@ -144,7 +152,8 @@ public sealed class WinFileVisualProvider(IStaTaskScheduler sta) : IFileVisualPr
 
     private static FileVisualData? TryLoadImageThumbnail(string path, int size)
     {
-        if (!FileVisualRules.SupportsThumbnail(path) || !File.Exists(path))
+        if (!FileVisualRules.SupportsThumbnail(path) || MediaPreviewRules.IsVideo(path) ||
+            MediaPreviewRules.IsRaw(path) || !File.Exists(path))
             return null;
 
         try
@@ -157,6 +166,67 @@ public sealed class WinFileVisualProvider(IStaTaskScheduler sta) : IFileVisualPr
         catch (Exception)
         {
             return null;
+        }
+    }
+
+    private static bool IsLocal(string path, bool directory)
+    {
+        try
+        {
+            var attributes = File.GetAttributes(path);
+            const FileAttributes unsafeAttributes = FileAttributes.Offline | (FileAttributes)0x00440000 |
+                FileAttributes.ReparsePoint | FileAttributes.Device;
+            return (attributes & unsafeAttributes) == 0 && attributes.HasFlag(FileAttributes.Directory) == directory;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private async Task<FileVisualData?> GetFolderThumbnailAsync(FileVisualRequest request, CancellationToken ct)
+    {
+        try
+        {
+            var candidates = await Task.Run(() => IsLocal(request.Path, true)
+                ? Directory.EnumerateFileSystemEntries(request.Path).Take(24).Where(FileVisualRules.SupportsThumbnail).Take(2).ToArray()
+                : [], ct).ConfigureAwait(false);
+            foreach (var path in candidates)
+            {
+                var thumbnail = await GetAsync(new FileVisualRequest(path, false, request.Size, true), ct).ConfigureAwait(false);
+                if (thumbnail is not null)
+                    return thumbnail;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+
+        return null;
+    }
+
+    private static FileVisualData? TryLoadShellThumbnail(string path, int size)
+    {
+        IShellItemImageFactory? factory = null;
+        try
+        {
+            if (!IsLocal(path, false))
+                return null;
+
+            factory = SHCreateItemFromParsingName<IShellItemImageFactory>(path, null);
+            if (factory is null || factory.GetImage(new SIZE(size, size), SIIGBF.SIIGBF_THUMBNAILONLY, out var handle).Failed)
+                return null;
+
+            using (handle)
+            using (var bitmap = Image.FromHbitmap(handle.DangerousGetHandle()))
+                return EncodePng(bitmap);
+        }
+        catch (Exception ex) when (ex is COMException or ArgumentException or ExternalException)
+        {
+            return null;
+        }
+        finally
+        {
+            if (factory is not null)
+                Marshal.ReleaseComObject(factory);
         }
     }
 

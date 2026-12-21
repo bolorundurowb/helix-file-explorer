@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
@@ -14,6 +13,7 @@ public sealed class FileVisualService : IDisposable
     private const int MaxCacheEntries = 512;
 
     private readonly IFileVisualProvider _provider;
+    private readonly IUiThreadDispatcher _dispatcher;
     private readonly IFileAssociationWatcher _associations;
     private readonly IFolderIconService _folderIcons;
     private readonly IFolderColorService _folderColors;
@@ -32,9 +32,11 @@ public sealed class FileVisualService : IDisposable
         IFileVisualProvider provider,
         IFileAssociationWatcher associations,
         IFolderIconService folderIcons,
-        IFolderColorService folderColors)
+        IFolderColorService folderColors,
+        IUiThreadDispatcher dispatcher)
     {
         _provider = provider;
+        _dispatcher = dispatcher;
         _associations = associations;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
@@ -84,6 +86,9 @@ public sealed class FileVisualService : IDisposable
         if (isDirectory && _folderColors.TryGetColor(path, out _))
             return null;
 
+        if (preferThumbnail)
+            size = FileVisualRules.GetThumbnailSize(path, isDirectory, size);
+
         var key = new VisualCacheKey(CachePathFor(path, isDirectory, preferThumbnail), size, preferThumbnail);
         Touch(key);
 
@@ -106,6 +111,9 @@ public sealed class FileVisualService : IDisposable
 
         return await loadTask.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    internal bool HasCustomFolderIcon(string path)
+        => _folderIcons.TryGetIconFile(path, out var iconFile) && !string.IsNullOrEmpty(iconFile);
 
     internal static string CachePathFor(string path, bool isDirectory, bool preferThumbnail)
     {
@@ -133,7 +141,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _dispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(bytes);
                     var source = new Bitmap(stream);
@@ -190,7 +198,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _dispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(data.Png);
                     return new Bitmap(stream);
@@ -260,10 +268,10 @@ public sealed class FileVisualService : IDisposable
             return;
 
         InvalidateExtensionCache();
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_dispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _dispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -289,10 +297,10 @@ public sealed class FileVisualService : IDisposable
             RemoveFromLru(key);
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_dispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _dispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -319,10 +327,10 @@ public sealed class FileVisualService : IDisposable
             }
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_dispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _dispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);

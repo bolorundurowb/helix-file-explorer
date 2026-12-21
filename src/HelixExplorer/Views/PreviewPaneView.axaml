@@ -172,6 +172,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasMedia}">
+                                <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
+                            </Grid>
                             <views:RichPreviewControl x:Name="RightRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       MaxHeight="236"
@@ -286,6 +289,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasMedia}">
+                                <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
+                            </Grid>
                             <views:RichPreviewControl x:Name="BottomRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       Document="{Binding PreviewDocument}" />

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Git;
+using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Settings;
@@ -225,15 +226,19 @@ public sealed partial class EntryItemViewModel : ObservableObject
     [ObservableProperty]
     private Bitmap? _entryImage;
 
+    [ObservableProperty]
+    private bool _hasFolderThumbnail;
+
     private int _visualGeneration;
 
     public async Task RefreshVisualAsync(
         FileVisualService visuals,
+        IUiThreadDispatcher dispatcher,
         int size,
         bool gridView,
         CancellationToken cancellationToken)
     {
-        var generation = ++_visualGeneration;
+        var generation = Interlocked.Increment(ref _visualGeneration);
         var preferThumbnail = FileVisualRules.PreferThumbnail(FullPath, IsDirectory, gridView);
 
         var image = await visuals.GetBitmapAsync(
@@ -243,9 +248,17 @@ public sealed partial class EntryItemViewModel : ObservableObject
             preferThumbnail,
             cancellationToken).ConfigureAwait(true);
 
-        if (generation != _visualGeneration || cancellationToken.IsCancellationRequested)
-            return;
+        var hasFolderThumbnail = IsDirectory && preferThumbnail && image is not null && !visuals.HasCustomFolderIcon(FullPath);
+        if (image is null && preferThumbnail && !cancellationToken.IsCancellationRequested)
+            image = await visuals.GetBitmapAsync(FullPath, IsDirectory, size, false, cancellationToken).ConfigureAwait(true);
 
-        EntryImage = image;
+        await dispatcher.InvokeAsync(() =>
+        {
+            if (generation != Volatile.Read(ref _visualGeneration) || cancellationToken.IsCancellationRequested)
+                return;
+
+            EntryImage = image;
+            HasFolderThumbnail = hasFolderThumbnail;
+        }).ConfigureAwait(false);
     }
 }

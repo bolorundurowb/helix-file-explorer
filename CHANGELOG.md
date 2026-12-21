@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+- Inspect audio and video duration, play or seek recordings on demand, view supported camera RAW previews and see representative folder thumbnails without opening another app.
+
 ## [3.0.0-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.2) (2026-12-20)
 
 ### Added

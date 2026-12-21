@@ -6,6 +6,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Services;
+using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
 
@@ -90,33 +91,13 @@ public sealed partial class FilePreviewWindow : Window
 
         if (result.Media is { } media)
         {
-            if (_openFile is not null)
-                media.SetOpenFile(() => { _openFile(_paths[_index]); Close(); });
-            MediaPreview.DataContext = media;
-            MediaPreview.IsVisible = true;
-            FileGlyph.IsVisible = false;
-            AudioGlyph.IsVisible = !media.IsVideo;
-            VideoGlyph.IsVisible = media.IsVideo;
-            FileDetail.Text = $"{media.MediaLabel} · {media.DurationText}";
+            ShowMedia(media);
             return;
         }
 
         if (result.Image is { } image)
         {
-            RichPreview.IsVisible = false;
-            RichPreview.Document = null;
-            PreviewScroll.IsVisible = true;
-            PreviewScroll.Offset = default;
-            PreviewText.IsVisible = false;
-            PreviewImage.Source = image;
-            PreviewImage.IsVisible = ZoomTools.IsVisible = true;
-            _zoom = 1;
-            FileGlyph.IsVisible = false;
-            ImageGlyph.IsVisible = true;
-            FileDetail.Text = !string.IsNullOrWhiteSpace(result.FontSummary)
-                ? result.FontSummary
-                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
-            ApplyZoom();
+            ShowImage(result, image);
             return;
         }
 
@@ -139,6 +120,36 @@ public sealed partial class FilePreviewWindow : Window
         PreviewText.IsVisible = result.Text is not null;
         PreviewImage.Source = null;
         PreviewImage.IsVisible = ZoomTools.IsVisible = false;
+    }
+
+    private void ShowMedia(MediaPreviewViewModel media)
+    {
+        if (_openFile is not null)
+            media.SetOpenFile(() => { _openFile(_paths[_index]); Close(); });
+        MediaPreview.DataContext = media;
+        MediaPreview.IsVisible = true;
+        FileGlyph.IsVisible = false;
+        AudioGlyph.IsVisible = !media.IsVideo;
+        VideoGlyph.IsVisible = media.IsVideo;
+        FileDetail.Text = $"{media.MediaLabel} · {media.DurationText}";
+    }
+
+    private void ShowImage(FilePreview result, Avalonia.Media.Imaging.Bitmap image)
+    {
+        RichPreview.IsVisible = false;
+        RichPreview.Document = null;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.IsVisible = false;
+        PreviewImage.Source = image;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = true;
+        _zoom = 1;
+        FileGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = true;
+        FileDetail.Text = !string.IsNullOrWhiteSpace(result.FontSummary)
+            ? result.FontSummary
+            : $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
+        ApplyZoom();
     }
 
     private void ClearPreview()

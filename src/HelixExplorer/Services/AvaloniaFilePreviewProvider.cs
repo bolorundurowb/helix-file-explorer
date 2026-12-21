@@ -37,44 +37,12 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
 
                 var extension = Path.GetExtension(path);
                 if (ImageExtensions.Contains(extension))
-                {
-                    var bytes = await source.ReadAsync(path, 16 * 1024 * 1024, cancellationToken).ConfigureAwait(false);
-                    if (bytes is null)
-                        return null;
-
-                    using var stream = new MemoryStream(bytes, writable: false);
-                    using var codec = SKCodec.Create(stream);
-                    if (codec is null || codec.Info.Width > 8192 || codec.Info.Height > 8192
-                        || (long)codec.Info.Width * codec.Info.Height > 16_000_000)
-                        return null;
-
-                    cancellationToken.ThrowIfCancellationRequested();
-                    using var imageStream = new MemoryStream(bytes, writable: false);
-                    return new FilePreview(
-                        null,
-                        new Bitmap(imageStream),
-                        codec.Info.Width,
-                        codec.Info.Height,
-                        codec.EncodedFormat.ToString().ToUpperInvariant());
-                }
+                    return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
 
                 if (StructuredPreviewParser.IsFontExtension(extension))
-                {
-                    var fontBytes = await source.ReadAsync(path, MaxFontBytes, cancellationToken).ConfigureAwait(false);
-                    if (fontBytes is null || fontBytes.Length == 0)
-                        return null;
+                    return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
 
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return RenderFontSample(fontBytes);
-                }
-
-                var rawBytes = await source.ReadAsync(path, StructuredPreviewParser.MaxTextBytes, cancellationToken).ConfigureAwait(false);
-                if (rawBytes is null)
-                    return null;
-
-                cancellationToken.ThrowIfCancellationRequested();
-                var document = StructuredPreviewParser.Parse(path, rawBytes);
-                return new FilePreview(document.RawText, null, Document: document);
+                return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -82,6 +50,45 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return null;
             }
         }, cancellationToken);
+
+    private async Task<FilePreview?> LoadImageAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, 16 * 1024 * 1024, cancellationToken).ConfigureAwait(false);
+        if (bytes is null)
+            return null;
+
+        using var stream = new MemoryStream(bytes, writable: false);
+        using var codec = SKCodec.Create(stream);
+        if (codec is null || codec.Info.Width > 8192 || codec.Info.Height > 8192
+            || (long)codec.Info.Width * codec.Info.Height > 16_000_000)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        using var imageStream = new MemoryStream(bytes, writable: false);
+        return new FilePreview(null, new Bitmap(imageStream), codec.Info.Width, codec.Info.Height,
+            codec.EncodedFormat.ToString().ToUpperInvariant());
+    }
+
+    private async Task<FilePreview?> LoadFontAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, MaxFontBytes, cancellationToken).ConfigureAwait(false);
+        if (bytes is null || bytes.Length == 0)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return RenderFontSample(bytes);
+    }
+
+    private async Task<FilePreview?> LoadDocumentAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, StructuredPreviewParser.MaxTextBytes, cancellationToken).ConfigureAwait(false);
+        if (bytes is null)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var document = StructuredPreviewParser.Parse(path, bytes);
+        return new FilePreview(document.RawText, null, Document: document);
+    }
 
     private async Task<FilePreview> LoadMediaAsync(string path, CancellationToken cancellationToken)
     {

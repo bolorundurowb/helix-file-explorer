@@ -27,8 +27,7 @@ internal sealed class MacMediaPreviewProvider : IMediaPreviewProvider
                         return null;
 
                     var duration = MacObjectiveC.Double(audio, "duration");
-                    if (!IsFiniteDuration(duration) || GetBool(audio, Selector("prepareToPlay")) == 0 ||
-                        cancellationToken.IsCancellationRequested)
+                    if (!IsFiniteDuration(duration) || cancellationToken.IsCancellationRequested)
                     {
                         MacObjectiveC.Send(audio, "release");
                         cancellationToken.ThrowIfCancellationRequested();

@@ -248,6 +248,159 @@ public sealed class MediaPreviewTests(ITestOutputHelper output)
         invalid.Must().BeNull();
     }
 
+    [Fact]
+    public async Task NativePlayer_shouldOpenSeekAndDisposeWithoutStartingPlayback()
+    {
+        using var root = new FixtureDirectory();
+        var path = Path.Combine(root.Path, "paused.wav");
+        WriteWave(path);
+        using var services = HeadlessWindowServices.Create(root.Path).BuildServiceProvider(validateScopes: true);
+        var platform = services.GetRequiredService<IMediaPreviewProvider>();
+
+        var session = await platform.OpenAsync(path, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+        session.Must().NotBeNull();
+        using (session!)
+        {
+            session!.Duration.Must().Be(TimeSpan.FromSeconds(3));
+            (await session.GetStateAsync()).IsPlaying.Must().BeFalse();
+            (await session.SeekAsync(TimeSpan.FromSeconds(1))).Must().BeTrue();
+            var state = await session.GetStateAsync();
+            state.Position.Must().Be(TimeSpan.FromSeconds(1));
+            state.IsPlaying.Must().BeFalse();
+            session.Dispose();
+            (await session.GetStateAsync()).IsUnavailable.Must().BeTrue();
+            (await session.SeekAsync(TimeSpan.Zero)).Must().BeFalse();
+        }
+    }
+
+    [Fact]
+    public async Task NativePlayer_shouldRejectRelativePathsAndDirectories()
+    {
+        using var root = new FixtureDirectory();
+        using var services = HeadlessWindowServices.Create(root.Path).BuildServiceProvider(validateScopes: true);
+        var platform = services.GetRequiredService<IMediaPreviewProvider>();
+
+        using var relative = await platform.OpenAsync("relative.wav", CancellationToken.None);
+        using var directory = await platform.OpenAsync(root.Path, CancellationToken.None);
+
+        relative.Must().BeNull();
+        directory.Must().BeNull();
+    }
+
+    [Fact]
+    public async Task NativeThumbnail_shouldReturnRepresentativeImageForFolder()
+    {
+        using var root = new FixtureDirectory();
+        var picture = Path.Combine(root.Path, "picture.png");
+        File.WriteAllBytes(picture, (await new PosterVisuals().GetAsync(
+            new FileVisualRequest(picture, false, 128, true)))!.Png);
+        var registrations = HeadlessWindowServices.Create(root.Path);
+        registrations.Remove(registrations.Last(registration => registration.ServiceType == typeof(IFileVisualProvider)));
+        using var services = registrations.BuildServiceProvider(validateScopes: true);
+        var visuals = services.GetRequiredService<IFileVisualProvider>();
+
+        var direct = await visuals.GetAsync(new FileVisualRequest(picture, false, 128, true));
+        var folder = await visuals.GetAsync(new FileVisualRequest(root.Path, true, 128, true));
+
+        direct.Must().NotBeNull();
+        folder.Must().NotBeNull();
+        using var decoded = SKBitmap.Decode(folder!.Png);
+        decoded.Width.Must().BeGreaterThan(0);
+        decoded.Height.Must().BeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task NativeThumbnail_shouldReturnNoImageForMissingOrEmptyFolder()
+    {
+        using var root = new FixtureDirectory();
+        var empty = Directory.CreateDirectory(Path.Combine(root.Path, "empty"));
+        var missing = Path.Combine(root.Path, "missing.png");
+        var registrations = HeadlessWindowServices.Create(root.Path);
+        registrations.Remove(registrations.Last(registration => registration.ServiceType == typeof(IFileVisualProvider)));
+        using var services = registrations.BuildServiceProvider(validateScopes: true);
+        var visuals = services.GetRequiredService<IFileVisualProvider>();
+
+        var nonexistent = await visuals.GetAsync(new FileVisualRequest(missing, false, 128, true));
+        var folder = await visuals.GetAsync(new FileVisualRequest(empty.FullName, true, 128, true));
+
+        nonexistent.Must().BeNull();
+        folder.Must().BeNull();
+    }
+
+    [MacMediaFact]
+    public async Task NativePlayer_shouldReadVideoDurationAndReleaseThePausedSession()
+    {
+        using var root = new FixtureDirectory();
+        var path = Path.Combine(root.Path, "synthetic.mov");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "SyntheticClip.mov"), path);
+        using var services = HeadlessWindowServices.Create(root.Path).BuildServiceProvider(validateScopes: true);
+        var platform = services.GetRequiredService<IMediaPreviewProvider>();
+
+        var session = await platform.OpenAsync(path, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+
+        session.Must().NotBeNull();
+        using (session!)
+        {
+            session!.Duration.TotalSeconds.Must().BeGreaterThan(0);
+            (await session.GetStateAsync()).IsPlaying.Must().BeFalse();
+            (await session.SeekAsync(TimeSpan.FromMilliseconds(250))).Must().BeTrue();
+            (await session.PauseAsync()).Must().BeTrue();
+            session.Dispose();
+            (await session.GetStateAsync()).IsUnavailable.Must().BeTrue();
+        }
+    }
+
+    [Fact]
+    public void LoadAsync_shouldPreserveVideoPoster_whenNativeDecoderThrows()
+    {
+        using var root = new FixtureDirectory();
+        var path = Path.Combine(root.Path, "unsupported.mov");
+
+        var state = HeadlessSession.RunOnUiThread(async () =>
+        {
+            var registrations = HeadlessWindowServices.Create(root.Path);
+            registrations.AddSingleton<IMediaPreviewProvider, ThrowingMediaProvider>();
+            registrations.AddSingleton<IFileVisualProvider, PosterVisuals>();
+            using var services = registrations.BuildServiceProvider(validateScopes: true);
+            var previews = services.GetRequiredService<AvaloniaFilePreviewProvider>();
+            using var preview = await previews.LoadAsync(path, CancellationToken.None);
+            return (HasPoster: preview?.Media?.HasPoster ?? false, CanPlay: preview?.Media?.CanPlay ?? true);
+        });
+
+        state.HasPoster.Must().BeTrue();
+        state.CanPlay.Must().BeFalse();
+    }
+
+    [Fact]
+    public void LoadAsync_shouldReleaseMediaSession_whenPosterLoadIsSuperseded()
+    {
+        using var root = new FixtureDirectory();
+        var path = Path.Combine(root.Path, "pending.mov");
+        var player = new FakeMediaProvider();
+        var visual = new DelayedVisuals();
+
+        var disposed = HeadlessSession.RunOnUiThread(async () =>
+        {
+            var registrations = HeadlessWindowServices.Create(root.Path);
+            registrations.AddSingleton<IMediaPreviewProvider>(player);
+            registrations.AddSingleton<IFileVisualProvider>(visual);
+            using var services = registrations.BuildServiceProvider(validateScopes: true);
+            var previews = services.GetRequiredService<AvaloniaFilePreviewProvider>();
+            using var cancellation = new CancellationTokenSource();
+            var load = previews.LoadAsync(path, cancellation.Token);
+            try
+            {
+                await visual.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                cancellation.Cancel();
+                await Ensure.ThrowsAsync<OperationCanceledException>(() => load);
+                return player.LastSession!.Disposed;
+            }
+            finally { visual.Result.TrySetResult(null); }
+        });
+
+        disposed.Must().BeTrue();
+    }
+
     private static void Click(Window window, Control control)
     {
         window.UpdateLayout();
@@ -284,6 +437,15 @@ public sealed class MediaPreviewTests(ITestOutputHelper output)
         writer.Write(new byte[bytes]);
     }
 
+    private sealed class MacMediaFactAttribute : FactAttribute
+    {
+        public MacMediaFactAttribute()
+        {
+            if (!OperatingSystem.IsMacOS())
+                Skip = "Requires the macOS AVFoundation movie decoder.";
+        }
+    }
+
     private sealed class NativeMediaFactAttribute : FactAttribute
     {
         public NativeMediaFactAttribute()
@@ -297,6 +459,24 @@ public sealed class MediaPreviewTests(ITestOutputHelper output)
     {
         public string Path { get; } = Directory.CreateTempSubdirectory("helix-media-").FullName;
         public void Dispose() => Directory.Delete(Path, recursive: true);
+    }
+
+    private sealed class ThrowingMediaProvider : IMediaPreviewProvider
+    {
+        public Task<IMediaPreviewSession?> OpenAsync(string path, CancellationToken cancellationToken)
+            => Task.FromException<IMediaPreviewSession?>(new IOException("Decoder could not open media"));
+    }
+
+    private sealed class DelayedVisuals : IFileVisualProvider
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<FileVisualData?> Result { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public ValueTask<FileVisualData?> GetAsync(FileVisualRequest request, CancellationToken cancellationToken = default)
+        {
+            Started.TrySetResult();
+            return new ValueTask<FileVisualData?>(Result.Task);
+        }
     }
 
     private sealed class FakeMediaProvider : IMediaPreviewProvider

@@ -227,9 +227,9 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
 
         _polling.Cancel();
         _seeking.Cancel();
+        _session?.Dispose();
         CanPlay = IsPlaying = false;
         Status = "Playback unavailable. Open the file in your media player.";
-        _session?.Dispose();
     }
 
     private static string FormatTime(double seconds)

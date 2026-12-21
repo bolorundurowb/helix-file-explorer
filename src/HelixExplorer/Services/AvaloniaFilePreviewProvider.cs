@@ -96,28 +96,37 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return new FilePreview(null, null, Pdf: new PdfPreviewViewModel(bytes, firstPage, logger));
             }
 
-            var package = DocumentPackageReader.Read(extension, bytes, token);
-            if (package.Cover is { } cover && DecodeCover(cover) is { } image)
-                return new FilePreview(package.Text, image, Caption: string.IsNullOrWhiteSpace(package.Text) ? package.Label : $"{package.Label} · {package.Text.Split('\n')[0]}");
-
-            if (string.IsNullOrWhiteSpace(package.Text))
-                return new FilePreview(null, null, UnavailableReason: "The document has no supported preview content.");
-
-            var document = new StructuredPreviewDocument(
-                PreviewContentKind.DocumentText,
-                package.Label,
-                "Extracted text",
-                package.Text,
-                [],
-                FallbackNotice: package.IsTruncated ? "Showing the first part of this document." : null,
-                IsTruncated: package.IsTruncated);
-            return new FilePreview(document.RawText, null, Document: document);
+            return BuildPackagePreview(DocumentPackageReader.Read(extension, bytes, token));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogDebug(ex, "Document preview could not be loaded");
             return new FilePreview(null, null, UnavailableReason: "This document is protected, damaged or exceeds preview limits.");
         }
+    }
+
+    private static FilePreview BuildPackagePreview(DocumentPackagePreview package)
+    {
+        if (package.Cover is { } cover && DecodeCover(cover) is { } image)
+        {
+            var caption = string.IsNullOrWhiteSpace(package.Text)
+                ? package.Label
+                : $"{package.Label} · {package.Text.Split('\n')[0]}";
+            return new FilePreview(package.Text, image, Caption: caption);
+        }
+
+        if (string.IsNullOrWhiteSpace(package.Text))
+            return new FilePreview(null, null, UnavailableReason: "The document has no supported preview content.");
+
+        var document = new StructuredPreviewDocument(
+            PreviewContentKind.DocumentText,
+            package.Label,
+            "Extracted text",
+            package.Text,
+            [],
+            FallbackNotice: package.IsTruncated ? "Showing the first part of this document." : null,
+            IsTruncated: package.IsTruncated);
+        return new FilePreview(document.RawText, null, Document: document);
     }
 
     internal Task<byte[]?> LoadDocumentThumbnailAsync(string path, int size, CancellationToken cancellationToken)

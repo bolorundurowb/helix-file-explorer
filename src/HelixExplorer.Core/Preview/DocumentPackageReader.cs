@@ -37,66 +37,76 @@ public static class DocumentPackageReader
         if (archive.Entries.Count > MaxEntries || archive.Entries.Sum(entry => entry.Length) > MaxExpandedBytes)
             throw new InvalidDataException("Document exceeds the expanded-size limit.");
 
-        if (extension.Equals(".epub", StringComparison.OrdinalIgnoreCase))
+        var format = extension.ToLowerInvariant();
+        if (format == ".epub")
             return ReadEpub(archive, cancellationToken, includeCover);
 
         var text = new StringBuilder();
-        string label;
-        switch (extension.ToLowerInvariant())
+        var label = format switch
         {
-            case ".docx":
-            case ".docm":
-                label = "Word document";
-                var document = ReadXml(archive.GetEntry("word/document.xml"), cancellationToken);
-                foreach (var paragraph in Elements(document, "p"))
-                {
-                    Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
-                    if (text.Length >= MaxTextLength) break;
-                }
-                break;
-            case ".pptx":
-            case ".pptm":
-                label = "Presentation";
-                var slides = NumberedEntries(archive, "ppt/slides/slide");
-                foreach (var slide in slides)
-                {
-                    Append(text, $"Slide {EntryNumber(slide, "ppt/slides/slide")}");
-                    foreach (var paragraph in Elements(ReadXml(slide, cancellationToken), "p"))
-                        Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
-                    if (text.Length >= MaxTextLength) break;
-                }
-                break;
-            case ".xlsx":
-            case ".xlsm":
-                label = "Workbook";
-                var strings = archive.GetEntry("xl/sharedStrings.xml") is { } shared
-                    ? Elements(ReadXml(shared, cancellationToken), "si").Select(e => string.Concat(Elements(e, "t").Select(t => t.Value))).ToArray()
-                    : [];
-                foreach (var sheet in NumberedEntries(archive, "xl/worksheets/sheet"))
-                {
-                    Append(text, $"Sheet {EntryNumber(sheet, "xl/worksheets/sheet")}");
-                    foreach (var row in Elements(ReadXml(sheet, cancellationToken), "row"))
-                    {
-                        var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(cell =>
-                        {
-                            var value = cell.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value;
-                            if ((string?)cell.Attribute("t") == "s" && int.TryParse(value, out var index) && (uint)index < strings.Length)
-                                return strings[index];
-                            return value ?? string.Concat(Elements(cell, "t").Select(e => e.Value));
-                        });
-                        Append(text, string.Join("  |  ", cells));
-                        if (text.Length >= MaxTextLength) break;
-                    }
-                    if (text.Length >= MaxTextLength) break;
-                }
-                break;
-            default:
-                throw new InvalidDataException("Document format is unavailable.");
-        }
+            ".docx" or ".docm" => ReadWord(archive, text, cancellationToken),
+            ".pptx" or ".pptm" => ReadPresentation(archive, text, cancellationToken),
+            ".xlsx" or ".xlsm" => ReadWorkbook(archive, text, cancellationToken),
+            _ => throw new InvalidDataException("Document format is unavailable."),
+        };
 
         if (text.Length == 0)
             throw new InvalidDataException("Document contains no previewable text.");
         return new(label, text.ToString().TrimEnd(), IsTruncated: text.Length >= MaxTextLength);
+    }
+
+    private static string ReadWord(ZipArchive archive, StringBuilder text, CancellationToken token)
+    {
+        var document = ReadXml(archive.GetEntry("word/document.xml"), token);
+        foreach (var paragraph in Elements(document, "p"))
+        {
+            Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
+            if (text.Length >= MaxTextLength) break;
+        }
+        return "Word document";
+    }
+
+    private static string ReadPresentation(ZipArchive archive, StringBuilder text, CancellationToken token)
+    {
+        foreach (var slide in NumberedEntries(archive, "ppt/slides/slide"))
+        {
+            Append(text, $"Slide {EntryNumber(slide, "ppt/slides/slide")}");
+            foreach (var paragraph in Elements(ReadXml(slide, token), "p"))
+            {
+                Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
+                if (text.Length >= MaxTextLength) break;
+            }
+            if (text.Length >= MaxTextLength) break;
+        }
+        return "Presentation";
+    }
+
+    private static string ReadWorkbook(ZipArchive archive, StringBuilder text, CancellationToken token)
+    {
+        var strings = archive.GetEntry("xl/sharedStrings.xml") is { } shared
+            ? Elements(ReadXml(shared, token), "si").Select(e => string.Concat(Elements(e, "t").Select(t => t.Value))).ToArray()
+            : [];
+        foreach (var sheet in NumberedEntries(archive, "xl/worksheets/sheet"))
+        {
+            Append(text, $"Sheet {EntryNumber(sheet, "xl/worksheets/sheet")}");
+            foreach (var row in Elements(ReadXml(sheet, token), "row"))
+            {
+                var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(cell => ReadCell(cell, strings));
+                Append(text, string.Join("  |  ", cells));
+                if (text.Length >= MaxTextLength) break;
+            }
+            if (text.Length >= MaxTextLength) break;
+        }
+        return "Workbook";
+    }
+
+    private static string ReadCell(XElement cell, string[] sharedStrings)
+    {
+        var value = cell.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value;
+        if ((string?)cell.Attribute("t") == "s" && int.TryParse(value, out var index) && (uint)index < sharedStrings.Length)
+            return sharedStrings[index];
+
+        return value ?? string.Concat(Elements(cell, "t").Select(e => e.Value));
     }
 
     private static DocumentPackagePreview ReadEpub(ZipArchive archive, CancellationToken cancellationToken, bool includeCover)
@@ -109,27 +119,32 @@ public static class DocumentPackageReader
         var package = ReadXml(archive.GetEntry(packagePath), cancellationToken);
         var title = Elements(package, "title").FirstOrDefault()?.Value;
         var author = Elements(package, "creator").FirstOrDefault()?.Value;
+        var text = string.Join('\n', new[] { title, author }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        var cover = includeCover ? ReadEpubCover(archive, package, packagePath, cancellationToken) : null;
+
+        if (cover is null && text.Length == 0)
+            throw new InvalidDataException("EPUB cover and metadata are unavailable.");
+        return new("EPUB book", text.Length > MaxTextLength ? text[..MaxTextLength] : text, cover);
+    }
+
+    private static byte[]? ReadEpubCover(ZipArchive archive, XDocument package, string packagePath, CancellationToken token)
+    {
         var coverId = (string?)Elements(package, "meta")
             .FirstOrDefault(e => (string?)e.Attribute("name") == "cover")?.Attribute("content");
         var coverItem = Elements(package, "item").FirstOrDefault(e =>
             ((string?)e.Attribute("properties"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("cover-image") == true
-            || coverId is not null && (string?)e.Attribute("id") == coverId);
+            || (coverId is not null && (string?)e.Attribute("id") == coverId));
 
-        byte[]? cover = null;
-        if (includeCover && (string?)coverItem?.Attribute("href") is { } href
-            && ResolveLocalPath(packagePath, href) is { } coverPath
-            && archive.GetEntry(coverPath) is { Length: > 0 and <= MaxCoverBytes } entry)
-        {
-            using var coverStream = entry.Open();
-            cover = new byte[(int)entry.Length];
-            coverStream.ReadExactly(cover);
-            cancellationToken.ThrowIfCancellationRequested();
-        }
+        if ((string?)coverItem?.Attribute("href") is not { } href
+            || ResolveLocalPath(packagePath, href) is not { } coverPath
+            || archive.GetEntry(coverPath) is not { Length: > 0 and <= MaxCoverBytes } entry)
+            return null;
 
-        var text = string.Join('\n', new[] { title, author }.Where(value => !string.IsNullOrWhiteSpace(value)));
-        if (cover is null && text.Length == 0)
-            throw new InvalidDataException("EPUB cover and metadata are unavailable.");
-        return new("EPUB book", text.Length > MaxTextLength ? text[..MaxTextLength] : text, cover);
+        using var coverStream = entry.Open();
+        var cover = new byte[(int)entry.Length];
+        coverStream.ReadExactly(cover);
+        token.ThrowIfCancellationRequested();
+        return cover;
     }
 
     private static string? ResolveLocalPath(string packagePath, string path)

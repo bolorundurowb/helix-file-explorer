@@ -248,7 +248,7 @@ public sealed class MediaPreviewTests(ITestOutputHelper output)
         invalid.Must().BeNull();
     }
 
-    [Fact]
+    [NativePausedMediaFact]
     public async Task NativePlayer_shouldOpenSeekAndDisposeWithoutStartingPlayback()
     {
         using var root = new FixtureDirectory();
@@ -443,6 +443,15 @@ public sealed class MediaPreviewTests(ITestOutputHelper output)
         {
             if (!OperatingSystem.IsMacOS())
                 Skip = "Requires the macOS AVFoundation movie decoder.";
+        }
+    }
+
+    private sealed class NativePausedMediaFactAttribute : FactAttribute
+    {
+        public NativePausedMediaFactAttribute()
+        {
+            if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("HELIX_NATIVE_MEDIA_INTEGRATION") != "1")
+                Skip = "WinMM requires a usable local playback device even when opening a paused session.";
         }
     }
 

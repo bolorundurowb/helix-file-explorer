@@ -7,62 +7,80 @@ using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.Windows.FileSystem;
 
-public sealed class WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMediaPreviewProvider> logger) : IMediaPreviewProvider
+public sealed class WinMediaPreviewProvider : IMediaPreviewProvider
 {
     private const FileAttributes UnsafeAttributes = FileAttributes.Offline | (FileAttributes)0x00440000 |
         FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint;
 
+    private readonly IStaTaskScheduler _sta;
+    private readonly ILogger<WinMediaPreviewProvider> _logger;
+    private readonly IWinMediaCommands _commands;
+
+    public WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMediaPreviewProvider> logger)
+        : this(sta, logger, new MciCommands()) { }
+
+    internal WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMediaPreviewProvider> logger,
+        IWinMediaCommands commands)
+    {
+        _sta = sta;
+        _logger = logger;
+        _commands = commands;
+    }
+
     public Task<IMediaPreviewSession?> OpenAsync(string path, CancellationToken cancellationToken)
-        => sta.Run<IMediaPreviewSession?>(() =>
+        => _sta.Run<IMediaPreviewSession?>(() =>
         {
             if (!Path.IsPathFullyQualified(path) || path.Contains('"') || (File.GetAttributes(path) & UnsafeAttributes) != 0)
                 return null;
 
             var alias = $"helix{Guid.NewGuid():N}";
-            if (!Command($"open \"{path}\" alias {alias}"))
+            if (!_commands.Execute($"open \"{path}\" alias {alias}"))
                 return null;
 
             var owned = false;
             try
             {
-                if (!Command($"set {alias} time format milliseconds") ||
-                    !TryReadMilliseconds($"status {alias} length", out var length) || length <= 0)
+                if (!_commands.Execute($"set {alias} time format milliseconds") ||
+                    !TryReadMilliseconds(_commands, $"status {alias} length", out var length) || length <= 0)
                     return null;
 
                 // The preview card shows a bounded local poster; prevent MCI from opening a separate video window.
                 if (MediaPreviewRules.IsVideo(path))
                 {
-                    Command($"window {alias} state hide");
-                    Command($"set {alias} video off");
+                    _commands.Execute($"window {alias} state hide");
+                    _commands.Execute($"set {alias} video off");
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                var session = new Session(sta, logger, alias, TimeSpan.FromMilliseconds(length));
+                var session = new Session(_sta, _logger, _commands, alias, TimeSpan.FromMilliseconds(length));
                 owned = true;
                 return session;
             }
             finally
             {
                 if (!owned)
-                    Command($"close {alias}");
+                    _commands.Execute($"close {alias}");
             }
         }, cancellationToken);
 
-    [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
-    private static extern uint SendCommand(string command, StringBuilder? buffer, int capacity, nint callback);
+    private static bool TryReadMilliseconds(IWinMediaCommands commands, string command, out long result)
+        => long.TryParse(commands.Query(command), CultureInfo.InvariantCulture, out result);
 
-    private static bool Command(string command) => SendCommand(command, null, 0, 0) == 0;
-
-    private static string? Query(string command)
+    private sealed class MciCommands : IWinMediaCommands
     {
-        var buffer = new StringBuilder(128);
-        return SendCommand(command, buffer, buffer.Capacity, 0) == 0 ? buffer.ToString() : null;
+        [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
+        private static extern uint SendCommand(string command, StringBuilder? buffer, int capacity, nint callback);
+
+        public bool Execute(string command) => SendCommand(command, null, 0, 0) == 0;
+
+        public string? Query(string command)
+        {
+            var buffer = new StringBuilder(128);
+            return SendCommand(command, buffer, buffer.Capacity, 0) == 0 ? buffer.ToString() : null;
+        }
     }
 
-    private static bool TryReadMilliseconds(string command, out long result)
-        => long.TryParse(Query(command), CultureInfo.InvariantCulture, out result);
-
-    private sealed class Session(IStaTaskScheduler sta, ILogger logger, string alias, TimeSpan duration) : IMediaPreviewSession
+    private sealed class Session(IStaTaskScheduler sta, ILogger logger, IWinMediaCommands commands, string alias, TimeSpan duration) : IMediaPreviewSession
     {
         private int _disposed;
 
@@ -70,9 +88,9 @@ public sealed class WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMe
 
         public Task<MediaPlaybackState> GetStateAsync() => InvokeAsync(() =>
         {
-            var mode = Query($"status {alias} mode");
+            var mode = commands.Query($"status {alias} mode");
             long position = 0;
-            var available = mode is not null && TryReadMilliseconds($"status {alias} position", out position);
+            var available = mode is not null && TryReadMilliseconds(commands, $"status {alias} position", out position);
             return available
                 ? new MediaPlaybackState(TimeSpan.FromMilliseconds(Math.Clamp(position, 0, Duration.TotalMilliseconds)),
                     string.Equals(mode, "playing", StringComparison.OrdinalIgnoreCase))
@@ -81,19 +99,19 @@ public sealed class WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMe
 
         public Task<bool> PlayAsync() => InvokeAsync(() =>
         {
-            if (TryReadMilliseconds($"status {alias} position", out var position) && position >= Duration.TotalMilliseconds)
-                Command($"seek {alias} to start");
-            return Command($"play {alias}");
+            if (TryReadMilliseconds(commands, $"status {alias} position", out var position) && position >= Duration.TotalMilliseconds)
+                commands.Execute($"seek {alias} to start");
+            return commands.Execute($"play {alias}");
         }, false);
 
-        public Task<bool> PauseAsync() => InvokeAsync(() => Command($"pause {alias}"), false);
+        public Task<bool> PauseAsync() => InvokeAsync(() => commands.Execute($"pause {alias}"), false);
 
         public Task<bool> SeekAsync(TimeSpan position) => InvokeAsync(() =>
         {
-            var playing = string.Equals(Query($"status {alias} mode"), "playing", StringComparison.OrdinalIgnoreCase);
+            var playing = string.Equals(commands.Query($"status {alias} mode"), "playing", StringComparison.OrdinalIgnoreCase);
             var milliseconds = (long)Math.Clamp(position.TotalMilliseconds, 0, Duration.TotalMilliseconds);
-            return Command($"seek {alias} to {milliseconds.ToString(CultureInfo.InvariantCulture)}") &&
-                (!playing || Command($"play {alias}"));
+            return commands.Execute($"seek {alias} to {milliseconds.ToString(CultureInfo.InvariantCulture)}") &&
+                (!playing || commands.Execute($"play {alias}"));
         }, false);
 
         private Task<T> InvokeAsync<T>(Func<T> action, T disposedValue)
@@ -106,9 +124,15 @@ public sealed class WinMediaPreviewProvider(IStaTaskScheduler sta, ILogger<WinMe
 
             FireAndForgetSafe.Run(sta.Run(() =>
             {
-                Command($"stop {alias}");
-                Command($"close {alias}");
+                commands.Execute($"stop {alias}");
+                commands.Execute($"close {alias}");
             }), logger);
         }
     }
+}
+
+internal interface IWinMediaCommands
+{
+    bool Execute(string command);
+    string? Query(string command);
 }

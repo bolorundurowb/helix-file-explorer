@@ -26,9 +26,6 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         {
             try
             {
-                if (!isDirectory && ArchivePath.HasArchiveExtension(path) && archives is not null && dispatcher is not null)
-                    return await LoadArchiveAsync(path, cancellationToken).ConfigureAwait(false);
-
                 if (visuals is not null && (isDirectory || MediaPreviewRules.IsRaw(path)))
                 {
                     var thumbnail = await visuals.GetBitmapAsync(path, isDirectory, FileVisualRules.MediaThumbnailSize,
@@ -39,17 +36,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 if (mediaProvider is not null && visuals is not null && dispatcher is not null && (MediaPreviewRules.IsAudio(path) || MediaPreviewRules.IsVideo(path)))
                     return await LoadMediaAsync(path, cancellationToken).ConfigureAwait(false);
 
-                var extension = Path.GetExtension(path);
-                if (IsDocumentExtension(extension))
-                    return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
-
-                if (ImageExtensions.Contains(extension))
-                    return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
-
-                if (StructuredPreviewParser.IsFontExtension(extension))
-                    return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
-
-                return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
+                return await LoadOtherPreviewAsync(path, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -99,6 +86,24 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return ((FilePreview?)null, "This member cannot be previewed. Open the archive to inspect it.");
             }
         }, cancellationToken);
+
+    private async Task<FilePreview?> LoadOtherPreviewAsync(string path, CancellationToken cancellationToken)
+    {
+        if (archives is not null && dispatcher is not null && ArchivePath.HasArchiveExtension(path))
+            return await LoadArchiveAsync(path, cancellationToken).ConfigureAwait(false);
+
+        var extension = Path.GetExtension(path);
+        if (IsDocumentExtension(extension))
+            return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
+
+        if (ImageExtensions.Contains(extension))
+            return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
+
+        if (StructuredPreviewParser.IsFontExtension(extension))
+            return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
+
+        return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<FilePreview?> LoadImageAsync(string path, CancellationToken cancellationToken)
     {

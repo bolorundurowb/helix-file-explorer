@@ -480,19 +480,19 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         {
             PublishImage(preview);
         }
-        else if (preview.Document is not null)
-        {
-            PreviewDocument = preview.Document;
-            PreviewText = preview.Text;
-            HasRichDocument = true;
-            HasText = true;
-        }
-        else if (preview.Text is not null)
-        {
-            PreviewText = preview.Text;
-            HasText = true;
-        }
         else
+        {
+            PublishText(preview);
+        }
+    }
+
+    private void PublishText(FilePreview preview)
+    {
+        PreviewDocument = preview.Document;
+        PreviewText = preview.Text;
+        HasRichDocument = preview.Document is not null;
+        HasText = HasRichDocument || preview.Text is not null;
+        if (!HasText)
         {
             IsUnavailable = true;
             StatusNote = "Preview is not available for this file.";

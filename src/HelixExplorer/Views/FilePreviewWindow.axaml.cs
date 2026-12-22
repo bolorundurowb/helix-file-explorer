@@ -215,22 +215,7 @@ public sealed partial class FilePreviewWindow : Window
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.None)
-            return;
-
-        if (e.Key != Key.Escape && ArchivePreview.IsVisible
-            && FocusManager?.GetFocusedElement() is Visual archiveFocus
-            && archiveFocus.GetVisualAncestors().Contains(ArchivePreview))
-            return;
-
-        if (e.Source is TextBox && e.Key != Key.Escape)
-            return;
-
-        if (e.Key != Key.Escape && FocusManager?.GetFocusedElement() is Control focused
-            && (focused is Slider || focused.GetVisualAncestors().Any(ancestor => ancestor is Slider)))
-            return;
-
-        if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
+        if (ShouldKeepPreviewInput(e))
             return;
 
         switch (e.Key)
@@ -260,6 +245,29 @@ public sealed partial class FilePreviewWindow : Window
         }
 
         e.Handled = true;
+    }
+
+    private bool ShouldKeepPreviewInput(KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+            return true;
+
+        if (e.Key != Key.Escape && ArchivePreview.IsVisible
+            && FocusManager?.GetFocusedElement() is Visual archiveFocus
+            && archiveFocus.GetVisualAncestors().Contains(ArchivePreview))
+            return true;
+
+        if (e.Source is TextBox && e.Key != Key.Escape)
+            return true;
+
+        if (e.Key != Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && (focused is Slider || focused.GetVisualAncestors().Any(ancestor => ancestor is Slider)))
+            return true;
+
+        if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
+            return true;
+
+        return false;
     }
 
     private void ChangeZoom(double factor)

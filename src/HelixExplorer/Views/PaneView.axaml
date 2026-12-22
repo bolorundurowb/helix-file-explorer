@@ -58,8 +58,11 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
-        <Style Selector="DataGrid#DetailsGrid DataGridColumnHeader /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <!-- Custom headers draw their own sort indicators; reclaim the native indicator reservation. -->
+        <Style Selector="DataGrid#DetailsGrid DataGridColumnHeader:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Width" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}, DataType=DataGridColumnHeader}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
         </Style>
     </UserControl.Styles>
@@ -555,7 +558,7 @@
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
-                                <controls:SortColumnHeader Title="Size"
+                                <controls:SortColumnHeader Classes="numeric" Title="Size"
                                                            Column="{x:Static models:SortColumn.Size}"
                                                            HorizontalAlignment="Stretch"
                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
@@ -564,7 +567,7 @@
                     </DataGridTemplateColumn.HeaderTemplate>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:EntryItemViewModel">
-                            <TextBlock Margin="10,0,4,0" Text="{Binding Converter={StaticResource FileSizeConverter}}"
+                            <TextBlock Margin="4,0,12,0" TextAlignment="Right" FontFeatures="tnum" Text="{Binding Converter={StaticResource FileSizeConverter}}"
                                        FontSize="{DynamicResource HelixEntryFontSize}"
                                        VerticalAlignment="Center" />
                         </DataTemplate>

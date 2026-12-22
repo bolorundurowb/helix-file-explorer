@@ -41,7 +41,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="Compare &amp; Sync Folder Trees"
-                               FontSize="19"
+                               FontSize="{DynamicResource HelixDialogFontSize}"
                                FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Subtitle}"
                                FontSize="12"
@@ -95,7 +95,7 @@
                               IsChecked="{Binding ShowUnchanged, Mode=TwoWay}"
                               VerticalAlignment="Center" />
                     <Button x:Name="RunTreeCompareButton"
-                            Classes="action primary"
+                            Classes="action"
                             Content="Compare"
                             Command="{Binding CompareCommand}"
                             IsVisible="{Binding !IsBusy}" />
@@ -125,9 +125,9 @@
                                FontWeight="SemiBold"
                                TextWrapping="Wrap" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                        <Button Classes="syncTool" Content="Select safe" FontSize="11.5" Padding="6,2"
+                        <Button Classes="syncTool" Content="Select safe" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
                                 Command="{Binding SelectAllActionableCommand}" />
-                        <Button Classes="syncTool" Content="Clear" FontSize="11.5" Padding="6,2"
+                        <Button Classes="syncTool" Content="Clear" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
                                 Command="{Binding ClearSelectionCommand}" />
                     </StackPanel>
                 </Grid>
@@ -173,7 +173,7 @@
                                                    TextTrimming="CharacterEllipsis"
                                                    ToolTip.Tip="{Binding RelativePath}" />
                                         <TextBlock Text="{Binding Reason}"
-                                                   FontSize="11.5"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                    Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                    TextWrapping="Wrap" />
                                     </StackPanel>
@@ -185,17 +185,17 @@
                                             Padding="7,2"
                                             VerticalAlignment="Center">
                                         <TextBlock Text="{Binding StatusBadge}"
-                                                   FontSize="10.5"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource HelixEntryForegroundBrush}" />
                                     </Border>
                                     <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="84">
                                         <TextBlock Text="{Binding DirectionLabel}"
-                                                   FontSize="11.5"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Right" />
                                         <TextBlock Text="{Binding SizeLabel}"
-                                                   FontSize="10.5"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                    Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                    HorizontalAlignment="Right" />
                                     </StackPanel>

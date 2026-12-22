@@ -14,6 +14,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Changed
 
+- Browse with clearer section hierarchy, aligned file sizes, responsive search and workspace dialogs, and more consistent preview typography.
+
 - Use consistent input alignment, clearer placeholders and accessible action buttons across search, rename, dialogs and previews.
 
 - Download a smaller Windows installer built with the updated PolyInstall runtime.

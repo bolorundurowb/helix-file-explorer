@@ -44,7 +44,7 @@
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Name="FileName" FontSize="15" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="FileDetail" FontSize="11"
+                            <TextBlock x:Name="FileDetail" FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
@@ -98,7 +98,7 @@
 
             <Border Grid.Row="2" BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="*,Auto,*" Margin="14,0">
-                    <TextBlock Text="Esc to close" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Text="Esc to close" FontSize="{DynamicResource HelixCaptionFontSize}" VerticalAlignment="Center"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                     <Border Grid.Column="1" Background="{DynamicResource HelixContentCardBrush}"
                             BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
@@ -122,9 +122,9 @@
                                 BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                                 CornerRadius="9" Padding="3">
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="ZoomOut" Classes="toolButton previewTool" Content="−" FontSize="18"
+                                <Button x:Name="ZoomOut" Classes="toolButton previewTool" Content="−" FontSize="{DynamicResource HelixDialogFontSize}"
                                         Click="OnZoomOut" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
-                                <Button x:Name="ZoomLevel" Classes="toolButton" MinWidth="42" FontSize="11"
+                                <Button x:Name="ZoomLevel" Classes="toolButton" MinWidth="42" FontSize="{DynamicResource HelixCaptionFontSize}"
                                         Click="OnFit" ToolTip.Tip="Fit image to window" AutomationProperties.Name="Fit image to window" />
                                 <Button x:Name="ZoomIn" Classes="toolButton previewTool" Click="OnZoomIn"
                                         ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">

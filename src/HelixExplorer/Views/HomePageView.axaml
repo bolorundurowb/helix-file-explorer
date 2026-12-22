@@ -6,21 +6,32 @@
              x:Class="HelixExplorer.Views.HomePageView"
              x:DataType="vm:HomePageViewModel">
     <UserControl.Styles>
+        <Style Selector="Expander.homeSection">
+            <Setter Property="Background" Value="{DynamicResource HelixSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Expander.homeSection /template/ ToggleButton">
+            <Setter Property="Background" Value="{DynamicResource HelixSurfaceBrush}" />
+        </Style>
+        <Style Selector="Expander.homeSection /template/ ToggleButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixHoverBrush}" />
+        </Style>
         <Style Selector="ItemsControl.tiles">
             <Setter Property="ItemsPanel">
                 <ItemsPanelTemplate><WrapPanel SizeChanged="OnTilesSizeChanged" /></ItemsPanelTemplate>
             </Setter>
         </Style>
         <Style Selector="Button.tile">
-            <Setter Property="MinHeight" Value="56" />
-            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="Padding" Value="12,8" />
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="Border.tileRenameCard">
-            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="MinHeight" Value="52" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="CornerRadius" Value="8" />
@@ -286,14 +297,14 @@
             <ItemsControl ItemsSource="{Binding Sections}" Margin="0,8,0,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HomeSection">
-                        <Expander IsExpanded="True"
+                        <Expander Classes="homeSection" IsExpanded="True"
                                   HorizontalAlignment="Stretch"
-                                  Margin="0,0,0,12"
+                                  Margin="0,0,0,10"
                                   IsVisible="{Binding IsVisible}">
                             <Expander.Header>
-                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Title}" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
                             </Expander.Header>
-                            <ItemsControl Classes="tiles" ItemsSource="{Binding Items}" Margin="0,4,0,0" />
+                            <ItemsControl Classes="tiles" ItemsSource="{Binding Items}" Margin="0,2,0,0" />
                         </Expander>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -46,18 +46,18 @@
                                 Value="{Binding PositionSeconds, Mode=TwoWay}" SmallChange="1" LargeChange="5"
                                 AutomationProperties.Name="Playback position" />
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
-                            <TextBlock Text="{Binding PositionText}" FontSize="10.5"
+                            <TextBlock FontFeatures="tnum" Text="{Binding PositionText}" MinWidth="30" TextAlignment="Left" FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                            <TextBlock Grid.Column="1" Text="{Binding Status}" TextTrimming="CharacterEllipsis"
-                                       FontSize="10.5" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                            <TextBlock Grid.Column="1" Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                            <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="10.5"
+                            <TextBlock Grid.Column="2" FontFeatures="tnum" Text="{Binding DurationText}" MinWidth="30" TextAlignment="Right" FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         </Grid>
                     </StackPanel>
                 </Grid>
                 <TextBlock IsVisible="{Binding !CanPlay}" Text="{Binding Status}"
-                           TextWrapping="Wrap" FontSize="11" TextAlignment="Center"
+                           TextWrapping="Wrap" FontSize="{DynamicResource HelixCaptionFontSize}" TextAlignment="Center"
                            AutomationProperties.LiveSetting="Polite"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                 <Button Classes="action" IsVisible="{Binding ShowOpenFile}" Command="{Binding OpenFileCommand}"

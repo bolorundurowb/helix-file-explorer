@@ -7,7 +7,7 @@
         <Style Selector="Button.modePill">
             <Setter Property="Padding" Value="8,3" />
             <Setter Property="MinHeight" Value="22" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="CornerRadius" Value="5" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
@@ -33,7 +33,7 @@
                             CornerRadius="4"
                             Padding="6,2">
                         <TextBlock x:Name="LanguageBadge"
-                                   FontSize="10.5"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource HelixAccentBrush}" />
                     </Border>
@@ -42,7 +42,7 @@
                             CornerRadius="4"
                             Padding="5,2">
                         <TextBlock x:Name="EncodingBadge"
-                                   FontSize="10.5"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                     </Border>
                 </StackPanel>
@@ -73,7 +73,7 @@
                              AutomationProperties.Name="Search in preview"
                              TextChanged="OnSearchTextChanged" />
                     <TextBlock x:Name="SearchStatus"
-                               FontSize="10.5"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                IsVisible="False" />
@@ -90,7 +90,7 @@
                 BorderBrush="{DynamicResource HelixBorderColor}"
                 BorderThickness="0,0,0,1">
             <TextBlock x:Name="NoticeText"
-                       FontSize="11"
+                       FontSize="{DynamicResource HelixCaptionFontSize}"
                        TextWrapping="Wrap" />
         </Border>
 
@@ -120,12 +120,12 @@
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock Text="{Binding Label}"
                                        FontFamily="Cascadia Mono, Consolas, monospace"
-                                       FontSize="11.5"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource HelixAccentBrush}" />
                             <TextBlock Text="{Binding ValueSummary}"
                                        FontFamily="Cascadia Mono, Consolas, monospace"
-                                       FontSize="11.5"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         </StackPanel>
                     </TreeDataTemplate>

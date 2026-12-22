@@ -172,6 +172,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasMedia}">
+                                <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
+                            </Grid>
                             <Border IsVisible="{Binding HasPdf}" Height="236">
                                 <views:PdfPreviewControl DataContext="{Binding Pdf}" />
                             </Border>
@@ -289,6 +292,9 @@
                                    Margin="8"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                            <Grid IsVisible="{Binding HasMedia}">
+                                <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
+                            </Grid>
                             <Border IsVisible="{Binding HasPdf}">
                                 <views:PdfPreviewControl DataContext="{Binding Pdf}" />
                             </Border>

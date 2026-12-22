@@ -1,5 +1,6 @@
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -7,7 +8,8 @@ using SkiaSharp;
 
 namespace HelixExplorer.Services;
 
-public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger)
+public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger,
+    IMediaPreviewProvider? mediaProvider = null, FileVisualService? visuals = null, IUiThreadDispatcher? dispatcher = null)
 {
     private const int MaxFontBytes = 8 * 1024 * 1024;
 
@@ -18,54 +20,22 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
 
     internal void Run(Task task) => HelixExplorer.Core.Infrastructure.FireAndForgetSafe.Run(task, logger);
 
-    internal Task<FilePreview?> LoadAsync(string path, CancellationToken cancellationToken)
+    internal Task<FilePreview?> LoadAsync(string path, CancellationToken cancellationToken, bool isDirectory = false)
         => Task.Run(async () =>
         {
             try
             {
-                var extension = Path.GetExtension(path);
-                if (IsDocumentExtension(extension))
-                    return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
-
-                if (ImageExtensions.Contains(extension))
+                if (visuals is not null && (isDirectory || MediaPreviewRules.IsRaw(path)))
                 {
-                    var bytes = await source.ReadAsync(path, 16 * 1024 * 1024, cancellationToken).ConfigureAwait(false);
-                    if (bytes is null)
-                        return null;
-
-                    using var stream = new MemoryStream(bytes, writable: false);
-                    using var codec = SKCodec.Create(stream);
-                    if (codec is null || codec.Info.Width > 8192 || codec.Info.Height > 8192
-                        || (long)codec.Info.Width * codec.Info.Height > 16_000_000)
-                        return null;
-
-                    cancellationToken.ThrowIfCancellationRequested();
-                    using var imageStream = new MemoryStream(bytes, writable: false);
-                    return new FilePreview(
-                        null,
-                        new Bitmap(imageStream),
-                        codec.Info.Width,
-                        codec.Info.Height,
-                        codec.EncodedFormat.ToString().ToUpperInvariant());
+                    var thumbnail = await visuals.GetBitmapAsync(path, isDirectory, FileVisualRules.MediaThumbnailSize,
+                        preferThumbnail: true, cancellationToken).ConfigureAwait(false);
+                    return thumbnail is null ? null : new FilePreview(null, thumbnail, OwnsImage: false);
                 }
 
-                if (StructuredPreviewParser.IsFontExtension(extension))
-                {
-                    var fontBytes = await source.ReadAsync(path, MaxFontBytes, cancellationToken).ConfigureAwait(false);
-                    if (fontBytes is null || fontBytes.Length == 0)
-                        return null;
+                if (mediaProvider is not null && visuals is not null && dispatcher is not null && (MediaPreviewRules.IsAudio(path) || MediaPreviewRules.IsVideo(path)))
+                    return await LoadMediaAsync(path, cancellationToken).ConfigureAwait(false);
 
-                    cancellationToken.ThrowIfCancellationRequested();
-                    return RenderFontSample(fontBytes);
-                }
-
-                var rawBytes = await source.ReadAsync(path, StructuredPreviewParser.MaxTextBytes, cancellationToken).ConfigureAwait(false);
-                if (rawBytes is null)
-                    return null;
-
-                cancellationToken.ThrowIfCancellationRequested();
-                var document = StructuredPreviewParser.Parse(path, rawBytes);
-                return new FilePreview(document.RawText, null, Document: document);
+                return await LoadOtherPreviewAsync(path, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -73,6 +43,90 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return null;
             }
         }, cancellationToken);
+
+    private async Task<FilePreview?> LoadOtherPreviewAsync(string path, CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(path);
+        if (IsDocumentExtension(extension))
+            return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
+
+        if (ImageExtensions.Contains(extension))
+            return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
+
+        if (StructuredPreviewParser.IsFontExtension(extension))
+            return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
+
+        return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<FilePreview?> LoadImageAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, 16 * 1024 * 1024, cancellationToken).ConfigureAwait(false);
+        if (bytes is null)
+            return null;
+
+        using var stream = new MemoryStream(bytes, writable: false);
+        using var codec = SKCodec.Create(stream);
+        if (codec is null || codec.Info.Width > 8192 || codec.Info.Height > 8192
+            || (long)codec.Info.Width * codec.Info.Height > 16_000_000)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        using var imageStream = new MemoryStream(bytes, writable: false);
+        return new FilePreview(null, new Bitmap(imageStream), codec.Info.Width, codec.Info.Height,
+            codec.EncodedFormat.ToString().ToUpperInvariant());
+    }
+
+    private async Task<FilePreview?> LoadFontAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, MaxFontBytes, cancellationToken).ConfigureAwait(false);
+        if (bytes is null || bytes.Length == 0)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return RenderFontSample(bytes);
+    }
+
+    private async Task<FilePreview?> LoadDocumentAsync(string path, CancellationToken cancellationToken)
+    {
+        var bytes = await source.ReadAsync(path, StructuredPreviewParser.MaxTextBytes, cancellationToken).ConfigureAwait(false);
+        if (bytes is null)
+            return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var document = StructuredPreviewParser.Parse(path, bytes);
+        return new FilePreview(document.RawText, null, Document: document);
+    }
+
+    private async Task<FilePreview> LoadMediaAsync(string path, CancellationToken cancellationToken)
+    {
+        IMediaPreviewSession? session = null;
+        try
+        {
+            var video = MediaPreviewRules.IsVideo(path);
+            // Opening a player never starts playback, and a missing codec can still have a poster.
+            try
+            {
+                session = await mediaProvider!.OpenAsync(path, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogDebug(ex, "Media session could not be opened");
+            }
+            var poster = video
+                ? await visuals!.GetBitmapAsync(path, false, FileVisualRules.MediaThumbnailSize, true, cancellationToken).ConfigureAwait(false)
+                : null;
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var media = new MediaPreviewViewModel(session, poster, video, dispatcher!, logger);
+            session = null;
+            return new FilePreview(null, null, Media: media);
+        }
+        finally
+        {
+            session?.Dispose();
+        }
+    }
 
     private static bool IsDocumentExtension(string extension)
         => extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)
@@ -130,6 +184,10 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
     }
 
     internal Task<byte[]?> LoadDocumentThumbnailAsync(string path, int size, CancellationToken cancellationToken)
+        => LoadDocumentThumbnailAsync(source, logger, path, size, cancellationToken);
+
+    internal static Task<byte[]?> LoadDocumentThumbnailAsync(IFilePreviewSource source, ILogger logger,
+        string path, int size, CancellationToken cancellationToken)
         => Task.Run(async () =>
         {
             try
@@ -230,13 +288,17 @@ internal sealed record FilePreview(
     string? ImageFormat = null,
     string? FontSummary = null,
     StructuredPreviewDocument? Document = null,
+    MediaPreviewViewModel? Media = null,
+    bool OwnsImage = true,
     PdfPreviewViewModel? Pdf = null,
     string? UnavailableReason = null,
     string? Caption = null) : IDisposable
 {
     public void Dispose()
     {
-        Image?.Dispose();
+        Media?.Dispose();
         Pdf?.Dispose();
+        if (OwnsImage)
+            Image?.Dispose();
     }
 }

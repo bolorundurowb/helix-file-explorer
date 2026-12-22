@@ -5,6 +5,7 @@ using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.Services;
 
@@ -14,7 +15,8 @@ public sealed class FileVisualService : IDisposable
 
     private readonly IFileVisualProvider _provider;
     private readonly IUiThreadDispatcher _uiDispatcher;
-    private readonly AvaloniaFilePreviewProvider _previews;
+    private readonly IFilePreviewSource _previewSource;
+    private readonly ILogger<FileVisualService> _logger;
     private readonly IFileAssociationWatcher _associations;
     private readonly IFolderIconService _folderIcons;
     private readonly IFolderColorService _folderColors;
@@ -35,11 +37,12 @@ public sealed class FileVisualService : IDisposable
         IFolderIconService folderIcons,
         IFolderColorService folderColors,
         IUiThreadDispatcher uiDispatcher,
-        AvaloniaFilePreviewProvider previews)
+        IFilePreviewSource previewSource, ILogger<FileVisualService> logger)
     {
         _provider = provider;
         _uiDispatcher = uiDispatcher;
-        _previews = previews;
+        _previewSource = previewSource;
+        _logger = logger;
         _associations = associations;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
@@ -89,6 +92,9 @@ public sealed class FileVisualService : IDisposable
         if (isDirectory && _folderColors.TryGetColor(path, out _))
             return null;
 
+        if (preferThumbnail)
+            size = FileVisualRules.GetThumbnailSize(path, isDirectory, size);
+
         var key = new VisualCacheKey(CachePathFor(path, isDirectory, preferThumbnail), size, preferThumbnail);
         Touch(key);
 
@@ -111,6 +117,9 @@ public sealed class FileVisualService : IDisposable
 
         return await loadTask.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    internal bool HasCustomFolderIcon(string path)
+        => _folderIcons.TryGetIconFile(path, out var iconFile) && !string.IsNullOrEmpty(iconFile);
 
     internal static string CachePathFor(string path, bool isDirectory, bool preferThumbnail)
     {
@@ -182,7 +191,7 @@ public sealed class FileVisualService : IDisposable
             FileVisualData? data = null;
             if (key.PreferThumbnail && Path.GetExtension(requestPath).ToLowerInvariant() is ".pdf" or ".epub")
             {
-                var thumbnail = await _previews.LoadDocumentThumbnailAsync(requestPath, key.Size, CancellationToken.None).ConfigureAwait(false);
+                var thumbnail = await AvaloniaFilePreviewProvider.LoadDocumentThumbnailAsync(_previewSource, _logger, requestPath, key.Size, CancellationToken.None).ConfigureAwait(false);
                 if (thumbnail is not null)
                     data = new FileVisualData(thumbnail);
                 else

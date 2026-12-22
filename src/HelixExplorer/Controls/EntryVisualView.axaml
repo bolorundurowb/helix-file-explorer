@@ -11,5 +11,12 @@
         <Path Stretch="Uniform" Data="{Binding Converter={StaticResource EntryIconConverter}}"
                   Fill="{Binding IconAppearance, Converter={StaticResource EntryIconBrushConverter}}"
                   IsVisible="{Binding EntryImage, Converter={x:Static conv:ObjectConverters.IsNull}}" />
+        <Border IsVisible="{Binding HasFolderThumbnail}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Background="{DynamicResource HelixContentCardBrush}" CornerRadius="4" Padding="3"
+                BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1" IsHitTestVisible="False">
+            <Path Width="15" Height="13" Stretch="Uniform"
+                  Data="{Binding Converter={StaticResource EntryIconConverter}}"
+                  Fill="{Binding IconAppearance, Converter={StaticResource EntryIconBrushConverter}}" />
+        </Border>
     </Panel>
 </UserControl>

@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Services;
+using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
 
@@ -83,7 +85,7 @@ public sealed partial class FilePreviewWindow : Window
         LoadingGlyph.IsVisible = loading;
         UnavailableGlyph.IsVisible = !loading;
         FileGlyph.IsVisible = true;
-        ImageGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = AudioGlyph.IsVisible = VideoGlyph.IsVisible = false;
     }
 
     private void ShowPreview(FilePreview result)
@@ -101,22 +103,15 @@ public sealed partial class FilePreviewWindow : Window
             return;
         }
 
+        if (result.Media is { } media)
+        {
+            ShowMedia(media);
+            return;
+        }
+
         if (result.Image is { } image)
         {
-            RichPreview.IsVisible = false;
-            RichPreview.Document = null;
-            PreviewScroll.IsVisible = true;
-            PreviewScroll.Offset = default;
-            PreviewText.IsVisible = false;
-            PreviewImage.Source = image;
-            PreviewImage.IsVisible = ZoomTools.IsVisible = true;
-            _zoom = 1;
-            FileGlyph.IsVisible = false;
-            ImageGlyph.IsVisible = true;
-            FileDetail.Text = result.Caption ?? (!string.IsNullOrWhiteSpace(result.FontSummary)
-                ? result.FontSummary
-                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px");
-            ApplyZoom();
+            ShowImage(result, image);
             return;
         }
 
@@ -141,8 +136,40 @@ public sealed partial class FilePreviewWindow : Window
         PreviewImage.IsVisible = ZoomTools.IsVisible = false;
     }
 
+    private void ShowMedia(MediaPreviewViewModel media)
+    {
+        if (_openFile is not null)
+            media.SetOpenFile(() => { _openFile(_paths[_index]); Close(); });
+        MediaPreview.DataContext = media;
+        MediaPreview.IsVisible = true;
+        FileGlyph.IsVisible = false;
+        AudioGlyph.IsVisible = !media.IsVideo;
+        VideoGlyph.IsVisible = media.IsVideo;
+        FileDetail.Text = $"{media.MediaLabel} · {media.DurationText}";
+    }
+
+    private void ShowImage(FilePreview result, Avalonia.Media.Imaging.Bitmap image)
+    {
+        RichPreview.IsVisible = false;
+        RichPreview.Document = null;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.IsVisible = false;
+        PreviewImage.Source = image;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = true;
+        _zoom = 1;
+        FileGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = true;
+        FileDetail.Text = result.Caption ?? (!string.IsNullOrWhiteSpace(result.FontSummary)
+            ? result.FontSummary
+            : $"{image.PixelSize.Width} × {image.PixelSize.Height} px");
+        ApplyZoom();
+    }
+
     private void ClearPreview()
     {
+        MediaPreview.IsVisible = false;
+        MediaPreview.DataContext = null;
         PreviewScroll.IsVisible = false;
         PdfPreview.IsVisible = false;
         PdfPreview.DataContext = null;
@@ -167,13 +194,7 @@ public sealed partial class FilePreviewWindow : Window
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.None)
-            return;
-
-        if (e.Source is TextBox && e.Key != Key.Escape)
-            return;
-
-        if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
+        if (ShouldKeepPreviewInput(e))
             return;
 
         switch (e.Key)
@@ -203,6 +224,24 @@ public sealed partial class FilePreviewWindow : Window
         }
 
         e.Handled = true;
+    }
+
+    private bool ShouldKeepPreviewInput(KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+            return true;
+
+        if (e.Source is TextBox && e.Key != Key.Escape)
+            return true;
+
+        if (e.Key != Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && (focused is Slider || focused.GetVisualAncestors().Any(ancestor => ancestor is Slider)))
+            return true;
+
+        if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
+            return true;
+
+        return false;
     }
 
     private void ChangeZoom(double factor)

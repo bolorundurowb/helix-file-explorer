@@ -15,11 +15,14 @@ public sealed class FileVisualRulesTests
     }
 
     [Fact]
-    public void PreferThumbnail_OnlyTrueForGridImages()
+    public void PreferThumbnail_shouldUseSupportedFilesAndFoldersInGridView()
     {
         FileVisualRules.PreferThumbnail(@"C:\a.png", isDirectory: false, gridView: true).Must().BeTrue();
         FileVisualRules.PreferThumbnail(@"C:\a.png", isDirectory: false, gridView: false).Must().BeFalse();
-        FileVisualRules.PreferThumbnail(@"C:\dir", isDirectory: true, gridView: true).Must().BeFalse();
+        FileVisualRules.PreferThumbnail(@"C:\dir", isDirectory: true, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\a.mp4", isDirectory: false, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\a.nef", isDirectory: false, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\notes.txt", isDirectory: false, gridView: true).Must().BeFalse();
     }
 
     [Fact]

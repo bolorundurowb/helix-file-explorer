@@ -11,14 +11,19 @@ internal sealed class MacFileVisualProvider(IUiThreadDispatcher dispatcher) : IF
 
     public async ValueTask<FileVisualData?> GetAsync(FileVisualRequest request, CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (MacNative.LStat(request.Path, out var stat) != 0 || stat.IsDataless)
+        var result = await Task.Run(() => MacNative.LStat(request.Path, out var stat) == 0
+            ? (MacNative.Stat?)stat : null, cancellationToken).ConfigureAwait(false);
+        if (result is not { } stat || stat.IsDataless)
             return null;
         if (request.PreferThumbnail)
         {
-            if (!stat.IsRegular)
-                return null;
-            return await GetThumbnailAsync(request, cancellationToken).ConfigureAwait(false);
+            if (request.IsDirectory)
+                return stat.IsDirectory
+                    ? await GetFolderThumbnailAsync(request, cancellationToken).ConfigureAwait(false)
+                    : null;
+            return stat.IsRegular
+                ? await GetThumbnailAsync(request, cancellationToken).ConfigureAwait(false)
+                : null;
         }
 
         return await dispatcher.InvokeAsync(() => MacObjectiveC.WithPool(() =>
@@ -39,6 +44,25 @@ internal sealed class MacFileVisualProvider(IUiThreadDispatcher dispatcher) : IF
             Marshal.Copy(MacObjectiveC.Send(png, "bytes"), bytes, 0, bytes.Length);
             return new FileVisualData(bytes);
         })).ConfigureAwait(false);
+    }
+
+    private async Task<FileVisualData?> GetFolderThumbnailAsync(FileVisualRequest request, CancellationToken ct)
+    {
+        // Keep directory sampling independent of its total size and avoid descending into children.
+        try
+        {
+            var candidates = await Task.Run(() => Directory.EnumerateFileSystemEntries(request.Path).Take(24)
+                .Where(FileVisualRules.SupportsThumbnail).Take(2).ToArray(), ct).ConfigureAwait(false);
+            foreach (var path in candidates)
+            {
+                var thumbnail = await GetAsync(new FileVisualRequest(path, false, request.Size, true), ct).ConfigureAwait(false);
+                if (thumbnail is not null)
+                    return thumbnail;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+
+        return null;
     }
 
     private async Task<FileVisualData?> GetThumbnailAsync(FileVisualRequest request, CancellationToken ct)

@@ -30,6 +30,12 @@
                                 <PathIcon x:Name="ArchiveGlyph" IsVisible="False" Width="17" Height="17"
                                           Foreground="{DynamicResource HelixAccentBrush}"
                                           Data="{DynamicResource HelixIconArchiveGeometry}" />
+                                <PathIcon x:Name="AudioGlyph" IsVisible="False" Width="17" Height="17"
+                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                          Data="{DynamicResource HelixIconMusicGeometry}" />
+                                <PathIcon x:Name="VideoGlyph" IsVisible="False" Width="17" Height="17"
+                                          Foreground="{DynamicResource HelixAccentBrush}"
+                                          Data="{DynamicResource HelixIconPlayGeometry}" />
                                 <PathIcon x:Name="ImageGlyph" IsVisible="False" Width="17" Height="17"
                                           Foreground="{DynamicResource HelixAccentBrush}"
                                           Data="{DynamicResource HelixIconImageGeometry}" />
@@ -55,6 +61,8 @@
                     BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                     CornerRadius="10" ClipToBounds="True" SizeChanged="OnStageSizeChanged">
                 <Grid>
+                    <views:MediaPreviewControl x:Name="MediaPreview" IsVisible="False" />
+                    <views:PdfPreviewControl x:Name="PdfPreview" IsVisible="False" />
                     <views:RichPreviewControl x:Name="RichPreview" IsVisible="False" />
                     <views:ArchivePreviewControl x:Name="ArchivePreview" IsVisible="False" />
                     <ScrollViewer x:Name="PreviewScroll" IsVisible="False"

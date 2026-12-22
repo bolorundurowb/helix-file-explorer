@@ -60,12 +60,3 @@ tasks:
         name: Helix Explorer
         location: start_menu
         description: A modern Windows file manager
-
-  pre_uninstall:
-    - action: write_registry
-      require: 'os.isWindows'
-      parameters:
-        key_path: "HKCU\\Software\\Helix Explorer"
-        value_name: UninstallStarted
-        value: "true"
-        value_kind: string

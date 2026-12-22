@@ -436,17 +436,25 @@ public partial class MainWindow : Window
 
     private void ApplyPreviewPaneLayout(MainWindowViewModel vm)
     {
-        WorkspaceContentGrid.ColumnDefinitions.Clear();
-        WorkspaceContentGrid.RowDefinitions.Clear();
-
         if (!vm.IsPreviewPaneVisible)
         {
-            Grid.SetColumn(BrowserPanes, 0);
-            Grid.SetRow(BrowserPanes, 0);
             PreviewSplitter.IsVisible = false;
             PreviewPaneHost.IsVisible = false;
+            Grid.SetColumn(BrowserPanes, 0);
+            Grid.SetRow(BrowserPanes, 0);
+            Grid.SetColumn(PreviewSplitter, 0);
+            Grid.SetRow(PreviewSplitter, 0);
+            Grid.SetColumn(PreviewPaneHost, 0);
+            Grid.SetRow(PreviewPaneHost, 0);
+            // Keep explicit definitions after changing the split direction; an empty definitions
+            // collection can leave Avalonia measuring cells from the previous three-slot grid.
+            WorkspaceContentGrid.ColumnDefinitions = new ColumnDefinitions("*");
+            WorkspaceContentGrid.RowDefinitions = new RowDefinitions("*");
             return;
         }
+
+        WorkspaceContentGrid.ColumnDefinitions.Clear();
+        WorkspaceContentGrid.RowDefinitions.Clear();
 
         PreviewSplitter.IsVisible = true;
         PreviewPaneHost.IsVisible = true;

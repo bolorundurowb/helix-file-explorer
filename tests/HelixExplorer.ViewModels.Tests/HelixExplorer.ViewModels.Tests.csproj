@@ -30,13 +30,15 @@
   <!-- Start with platform-independent scenarios; Windows continues to run the complete suite. -->
   <ItemGroup Condition="'$(HelixTargetPlatform)' == 'MacOS'">
     <Compile Include="GlobalUsings.cs;HeadlessSession.cs;HeadlessWindowServices.cs;HeadlessScreenshot.cs;VirtualFileChangeWatcher.cs;
-                     MacWindowChromeTests.cs;ArchivePreviewTests.cs;
+                     MacWindowChromeTests.cs;ArchivePreviewTests.cs;DocumentPreviewTests.cs;MediaPreviewTests.cs;MediaPreviewViewModelTests.cs;
                      PortableCompositionTests.cs;PlatformGestureTests.cs;PaneRefreshLoadingTests.cs;AvaloniaThemeServiceTests.cs;HighContrastThemeTests.cs;ThemeRevisionNameBrushTests.cs;
                      HeadlessUiTests.cs;ObservableCollectionDiffTests.cs;ObservableCollectionDiffEscapeHatchTests.cs" />
   </ItemGroup>
 
   <!-- One headless Avalonia dispatcher for the assembly. Parallel collections rebind it mid-run. -->
   <ItemGroup>
+    <None Update="Fixtures/SyntheticClip.mov" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Fixtures/Protected.pdf" LogicalName="HelixExplorer.ViewModels.Tests.Protected.pdf" />
     <None Update="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

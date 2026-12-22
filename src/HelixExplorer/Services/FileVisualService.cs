@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.Services;
 
@@ -14,6 +14,9 @@ public sealed class FileVisualService : IDisposable
     private const int MaxCacheEntries = 512;
 
     private readonly IFileVisualProvider _provider;
+    private readonly IUiThreadDispatcher _uiDispatcher;
+    private readonly IFilePreviewSource _previewSource;
+    private readonly ILogger<FileVisualService> _logger;
     private readonly IFileAssociationWatcher _associations;
     private readonly IFolderIconService _folderIcons;
     private readonly IFolderColorService _folderColors;
@@ -32,9 +35,14 @@ public sealed class FileVisualService : IDisposable
         IFileVisualProvider provider,
         IFileAssociationWatcher associations,
         IFolderIconService folderIcons,
-        IFolderColorService folderColors)
+        IFolderColorService folderColors,
+        IUiThreadDispatcher uiDispatcher,
+        IFilePreviewSource previewSource, ILogger<FileVisualService> logger)
     {
         _provider = provider;
+        _uiDispatcher = uiDispatcher;
+        _previewSource = previewSource;
+        _logger = logger;
         _associations = associations;
         _folderIcons = folderIcons;
         _folderColors = folderColors;
@@ -84,6 +92,9 @@ public sealed class FileVisualService : IDisposable
         if (isDirectory && _folderColors.TryGetColor(path, out _))
             return null;
 
+        if (preferThumbnail)
+            size = FileVisualRules.GetThumbnailSize(path, isDirectory, size);
+
         var key = new VisualCacheKey(CachePathFor(path, isDirectory, preferThumbnail), size, preferThumbnail);
         Touch(key);
 
@@ -106,6 +117,9 @@ public sealed class FileVisualService : IDisposable
 
         return await loadTask.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    internal bool HasCustomFolderIcon(string path)
+        => _folderIcons.TryGetIconFile(path, out var iconFile) && !string.IsNullOrEmpty(iconFile);
 
     internal static string CachePathFor(string path, bool isDirectory, bool preferThumbnail)
     {
@@ -133,7 +147,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _uiDispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(bytes);
                     var source = new Bitmap(stream);
@@ -174,7 +188,17 @@ public sealed class FileVisualService : IDisposable
         try
         {
             var request = new FileVisualRequest(requestPath, isDirectory, key.Size, key.PreferThumbnail);
-            var data = await _provider.GetAsync(request, CancellationToken.None).ConfigureAwait(false);
+            FileVisualData? data = null;
+            if (key.PreferThumbnail && Path.GetExtension(requestPath).ToLowerInvariant() is ".pdf" or ".epub")
+            {
+                var thumbnail = await AvaloniaFilePreviewProvider.LoadDocumentThumbnailAsync(_previewSource, _logger, requestPath, key.Size, CancellationToken.None).ConfigureAwait(false);
+                if (thumbnail is not null)
+                    data = new FileVisualData(thumbnail);
+                else
+                    request = new FileVisualRequest(requestPath, isDirectory, key.Size, false);
+            }
+
+            data ??= await _provider.GetAsync(request, CancellationToken.None).ConfigureAwait(false);
             if (data is null || data.Png.Length == 0)
             {
                 _cache.TryRemove(key, out _);
@@ -190,7 +214,7 @@ public sealed class FileVisualService : IDisposable
                 if (_disposed)
                     return null;
 
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+                bitmap = await _uiDispatcher.InvokeAsync(() =>
                 {
                     using var stream = new MemoryStream(data.Png);
                     return new Bitmap(stream);
@@ -260,10 +284,10 @@ public sealed class FileVisualService : IDisposable
             return;
 
         InvalidateExtensionCache();
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -289,10 +313,10 @@ public sealed class FileVisualService : IDisposable
             RemoveFromLru(key);
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);
@@ -319,10 +343,10 @@ public sealed class FileVisualService : IDisposable
             }
         }
 
-        if (Dispatcher.UIThread.CheckAccess())
+        if (_uiDispatcher.CheckAccess())
             AssociationsChanged?.Invoke(this, EventArgs.Empty);
         else
-            Dispatcher.UIThread.Post(() =>
+            _uiDispatcher.Post(() =>
             {
                 if (!_disposed)
                     AssociationsChanged?.Invoke(this, EventArgs.Empty);

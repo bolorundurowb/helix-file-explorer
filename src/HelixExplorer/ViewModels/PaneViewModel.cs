@@ -1370,6 +1370,9 @@ public sealed partial class PaneViewModel :
     private void RequestEntryVisuals(IReadOnlyList<EntryItemViewModel>? targets = null)
         => _thumbnails.RequestEntryVisuals(this, targets);
 
+    internal void UpdateGridViewport(IReadOnlyList<EntryItemViewModel> visibleEntries)
+        => _dispatcher.Post(() => _thumbnails.UpdateGridViewport(this, visibleEntries));
+
     private void UpdateStatusText()
     {
         if (IsSearchActive && _searchCoordinator.ResultsCapped)

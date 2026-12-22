@@ -106,11 +106,11 @@ The tag publisher builds both Windows installers and the Apple Silicon macOS `.a
 - `build-and-test.yml` runs on **every** push/PR to `master`; it is not path-filtered. Tag releases are not exercised by a push to `master` — test the tag workflow on a scratch fork.
 - To force a republish: delete the GitHub release for that tag, then re-run the tag workflow (or delete the tag and push it again). The workflow no-ops while that tag is still a non-draft release.
 - Releases are **not** gated on `build-and-test.yml`; a published release does not imply tests passed. `build-and-test.yml` triggers only on `master` pushes/PRs, so a tag release never runs it.
-- Release tooling is not validated at PR time: `Resolve-ReleaseVersion.ps1` has no Pester tests and `polyinstall validate` runs only in the publish workflow. Validate release-script/manifest changes manually (or on a scratch-fork workflow run) before relying on them; do not expect CI to catch them.
+- Release packaging runs only in the tag-triggered publish workflow, including PolyInstall manifest validation and installer generation, Windows portable ZIP packaging and macOS release packaging. Validate release-script and manifest changes manually or on a scratch fork. `Resolve-ReleaseVersion.ps1` has no Pester tests.
 
 ## Installer
 
-- Manifest: `installer/helix-explorer.install.yaml` (PolyInstall). Validate changes with `polyinstall validate installer/helix-explorer.install.yaml --base .` before release (CI only validates at publish time).
+- Manifest: `installer/helix-explorer.install.yaml` (PolyInstall). Validate changes with `polyinstall validate installer/helix-explorer.install.yaml --base .` before release (CI validates the manifest only during release publishing).
 - Install scope is **user** (`install_scope: user`) under `{LocalAppData}/Helix Explorer`. Changing scope/path is an intentional manifest update.
 - Payload comes from `publish/win-x64`; `version` defaults to `0.1.0` unless `HELIX_VERSION` is set (CI always sets it). Do not commit `publish/`, `dist/`, `bin/`, or `obj/`.
 

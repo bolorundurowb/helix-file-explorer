@@ -6,7 +6,15 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Inspect PDF pages with navigation and zoom, read bounded Office document text, and view EPUB covers and document thumbnails from Quick Look and the preview pane.
+
+- Inspect audio and video duration, play or seek recordings on demand, view supported camera RAW previews and see representative folder thumbnails without opening another app.
+
 - Inspect archive contents and preview supported members in Quick Look and the preview pane without extracting files.
+
+### Changed
+
+- Download a smaller Windows installer built with the updated PolyInstall runtime.
 
 ## [3.0.0-preview.2](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.2) (2026-12-20)
 

@@ -9,15 +9,20 @@ public sealed class FileVisualRulesTests
     {
         FileVisualRules.SupportsThumbnail("photo.jpg").Must().BeTrue();
         FileVisualRules.SupportsThumbnail("photo.JPEG").Must().BeTrue();
-        FileVisualRules.SupportsThumbnail("doc.pdf").Must().BeFalse();
+        FileVisualRules.SupportsThumbnail("doc.pdf").Must().BeTrue();
+        FileVisualRules.SupportsThumbnail("book.epub").Must().BeTrue();
+        FileVisualRules.SupportsThumbnail("doc.docx").Must().BeFalse();
     }
 
     [Fact]
-    public void PreferThumbnail_OnlyTrueForGridImages()
+    public void PreferThumbnail_shouldUseSupportedFilesAndFoldersInGridView()
     {
         FileVisualRules.PreferThumbnail(@"C:\a.png", isDirectory: false, gridView: true).Must().BeTrue();
         FileVisualRules.PreferThumbnail(@"C:\a.png", isDirectory: false, gridView: false).Must().BeFalse();
-        FileVisualRules.PreferThumbnail(@"C:\dir", isDirectory: true, gridView: true).Must().BeFalse();
+        FileVisualRules.PreferThumbnail(@"C:\dir", isDirectory: true, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\a.mp4", isDirectory: false, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\a.nef", isDirectory: false, gridView: true).Must().BeTrue();
+        FileVisualRules.PreferThumbnail(@"C:\notes.txt", isDirectory: false, gridView: true).Must().BeFalse();
     }
 
     [Fact]

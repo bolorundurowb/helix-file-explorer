@@ -86,6 +86,12 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _isLoading;
 
     [ObservableProperty]
+    private bool _hasMedia;
+
+    [ObservableProperty]
+    private MediaPreviewViewModel? _mediaPreview;
+
+    [ObservableProperty]
     private bool _hasImage;
 
     [ObservableProperty]
@@ -102,6 +108,12 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private ArchivePreviewViewModel? _archivePreview;
 
     public double PreviewCardHeight => HasArchive ? 420 : 240;
+
+    [ObservableProperty]
+    private bool _hasPdf;
+
+    [ObservableProperty]
+    private PdfPreviewViewModel? _pdf;
 
     [ObservableProperty]
     private bool _isUnavailable;
@@ -371,24 +383,16 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         ItemLocation = Path.GetDirectoryName(item.FullPath) ?? pane.CurrentPath;
         Subheading = item.IsDirectory ? ItemType : $"{ItemType} · {ItemSize}";
 
-        if (item.IsDirectory)
-        {
-            CancelAndClearPreview();
-            IsUnavailable = true;
-            StatusNote = "Folder selected";
-            return;
-        }
-
         if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
-            && (HasImage || HasText || HasArchive || IsLoading || IsUnavailable))
+            && (HasImage || HasMedia || HasArchive || HasPdf || HasText || IsLoading || IsUnavailable))
         {
             return;
         }
 
-        BeginLoadPreview(item.FullPath);
+        BeginLoadPreview(item.FullPath, item.IsDirectory);
     }
 
-    private void BeginLoadPreview(string path)
+    private void BeginLoadPreview(string path, bool isDirectory)
     {
         var token = _loadScope.Renew();
         var generation = ++_loadGeneration;
@@ -396,9 +400,11 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
         DisposeCurrentPreview();
         IsLoading = true;
+        HasMedia = false;
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
+        HasPdf = false;
         IsUnavailable = false;
         HasImageMetadata = false;
         HasFontMetadata = false;
@@ -407,17 +413,17 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         FontSummary = string.Empty;
         StatusNote = "Loading preview…";
 
-        var task = LoadAndPublishAsync(path, generation, token);
+        var task = LoadAndPublishAsync(path, generation, token, isDirectory);
         PendingLoad = task;
         _previewProvider.Run(task);
     }
 
-    private async Task LoadAndPublishAsync(string path, int generation, CancellationToken cancellationToken)
+    private async Task LoadAndPublishAsync(string path, int generation, CancellationToken cancellationToken, bool isDirectory)
     {
         FilePreview? preview = null;
         try
         {
-            preview = await _previewProvider.LoadAsync(path, cancellationToken).ConfigureAwait(false);
+            preview = await _previewProvider.LoadAsync(path, cancellationToken, isDirectory).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -437,56 +443,77 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             if (preview is null)
             {
                 IsUnavailable = true;
-                StatusNote = "Preview is not available for this file.";
+                StatusNote = isDirectory ? "Folder selected" : "Preview is not available for this file.";
                 return;
             }
 
-            _currentPreview = preview;
-            if (preview.Archive is { } archive)
-            {
-                archive.SetOpenArchiveAction(() => _openFile(path));
-                ArchivePreview = archive;
-                HasArchive = true;
-            }
-            else if (preview.UnavailableReason is { } notice)
-            {
-                IsUnavailable = true;
-                StatusNote = notice;
-            }
-            else if (preview.Image is not null)
-            {
-                PreviewImage = preview.Image;
-                HasImage = true;
-                if (preview.ImageWidth is > 0 && preview.ImageHeight is > 0)
-                {
-                    ImageDimensions = $"{preview.ImageWidth.Value:N0} × {preview.ImageHeight.Value:N0} px";
-                    ImageFormat = preview.ImageFormat ?? string.Empty;
-                    HasImageMetadata = true;
-                }
-                else if (!string.IsNullOrWhiteSpace(preview.FontSummary))
-                {
-                    FontSummary = preview.FontSummary;
-                    HasFontMetadata = true;
-                }
-            }
-            else if (preview.Document is not null)
-            {
-                PreviewDocument = preview.Document;
-                PreviewText = preview.Text;
-                HasRichDocument = true;
-                HasText = true;
-            }
-            else if (preview.Text is not null)
-            {
-                PreviewText = preview.Text;
-                HasText = true;
-            }
-            else
-            {
-                IsUnavailable = true;
-                StatusNote = "Preview is not available for this file.";
-            }
+            PublishPreview(path, preview);
         }).ConfigureAwait(false);
+    }
+
+    private void PublishPreview(string path, FilePreview preview)
+    {
+        _currentPreview = preview;
+        if (preview.Archive is { } archive)
+        {
+            archive.SetOpenArchiveAction(() => _openFile(path));
+            ArchivePreview = archive;
+            HasArchive = true;
+        }
+        else if (preview.UnavailableReason is { } unavailable)
+        {
+            IsUnavailable = true;
+            StatusNote = unavailable;
+        }
+        else if (preview.Pdf is { } pdf)
+        {
+            Pdf = pdf;
+            HasPdf = true;
+        }
+        else if (preview.Media is { } media)
+        {
+            media.SetOpenFile(() => _openFile(path));
+            MediaPreview = media;
+            HasMedia = true;
+        }
+        else if (preview.Image is not null)
+        {
+            PublishImage(preview);
+        }
+        else if (preview.Document is not null)
+        {
+            PreviewDocument = preview.Document;
+            PreviewText = preview.Text;
+            HasRichDocument = true;
+            HasText = true;
+        }
+        else if (preview.Text is not null)
+        {
+            PreviewText = preview.Text;
+            HasText = true;
+        }
+        else
+        {
+            IsUnavailable = true;
+            StatusNote = "Preview is not available for this file.";
+        }
+    }
+
+    private void PublishImage(FilePreview preview)
+    {
+        PreviewImage = preview.Image;
+        HasImage = true;
+        if (preview.ImageWidth is > 0 && preview.ImageHeight is > 0)
+        {
+            ImageDimensions = $"{preview.ImageWidth.Value:N0} × {preview.ImageHeight.Value:N0} px";
+            ImageFormat = preview.ImageFormat ?? string.Empty;
+            HasImageMetadata = true;
+        }
+        else if (!string.IsNullOrWhiteSpace(preview.FontSummary))
+        {
+            FontSummary = preview.FontSummary;
+            HasFontMetadata = true;
+        }
     }
 
     private void CancelAndClearPreview()
@@ -496,9 +523,11 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         _loadedPath = null;
         DisposeCurrentPreview();
         IsLoading = false;
+        HasMedia = false;
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
+        HasPdf = false;
         IsUnavailable = false;
         HasImageMetadata = false;
         HasFontMetadata = false;
@@ -512,9 +541,11 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     {
         ArchivePreview = null;
         HasArchive = false;
+        MediaPreview = null;
         PreviewImage = null;
         PreviewText = null;
         PreviewDocument = null;
+        Pdf = null;
         _currentPreview?.Dispose();
         _currentPreview = null;
     }

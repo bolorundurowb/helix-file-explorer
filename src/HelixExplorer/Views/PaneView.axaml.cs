@@ -192,11 +192,15 @@ public sealed partial class PaneView : UserControl
 
     private PaneViewModel? Pane => DataContext as PaneViewModel;
 
+    private IReadOnlyList<EntryItemViewModel> _lastGridViewport = [];
+
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         CancelPendingRenameClick();
+        _lastGridViewport = [];
         if (_pane is not null)
         {
+            _pane.UpdateGridViewport([]);
             _pane.PropertyChanged -= OnPanePropertyChanged;
             _pane.Navigated -= OnPaneNavigated;
             _pane.SortChanged -= OnPaneSortChanged;
@@ -308,10 +312,27 @@ public sealed partial class PaneView : UserControl
 
     private void OnPaneLayoutUpdated(object? sender, EventArgs e)
     {
-        if (!_selectionSyncPending || !IsEffectivelyVisible)
+        if (!IsEffectivelyVisible)
+        {
+            _lastGridViewport = [];
             return;
+        }
 
-        SyncSelectionToView();
+        if (_selectionSyncPending)
+            SyncSelectionToView();
+
+        if (_pane?.IsGridView == true)
+        {
+            var visible = new List<EntryItemViewModel>();
+            GridView.CollectEntriesInRect(new Rect(GridView.Bounds.Size), visible);
+            if (!_lastGridViewport.SequenceEqual(visible))
+            {
+                _lastGridViewport = visible;
+                _pane.UpdateGridViewport(visible);
+            }
+        }
+        else
+            _lastGridViewport = [];
     }
 
     private void OnBringEntryIntoViewRequested(object? sender, EntryItemViewModel entry)

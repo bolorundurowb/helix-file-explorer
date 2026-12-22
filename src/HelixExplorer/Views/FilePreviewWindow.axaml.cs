@@ -1,12 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Services;
+using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
 
@@ -68,9 +69,9 @@ public sealed partial class FilePreviewWindow : Window
             return;
         }
 
-        if (result.UnavailableReason is { } notice)
+        if (result.UnavailableReason is { } unavailable)
         {
-            SetNotice(notice, loading: false);
+            SetNotice(unavailable, loading: false);
             return;
         }
 
@@ -86,7 +87,7 @@ public sealed partial class FilePreviewWindow : Window
         LoadingGlyph.IsVisible = loading;
         UnavailableGlyph.IsVisible = !loading;
         FileGlyph.IsVisible = true;
-        ImageGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = AudioGlyph.IsVisible = VideoGlyph.IsVisible = false;
     }
 
     private void ShowPreview(FilePreview result)
@@ -94,7 +95,21 @@ public sealed partial class FilePreviewWindow : Window
         PreviewNotice.IsVisible = false;
         PreviewStatus.Text = FileName.Text;
         PreviewText.Text = result.Text;
-        CopyText.IsVisible = result.Text is not null;
+        CopyText.IsVisible = result.Text is not null && result.Caption is null;
+
+        if (result.Pdf is { } pdf)
+        {
+            PdfPreview.DataContext = pdf;
+            PdfPreview.IsVisible = true;
+            FileDetail.Text = $"PDF · {pdf.PageCount:N0} pages";
+            return;
+        }
+
+        if (result.Media is { } media)
+        {
+            ShowMedia(media);
+            return;
+        }
 
         if (result.Archive is { } archive)
         {
@@ -114,20 +129,7 @@ public sealed partial class FilePreviewWindow : Window
 
         if (result.Image is { } image)
         {
-            RichPreview.IsVisible = false;
-            RichPreview.Document = null;
-            PreviewScroll.IsVisible = true;
-            PreviewScroll.Offset = default;
-            PreviewText.IsVisible = false;
-            PreviewImage.Source = image;
-            PreviewImage.IsVisible = ZoomTools.IsVisible = true;
-            _zoom = 1;
-            FileGlyph.IsVisible = false;
-            ImageGlyph.IsVisible = true;
-            FileDetail.Text = !string.IsNullOrWhiteSpace(result.FontSummary)
-                ? result.FontSummary
-                : $"{image.PixelSize.Width} × {image.PixelSize.Height} px";
-            ApplyZoom();
+            ShowImage(result, image);
             return;
         }
 
@@ -152,12 +154,46 @@ public sealed partial class FilePreviewWindow : Window
         PreviewImage.IsVisible = ZoomTools.IsVisible = false;
     }
 
+    private void ShowMedia(MediaPreviewViewModel media)
+    {
+        if (_openFile is not null)
+            media.SetOpenFile(() => { _openFile(_paths[_index]); Close(); });
+        MediaPreview.DataContext = media;
+        MediaPreview.IsVisible = true;
+        FileGlyph.IsVisible = false;
+        AudioGlyph.IsVisible = !media.IsVideo;
+        VideoGlyph.IsVisible = media.IsVideo;
+        FileDetail.Text = $"{media.MediaLabel} · {media.DurationText}";
+    }
+
+    private void ShowImage(FilePreview result, Avalonia.Media.Imaging.Bitmap image)
+    {
+        RichPreview.IsVisible = false;
+        RichPreview.Document = null;
+        PreviewScroll.IsVisible = true;
+        PreviewScroll.Offset = default;
+        PreviewText.IsVisible = false;
+        PreviewImage.Source = image;
+        PreviewImage.IsVisible = ZoomTools.IsVisible = true;
+        _zoom = 1;
+        FileGlyph.IsVisible = false;
+        ImageGlyph.IsVisible = true;
+        FileDetail.Text = result.Caption ?? (!string.IsNullOrWhiteSpace(result.FontSummary)
+            ? result.FontSummary
+            : $"{image.PixelSize.Width} × {image.PixelSize.Height} px");
+        ApplyZoom();
+    }
+
     private void ClearPreview()
     {
+        MediaPreview.IsVisible = false;
+        MediaPreview.DataContext = null;
         PreviewScroll.IsVisible = false;
         ArchivePreview.IsVisible = false;
         ArchiveGlyph.IsVisible = false;
         ArchivePreview.DataContext = null;
+        PdfPreview.IsVisible = false;
+        PdfPreview.DataContext = null;
         RichPreview.IsVisible = false;
         RichPreview.Document = null;
         PreviewImage.Source = null;
@@ -183,11 +219,15 @@ public sealed partial class FilePreviewWindow : Window
             return;
 
         if (e.Key != Key.Escape && ArchivePreview.IsVisible
-            && FocusManager?.GetFocusedElement() is Visual focused
-            && focused.GetVisualAncestors().Contains(ArchivePreview))
+            && FocusManager?.GetFocusedElement() is Visual archiveFocus
+            && archiveFocus.GetVisualAncestors().Contains(ArchivePreview))
             return;
 
         if (e.Source is TextBox && e.Key != Key.Escape)
+            return;
+
+        if (e.Key != Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && (focused is Slider || focused.GetVisualAncestors().Any(ancestor => ancestor is Slider)))
             return;
 
         if (e.Key == Key.Space && FocusManager?.GetFocusedElement() is Button)
@@ -198,6 +238,14 @@ public sealed partial class FilePreviewWindow : Window
             case Key.Escape:
             case Key.Space:
                 Close();
+                break;
+            case Key.PageUp when _preview?.Pdf is { } previous:
+                if (previous.CanGoBack)
+                    previous.PreviousPageCommand.Execute(null);
+                break;
+            case Key.PageDown when _preview?.Pdf is { } next:
+                if (next.CanGoForward)
+                    next.NextPageCommand.Execute(null);
                 break;
             case Key.Left:
             case Key.Up:

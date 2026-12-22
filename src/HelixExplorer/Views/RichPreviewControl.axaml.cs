@@ -75,6 +75,8 @@ public sealed partial class RichPreviewControl : UserControl
     private void RenderDocument()
     {
         var doc = Document;
+        DocumentTextScroll.IsVisible = false;
+        DocumentText.Text = null;
         MarkdownScroll.IsVisible = false;
         JsonTree.IsVisible = false;
         CsvScroll.IsVisible = false;
@@ -94,6 +96,13 @@ public sealed partial class RichPreviewControl : UserControl
         {
             NoticeBanner.IsVisible = true;
             NoticeText.Text = doc.FallbackNotice;
+        }
+
+        if (doc.Kind == PreviewContentKind.DocumentText)
+        {
+            DocumentText.Text = doc.RawText;
+            DocumentTextScroll.IsVisible = true;
+            return;
         }
 
         if (doc.Kind == PreviewContentKind.Markdown)

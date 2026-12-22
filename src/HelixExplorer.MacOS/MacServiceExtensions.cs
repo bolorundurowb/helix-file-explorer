@@ -1,4 +1,5 @@
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Theming;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,7 @@ public static class MacServiceExtensions
         services.AddSingleton<MacTrash>();
         services.AddSingleton<IShellFolderEnumerator, MacShellFolderEnumerator>();
         services.AddSingleton<IFileSystemProvider, MacFileSystemProvider>();
+        services.AddSingleton<IMediaPreviewProvider, MacMediaPreviewProvider>();
         services.AddSingleton<IFilePreviewSource, MacFilePreviewSource>();
         services.AddSingleton<IQuickAccessProvider, MacQuickAccessProvider>();
         services.AddSingleton<MacVolumeProvider>();

@@ -15,20 +15,25 @@ public interface IPaneThumbnailHost
 public sealed class PaneThumbnailCoordinator : IDisposable
 {
     private const int MaxConcurrentVisuals = 4;
+    private const int InitialGridVisuals = 32;
 
     private readonly FileVisualService? _visuals;
+    private readonly IUiThreadDispatcher? _dispatcher;
     private readonly ILogger<PaneThumbnailCoordinator> _logger;
     private readonly BoundedVisualLoader _visualLoader = new(MaxConcurrentVisuals);
     private CancellationTokenSource? _reloadCancellation;
     private CancellationTokenSource? _visualCancellation;
     private IPaneThumbnailHost? _host;
+    private IReadOnlyList<EntryItemViewModel>? _visibleGridEntries;
     private bool _disposed;
 
     public PaneThumbnailCoordinator(
         FileVisualService visuals,
+        IUiThreadDispatcher dispatcher,
         ILogger<PaneThumbnailCoordinator> logger)
     {
         _visuals = visuals;
+        _dispatcher = dispatcher;
         _logger = logger;
         visuals.AssociationsChanged += OnAssociationsChanged;
     }
@@ -61,7 +66,10 @@ public sealed class PaneThumbnailCoordinator : IDisposable
         if (change.IsGridView)
             ScheduleReload(change.RequestEntryVisuals);
         else
+        {
+            _visibleGridEntries = null;
             change.RequestEntryVisuals();
+        }
 
         change.RebuildGridItems();
         change.NotifyGroupProperties();
@@ -80,20 +88,38 @@ public sealed class PaneThumbnailCoordinator : IDisposable
         _host = host;
 
         // Empty visual targets mean the publish reused existing entries; preserve their in-flight loads.
-        var entries = (targets ?? host.Entries).ToList();
+        if (targets is { Count: 0 })
+            return;
+
+        var isGrid = host.IsGridView;
+        var entries = isGrid
+            ? _visibleGridEntries ?? (targets ?? host.Entries).Take(InitialGridVisuals).ToList()
+            : targets ?? host.Entries;
         if (entries.Count == 0)
             return;
 
         CancelVisuals();
         _visualCancellation = new CancellationTokenSource();
         var cancellationToken = _visualCancellation.Token;
-        var isGrid = host.IsGridView;
         var size = isGrid ? (int)host.ThumbnailSize : 20;
 
-        _ = _visualLoader.RunAsync(
+        FireAndForgetSafe.Run(_visualLoader.RunAsync(
             entries,
-            (entry, token) => entry.RefreshVisualAsync(_visuals, size, isGrid, token),
-            cancellationToken);
+            (entry, token) => entry.RefreshVisualAsync(_visuals, _dispatcher!, size, isGrid, token),
+            cancellationToken), _logger);
+    }
+
+    public void UpdateGridViewport(IPaneThumbnailHost host, IReadOnlyList<EntryItemViewModel> visibleEntries)
+    {
+        if (_disposed || host.IsDisposed || !host.IsGridView ||
+            (_visibleGridEntries is not null && _visibleGridEntries.SequenceEqual(visibleEntries)))
+            return;
+
+        _visibleGridEntries = visibleEntries;
+        if (visibleEntries.Count == 0)
+            CancelVisuals();
+        else
+            RequestEntryVisuals(host);
     }
 
     private void ScheduleReload(Action requestEntryVisuals)
@@ -150,12 +176,14 @@ public sealed class PaneThumbnailCoordinator : IDisposable
             return 0;
 
         CancelVisuals();
+        _visibleGridEntries = null;
         var released = 0;
         foreach (var entry in host.Entries)
         {
             if (entry.EntryImage is not null)
             {
                 entry.EntryImage = null;
+                entry.HasFolderThumbnail = false;
                 released++;
             }
         }

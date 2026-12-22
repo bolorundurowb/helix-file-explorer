@@ -26,7 +26,7 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="8,3" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.statusChipAction:pointerover">
@@ -50,7 +50,7 @@
             CornerRadius="12"
             Padding="16,12"
             MinWidth="360"
-            MaxWidth="440"
+            MaxWidth="460"
             MaxHeight="520"
             BoxShadow="0 10 28 0 #40000000">
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
@@ -58,7 +58,7 @@
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
                 <TextBlock Text="Status centre"
                            FontWeight="SemiBold"
-                           FontSize="14.5"
+                           FontSize="{DynamicResource HelixSectionFontSize}"
                            VerticalAlignment="Center" />
                 <Button Grid.Column="1"
                         Command="{Binding StatusCentre.TogglePinCommand}"
@@ -91,7 +91,7 @@
             <Grid Grid.Row="1" RowDefinitions="Auto,Auto" DataContext="{Binding OperationReporter}">
                 <StackPanel IsVisible="{Binding HasActive}" Spacing="6" Margin="0,0,0,10">
                     <TextBlock Text="Active"
-                               FontSize="11"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                     <Border Background="{DynamicResource HelixToolbarBrush}"
@@ -103,7 +103,7 @@
                             <TextBlock x:Name="ActiveOperationTitle"
                                        Text="{Binding ActiveDisplayTitle}"
                                        FontWeight="SemiBold"
-                                       FontSize="12.5"
+                                       FontSize="{DynamicResource HelixControlFontSize}"
                                        TextWrapping="Wrap" />
                             <Border x:Name="InterventionPendingBanner"
                                     IsVisible="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).StatusCentre.IsInterventionPending}"
@@ -118,7 +118,7 @@
                                               Foreground="{DynamicResource HelixAccentBrush}"
                                               VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).StatusCentre.InterventionReason}"
-                                               FontSize="11"
+                                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                                TextWrapping="Wrap"
@@ -127,7 +127,7 @@
                             </Border>
                             <TextBlock x:Name="ActiveEndpointsText"
                                        Text="{Binding ActiveEndpointsText}"
-                                       FontSize="11"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip.Tip="{Binding ActiveEndpointsText}"
@@ -143,27 +143,27 @@
                                              VerticalAlignment="Center"
                                              Margin="0,0,8,0" />
                                 <TextBlock Grid.Column="1"
-                                           Text="{Binding ProgressPercentText}"
-                                           FontSize="11"
+                                           FontFeatures="tnum" Text="{Binding ProgressPercentText}"
+                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                            FontWeight="SemiBold"
                                            Opacity="0.8"
                                            VerticalAlignment="Center"
                                            IsVisible="{Binding ShowDeterminateProgress}" />
                             </Grid>
                             <TextBlock Text="{Binding IndeterminateStatusLabel}"
-                                       FontSize="11"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        IsVisible="{Binding IsIndeterminate}" />
                             <TextBlock x:Name="ActiveMetricsText"
                                        Text="{Binding TransferMetricsLine}"
-                                       FontSize="11"
+                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        TextWrapping="Wrap"
                                        IsVisible="{Binding HasTransferMetrics}" />
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0"
                                            Text="{Binding ActiveDetail}"
-                                           FontSize="11"
+                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                            Opacity="0.65"
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
@@ -220,7 +220,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBlock Grid.Column="0"
                                Text="{Binding QueuedHeaderText}"
-                               FontSize="11"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -267,7 +267,7 @@
                                             </Border>
                                         </StackPanel>
                                         <TextBlock Text="{Binding DestinationPath}"
-                                                   FontSize="11"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                    Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                    TextTrimming="CharacterEllipsis"
                                                    IsVisible="{Binding DestinationPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -314,7 +314,7 @@
                        IsVisible="{Binding HasCompleted}">
                 <TextBlock DockPanel.Dock="Top"
                            Text="Recent"
-                           FontSize="11"
+                           FontSize="{DynamicResource HelixCaptionFontSize}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                            Margin="0,0,0,6" />
@@ -355,12 +355,12 @@
                                                            TextWrapping="Wrap"
                                                            Foreground="{Binding IsFullFailure, Converter={StaticResource BoolToFailureBrushConverter}}" />
                                                 <TextBlock Text="{Binding OutcomeSummaryText}"
-                                                           FontSize="11"
+                                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                                            FontWeight="Medium"
                                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                            IsVisible="{Binding HasOutcomeSummary}" />
                                                 <TextBlock Text="{Binding DestinationPath}"
-                                                           FontSize="11"
+                                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis"
                                                            ToolTip.Tip="{Binding DestinationPath}"
@@ -368,7 +368,7 @@
                                             </StackPanel>
                                             <TextBlock Grid.Column="2"
                                                        Text="{Binding CompletedAt, Converter={StaticResource RelativeTimeConverter}}"
-                                                       FontSize="10.5"
+                                                       FontSize="{DynamicResource HelixCaptionFontSize}"
                                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                        VerticalAlignment="Top" />
                                         </Grid>
@@ -406,7 +406,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="x:String">
                                                         <TextBlock Text="{Binding}"
-                                                                   FontSize="11"
+                                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                                                    Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                                    TextWrapping="Wrap"
                                                                    Margin="0,1" />

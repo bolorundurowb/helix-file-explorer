@@ -28,6 +28,12 @@
     <Style Selector="Button.toolButton:disabled:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
     </Style>
+    <Style Selector="Button.toolButton:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+    </Style>
+    <Style Selector="Button.toolButton:focus-visible /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+    </Style>
     <Style Selector="Button.toolButton:disabled PathIcon">
         <Setter Property="Opacity" Value="0.4" />
     </Style>
@@ -253,6 +259,23 @@
 
     <Style Selector="ProgressBar">
         <Setter Property="Foreground" Value="{DynamicResource HelixProgressBrush}" />
+    </Style>
+
+    <Style Selector="controls|SortColumnHeader:focus-visible Border#HeaderBorder">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+    </Style>
+    <Style Selector="controls|SortColumnHeader StackPanel.headerContent">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="controls|SortColumnHeader.numeric StackPanel.headerContent">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+
+    <Style Selector="Button.action.compact">
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
     </Style>
 
     <Style Selector="Border.homeCard">

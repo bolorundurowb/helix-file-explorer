@@ -71,7 +71,7 @@ public sealed class StatusCentreTransferDetailsTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void RecoveryActions_shouldNavigateToDestinationAndInvokeSafeUndo()
+    public void OpenStatusDestination_shouldNavigateAndPermitUndo_whenOperationCompleted()
     {
         var tempRoot = Path.Combine(Path.GetTempPath(), $"helix-status-act-{Guid.NewGuid():N}");
         var profileDir = Path.Combine(tempRoot, "Profile");
@@ -103,7 +103,7 @@ public sealed class StatusCentreTransferDetailsTests(ITestOutputHelper output)
                     vm.OperationReporter.Complete(FileOperationKind.Copy, 1, "Copied 1 item.", destDir, canUndo: true);
 
                     vm.OpenStatusDestinationCommand.Execute(destDir);
-                    vm.ActivePane!.CurrentPath.TrimEnd('\\').Must().Be(destDir.TrimEnd('\\'));
+                    Path.TrimEndingDirectorySeparator(vm.ActivePane!.CurrentPath).Must().Be(Path.TrimEndingDirectorySeparator(destDir));
 
                     history.CanUndo.Must().BeTrue();
                     await vm.UndoFromStatusCentreCommand.ExecuteAsync(null);

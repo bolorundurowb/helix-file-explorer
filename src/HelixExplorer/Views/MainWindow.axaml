@@ -651,7 +651,7 @@
                                     <TextBlock Text="{Binding Title}"
                                                AutomationProperties.Name="{Binding Title}"
                                                IsVisible="{Binding IsSectionHeader}"
-                                               Padding="12,12,12,4"
+                                               Padding="12,14,12,5"
                                                FontSize="{DynamicResource HelixSidebarSectionFontSize}"
                                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                FontWeight="SemiBold" />
@@ -1826,12 +1826,12 @@
             <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
         </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
-            <Border Width="630" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <Border MaxWidth="630" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                     Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"
                     BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                     BoxShadow="0 12 30 0 #38000000" KeyboardNavigation.TabNavigation="Cycle">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,220,Auto" RowSpacing="10">
-                    <TextBlock Text="Batch rename" FontSize="21" FontWeight="SemiBold" />
+                    <TextBlock Text="Batch rename" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <ComboBox x:Name="BatchRuleField" ItemsSource="{Binding BatchRules}" SelectedItem="{Binding BatchRule}"
                                   HorizontalAlignment="Stretch" AutomationProperties.Name="Rename rule" />
@@ -1882,10 +1882,10 @@
                 IsHitTestVisible="{Binding IsTabSearchOpen}"
                 Background="#44000000"
                 PointerPressed="OnTabSearchBackdropPressed">
-            <Border Width="520"
+            <Border MaxWidth="520"
                     MaxHeight="420"
-                    Margin="0,56,0,0"
-                    HorizontalAlignment="Center"
+                    Margin="16,56,16,16"
+                    HorizontalAlignment="Stretch"
                     VerticalAlignment="Top"
                     Padding="12"
                     CornerRadius="10"

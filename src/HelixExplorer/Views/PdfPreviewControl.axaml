@@ -23,8 +23,8 @@
                             AutomationProperties.Name="Previous PDF page">
                         <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="13" Height="13" />
                     </Button>
-                    <TextBlock x:Name="PageNumber" Text="{Binding PageLabel}" VerticalAlignment="Center"
-                               MinWidth="42" TextAlignment="Center" FontSize="12"
+                    <TextBlock x:Name="PageNumber" FontFeatures="tnum" Text="{Binding PageLabel}" VerticalAlignment="Center"
+                               MinWidth="54" TextAlignment="Center" FontSize="12"
                                AutomationProperties.LiveSetting="Polite" />
                     <Button x:Name="NextPage" Classes="toolButton pdfTool" Command="{Binding NextPageCommand}"
                             IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Next page (Page Down)"
@@ -35,7 +35,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="3" Margin="2">
                     <Button x:Name="ZoomOut" Classes="toolButton pdfTool" Content="−" Command="{Binding ZoomOutCommand}"
                             IsEnabled="{Binding CanZoomOut}" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
-                    <Button Classes="toolButton pdfTool" MinWidth="44" Content="{Binding ZoomLabel}" Command="{Binding FitCommand}"
+                    <Button Classes="toolButton pdfTool" MinWidth="52" Content="{Binding ZoomLabel}" Command="{Binding FitCommand}"
                             ToolTip.Tip="Fit page" AutomationProperties.Name="Fit PDF page" />
                     <Button x:Name="ZoomIn" Classes="toolButton pdfTool" Command="{Binding ZoomInCommand}"
                             IsEnabled="{Binding CanZoomIn}" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">

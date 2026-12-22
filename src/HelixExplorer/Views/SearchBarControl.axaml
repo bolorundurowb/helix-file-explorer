@@ -13,16 +13,17 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="9,3" />
-            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.scopePill:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
         </Style>
         <Style Selector="Button.scopePill.active">
-            <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.scopePill:disabled">
@@ -34,8 +35,9 @@
             <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="8,2" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
         <Style Selector="Button.quickFilterChip:pointerover">
@@ -50,10 +52,10 @@
             Padding="10,7">
         <StackPanel Spacing="6">
             <!-- Row 1: Search scope selector + Reset -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <WrapPanel Grid.Column="0" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                <WrapPanel x:Name="ScopeChoices" Grid.Column="0" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center">
                     <TextBlock Text="Scope"
-                               FontSize="11"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                VerticalAlignment="Center"
@@ -84,7 +86,7 @@
                             ToolTip.Tip="{x:Static vm:PaneViewModel.IndexedScopeUnavailableTooltip}" />
                 </WrapPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <WrapPanel x:Name="ScopeActions" Grid.Column="1" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <Button x:Name="OpenContainingFolderButton"
                             Classes="scopePill"
                             Content="Open containing folder"
@@ -109,7 +111,7 @@
                             IsEnabled="{Binding CanResetSearch}"
                             Command="{Binding ResetSearchFiltersCommand}"
                             ToolTip.Tip="Clear query and reset search filters" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
 
             <!-- Row 2: Active removable filter chips + quick filter triggers -->
@@ -131,12 +133,12 @@
                                     Padding="8,2,4,2">
                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DisplayLabel}"
-                                               FontSize="11"
+                                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                                VerticalAlignment="Center" />
                                     <Button Classes="toolButton"
-                                            Padding="2"
+                                            Padding="2" MinWidth="22" MinHeight="22"
                                             ToolTip.Tip="Remove filter"
                                             AutomationProperties.Name="Remove filter"
                                             Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RemoveSearchChipCommand}"
@@ -159,7 +161,7 @@
             <!-- Row 3: Selected locations pills (only when Selected locations scope is active) -->
             <WrapPanel IsVisible="{Binding IsSelectedLocationsScope}" ItemSpacing="5" LineSpacing="4">
                 <TextBlock Text="Locations:"
-                           FontSize="11"
+                           FontSize="{DynamicResource HelixCaptionFontSize}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                            VerticalAlignment="Center" />
@@ -178,11 +180,11 @@
                                     Padding="7,2,4,2">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <TextBlock Text="{Binding}"
-                                               FontSize="10.5"
+                                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                VerticalAlignment="Center" />
                                     <Button Classes="toolButton"
-                                            Padding="2"
+                                            Padding="2" MinWidth="22" MinHeight="22"
                                             Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RemoveSearchLocationCommand}"
                                             CommandParameter="{Binding}">
                                         <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="9" Height="9" />
@@ -210,7 +212,7 @@
                               VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1"
                                Text="{Binding SearchStatusBannerText}"
-                               FontSize="11"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                TextWrapping="Wrap"
@@ -232,7 +234,7 @@
                               Foreground="{DynamicResource HelixDangerBrush}"
                               VerticalAlignment="Center" />
                     <TextBlock Text="{Binding SearchQueryErrorText}"
-                               FontSize="11.5"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
                                Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                TextWrapping="Wrap"
                                VerticalAlignment="Center" />
@@ -255,7 +257,7 @@
                             CornerRadius="6"
                             Padding="8,4">
                         <TextBlock Text="{Binding SearchLibraryNoticeText}"
-                                   FontSize="11"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                    TextWrapping="Wrap" />
                     </Border>
@@ -272,13 +274,13 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0"
                                            Text="{Binding SaveSearchEditorHeading}"
-                                           FontSize="11.5"
+                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                            VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding SaveSearchScopeSummary}"
-                                           FontSize="10.5"
+                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                            VerticalAlignment="Center" />
                             </Grid>
@@ -295,7 +297,7 @@
                                          />
                                 <Button x:Name="ConfirmSaveSearchButton"
                                         Grid.Column="2"
-                                        Classes="scopePill active"
+                                        Classes="action primary compact"
                                         Content="{Binding SaveSearchConfirmLabel}"
                                         IsEnabled="{Binding CanConfirmSaveSearch}"
                                         Command="{Binding CommitSaveSearchCommand}" />
@@ -311,12 +313,12 @@
                     <!-- Saved searches section -->
                     <StackPanel x:Name="SavedSearchesSection" Spacing="5">
                         <TextBlock Text="Saved searches"
-                                   FontSize="11.5"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource HelixEntryForegroundBrush}" />
                         <TextBlock IsVisible="{Binding !HasSavedSearches}"
                                    Text="No saved searches yet. Use Save search to keep a query and its scope."
-                                   FontSize="11"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         <ItemsControl x:Name="SavedSearchesList"
                                       ItemsSource="{Binding SavedSearches}"
@@ -336,7 +338,7 @@
                                                            FontWeight="SemiBold"
                                                            Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                                            TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="10.5"
+                                                <TextBlock FontSize="{DynamicResource HelixCaptionFontSize}"
                                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis">
                                                     <Run Text="{Binding Query}" />
@@ -376,7 +378,7 @@
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                 <TextBlock Text="Recent searches"
-                                           FontSize="11.5"
+                                           FontSize="{DynamicResource HelixCaptionFontSize}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                            VerticalAlignment="Center" />
@@ -407,7 +409,7 @@
                         </Grid>
                         <TextBlock IsVisible="{Binding !HasRecentSearches}"
                                    Text="{Binding RecentSearchesEmptyText}"
-                                   FontSize="11"
+                                   FontSize="{DynamicResource HelixCaptionFontSize}"
                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         <ItemsControl x:Name="RecentSearchesList"
                                       ItemsSource="{Binding RecentSearches}"

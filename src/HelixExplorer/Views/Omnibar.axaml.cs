@@ -38,19 +38,21 @@ public sealed partial class Omnibar : UserControl
         SizeChanged += (_, e) =>
         {
             // Narrow panes need the full row for both the current folder and the query.
-            var compact = e.NewSize.Width < 440;
-            PlaceQuery(FilterArea, compact);
-            PlaceQuery(SearchArea, compact);
+            PlaceQuery(FilterArea, e.NewSize.Width);
+            PlaceQuery(SearchArea, e.NewSize.Width);
         };
     }
 
-    private static void PlaceQuery(Border field, bool compact)
+    private static void PlaceQuery(Border field, double availableWidth)
     {
+        var compact = availableWidth < 560;
         Grid.SetRow(field, compact ? 1 : 0);
         Grid.SetColumn(field, compact ? 0 : 1);
         Grid.SetColumnSpan(field, compact ? 2 : 1);
-        field.Width = compact ? double.NaN : 220;
+        field.Width = compact ? double.NaN : Math.Clamp(availableWidth * 0.43, 220, 440);
         field.MinHeight = compact ? 30 : 0;
+        field.BorderThickness = compact ? new Thickness(0, 1, 0, 0) : new Thickness(1, 0, 0, 0);
+        field.Margin = compact ? new Thickness(0, 3, 0, 0) : new Thickness(4, 0, 0, 0);
     }
 
     /// <summary>

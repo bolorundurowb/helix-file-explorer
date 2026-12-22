@@ -68,7 +68,7 @@
             <DockPanel>
                 <TextBlock x:Name="SettingsHeading" DockPanel.Dock="Top"
                            Text="Settings"
-                           FontSize="20"
+                           FontSize="{DynamicResource HelixDialogFontSize}"
                            FontWeight="SemiBold"
                            Margin="16,16,16,12" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -113,11 +113,11 @@
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
             <StackPanel x:Name="SectionContent" Margin="24,20" MinWidth="320" MaxWidth="720" HorizontalAlignment="Left" Spacing="8">
                 <TextBlock Text="{Binding SelectedTitle}"
-                           FontSize="20"
+                           FontSize="{DynamicResource HelixDialogFontSize}"
                            FontWeight="SemiBold"
                            Margin="0,0,0,12" />
                 <controls:WidestChildPanel ActiveIndex="{Binding SelectedSectionIndex}">
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="6">
                     <TextBlock Text="Split panes"
                                FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
                     <Border Classes="settingsRow">
@@ -274,7 +274,7 @@
                         <StackPanel Spacing="10">
                             <TextBlock Text="Accent colour" FontSize="14" />
                             <WrapPanel Orientation="Horizontal">
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag=""
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=default, TargetNullValue=True}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -283,7 +283,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                                                <TextBlock Text="Default" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Default" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -294,7 +294,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#0078D4"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#0078D4, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -303,7 +303,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#0078D4" />
-                                                <TextBlock Text="Blue" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Blue" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -314,7 +314,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#107C10"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#107C10, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -323,7 +323,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#107C10" />
-                                                <TextBlock Text="Green" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Green" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -334,7 +334,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#8764B8"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#8764B8, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -343,7 +343,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#8764B8" />
-                                                <TextBlock Text="Purple" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Purple" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -354,7 +354,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#00B294"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#00B294, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -363,7 +363,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#00B294" />
-                                                <TextBlock Text="Teal" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Teal" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -374,7 +374,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="64" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#E3008C"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#E3008C, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -383,7 +383,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#E3008C" />
-                                                <TextBlock Text="Pink" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Pink" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -403,7 +403,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#CC5500" />
-                                                <TextBlock Text="Burnt orange" FontSize="11" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="Burnt orange" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"

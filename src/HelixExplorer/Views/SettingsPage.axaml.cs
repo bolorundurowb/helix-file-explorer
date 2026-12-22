@@ -25,7 +25,7 @@ public sealed partial class SettingsPage : UserControl
 
     private void OnSettingsSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < 620;
+        var narrow = e.NewSize.Width < 680;
         SettingsGrid.ColumnDefinitions[0].Width = new GridLength(narrow ? 52 : 220);
         SettingsHeading.IsVisible = !narrow;
         var available = e.NewSize.Width - SettingsGrid.ColumnDefinitions[0].Width.Value;

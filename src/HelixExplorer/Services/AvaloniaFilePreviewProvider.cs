@@ -35,17 +35,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 if (mediaProvider is not null && visuals is not null && dispatcher is not null && (MediaPreviewRules.IsAudio(path) || MediaPreviewRules.IsVideo(path)))
                     return await LoadMediaAsync(path, cancellationToken).ConfigureAwait(false);
 
-                var extension = Path.GetExtension(path);
-                if (IsDocumentExtension(extension))
-                    return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
-
-                if (ImageExtensions.Contains(extension))
-                    return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
-
-                if (StructuredPreviewParser.IsFontExtension(extension))
-                    return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
-
-                return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
+                return await LoadOtherPreviewAsync(path, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -53,6 +43,21 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
                 return null;
             }
         }, cancellationToken);
+
+    private async Task<FilePreview?> LoadOtherPreviewAsync(string path, CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(path);
+        if (IsDocumentExtension(extension))
+            return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
+
+        if (ImageExtensions.Contains(extension))
+            return await LoadImageAsync(path, cancellationToken).ConfigureAwait(false);
+
+        if (StructuredPreviewParser.IsFontExtension(extension))
+            return await LoadFontAsync(path, cancellationToken).ConfigureAwait(false);
+
+        return await LoadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<FilePreview?> LoadImageAsync(string path, CancellationToken cancellationToken)
     {

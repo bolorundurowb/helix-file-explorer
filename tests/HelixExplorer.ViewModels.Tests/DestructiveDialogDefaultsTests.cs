@@ -37,8 +37,9 @@ public sealed class DestructiveDialogDefaultsTests
                 cancel.IsCancel.Must().BeTrue();
                 confirm.IsDefault.Must().BeFalse();
                 confirm.IsCancel.Must().BeFalse();
-                confirm.Classes.Contains("accent").Must().BeFalse();
-                cancel.Classes.Contains("accent").Must().BeFalse();
+                confirm.Classes.Contains("primary").Must().BeFalse();
+                confirm.Classes.Contains("danger").Must().BeTrue();
+                cancel.Classes.Contains("primary").Must().BeFalse();
             });
         });
     }
@@ -55,7 +56,7 @@ public sealed class DestructiveDialogDefaultsTests
                 var cancel = Button(shown, "Cancel");
 
                 ok.IsDefault.Must().BeTrue();
-                ok.Classes.Contains("accent").Must().BeTrue();
+                ok.Classes.Contains("primary").Must().BeTrue();
                 cancel.IsCancel.Must().BeTrue();
                 cancel.IsDefault.Must().BeFalse();
             });
@@ -112,7 +113,8 @@ public sealed class DestructiveDialogDefaultsTests
 
                     keepBoth.IsDefault.Must().BeTrue();
                     replace.IsDefault.Must().BeFalse();
-                    replace.Classes.Contains("accent").Must().BeFalse();
+                    replace.Classes.Contains("primary").Must().BeFalse();
+                    replace.Classes.Contains("danger").Must().BeTrue();
                     cancel.IsCancel.Must().BeTrue();
                     cancel.IsDefault.Must().BeFalse();
 
@@ -156,7 +158,7 @@ public sealed class DestructiveDialogDefaultsTests
                     preview);
                 Show(previewWindow, shown =>
                 {
-                    Button(shown, "Merge").Classes.Contains("accent").Must().BeFalse();
+                    Button(shown, "Merge").Classes.Contains("primary").Must().BeFalse();
                     var text = DialogText(shown);
                     text.Must().Contain("Folder");
                     text.Must().Contain(expected);

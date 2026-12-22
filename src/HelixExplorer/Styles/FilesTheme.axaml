@@ -128,9 +128,106 @@
          and the command palette match the row/chrome selection instead of the Windows accent. -->
     <Style Selector="TextBox">
         <Setter Property="SelectionBrush" Value="{DynamicResource HelixSelectionFillBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource HelixPlaceholderBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource HelixInputPadding}" />
+        <Setter Property="MinHeight" Value="{DynamicResource HelixInputHeight}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixInputBorderBrush}" />
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement, TextBox:focus-within /template/ Border#PART_BorderElement">
         <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+    </Style>
+
+    <!-- Fluent's default half-opacity placeholder undermines the contrast of the themed brush. -->
+    <Style Selector="TextBox:not(:disabled) /template/ TextBlock#PART_Placeholder, ComboBox:not(:disabled) /template/ TextBlock#PlaceholderTextBlock">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource HelixPlaceholderBrush}" />
+        <Setter Property="MinHeight" Value="{DynamicResource HelixInputHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource HelixInputPadding}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixInputBorderBrush}" />
+    </Style>
+    <Style Selector="TextBox.compactInput">
+        <Setter Property="MinHeight" Value="{DynamicResource HelixCompactInputHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource HelixCompactInputPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
+    </Style>
+    <Style Selector="TextBox.inlineInput">
+        <Setter Property="MinHeight" Value="22" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="TextBox.embeddedInput">
+        <Setter Property="MinHeight" Value="{DynamicResource HelixCompactInputHeight}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="TextBox.embeddedInput:focus-within /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.inputContainer:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.action">
+        <Setter Property="MinHeight" Value="{DynamicResource HelixActionHeight}" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="{DynamicResource HelixControlFontSize}" />
+        <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixInputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.action.primary">
+        <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.action.danger">
+        <Setter Property="Foreground" Value="{DynamicResource HelixDangerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixDangerBrush}" />
+    </Style>
+    <Style Selector="Button.action.subtle">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixHoverBrush}" />
+    </Style>
+    <Style Selector="Button.action:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+    </Style>
+    <Style Selector="Button.action.primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
+        <Setter Property="Opacity" Value="0.88" />
+    </Style>
+    <Style Selector="Button.action.primary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
+        <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <Style Selector="Button.action:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixChromeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+        <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="Button.action:focus-visible /template/ ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <!-- Path suggestions and the command palette have no local item styles, so they would

@@ -7,26 +7,27 @@
        Background="#80000000"
        ZIndex="100"
        PointerPressed="OnRootPointerPressed">
-    <Border Width="560" MaxHeight="420"
+    <Border MaxWidth="560" MaxHeight="420"
             VerticalAlignment="Top"
-            Margin="0,80,0,0"
-            HorizontalAlignment="Center"
+            Margin="20,56,20,20"
+            HorizontalAlignment="Stretch"
             Background="{DynamicResource HelixContentCardBrush}"
             BorderBrush="{DynamicResource HelixAccentBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="12" ClipToBounds="True"
             Padding="0">
         <Grid RowDefinitions="Auto,*">
-            <TextBox x:Name="QueryBox"
+            <TextBox Classes="embeddedInput" x:Name="QueryBox"
                      Grid.Row="0"
                      Text="{Binding CommandPaletteQuery, Mode=TwoWay}"
                      PlaceholderText="Type a command…"
                      KeyDown="OnQueryKeyDown"
-                     Padding="12,10"
-                     Background="Transparent"
-                     BorderThickness="0,0,0,1" />
+                     Padding="16,12" MinHeight="44"
+                     Background="{DynamicResource HelixContentCardBrush}"
+                     BorderThickness="0" />
             <ListBox x:Name="ResultsList"
                      Grid.Row="1"
+                     Background="{DynamicResource HelixContentCardBrush}" Padding="4"
                      ItemsSource="{Binding FilteredCommands}"
                      SelectionMode="Single"
                      Tapped="OnResultTapped">
@@ -37,11 +38,11 @@
                             <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="Medium" />
                             <TextBlock Grid.Column="1"
                                        Text="{Binding Shortcut}"
-                                       Opacity="0.6"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" VerticalAlignment="Center"
                                        Margin="8,0,0,0" />
                             <TextBlock Grid.Column="2"
                                        Text="{Binding Category}"
-                                       Opacity="0.7"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" VerticalAlignment="Center"
                                        Margin="8,0,0,0" />
                         </Grid>
                     </DataTemplate>

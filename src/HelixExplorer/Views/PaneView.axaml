@@ -498,7 +498,7 @@
                                                TextTrimming="CharacterEllipsis"
                                                ToolTip.Tip="{Binding MatchSnippet}" />
                                 </StackPanel>
-                                <TextBox Grid.Column="1"
+                                <TextBox Classes="inlineInput" Grid.Column="1"
                                          Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          FontSize="{DynamicResource HelixEntryFontSize}"
                                          MinWidth="160"
@@ -661,7 +661,7 @@
                                            FontWeight="SemiBold" />
                             </Border>
                         </Grid>
-                        <TextBox Grid.Column="1"
+                        <TextBox Classes="inlineInput" Grid.Column="1"
                                  Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  FontSize="{DynamicResource HelixEntryFontSize}"
                                  MinWidth="160"
@@ -839,7 +839,7 @@
                                     </TextBlock>
                                 </Grid>
                                 <!-- Fixed tile width, wrap downward (Explorer/Files-style) — do not grow sideways. -->
-                                <TextBox Classes="gridRenameEditor"
+                                <TextBox Classes="gridRenameEditor inlineInput"
                                          Text="{Binding RenameText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          FontSize="{DynamicResource HelixEntryFontSize}"
                                          TextAlignment="Center"
@@ -953,8 +953,8 @@
                                         <KeyBinding Gesture="Escape" Command="{Binding CancelMoveToNewFolderCommand}" />
                                     </TextBox.KeyBindings>
                                 </TextBox>
-                                <Button Grid.Column="1" Content="Move" Command="{Binding ConfirmMoveToNewFolderCommand}" />
-                                <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelMoveToNewFolderCommand}"
+                                <Button Classes="action primary" Grid.Column="1" Content="Move" Command="{Binding ConfirmMoveToNewFolderCommand}" />
+                                <Button Classes="action" Grid.Column="2" Content="Cancel" Command="{Binding CancelMoveToNewFolderCommand}"
                                         IsEnabled="{Binding !ConfirmMoveToNewFolderCommand.IsRunning}" />
                             </Grid>
                             <TextBlock Text="{Binding MoveFolderError}" IsVisible="{Binding MoveFolderError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"

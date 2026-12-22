@@ -36,7 +36,7 @@
         <Style Selector="Button.statusChipAction.primary">
             <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="10,3" />
         </Style>

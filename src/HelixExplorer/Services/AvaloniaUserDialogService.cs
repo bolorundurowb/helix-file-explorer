@@ -158,7 +158,8 @@ public sealed class AvaloniaUserDialogService(
             confirmText,
             () => { result.TrySetResult(true); dialog.Close(); },
             primary: !destructive,
-            isDefault: !destructive);
+            isDefault: !destructive,
+            destructive: destructive);
 
         dialog.Content = new StackPanel
         {
@@ -252,7 +253,7 @@ public sealed class AvaloniaUserDialogService(
         if (conflict.IsDirectory)
             buttons.Children.Add(CreateButton("Merge", () => Complete(FileConflictChoice.Merge)));
         // Replace stays off the accent style so the destructive choice is not the one that looks primary.
-        buttons.Children.Add(CreateButton("Replace", () => Complete(FileConflictChoice.Replace)));
+        buttons.Children.Add(CreateButton("Replace", () => Complete(FileConflictChoice.Replace), destructive: true));
 
         var message = conflict.IsDirectory
             ? $"A folder named \"{destName}\" already exists at the destination. Merge combines the two trees. Replace overwrites the existing folder."
@@ -474,19 +475,22 @@ public sealed class AvaloniaUserDialogService(
         Action onClick,
         bool primary = false,
         bool isDefault = false,
-        bool isCancel = false)
+        bool isCancel = false,
+        bool destructive = false)
     {
         var button = new Button
         {
             Content = text,
-            Padding = new Thickness(14, 8),
             MinWidth = 80,
             IsDefault = isDefault,
             IsCancel = isCancel
         };
 
+        button.Classes.Add("action");
         if (primary)
-            button.Classes.Add("accent");
+            button.Classes.Add("primary");
+        if (destructive)
+            button.Classes.Add("danger");
 
         button.Click += (_, _) => onClick();
         return button;

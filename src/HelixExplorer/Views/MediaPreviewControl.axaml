@@ -60,7 +60,7 @@
                            TextWrapping="Wrap" FontSize="11" TextAlignment="Center"
                            AutomationProperties.LiveSetting="Polite"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                <Button IsVisible="{Binding ShowOpenFile}" Command="{Binding OpenFileCommand}"
+                <Button Classes="action" IsVisible="{Binding ShowOpenFile}" Command="{Binding OpenFileCommand}"
                         Content="{Binding OpenLabel}" HorizontalAlignment="Center" />
             </StackPanel>
         </Border>

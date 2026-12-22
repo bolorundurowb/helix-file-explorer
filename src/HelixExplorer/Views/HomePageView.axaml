@@ -165,7 +165,7 @@
                         <PathIcon Data="{DynamicResource HelixFolderIconGeometry}" Width="20" Height="20"
                                   VerticalAlignment="Center"
                                   Foreground="{Binding Path, Converter={StaticResource FolderIconBrushConverter}}" />
-                        <TextBox Grid.Column="1"
+                        <TextBox Classes="inlineInput" Grid.Column="1"
                                  Text="{Binding EditAlias, Mode=TwoWay}"
                                  Padding="6,3"
                                  MinHeight="26"

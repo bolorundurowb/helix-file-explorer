@@ -334,7 +334,7 @@
                             </Grid>
 
                             <Grid ColumnDefinitions="*,Auto" Margin="2,0">
-                                <TextBox x:Name="VerticalTabSearchBox"
+                                <TextBox Classes="compactInput" x:Name="VerticalTabSearchBox"
                                          Text="{Binding TabSearchQuery, Mode=TwoWay}"
                                          PlaceholderText="Search tabs or paths..."
                                          FontSize="12"
@@ -800,7 +800,7 @@
                                                                   IsVisible="{Binding ShowsMissingIndicator}"
                                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                                                     </Grid>
-                                                    <TextBox x:Name="SidebarPinRenameBox"
+                                                    <TextBox Classes="inlineInput" x:Name="SidebarPinRenameBox"
                                                              IsVisible="{Binding IsRenaming}"
                                                              Text="{Binding EditAlias, Mode=TwoWay}"
                                                              FontSize="{DynamicResource HelixSidebarFontSize}"
@@ -1037,7 +1037,7 @@
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
                                                                   IsVisible="{Binding IsPinned}"
                                                                   AutomationProperties.Name="Pinned tab" />
-                                                        <TextBox Grid.Column="1" x:Name="TabLabelEditor"
+                                                        <TextBox Classes="inlineInput" Grid.Column="1" x:Name="TabLabelEditor"
                                                                  Margin="4,0" Padding="4,0" MinHeight="22"
                                                                  VerticalContentAlignment="Center"
                                                                  AutomationProperties.Name="Tab label"
@@ -1217,7 +1217,7 @@
                                    IsVisible="{Binding IsDualPaneActive}" TextTrimming="CharacterEllipsis"
                                    Text="{Binding SelectedTab.ActivePane.CurrentPath}"
                                    ToolTip.Tip="{Binding SelectedTab.ActivePane.CurrentPath}" />
-                        <Border Grid.Column="1"
+                        <Border Classes="inputContainer" Grid.Column="1"
                                 Margin="8,0"
                                 Background="{DynamicResource HelixContentCardBrush}"
                                 CornerRadius="4"
@@ -1849,7 +1849,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBox Grid.Column="1" PlaceholderText="Preset name" Text="{Binding BatchPresetName}" />
-                        <Button Grid.Column="2" Classes="toolButton" Content="Save preset" Padding="10,6"
+                        <Button Grid.Column="2" Classes="action" Content="Save preset"
                                 Command="{Binding SaveBatchPresetCommand}" />
                     </Grid>
                     <DataGrid Grid.Row="4" ItemsSource="{Binding BatchRows}" AutoGenerateColumns="False" IsReadOnly="True"
@@ -1867,13 +1867,10 @@
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Button Classes="toolButton" Content="Cancel" Padding="12,7"
+                                <Button Classes="action" Content="Cancel"
                                         Command="{Binding CloseBatchRenameCommand}" />
-                                <Button Content="Rename files" Command="{Binding ApplyBatchRenameCommand}"
-                                        IsEnabled="{Binding CanApplyBatchPreview}"
-                                        Background="{DynamicResource HelixSelectionFillBrush}"
-                                        BorderBrush="{DynamicResource HelixAccentBrush}" BorderThickness="1"
-                                        Padding="12,7" CornerRadius="6" FontWeight="SemiBold" />
+                                <Button Classes="action primary" Content="Rename files" Command="{Binding ApplyBatchRenameCommand}"
+                                        IsEnabled="{Binding CanApplyBatchPreview}" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1903,7 +1900,7 @@
                                   Width="15" Height="15"
                                   VerticalAlignment="Center"
                                   Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                        <TextBox x:Name="TabSearchOverlayInput"
+                        <TextBox Classes="embeddedInput" x:Name="TabSearchOverlayInput"
                                  Grid.Column="1"
                                  Text="{Binding TabSearchQuery, Mode=TwoWay}"
                                  PlaceholderText="Search tabs by label, group, or path..."

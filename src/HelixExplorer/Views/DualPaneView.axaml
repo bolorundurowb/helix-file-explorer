@@ -128,7 +128,8 @@
 
                 <Grid x:Name="DualGrid">
                 <Grid x:Name="LeftHost" RowDefinitions="Auto,*">
-                    <Border Grid.Row="0"
+                    <Border Classes="inputContainer" Grid.Row="0"
+                            BorderThickness="1,0,1,0" BorderBrush="Transparent"
                             MinHeight="28"
                             Background="{DynamicResource HelixToolbarBrush}"
                             ClipToBounds="True">
@@ -163,7 +164,8 @@
                               Background="{DynamicResource HelixBorderColor}" />
 
                 <Grid x:Name="RightHost" RowDefinitions="Auto,*">
-                    <Border Grid.Row="0"
+                    <Border Classes="inputContainer" Grid.Row="0"
+                            BorderThickness="1,0,1,0" BorderBrush="Transparent"
                             MinHeight="28"
                             Background="{DynamicResource HelixToolbarBrush}"
                             ClipToBounds="True">

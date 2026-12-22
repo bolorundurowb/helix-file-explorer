@@ -11,13 +11,6 @@
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="9" />
         </Style>
-        <Style Selector="Button.workspacePrimary">
-            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="12,7" />
-        </Style>
         <Style Selector="ListBoxItem">
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="Margin" Value="0,0,0,4" />
@@ -122,7 +115,7 @@
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
-                        <Button Classes="workspacePrimary" Command="{Binding OpenWorkspaceCommand}">
+                        <Button Classes="action primary" Command="{Binding OpenWorkspaceCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Open workspace" FontWeight="SemiBold" />
                                 <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="15" Height="15" />
@@ -144,8 +137,8 @@
                     </TextBox>
                 </StackPanel>
                 <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="CancelButton" Classes="workspaceTool" Content="Cancel" Command="{Binding CloseWorkspacesCommand}" />
-                    <Button Classes="workspacePrimary" Content="{Binding WorkspaceEditorAction}" Command="{Binding ApplyWorkspaceEditCommand}" />
+                    <Button x:Name="CancelButton" Classes="action" Content="Cancel" Command="{Binding CloseWorkspacesCommand}" />
+                    <Button Classes="action primary" Content="{Binding WorkspaceEditorAction}" Command="{Binding ApplyWorkspaceEditCommand}" />
                 </StackPanel>
             </Grid>
             <TextBlock Grid.Row="2" Text="{Binding WorkspaceMessage}" TextWrapping="Wrap" Margin="0,12,0,0"

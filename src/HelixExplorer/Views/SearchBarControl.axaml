@@ -22,7 +22,7 @@
         <Style Selector="Button.scopePill.active">
             <Setter Property="Background" Value="{DynamicResource HelixAccentBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixAccentForegroundBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.scopePill:disabled">
@@ -283,18 +283,16 @@
                                            VerticalAlignment="Center" />
                             </Grid>
                             <Grid ColumnDefinitions="*,1.4*,Auto,Auto" ColumnSpacing="6">
-                                <TextBox x:Name="SaveSearchNameBox"
+                                <TextBox Classes="compactInput" x:Name="SaveSearchNameBox"
                                          Grid.Column="0"
                                          Text="{Binding SaveSearchNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="Search name"
-                                         FontSize="11.5"
-                                         Padding="7,4" />
-                                <TextBox x:Name="SaveSearchQueryBox"
+                                         />
+                                <TextBox Classes="compactInput" x:Name="SaveSearchQueryBox"
                                          Grid.Column="1"
                                          Text="{Binding SaveSearchQueryInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="Query and filters"
-                                         FontSize="11.5"
-                                         Padding="7,4" />
+                                         />
                                 <Button x:Name="ConfirmSaveSearchButton"
                                         Grid.Column="2"
                                         Classes="scopePill active"

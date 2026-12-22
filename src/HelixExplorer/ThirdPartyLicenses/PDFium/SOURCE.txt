@@ -1,0 +1,8 @@
+PDFium native libraries
+Version: bblanchon.PDFium 160.0.8193
+Source: https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8193
+
+The notices in this directory are from the version-matched binary distribution.
+The NuGet package licence metadata specifies Apache-2.0; the full Apache-2.0
+licence is included in licenses/abseil.txt. The binary distribution also
+provides its own LICENSE and all constituent third-party notices.

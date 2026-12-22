@@ -335,7 +335,7 @@ public sealed class WinFileSystemProvider(
                 ContentMatchSnippet? snippet = null;
                 if (explicitContentTerms.Count > 0)
                 {
-                    if (!nameMatches || isDir || !TextFileClassifier.IsLikelyTextExtension(ext))
+                    if (!nameMatches || isDir || !FileContentSearcher.IsSearchableExtension(ext) || !WinFilePreviewSource.IsAvailableLocally(info.Attributes))
                         continue;
 
                     var allContentMatched = true;
@@ -377,7 +377,7 @@ public sealed class WinFileSystemProvider(
                 {
                     if (fallbackContentNeedle is null
                         || isDir
-                        || !TextFileClassifier.IsLikelyTextExtension(ext))
+                        || !FileContentSearcher.IsSearchableExtension(ext) || !WinFilePreviewSource.IsAvailableLocally(info.Attributes))
                     {
                         continue;
                     }

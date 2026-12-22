@@ -175,6 +175,9 @@
                             <Grid IsVisible="{Binding HasMedia}">
                                 <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
                             </Grid>
+                            <Border IsVisible="{Binding HasPdf}" Height="236">
+                                <views:PdfPreviewControl DataContext="{Binding Pdf}" />
+                            </Border>
                             <views:RichPreviewControl x:Name="RightRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       MaxHeight="236"
@@ -292,6 +295,9 @@
                             <Grid IsVisible="{Binding HasMedia}">
                                 <views:MediaPreviewControl DataContext="{Binding MediaPreview}" />
                             </Grid>
+                            <Border IsVisible="{Binding HasPdf}">
+                                <views:PdfPreviewControl DataContext="{Binding Pdf}" />
+                            </Border>
                             <views:RichPreviewControl x:Name="BottomRichPreview"
                                                       IsVisible="{Binding HasRichDocument}"
                                                       Document="{Binding PreviewDocument}" />

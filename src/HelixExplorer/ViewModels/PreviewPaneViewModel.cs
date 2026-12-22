@@ -101,6 +101,12 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _hasRichDocument;
 
     [ObservableProperty]
+    private bool _hasPdf;
+
+    [ObservableProperty]
+    private PdfPreviewViewModel? _pdf;
+
+    [ObservableProperty]
     private bool _isUnavailable;
 
     [RelayCommand]
@@ -369,7 +375,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         Subheading = item.IsDirectory ? ItemType : $"{ItemType} · {ItemSize}";
 
         if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
-            && (HasImage || HasMedia || HasText || IsLoading || IsUnavailable))
+            && (HasImage || HasMedia || HasPdf || HasText || IsLoading || IsUnavailable))
         {
             return;
         }
@@ -389,6 +395,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
+        HasPdf = false;
         IsUnavailable = false;
         HasImageMetadata = false;
         HasFontMetadata = false;
@@ -438,7 +445,17 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private void PublishPreview(string path, FilePreview preview)
     {
         _currentPreview = preview;
-        if (preview.Media is { } media)
+        if (preview.UnavailableReason is { } unavailable)
+        {
+            IsUnavailable = true;
+            StatusNote = unavailable;
+        }
+        else if (preview.Pdf is { } pdf)
+        {
+            Pdf = pdf;
+            HasPdf = true;
+        }
+        else if (preview.Media is { } media)
         {
             media.SetOpenFile(() => _openFile(path));
             MediaPreview = media;
@@ -495,6 +512,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         HasImage = false;
         HasText = false;
         HasRichDocument = false;
+        HasPdf = false;
         IsUnavailable = false;
         HasImageMetadata = false;
         HasFontMetadata = false;
@@ -510,6 +528,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         PreviewImage = null;
         PreviewText = null;
         PreviewDocument = null;
+        Pdf = null;
         _currentPreview?.Dispose();
         _currentPreview = null;
     }

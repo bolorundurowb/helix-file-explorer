@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             x:Class="HelixExplorer.Views.PdfPreviewControl"
+             x:DataType="vm:PdfPreviewViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.pdfTool">
+            <Setter Property="MinWidth" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource HelixToolbarBrush}"
+                BorderBrush="{DynamicResource HelixBorderColor}"
+                BorderThickness="0,1,0,0" Padding="4">
+            <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Spacing="3" Margin="2">
+                    <Button x:Name="PreviousPage" Classes="toolButton pdfTool" Command="{Binding PreviousPageCommand}"
+                            IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Previous page (Page Up)"
+                            AutomationProperties.Name="Previous PDF page">
+                        <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="13" Height="13" />
+                    </Button>
+                    <TextBlock x:Name="PageNumber" Text="{Binding PageLabel}" VerticalAlignment="Center"
+                               MinWidth="42" TextAlignment="Center" FontSize="12"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="NextPage" Classes="toolButton pdfTool" Command="{Binding NextPageCommand}"
+                            IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Next page (Page Down)"
+                            AutomationProperties.Name="Next PDF page">
+                        <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="13" Height="13" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3" Margin="2">
+                    <Button x:Name="ZoomOut" Classes="toolButton pdfTool" Content="−" Command="{Binding ZoomOutCommand}"
+                            IsEnabled="{Binding CanZoomOut}" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
+                    <Button Classes="toolButton pdfTool" MinWidth="44" Content="{Binding ZoomLabel}" Command="{Binding FitCommand}"
+                            ToolTip.Tip="Fit page" AutomationProperties.Name="Fit PDF page" />
+                    <Button x:Name="ZoomIn" Classes="toolButton pdfTool" Command="{Binding ZoomInCommand}"
+                            IsEnabled="{Binding CanZoomIn}" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">
+                        <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="13" Height="13" />
+                    </Button>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+        <Grid Background="{DynamicResource HelixToolbarBrush}">
+            <ScrollViewer x:Name="PageScroll" SizeChanged="OnViewportSizeChanged"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Border Padding="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1" Background="White">
+                        <Image x:Name="PageImage" Source="{Binding Image}" Stretch="Uniform"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="Rendered PDF page"/>
+                    </Border>
+                </Border>
+            </ScrollViewer>
+            <ProgressBar IsVisible="{Binding IsRendering}" IsIndeterminate="True"
+                         VerticalAlignment="Top" Height="3" />
+            <Border VerticalAlignment="Top" Margin="8" Padding="8" CornerRadius="5"
+                    Background="{DynamicResource HelixToolbarBrush}" IsVisible="{Binding PageError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding PageError}" FontSize="12" TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

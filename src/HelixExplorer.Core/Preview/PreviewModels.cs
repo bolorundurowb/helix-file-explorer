@@ -10,6 +10,7 @@ public enum PreviewContentKind
     Hex,
     Font,
     Image,
+    DocumentText,
 }
 
 public enum CodeTokenKind

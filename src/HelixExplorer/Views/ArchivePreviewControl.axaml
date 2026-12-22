@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:archives="using:HelixExplorer.Core.Archives"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:views="using:HelixExplorer.Views"
+             x:Class="HelixExplorer.Views.ArchivePreviewControl"
+             x:DataType="vm:ArchivePreviewViewModel" SizeChanged="OnSizeChanged">
+    <Grid x:Name="LayoutRoot" RowDefinitions="Auto,*,*" ColumnDefinitions="*">
+        <Border x:Name="Header" Grid.Row="0" Padding="10,7" Background="{DynamicResource HelixToolbarBrush}"
+                BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" Width="16" Height="16"
+                          Foreground="{DynamicResource HelixAccentBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="11" VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+                <Button Grid.Column="2" IsVisible="{Binding CanOpenArchive}" Command="{Binding OpenArchiveCommand}"
+                        Classes="toolButton" Width="24" Height="24" Padding="3" VerticalAlignment="Center"
+                        ToolTip.Tip="Open archive in Helix" AutomationProperties.Name="Open archive in Helix">
+                    <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" Width="15" Height="15" />
+                </Button>
+            </Grid>
+        </Border>
+        <TreeView x:Name="EntryTree" Grid.Row="1" ItemsSource="{Binding Entries}"
+                  SelectedItem="{Binding SelectedMember, Mode=TwoWay}"
+                  AutomationProperties.Name="Archive contents"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  Margin="4,4">
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="archives:ArchivePreviewNode" ItemsSource="{Binding Children}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <Grid Width="16" Height="16">
+                            <PathIcon IsVisible="{Binding IsDirectory}" Data="{DynamicResource HelixFolderIconGeometry}"
+                                      Foreground="{DynamicResource HelixAccentBrush}" Width="15" Height="15" />
+                            <PathIcon IsVisible="{Binding !IsDirectory}" Data="{DynamicResource HelixIconDocumentGeometry}"
+                                      Foreground="{DynamicResource HelixSecondaryTextBrush}" Width="15" Height="15" />
+                        </Grid>
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"
+                                   ToolTip.Tip="{Binding Name}" />
+                        <TextBlock Text="Locked" IsVisible="{Binding IsEncrypted}" FontSize="10"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding SizeLabel}" FontSize="11" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+        <Border x:Name="MemberPanel" Grid.Row="2" BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,1,0,0">
+            <Grid RowDefinitions="Auto,*">
+                <Border Padding="10,6" Background="{DynamicResource HelixToolbarBrush}"
+                        BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="0,0,0,1">
+                    <TextBlock Text="{Binding MemberHeading}" FontSize="11" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MemberHeading}" />
+                </Border>
+                <Grid Grid.Row="1">
+                    <views:RichPreviewControl IsVisible="{Binding HasDocument}" Document="{Binding Document}" />
+                    <Image IsVisible="{Binding HasImage}" Source="{Binding Image}" Stretch="Uniform" Margin="8" />
+                    <StackPanel IsVisible="{Binding HasStatus}" Spacing="8" Margin="12"
+                                VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                        <ProgressBar IsVisible="{Binding IsLoading}" IsIndeterminate="True" Width="70" Height="3" />
+                        <TextBlock Text="{Binding StatusNote}" Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                   FontSize="11.5" TextWrapping="Wrap" TextAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

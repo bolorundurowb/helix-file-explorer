@@ -136,6 +136,166 @@ public sealed class SharpCompressArchiveProviderTests
         }
     }
 
+    [Fact]
+    public void InspectPreview_shouldBuildTreeAndReadMemberWithoutExtracting()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var path = Path.Combine(root, "preview.zip");
+            CreateZip(path, ("Documentation/Notes.md", "# Notes"), ("../outside.txt", "Untrusted name"));
+            var provider = CreateProvider();
+            var bytes = File.ReadAllBytes(path);
+
+            var listing = provider.InspectPreview(bytes, path);
+            var member = listing.Entries.Single(node => node.Name == "Documentation").Children.Single();
+            var preview = provider.ReadPreviewMember(bytes, path, member.EntryIndex, 2048);
+
+            listing.Notice.Must().BeNull();
+            listing.EntryCount.Must().Be(2);
+            member.Name.Must().Be("Notes.md");
+            member.Size.Must().Be(7L);
+            System.Text.Encoding.UTF8.GetString(preview.Bytes!).Must().Be("# Notes");
+            listing.Entries.Single(node => node.Name == "..").Children.Single().Name.Must().Be("outside.txt");
+            Directory.GetFileSystemEntries(root).Must().HaveCount(1);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public void InspectPreview_shouldIdentifyEncryptedMemberWithoutExtracting()
+    {
+        // ZipCrypto member generated using zip -P fixture.
+        var bytes = Convert.FromBase64String("UEsDBAoACQAAAE+elV3M+XgVGQAAAA0AAAAKAAAAc2VjcmV0LnR4dOYXJu7PAnC/Vchxn2eBvU4fdEDlb4OO9+1QSwcIzPl4FRkAAAANAAAAUEsBAh4DCgAJAAAAT56VXcz5eBUZAAAADQAAAAoAAAAAAAAAAQAAAKSBAAAAAHNlY3JldC50eHRQSwUGAAAAAAEAAQA4AAAAUQAAAAAA");
+        var provider = CreateProvider();
+
+        var listing = provider.InspectPreview(bytes, "protected.zip");
+        var member = listing.Entries.Single();
+        var preview = provider.ReadPreviewMember(bytes, "protected.zip", member.EntryIndex, 2048);
+
+        member.IsEncrypted.Must().BeTrue();
+        (preview.Bytes is null).Must().BeTrue();
+        preview.Notice!.Must().Contain("password protected");
+    }
+
+    [Fact]
+    public void InspectPreview_shouldRejectInvalidArchive()
+    {
+        var provider = CreateProvider();
+        byte[] malformed = [1, 2, 3, 4];
+
+        var result = provider.InspectPreview(malformed, "invalid.zip");
+
+        result.Entries.Must().BeEmpty();
+        result.Notice!.Must().Contain("invalid");
+    }
+
+    [Fact]
+    public void InspectPreview_shouldRejectArchiveWhenEntryCountExceedsBudget()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            for (var index = 0; index <= 512; index++)
+                zip.CreateEntry($"entry-{index}.txt");
+        }
+        var provider = CreateProvider();
+
+        var result = provider.InspectPreview(stream.ToArray(), "large.zip");
+
+        result.Entries.Must().BeEmpty();
+        result.Notice!.Must().Contain("safe preview limits");
+    }
+
+    [Fact]
+    public void InspectPreview_shouldRejectArchiveWhenExpandedSizeExceedsBudget()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            using var entry = zip.CreateEntry("expanded.bin").Open();
+            var block = new byte[1024 * 1024];
+            for (var index = 0; index < 65; index++)
+                entry.Write(block);
+        }
+        var provider = CreateProvider();
+
+        var result = provider.InspectPreview(stream.ToArray(), "expanded.zip");
+
+        result.Entries.Must().BeEmpty();
+        result.Notice!.Must().Contain("safe preview limits");
+    }
+
+    [Fact]
+    public void InspectPreview_shouldRejectArchiveWhenDepthExceedsBudget()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+            zip.CreateEntry(string.Join("/", Enumerable.Repeat("folder", 13)) + "/file.txt");
+        var provider = CreateProvider();
+
+        var result = provider.InspectPreview(stream.ToArray(), "deep.zip");
+
+        result.Entries.Must().BeEmpty();
+        result.Notice!.Must().Contain("safe preview limits");
+    }
+
+    [Fact]
+    public void ReadPreviewMember_shouldDeclineMemberLargerThanPreviewBudget()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            using var writer = new StreamWriter(zip.CreateEntry("notes.txt").Open());
+            writer.Write("member contents");
+        }
+        var provider = CreateProvider();
+
+        var result = provider.ReadPreviewMember(stream.ToArray(), "large-member.zip", 0, 3);
+
+        (result.Bytes is null).Must().BeTrue();
+        result.Notice!.Must().Contain("too large");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InspectPreview_shouldReadTarMembersSafely(bool compressed)
+    {
+        using var tarStream = new MemoryStream();
+        using (var writer = new System.Formats.Tar.TarWriter(tarStream, leaveOpen: true))
+        {
+            var entry = new System.Formats.Tar.PaxTarEntry(System.Formats.Tar.TarEntryType.RegularFile, "folder/notes.txt")
+            {
+                DataStream = new MemoryStream("notes"u8.ToArray()),
+            };
+            writer.WriteEntry(entry);
+        }
+
+        var bytes = tarStream.ToArray();
+        var path = "notes.tar";
+        if (compressed)
+        {
+            using var output = new MemoryStream();
+            using (var gzip = new System.IO.Compression.GZipStream(output, System.IO.Compression.CompressionMode.Compress, leaveOpen: true))
+                gzip.Write(bytes);
+            bytes = output.ToArray();
+            path += ".gz";
+        }
+        var provider = CreateProvider();
+
+        var listing = provider.InspectPreview(bytes, path);
+        var member = listing.Entries.Single().Children.Single();
+        var preview = provider.ReadPreviewMember(bytes, path, member.EntryIndex, 64);
+
+        listing.Notice.Must().BeNull();
+        member.Name.Must().Be("notes.txt");
+        System.Text.Encoding.UTF8.GetString(preview.Bytes!).Must().Be("notes");
+    }
+
     private static SharpCompressArchiveProvider CreateProvider()
         => new(NullLogger<SharpCompressArchiveProvider>.Instance);
 

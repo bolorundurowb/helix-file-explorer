@@ -10,6 +10,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Inspect audio and video duration, play or seek recordings on demand, view supported camera RAW previews and see representative folder thumbnails without opening another app.
 
+- Inspect archive contents and preview supported members in Quick Look and the preview pane without extracting files.
+
 ### Changed
 
 - Download a smaller Windows installer built with the updated PolyInstall runtime.

@@ -36,9 +36,11 @@ public static class ArchivePath
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
             return false;
 
-        var ext = Path.GetExtension(path).TrimStart('.');
-        return s_extensions.Contains(ext);
+        return HasArchiveExtension(path);
     }
+
+    public static bool HasArchiveExtension(string path)
+        => s_extensions.Contains(Path.GetExtension(path).TrimStart('.'));
 
     public static string Mount(string archiveFilePath)
     {

@@ -14,6 +14,32 @@ namespace HelixExplorer.Core.Archives;
 
 public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchiveProvider> logger) : IArchiveProvider
 {
+    public ArchivePreviewListing InspectPreview(byte[] data, string path, CancellationToken token = default)
+    {
+        try
+        {
+            return ArchivePreview.Inspect(data, path, token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Archive preview failed");
+            return new([], 0, 0, "This archive is invalid, protected or unreadable. Open the archive to inspect its contents.");
+        }
+    }
+
+    public ArchiveMemberPreview ReadPreviewMember(byte[] data, string path, int entryIndex, int maximumBytes, CancellationToken token = default)
+    {
+        try
+        {
+            return ArchivePreview.ReadMember(data, path, entryIndex, maximumBytes, token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Archive member preview failed");
+            return new(null, "This member is protected or unreadable. Open the archive to inspect it.");
+        }
+    }
+
     private static string ExtractionRoot => AppPaths.TempRoot;
 
     public bool IsArchiveFile(string path) => ArchivePath.IsArchiveFile(path);

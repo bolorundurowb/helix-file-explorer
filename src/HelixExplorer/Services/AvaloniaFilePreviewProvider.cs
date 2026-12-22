@@ -1,6 +1,7 @@
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.ViewModels;
 using Microsoft.Extensions.Logging;
@@ -9,7 +10,7 @@ using SkiaSharp;
 namespace HelixExplorer.Services;
 
 public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogger<AvaloniaFilePreviewProvider> logger,
-    IMediaPreviewProvider? mediaProvider = null, FileVisualService? visuals = null, IUiThreadDispatcher? dispatcher = null)
+    IMediaPreviewProvider? mediaProvider = null, FileVisualService? visuals = null, IUiThreadDispatcher? dispatcher = null, IArchiveProvider? archives = null)
 {
     private const int MaxFontBytes = 8 * 1024 * 1024;
 
@@ -44,8 +45,53 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
             }
         }, cancellationToken);
 
+    private async Task<FilePreview> LoadArchiveAsync(string path, CancellationToken cancellationToken)
+    {
+        var archiveBytes = await source.ReadAsync(path, ArchivePreviewListing.MaximumArchiveBytes, cancellationToken).ConfigureAwait(false);
+        if (archiveBytes is null)
+            return new FilePreview(null, null, UnavailableReason: "Archive preview is unavailable or exceeds the safe preview size. Open the archive to inspect it.");
+
+        var listing = archives!.InspectPreview(archiveBytes, path, cancellationToken);
+        if (listing.Notice is not null)
+            return new FilePreview(null, null, UnavailableReason: listing.Notice);
+
+        return new FilePreview(null, null, Archive: new ArchivePreviewViewModel(this, dispatcher!, listing, archiveBytes, path));
+    }
+
+    internal Task<(FilePreview? Content, string? Notice)> LoadArchiveMemberAsync(
+        byte[] archiveBytes, string archivePath, ArchivePreviewNode member, CancellationToken cancellationToken)
+        => Task.Run(() =>
+        {
+            try
+            {
+                var image = ImageExtensions.Contains(Path.GetExtension(member.Name));
+                if (ArchivePath.HasArchiveExtension(member.Name))
+                    return ((FilePreview?)null, "Nested archives need to be opened separately.");
+
+                var limit = image ? 2 * 1024 * 1024 : StructuredPreviewParser.MaxTextBytes;
+                var result = archives!.ReadPreviewMember(archiveBytes, archivePath, member.EntryIndex, limit, cancellationToken);
+                if (result.Bytes is not { } bytes)
+                    return ((FilePreview?)null, result.Notice);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (image)
+                    return (RenderImage(bytes, cancellationToken), "This image cannot be decoded.");
+
+                var document = StructuredPreviewParser.Parse(member.Name, bytes);
+                return (new FilePreview(document.RawText, null, Document: document), (string?)null);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "Archive member preview failed");
+                return ((FilePreview?)null, "This member cannot be previewed. Open the archive to inspect it.");
+            }
+        }, cancellationToken);
+
     private async Task<FilePreview?> LoadOtherPreviewAsync(string path, CancellationToken cancellationToken)
     {
+        if (archives is not null && dispatcher is not null && ArchivePath.HasArchiveExtension(path))
+            return await LoadArchiveAsync(path, cancellationToken).ConfigureAwait(false);
+
         var extension = Path.GetExtension(path);
         if (IsDocumentExtension(extension))
             return await LoadDocumentAsync(path, extension, cancellationToken).ConfigureAwait(false);
@@ -62,9 +108,11 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
     private async Task<FilePreview?> LoadImageAsync(string path, CancellationToken cancellationToken)
     {
         var bytes = await source.ReadAsync(path, 16 * 1024 * 1024, cancellationToken).ConfigureAwait(false);
-        if (bytes is null)
-            return null;
+        return bytes is null ? null : RenderImage(bytes, cancellationToken);
+    }
 
+    private static FilePreview? RenderImage(byte[] bytes, CancellationToken cancellationToken)
+    {
         using var stream = new MemoryStream(bytes, writable: false);
         using var codec = SKCodec.Create(stream);
         if (codec is null || codec.Info.Width > 8192 || codec.Info.Height > 8192
@@ -292,10 +340,12 @@ internal sealed record FilePreview(
     bool OwnsImage = true,
     PdfPreviewViewModel? Pdf = null,
     string? UnavailableReason = null,
-    string? Caption = null) : IDisposable
+    string? Caption = null,
+    ArchivePreviewViewModel? Archive = null) : IDisposable
 {
     public void Dispose()
     {
+        Archive?.Dispose();
         Media?.Dispose();
         Pdf?.Dispose();
         if (OwnsImage)

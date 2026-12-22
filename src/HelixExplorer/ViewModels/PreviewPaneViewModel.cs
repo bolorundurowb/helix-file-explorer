@@ -101,6 +101,15 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _hasRichDocument;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PreviewCardHeight))]
+    private bool _hasArchive;
+
+    [ObservableProperty]
+    private ArchivePreviewViewModel? _archivePreview;
+
+    public double PreviewCardHeight => HasArchive ? 420 : 240;
+
+    [ObservableProperty]
     private bool _hasPdf;
 
     [ObservableProperty]
@@ -375,7 +384,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         Subheading = item.IsDirectory ? ItemType : $"{ItemType} · {ItemSize}";
 
         if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
-            && (HasImage || HasMedia || HasPdf || HasText || IsLoading || IsUnavailable))
+            && (HasImage || HasMedia || HasArchive || HasPdf || HasText || IsLoading || IsUnavailable))
         {
             return;
         }
@@ -445,7 +454,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private void PublishPreview(string path, FilePreview preview)
     {
         _currentPreview = preview;
-        if (preview.UnavailableReason is { } unavailable)
+        if (preview.Archive is { } archive)
+        {
+            archive.SetOpenArchiveAction(() => _openFile(path));
+            ArchivePreview = archive;
+            HasArchive = true;
+        }
+        else if (preview.UnavailableReason is { } unavailable)
         {
             IsUnavailable = true;
             StatusNote = unavailable;
@@ -524,6 +539,8 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     private void DisposeCurrentPreview()
     {
+        ArchivePreview = null;
+        HasArchive = false;
         MediaPreview = null;
         PreviewImage = null;
         PreviewText = null;

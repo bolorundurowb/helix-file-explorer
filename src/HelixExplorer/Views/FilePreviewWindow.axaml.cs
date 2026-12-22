@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels;
 
@@ -52,6 +53,7 @@ public sealed partial class FilePreviewWindow : Window
         FilePosition.Text = $"{_index + 1} / {_paths.Length}";
         PreviousFile.IsEnabled = _index > 0;
         NextFile.IsEnabled = _index + 1 < _paths.Length;
+        OpenFileButton.Content = ArchivePath.HasArchiveExtension(path) ? "Open archive" : "Open file";
         SetNotice("Loading preview…", loading: true);
         var result = await _provider.LoadAsync(path, token);
         if (token.IsCancellationRequested)
@@ -106,6 +108,22 @@ public sealed partial class FilePreviewWindow : Window
         if (result.Media is { } media)
         {
             ShowMedia(media);
+            return;
+        }
+
+        if (result.Archive is { } archive)
+        {
+            var path = _paths[_index];
+            archive.SetOpenArchiveAction(_openFile is null ? null : () =>
+            {
+                _openFile(path);
+                Close();
+            });
+            ArchivePreview.DataContext = archive;
+            ArchivePreview.IsVisible = true;
+            FileDetail.Text = $"{Path.GetExtension(_paths[_index]).TrimStart('.').ToUpperInvariant()} archive";
+            FileGlyph.IsVisible = false;
+            ArchiveGlyph.IsVisible = true;
             return;
         }
 
@@ -171,6 +189,9 @@ public sealed partial class FilePreviewWindow : Window
         MediaPreview.IsVisible = false;
         MediaPreview.DataContext = null;
         PreviewScroll.IsVisible = false;
+        ArchivePreview.IsVisible = false;
+        ArchiveGlyph.IsVisible = false;
+        ArchivePreview.DataContext = null;
         PdfPreview.IsVisible = false;
         PdfPreview.DataContext = null;
         RichPreview.IsVisible = false;
@@ -229,6 +250,11 @@ public sealed partial class FilePreviewWindow : Window
     private bool ShouldKeepPreviewInput(KeyEventArgs e)
     {
         if (e.KeyModifiers != KeyModifiers.None)
+            return true;
+
+        if (e.Key != Key.Escape && ArchivePreview.IsVisible
+            && FocusManager?.GetFocusedElement() is Visual archiveFocus
+            && archiveFocus.GetVisualAncestors().Contains(ArchivePreview))
             return true;
 
         if (e.Source is TextBox && e.Key != Key.Escape)

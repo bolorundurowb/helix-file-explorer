@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Headless;
 using Avalonia.Layout;
@@ -19,6 +20,8 @@ public sealed class UiSurfaceStyleTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData(ThemeMode.Light, 1200)]
+    [InlineData(ThemeMode.Light, 840)]
+    [InlineData(ThemeMode.Dark, 1200)]
     [InlineData(ThemeMode.Dark, 840)]
     public void Capture_shouldRenderBrowsingSearchAndSettings(ThemeMode theme, int width)
     {
@@ -77,9 +80,12 @@ public sealed class UiSurfaceStyleTests(ITestOutputHelper output)
             query.Bounds.Width.Must().BeGreaterThan(300);
             var container = query.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("inputContainer"));
             ((ISolidColorBrush)container.BorderBrush!).Color.Must().Be(Color.Parse("#0078D4"));
+            AssertCentredSearchPills(window);
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"UiQuery-{theme}-{width}"));
             query.Text = "brief";
             await Task.Yield();
+            window.UpdateLayout();
+            AssertCentredSearchPills(window);
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"UiQueryTyped-{theme}-{width}"));
 
             vm.OpenSettingsCommand.Execute(null);
@@ -99,6 +105,26 @@ public sealed class UiSurfaceStyleTests(ITestOutputHelper output)
             workspaceName.IsEffectivelyVisible.Must().BeTrue();
         });
         output.WriteLine(path);
+    }
+
+    private static void AssertCentredSearchPills(MainWindow window)
+    {
+        var pills = window.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible &&
+                (button.Classes.Contains("scopePill") || button.Classes.Contains("quickFilterChip"))).ToArray();
+        pills.Length.Must().BeGreaterThan(0);
+
+        foreach (var pill in pills)
+        {
+            var presenter = pill.GetVisualDescendants().OfType<ContentPresenter>().Single();
+            pill.Bounds.Height.Must().Be(22d);
+            presenter.VerticalContentAlignment.Must().Be(VerticalAlignment.Center);
+            presenter.HorizontalContentAlignment.Must().Be(HorizontalAlignment.Center);
+            var label = presenter.Child!;
+            var centre = label.TranslatePoint(new Point(label.Bounds.Width / 2, label.Bounds.Height / 2), pill)!.Value;
+            Math.Abs(centre.Y - pill.Bounds.Height / 2).Must().BeLessThanOrEqualTo(1d);
+            Math.Abs(centre.X - pill.Bounds.Width / 2).Must().BeLessThanOrEqualTo(1d);
+        }
     }
 
     private sealed class Studio : IQuickAccessProvider, IVolumeProvider, IFileSystemProvider

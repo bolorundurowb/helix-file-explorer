@@ -7,13 +7,17 @@
              x:DataType="vm:PaneViewModel"
              IsVisible="{Binding IsQueryMode}">
     <UserControl.Styles>
+        <Style Selector="Button.scopePill, Button.quickFilterChip">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
         <Style Selector="Button.scopePill">
             <Setter Property="Background" Value="{DynamicResource HelixHomeCardBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="9,3" />
-            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="9,2" />
+            <Setter Property="MinHeight" Value="22" />
             <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
@@ -35,8 +39,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="8,3" />
-            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinHeight" Value="22" />
             <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>

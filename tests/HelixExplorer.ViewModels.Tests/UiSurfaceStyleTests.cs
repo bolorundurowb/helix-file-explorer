@@ -75,6 +75,8 @@ public sealed class UiSurfaceStyleTests(ITestOutputHelper output)
             var query = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "FilterBox" && box.IsEffectivelyVisible);
             query.Focus(NavigationMethod.Tab).Must().BeTrue();
             query.Bounds.Width.Must().BeGreaterThan(300);
+            var container = query.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("inputContainer"));
+            ((ISolidColorBrush)container.BorderBrush!).Color.Must().Be(Color.Parse("#0078D4"));
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"UiQuery-{theme}-{width}"));
             query.Text = "brief";
             await Task.Yield();

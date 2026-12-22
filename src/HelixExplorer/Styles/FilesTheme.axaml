@@ -178,6 +178,13 @@
     <Style Selector="TextBox.embeddedInput:focus-within /template/ Border#PART_BorderElement">
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.inputContainer">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+    </Style>
+    <Style Selector="Border.inputContainer.paneAddress">
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Border.inputContainer:focus-within">
         <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />

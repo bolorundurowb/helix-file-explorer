@@ -1222,7 +1222,6 @@
                                 Background="{DynamicResource HelixContentCardBrush}"
                                 CornerRadius="4"
                                 Padding="4,2"
-                                BorderBrush="{DynamicResource HelixBorderColor}"
                                 BorderThickness="1"
                                 MinHeight="28"
                                 IsVisible="{Binding !IsDualPaneActive}">

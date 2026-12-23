@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [3.0.0-preview.3](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.3) (2026-12-23)
+
 ### Added
 
 - Inspect PDF pages with navigation and zoom, read bounded Office document text, and view EPUB covers and document thumbnails from Quick Look and the preview pane.

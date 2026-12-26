@@ -4,6 +4,7 @@ using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
@@ -43,4 +44,5 @@ public sealed record MainWindowViewModelDependencies(
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
     Func<DateTimeOffset> UtcClock,
-    ILogger<MainWindowViewModel> Logger);
+    ILogger<MainWindowViewModel> Logger,
+    FilenameIndex FilenameIndex);

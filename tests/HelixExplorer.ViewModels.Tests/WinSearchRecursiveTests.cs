@@ -1,5 +1,7 @@
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
+using HelixExplorer.Core.Settings;
 using HelixExplorer.Windows.FileSystem;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -12,7 +14,7 @@ public class WinSearchRecursiveTests : IDisposable
 
     public WinSearchRecursiveTests()
     {
-        _root = Path.Combine(Path.GetTempPath(), "helix-search-" + Guid.NewGuid().ToString("N"));
+        _root = Path.Combine(Environment.GetEnvironmentVariable("HELIX_INDEX_TEST_ROOT") ?? Path.GetTempPath(), "helix-search-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_root);
         _provider = new WinFileSystemProvider(
             new StubShellEnumerator(),
@@ -102,6 +104,52 @@ public class WinSearchRecursiveTests : IDisposable
 
         result.Entries.Must().Contain(e => e.Name == "alpha.pdf");
         result.Entries.Must().NotContain(e => e.Name == "beta.txt");
+    }
+
+    [Fact]
+    public async Task SearchRecursiveAsync_shouldAgreeWithNativeIndexAfterFileAndDirectoryMutations()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_root, "original")).FullName;
+        var first = Path.Combine(folder, "first.txt");
+        File.WriteAllText(first, "data");
+        using var index = new FilenameIndex(new JsonSettingsStore(Path.Combine(_root, "settings.json")),
+            NullLogger<FilenameIndex>.Instance, new WinFilenameIndexSource());
+        var options = new SearchOptions { SearchFileContents = false };
+        var configuration = new FilenameIndexConfiguration(true, false, [_root], []);
+        await index.ConfigureAsync(configuration);
+
+        async Task CompareAsync()
+        {
+            var direct = await _provider.SearchRecursiveAsync(_root, "*.txt", options);
+            var expected = direct.Entries.Select(entry => entry.FullPath).ToHashSet(PathUtilities.PathComparer);
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            SearchBatch? indexed;
+            do
+            {
+                indexed = await index.SearchAsync(_root, "*.txt", options, default);
+                if (indexed is not null && indexed.Items.Select(item => item.Entry.FullPath).ToHashSet(PathUtilities.PathComparer).SetEquals(expected))
+                    break;
+                await Task.Delay(20);
+            } while (DateTime.UtcNow < deadline);
+            indexed.Must().NotBeNull();
+            indexed!.Items.Select(item => item.Entry.FullPath).ToHashSet(PathUtilities.PathComparer).SetEquals(expected).Must().BeTrue();
+        }
+
+        await CompareAsync();
+        var second = Path.Combine(_root, "second.txt");
+        File.WriteAllText(second, "data");
+        await CompareAsync();
+        var moved = Path.Combine(_root, "moved");
+        Directory.Move(folder, moved);
+        await CompareAsync();
+        File.Delete(second);
+        await CompareAsync();
+        options = options with { ExcludedDirectories = [moved] };
+        await index.ConfigureAsync(configuration with { Exclusions = [moved] });
+        await CompareAsync();
+        options = options with { ExcludedDirectories = [] };
+        await index.ConfigureAsync(configuration);
+        await CompareAsync();
     }
 
     public void Dispose()

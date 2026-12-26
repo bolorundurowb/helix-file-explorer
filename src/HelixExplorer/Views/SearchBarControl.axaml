@@ -85,9 +85,11 @@
                     <Button x:Name="ScopeIndexedButton"
                             Classes="scopePill"
                             Content="Indexed"
-                            IsEnabled="False"
+                            Classes.active="{Binding IsIndexedScope}"
+                            IsEnabled="{Binding CanUseIndexedScope}"
                             ToolTip.ShowOnDisabled="True"
-                            ToolTip.Tip="{x:Static vm:PaneViewModel.IndexedScopeUnavailableTooltip}" />
+                            Command="{Binding SelectIndexedScopeCommand}"
+                            ToolTip.Tip="Search filenames across roots configured in Settings → Search &amp; indexing" />
                 </WrapPanel>
 
                 <WrapPanel x:Name="ScopeActions" Grid.Column="1" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">

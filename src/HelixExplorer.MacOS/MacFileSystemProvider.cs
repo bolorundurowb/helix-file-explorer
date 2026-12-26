@@ -189,6 +189,8 @@ public sealed class MacFileSystemProvider(
         {
             token.ThrowIfCancellationRequested();
             var (currentDir, depth) = dirQueue.Dequeue();
+            if (options.ExcludedDirectories.Count > 0 && options.ExcludedDirectories.Any(excluded => PathUtilities.IsSameOrChildPath(excluded, currentDir)))
+                continue;
 
             IEnumerable<FileSystemInfo> children;
             try
@@ -228,6 +230,8 @@ public sealed class MacFileSystemProvider(
                     break;
                 }
 
+                if (options.ExcludedDirectories.Count > 0 && options.ExcludedDirectories.Any(excluded => PathUtilities.IsSameOrChildPath(excluded, info.FullName)))
+                    continue;
                 batchScanned++;
                 var isDir = (info.Attributes & FileAttributes.Directory) != 0;
                 if (!options.IncludeHiddenAndSystem && info.Name.StartsWith('.'))

@@ -6,6 +6,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
 using Microsoft.Extensions.DependencyInjection;
@@ -119,6 +120,30 @@ public class ScopedDiWiringTests
         windowReporter.Must().Be(coordinatorReporter);
 
         ((Action)(() => provider.GetRequiredService<FileOperationReporter>())).Throws<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void AddHelixApplicationServices_shouldShareFilenameIndexAcrossWindows()
+    {
+        using var scratch = new IndexScratch();
+        using var provider = HeadlessWindowServices.Create(scratch.Path).BuildServiceProvider(validateScopes: true);
+        using var windowA = provider.CreateScope();
+        using var windowB = provider.CreateScope();
+
+        var index = provider.GetRequiredService<FilenameIndex>();
+        using var searchA = windowA.ServiceProvider.GetRequiredService<PaneSearchCoordinator>();
+        using var searchB = windowB.ServiceProvider.GetRequiredService<PaneSearchCoordinator>();
+
+        searchA.Index.Must().Be(index);
+        searchB.Index.Must().Be(index);
+        ReferenceEquals(searchA, searchB).Must().BeFalse();
+    }
+
+    private sealed class IndexScratch : IDisposable
+    {
+        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("helix-index-di-");
+        public string Path => _directory.FullName;
+        public void Dispose() => _directory.Delete(true);
     }
 
     private static ServiceCollection CreateAppServices()

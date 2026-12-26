@@ -71,7 +71,7 @@ public sealed class SettingsLayoutTests
                     heights[i] = host.Bounds.Height;
                 }
 
-                host.Children.Count.Must().Be(6);
+                host.Children.Count.Must().Be(7);
 
                 // Only the selected section may paint or take input; the others stay in
                 // the tree purely so their width is measured.

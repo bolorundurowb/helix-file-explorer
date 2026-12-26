@@ -10,13 +10,15 @@ namespace HelixExplorer.ViewModels.Pane;
 /// Owns recursive and multi-location streaming search debounce, cancellation and generation-guarded
 /// batch delivery for a pane. Current-folder filtering stays on the listing path.
 /// </summary>
-public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger) : IDisposable
+public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger, FilenameIndex? filenameIndex = null) : IDisposable
 {
     private static readonly TimeSpan SearchDebounce = TimeSpan.FromMilliseconds(200);
 
     private CancellationTokenSource? _searchCts;
     private long _generation;
     private bool _disposed;
+
+    public FilenameIndex? Index => filenameIndex;
 
     public long CurrentGeneration => Volatile.Read(ref _generation);
 
@@ -150,7 +152,7 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
                 var perRootOptions = options with { MaxResults = remaining };
                 var isLastRoot = r == rootPaths.Count - 1;
 
-                await foreach (var part in fileSystem.StreamSearchRecursiveAsync(rootPaths[r], query, perRootOptions, ct).ConfigureAwait(true))
+                await foreach (var part in SearchRootAsync(fileSystem, rootPaths[r], query, perRootOptions, ct).ConfigureAwait(true))
                 {
                     if (ct.IsCancellationRequested || !isAlive() || !IsGenerationCurrent(generation))
                         return;
@@ -199,6 +201,28 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger)
                 cts.Dispose();
             }
         }
+    }
+
+    private async IAsyncEnumerable<SearchBatch> SearchRootAsync(IFileSystemProvider fileSystem, string root, string query, SearchOptions options,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
+    {
+        if (options.UseFilenameIndex && !options.SearchFileContents && filenameIndex is not null &&
+            await filenameIndex.SearchAsync(root, query, options, token).ConfigureAwait(false) is { } indexed)
+        {
+            yield return indexed;
+            yield break;
+        }
+        if (!options.UseFilenameIndex)
+        {
+            await foreach (var batch in fileSystem.StreamSearchRecursiveAsync(root, query, options, token).ConfigureAwait(false))
+                yield return batch;
+            yield break;
+        }
+
+        await using var direct = fileSystem.StreamSearchRecursiveAsync(root, query, options, token).GetAsyncEnumerator(token);
+        // Direct enumeration can be synchronous until the first batch, especially on Windows.
+        while (await Task.Run(async () => await direct.MoveNextAsync().ConfigureAwait(false), token).ConfigureAwait(false))
+            yield return direct.Current;
     }
 
     public void Dispose()

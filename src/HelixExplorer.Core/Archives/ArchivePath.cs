@@ -5,10 +5,12 @@ namespace HelixExplorer.Core.Archives;
 /// <summary>
 /// Host path percent-encodes <c>!</c>/<c>%</c> so the <c>!</c> delimiter is unambiguous;
 /// inner paths use forward slashes and may contain literal <c>!</c>.
+/// Nested archive layers are separated by <c>::</c>.
 /// </summary>
 public static class ArchivePath
 {
     public const string Scheme = "archive://";
+    public const string NestedSeparator = "::";
 
     private static readonly HashSet<string> s_extensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -44,16 +46,25 @@ public static class ArchivePath
 
     public static string Mount(string archiveFilePath)
     {
+        if (IsVirtual(archiveFilePath))
+        {
+            var trimmed = archiveFilePath.TrimEnd('/', '\\');
+            return trimmed.EndsWith(NestedSeparator, StringComparison.Ordinal) || trimmed.EndsWith('!')
+                ? trimmed
+                : trimmed + NestedSeparator;
+        }
+
         var normalized = Path.TrimEndingDirectorySeparator(archiveFilePath);
         return Scheme + EscapeHost(normalized) + "!";
     }
 
     public static string Combine(string archiveFilePath, string innerPath)
     {
+        var mounted = Mount(archiveFilePath);
         if (string.IsNullOrEmpty(innerPath))
-            return Mount(archiveFilePath);
+            return mounted;
 
-        return Mount(archiveFilePath) + innerPath.Replace('\\', '/');
+        return mounted + innerPath.Replace('\\', '/');
     }
 
     public static bool TryParse(string virtualPath, out string archiveFile, out string innerPath)
@@ -79,12 +90,107 @@ public static class ArchivePath
         return true;
     }
 
+    public static bool TryParseLayers(
+        string virtualPath,
+        out string hostArchiveFile,
+        out IReadOnlyList<string> nestedArchives,
+        out string innerPath)
+    {
+        if (!TryParse(virtualPath, out hostArchiveFile, out var rawInner))
+        {
+            nestedArchives = [];
+            innerPath = string.Empty;
+            return false;
+        }
+
+        if (!rawInner.Contains(NestedSeparator, StringComparison.Ordinal))
+        {
+            nestedArchives = [];
+            innerPath = rawInner;
+            return true;
+        }
+
+        var parts = rawInner.Split(NestedSeparator, StringSplitOptions.None);
+        var layers = new List<string>(parts.Length - 1);
+        for (var i = 0; i < parts.Length - 1; i++)
+        {
+            var layer = parts[i].Replace('\\', '/').Trim('/');
+            if (string.IsNullOrEmpty(layer))
+            {
+                nestedArchives = [];
+                innerPath = string.Empty;
+                return false;
+            }
+
+            layers.Add(layer);
+        }
+
+        nestedArchives = layers;
+        innerPath = parts[^1];
+        return true;
+    }
+
+    public static int GetNestingDepth(string virtualPath)
+        => TryParseLayers(virtualPath, out _, out var nestedArchives, out _)
+            ? nestedArchives.Count
+            : 0;
+
+    public static bool IsNested(string virtualPath) => GetNestingDepth(virtualPath) > 0;
+
+    public static bool IsSafeInnerPath(string? rawKey, out string normalizedPath)
+    {
+        normalizedPath = string.Empty;
+        if (string.IsNullOrWhiteSpace(rawKey))
+            return false;
+
+        foreach (var ch in rawKey)
+        {
+            if (ch == '\0' || char.IsControl(ch))
+                return false;
+        }
+
+        if (rawKey.StartsWith('/') || rawKey.StartsWith('\\'))
+            return false;
+
+        var normalized = rawKey.Replace('\\', '/');
+        if (normalized.StartsWith("//", StringComparison.Ordinal))
+            return false;
+
+        if (normalized.Length >= 2 && char.IsAsciiLetter(normalized[0]) && normalized[1] == ':')
+            return false;
+
+        var trimmed = normalized.TrimEnd('/');
+        if (string.IsNullOrEmpty(trimmed))
+            return false;
+
+        var segments = trimmed.Split('/');
+        var cleanSegments = new List<string>(segments.Length);
+        foreach (var segment in segments)
+        {
+            if (segment.Length == 0 || segment == ".")
+                continue;
+            if (segment == "..")
+                return false;
+            if (segment.Contains(':'))
+                return false;
+
+            cleanSegments.Add(segment);
+        }
+
+        if (cleanSegments.Count == 0)
+            return false;
+
+        normalizedPath = string.Join('/', cleanSegments);
+        return true;
+    }
+
     public static string NormalizeDirectory(string virtualPath)
     {
         if (!IsVirtual(virtualPath))
             return virtualPath;
 
-        if (virtualPath.EndsWith('/') || virtualPath.EndsWith('\\'))
+        if (virtualPath.EndsWith('/') || virtualPath.EndsWith('\\')
+            || virtualPath.EndsWith('!') || virtualPath.EndsWith(NestedSeparator, StringComparison.Ordinal))
             return virtualPath;
 
         return virtualPath + "/";
@@ -92,29 +198,71 @@ public static class ArchivePath
 
     public static string GetParent(string virtualPath)
     {
-        if (!TryParse(virtualPath, out var archiveFile, out var inner))
+        if (!TryParseLayers(virtualPath, out var archiveFile, out var nestedArchives, out var inner))
             return virtualPath;
 
         var trimmedInner = inner.Replace('\\', '/').Trim('/');
-        if (string.IsNullOrEmpty(trimmedInner))
-            return EnsureTrailingSeparator(archiveFile);
+        if (nestedArchives.Count == 0)
+        {
+            if (string.IsNullOrEmpty(trimmedInner))
+                return EnsureTrailingSeparator(archiveFile);
 
-        var lastSlash = trimmedInner.LastIndexOf('/');
-        if (lastSlash < 0)
-            return Mount(archiveFile);
+            var lastSlash = trimmedInner.LastIndexOf('/');
+            if (lastSlash < 0)
+                return Mount(archiveFile);
 
-        return Combine(archiveFile, trimmedInner[..lastSlash] + "/");
+            return Combine(archiveFile, trimmedInner[..lastSlash] + "/");
+        }
+
+        var currentMount = BuildMountPrefix(archiveFile, nestedArchives);
+        if (!string.IsNullOrEmpty(trimmedInner))
+        {
+            var lastSlash = trimmedInner.LastIndexOf('/');
+            return lastSlash < 0
+                ? currentMount
+                : currentMount + trimmedInner[..lastSlash] + "/";
+        }
+
+        var parentMount = BuildMountPrefix(archiveFile, nestedArchives.Take(nestedArchives.Count - 1));
+        var leafArchive = nestedArchives[^1];
+        var leafSlash = leafArchive.LastIndexOf('/');
+        return leafSlash < 0
+            ? parentMount
+            : parentMount + leafArchive[..leafSlash] + "/";
     }
 
     public static IReadOnlyList<ArchiveBreadcrumb> GetBreadcrumbs(string virtualPath)
     {
-        if (!TryParse(virtualPath, out var archiveFile, out var inner))
+        if (!TryParseLayers(virtualPath, out var archiveFile, out var nestedArchives, out var inner))
             return Array.Empty<ArchiveBreadcrumb>();
 
         var crumbs = new List<ArchiveBreadcrumb>
         {
             new(Path.GetFileName(archiveFile), Mount(archiveFile), false)
         };
+
+        var currentMount = Mount(archiveFile);
+        foreach (var layer in nestedArchives)
+        {
+            var layerSegments = layer.Replace('\\', '/').Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var layerAccumulator = currentMount;
+            for (var i = 0; i < layerSegments.Length; i++)
+            {
+                layerAccumulator += layerSegments[i];
+                var isLayerLeaf = i == layerSegments.Length - 1;
+                if (isLayerLeaf)
+                {
+                    var mountedLayer = layerAccumulator + NestedSeparator;
+                    crumbs.Add(new ArchiveBreadcrumb(layerSegments[i], mountedLayer, false));
+                    currentMount = mountedLayer;
+                }
+                else
+                {
+                    layerAccumulator += "/";
+                    crumbs.Add(new ArchiveBreadcrumb(layerSegments[i], layerAccumulator, false));
+                }
+            }
+        }
 
         var trimmedInner = inner.Replace('\\', '/').Trim('/');
         if (string.IsNullOrEmpty(trimmedInner))
@@ -124,7 +272,7 @@ public static class ArchivePath
         }
 
         var segments = trimmedInner.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        var accumulator = Mount(archiveFile);
+        var accumulator = currentMount;
         for (var i = 0; i < segments.Length; i++)
         {
             accumulator += segments[i];
@@ -139,6 +287,15 @@ public static class ArchivePath
             crumbs[^1] = crumbs[^1] with { IsLast = true };
 
         return crumbs;
+    }
+
+    private static string BuildMountPrefix(string hostArchiveFile, IEnumerable<string> nestedArchives)
+    {
+        var prefix = Mount(hostArchiveFile);
+        foreach (var layer in nestedArchives)
+            prefix += layer.Replace('\\', '/').Trim('/') + NestedSeparator;
+
+        return prefix;
     }
 
     public static string EscapeHost(string archiveFilePath)

@@ -149,4 +149,14 @@ public interface IUserDialogService
         string? placeholder = null,
         string? confirmLabel = null)
         => Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Prompts for a masked secret without retaining it. Returns the entered value or null when cancelled.
+    /// </summary>
+    Task<string?> PromptPasswordAsync(
+        string title,
+        string message,
+        string? confirmLabel = null,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<string?>(null);
 }

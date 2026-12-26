@@ -112,7 +112,9 @@ public sealed class SharpCompressArchiveProviderTests
     [InlineData("../escape.txt")]
     [InlineData("../../outside/file.txt")]
     [InlineData("sub/../../escape.txt")]
-    public async Task ExtractEntryAsync_TraversalInRequestedPath_StaysInsideTempDir(string maliciousInner)
+    [InlineData("/etc/passwd")]
+    [InlineData(@"C:\Windows\evil.txt")]
+    public async Task ExtractEntryAsync_shouldReturnNull_whenEntryPathEscapesArchiveRoot(string maliciousInner)
     {
         var root = CreateTempDirectory();
         try
@@ -120,15 +122,11 @@ public sealed class SharpCompressArchiveProviderTests
             var archivePath = Path.Combine(root, "traversal.zip");
             var entryKey = maliciousInner.Replace('\\', '/');
             CreateZip(archivePath, (entryKey, "payload"));
-
             var provider = CreateProvider();
+
             var result = await provider.ExtractEntryAsync(ArchivePath.Combine(archivePath, entryKey));
 
-            result.Must().NotBeNull();
-            var tempRoot = Path.GetFullPath(AppPaths.TempRoot);
-            result!.Must().StartWith(tempRoot);
-            File.Exists(result!).Must().BeTrue();
-            (await File.ReadAllTextAsync(result!)).Must().Be("payload");
+            result.Must().BeNull();
         }
         finally
         {
@@ -294,6 +292,187 @@ public sealed class SharpCompressArchiveProviderTests
         listing.Notice.Must().BeNull();
         member.Name.Must().Be("notes.txt");
         System.Text.Encoding.UTF8.GetString(preview.Bytes!).Must().Be("notes");
+    }
+
+    [Fact]
+    public async Task EnumerateAsync_shouldListMembers_whenBrowsingNestedArchive()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var innerZip = Path.Combine(root, "inner.zip");
+            CreateZip(innerZip, ("docs/readme.txt", "nested hello"), ("docs/other.txt", "other"));
+            var outerZip = Path.Combine(root, "outer.zip");
+            CreateZipFromFiles(outerZip, ("sub/inner.zip", innerZip));
+            var provider = CreateProvider();
+            var nestedRoot = ArchivePath.Mount(ArchivePath.Combine(outerZip, "sub/inner.zip"));
+
+            var rootEntries = await provider.EnumerateAsync(nestedRoot);
+            var docsEntries = await provider.EnumerateAsync(ArchivePath.Combine(nestedRoot, "docs/"));
+
+            rootEntries.Count.Must().Be(1);
+            rootEntries[0].Name.Must().Be("docs");
+            rootEntries[0].IsDirectory.Must().BeTrue();
+            docsEntries.Count.Must().Be(2);
+            docsEntries.Any(e => e.Name == "readme.txt").Must().BeTrue();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task EnumerateAsync_shouldThrowArchiveBudgetExceededException_whenNestingDepthExceedsBudget()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var innerZip = Path.Combine(root, "inner.zip");
+            CreateZip(innerZip, ("a.txt", "a"));
+            var outerZip = Path.Combine(root, "outer.zip");
+            CreateZipFromFiles(outerZip, ("inner.zip", innerZip));
+            var provider = CreateProvider();
+            var nestedRoot = ArchivePath.Mount(ArchivePath.Combine(outerZip, "inner.zip"));
+            var tightBudgets = new ArchiveBudgets(MaxNestingDepth: 0);
+
+            await Ensure.ThrowsAsync<ArchiveBudgetExceededException>(
+                async () => await provider.EnumerateAsync(nestedRoot, new ArchiveOperationOptions(tightBudgets)));
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task ExtractEntryAsync_shouldThrowArchiveBudgetExceededException_whenDecompressionExceedsBudget()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archivePath = Path.Combine(root, "budget.zip");
+            CreateZip(archivePath, ("big.txt", new string('A', 4096)));
+            var provider = CreateProvider();
+            var tightBudgets = new ArchiveBudgets(MaxDecompressedBytes: 512);
+
+            await Ensure.ThrowsAsync<ArchiveBudgetExceededException>(
+                async () => await provider.ExtractEntryAsync(
+                    ArchivePath.Combine(archivePath, "big.txt"),
+                    new ArchiveOperationOptions(tightBudgets)));
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task ExtractVirtualEntriesAsync_shouldWriteOnlySelectedSafeEntries_whenArchiveContainsUnsafePaths()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var innerZip = Path.Combine(root, "inner.zip");
+            CreateZip(
+                innerZip,
+                ("safe/keep.txt", "safe content"),
+                ("safe/skip.txt", "unselected content"),
+                ("../escape.txt", "evil content"));
+            var outerZip = Path.Combine(root, "outer.zip");
+            CreateZipFromFiles(outerZip, ("bundle/inner.zip", innerZip));
+            var destination = Path.Combine(root, "out");
+            var provider = CreateProvider();
+            var nestedRoot = ArchivePath.Mount(ArchivePath.Combine(outerZip, "bundle/inner.zip"));
+
+            var result = await provider.ExtractVirtualEntriesAsync(
+                [
+                    ArchivePath.Combine(nestedRoot, "safe/keep.txt"),
+                    ArchivePath.Combine(nestedRoot, "../escape.txt")
+                ],
+                destination,
+                new ArchiveOperationOptions());
+
+            result.ExtractedPaths.Count.Must().Be(1);
+            result.SkippedUnsafeCount.Must().BeGreaterThanOrEqualTo(1);
+            File.Exists(Path.Combine(destination, "safe", "keep.txt")).Must().BeTrue();
+            File.Exists(Path.Combine(destination, "safe", "skip.txt")).Must().BeFalse();
+            File.Exists(Path.Combine(root, "escape.txt")).Must().BeFalse();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task SearchAsync_shouldMatchMemberNamesAndContents_acrossNestedArchives()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var innerZip = Path.Combine(root, "inner.zip");
+            CreateZip(
+                innerZip,
+                ("docs/guide.txt", "line one\ncontains needle-token here\nline three"),
+                ("docs/needle-file.md", "plain text"));
+            var outerZip = Path.Combine(root, "outer.zip");
+            CreateZipFromFiles(outerZip, ("nested/inner.zip", innerZip));
+            var provider = CreateProvider();
+
+            var result = await provider.SearchAsync(
+                ArchivePath.Mount(outerZip),
+                "needle",
+                new ArchiveSearchOptions(SearchContents: true, SearchNestedArchives: true));
+
+            result.Items.Count.Must().Be(2);
+            result.Items.Any(i => i.Entry.Name == "needle-file.md").Must().BeTrue();
+            var contentHit = result.Items.FirstOrDefault(i => i.Entry.Name == "guide.txt");
+            contentHit.Must().NotBeNull();
+            contentHit!.Context.LineNumber.Must().Be(2);
+            contentHit.Context.ContentSnippet!.Must().Contain("needle-token");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task ExtractVirtualEntriesAsync_shouldCleanUpPartialOutput_whenCancelled()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archivePath = Path.Combine(root, "cancel.zip");
+            CreateZip(archivePath, ("docs/a.txt", "hello"));
+            var destination = Path.Combine(root, "out");
+            var provider = CreateProvider();
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            await Ensure.ThrowsAsync<OperationCanceledException>(
+                async () => await provider.ExtractVirtualEntriesAsync(
+                    [ArchivePath.Combine(archivePath, "docs/a.txt")],
+                    destination,
+                    new ArchiveOperationOptions(),
+                    cts.Token));
+
+            Directory.Exists(destination).Must().BeFalse();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    private static void CreateZipFromFiles(string archivePath, params (string Key, string SourceFilePath)[] files)
+    {
+        using var archive = ZipArchive.CreateArchive();
+        foreach (var (key, sourceFilePath) in files)
+            archive.AddEntry(key, sourceFilePath);
+
+        archive.SaveTo(archivePath, CompressionType.Deflate);
     }
 
     private static SharpCompressArchiveProvider CreateProvider()

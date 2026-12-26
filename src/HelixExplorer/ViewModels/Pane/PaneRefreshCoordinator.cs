@@ -20,6 +20,7 @@ public interface IPaneRefreshHost
     string CurrentPath { get; }
     bool IsHome { get; }
     bool IsArchive { get; }
+    ArchiveOperationOptions? GetArchiveOperationOptions() => null;
     bool IsShellNamespace { get; }
     bool ShowHiddenFiles { get; }
     bool ShowFileExtensions { get; }
@@ -126,7 +127,7 @@ public sealed class PaneRefreshCoordinator(
             {
                 if (ArchivePath.IsVirtual(path))
                 {
-                    var entries = await archive.EnumerateAsync(path, token).ConfigureAwait(false);
+                    var entries = await archive.EnumerateAsync(path, host.GetArchiveOperationOptions(), token).ConfigureAwait(false);
                     listing = new DirectoryListing(path, entries);
                 }
                 else

@@ -4,16 +4,20 @@ using HelixExplorer.Core.Collections;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
 using Microsoft.Extensions.Logging;
 using SharpCompress.Archives;
 using SharpCompress.Archives.Zip;
 using SharpCompress.Common;
+using SharpCompress.Readers;
 using SharpCompress.Writers.Zip;
 
 namespace HelixExplorer.Core.Archives;
 
 public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchiveProvider> logger) : IArchiveProvider
 {
+    private const int MaxPasswordAttempts = 3;
+
     public ArchivePreviewListing InspectPreview(byte[] data, string path, CancellationToken token = default)
     {
         try
@@ -45,14 +49,53 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
     public bool IsArchiveFile(string path) => ArchivePath.IsArchiveFile(path);
 
     /// <summary>
-    /// Derives a per-archive temp directory keyed on the FULL archive path (not just its file name)
+    /// Derives a per-archive temp directory from the full archive path (not just its file name)
     /// so that two archives sharing a name in different folders do not extract over each other.
     /// </summary>
-    private static string GetArchiveTempDir(string archivePath)
+    private static string GetArchiveTempDir(string archiveKey)
     {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(archivePath)));
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(archiveKey));
         var archiveId = Convert.ToHexString(hash)[..12];
         return Path.Combine(ExtractionRoot, archiveId);
+    }
+
+    private static string CreateOperationScratchDir()
+    {
+        var dir = Path.Combine(ExtractionRoot, "ops", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        return dir;
+    }
+
+    private void TryDeleteDirectory(string? directory)
+    {
+        if (string.IsNullOrEmpty(directory))
+            return;
+
+        try
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogDebug(ex, "Failed to delete temporary archive directory '{Directory}'", directory);
+        }
+    }
+
+    private void TryDeleteFile(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return;
+
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogDebug(ex, "Failed to delete temporary archive file '{Path}'", path);
+        }
     }
 
     public void CleanupExtractedFiles()
@@ -69,74 +112,140 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         }
     }
 
-    public async ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(
+    public ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(
         string virtualPath,
         CancellationToken token = default)
+        => EnumerateAsync(virtualPath, options: null, token);
+
+    public async ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(
+        string virtualPath,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
     {
-        if (!ArchivePath.TryParse(virtualPath, out var archivePath, out var innerPath))
+        if (!ArchivePath.TryParseLayers(virtualPath, out var hostArchive, out var nestedArchives, out var innerPath))
             return Array.Empty<FileSystemEntry>();
 
+        var budgets = (options ?? new ArchiveOperationOptions()).EffectiveBudgets;
+        if (nestedArchives.Count > budgets.MaxNestingDepth)
+            throw new ArchiveBudgetExceededException(
+                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+
         token.ThrowIfCancellationRequested();
-        return await Task.Run(() => Enumerate(archivePath, innerPath, token), token).ConfigureAwait(false);
+        return await Task.Run(async () =>
+        {
+            var budget = new DecompressionBudget(budgets);
+            await using var opened = await OpenNestedChainAsync(
+                hostArchive,
+                nestedArchives,
+                options,
+                budget,
+                token).ConfigureAwait(false);
+            if (opened is null)
+                return Array.Empty<FileSystemEntry>();
+
+            var mountPrefix = BuildMountPrefix(hostArchive, nestedArchives);
+            return EnumerateOpenedArchive(opened.Archive, hostArchive, mountPrefix, innerPath, budget, token);
+        }, token).ConfigureAwait(false);
     }
 
-    public async ValueTask<string?> ExtractEntryAsync(string virtualPath, CancellationToken token = default)
+    public ValueTask<string?> ExtractEntryAsync(string virtualPath, CancellationToken token = default)
+        => ExtractEntryAsync(virtualPath, options: null, token);
+
+    public async ValueTask<string?> ExtractEntryAsync(
+        string virtualPath,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
     {
-        if (!ArchivePath.TryParse(virtualPath, out var archivePath, out var innerPath)
+        if (!ArchivePath.TryParseLayers(virtualPath, out var hostArchive, out var nestedArchives, out var innerPath)
             || string.IsNullOrEmpty(innerPath))
         {
             return null;
         }
 
-        var wanted = innerPath.Replace('\\', '/').Trim('/');
-        if (wanted.EndsWith('/'))
+        if (!ArchivePath.IsSafeInnerPath(innerPath, out var wanted))
             return null;
+
+        var budgets = (options ?? new ArchiveOperationOptions()).EffectiveBudgets;
+        if (nestedArchives.Count > budgets.MaxNestingDepth)
+            throw new ArchiveBudgetExceededException(
+                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
 
         return await Task.Run(async () =>
         {
+            string? partFile = null;
             try
             {
-                if (!File.Exists(archivePath))
+                if (!File.Exists(hostArchive))
                     return null;
 
-                using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-                foreach (var entry in archive.Entries)
+                var budget = new DecompressionBudget(budgets);
+                await using var opened = await OpenNestedChainAsync(
+                    hostArchive,
+                    nestedArchives,
+                    options,
+                    budget,
+                    token).ConfigureAwait(false);
+                if (opened is null)
+                    return null;
+
+                var comparison = ArchivePath.GetEntryComparison(hostArchive);
+                foreach (var entry in opened.Archive.Entries)
                 {
                     token.ThrowIfCancellationRequested();
-                    if (entry.IsDirectory)
+                    if (entry.IsDirectory || entry.LinkTarget is not null)
                         continue;
 
-                    var key = (entry.Key ?? string.Empty).Replace('\\', '/').Trim('/');
-                    if (!key.Equals(wanted, ArchivePath.GetEntryComparison(archivePath)))
+                    if (!ArchivePath.IsSafeInnerPath(entry.Key, out var safeKey))
                         continue;
 
-                    var tempDir = GetArchiveTempDir(archivePath);
+                    if (!safeKey.Equals(wanted, comparison))
+                        continue;
+
+                    var archiveKey = BuildMountPrefix(Path.GetFullPath(hostArchive), nestedArchives);
+                    var tempDir = GetArchiveTempDir(archiveKey);
                     Directory.CreateDirectory(tempDir);
-                    // Key the temp file on the full inner path so equal basenames in different
-                    // folders (e.g. one/readme.txt vs two/readme.txt) do not clobber each other.
                     var dest = Path.Combine(tempDir, MakeUniqueTempFileName(wanted));
 
-                    // Defense in depth: MakeUniqueTempFileName uses Path.GetFileName, so the
-                    // basename is always safe, but mirror the ExtractEntryToDestination bound
-                    // check so any future refactor that changes that pattern still rejects
-                    // entries that escape the per-archive temp directory.
                     var fullDest = Path.GetFullPath(dest);
                     var fullBase = Path.GetFullPath(tempDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                     if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
                         return null;
 
-                    await using var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
-                    await using var fs = File.Create(dest);
-                    await src.CopyToAsync(fs, token).ConfigureAwait(false);
+                    partFile = dest + "." + Guid.NewGuid().ToString("N")[..8] + ".part";
+                    await CopyEntryToFileWithPasswordAsync(
+                        opened.ArchivePath,
+                        safeKey,
+                        opened.ArchiveName,
+                        virtualPath,
+                        partFile,
+                        comparison,
+                        options,
+                        budget,
+                        token).ConfigureAwait(false);
+
+                    File.Move(partFile, dest, overwrite: true);
+                    partFile = null;
                     return dest;
                 }
             }
             catch (OperationCanceledException)
             {
+                TryDeleteFile(partFile);
+                throw;
+            }
+            catch (ArchiveBudgetExceededException)
+            {
+                TryDeleteFile(partFile);
+                throw;
+            }
+            catch (ArchivePasswordRequiredException)
+            {
+                TryDeleteFile(partFile);
                 throw;
             }
             catch (Exception ex)
             {
+                TryDeleteFile(partFile);
                 logger.LogError(ex, "Archive extract failed for '{VirtualPath}'", virtualPath);
             }
 
@@ -178,21 +287,38 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        await Task.Run(() =>
+        await Task.Run(async () =>
         {
             Directory.CreateDirectory(destinationDirectory);
-            using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-            foreach (var entry in archive.Entries)
+            var createdFiles = new List<string>();
+            var budget = new DecompressionBudget(ArchiveBudgets.Default);
+            try
             {
-                token.ThrowIfCancellationRequested();
-                if (entry.IsDirectory)
-                    continue;
+                using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
+                foreach (var entry in archive.Entries)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (entry.IsDirectory || entry.LinkTarget is not null)
+                        continue;
 
-                var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/').TrimEnd('/');
-                if (string.IsNullOrEmpty(key))
-                    continue;
+                    if (!ArchivePath.IsSafeInnerPath(entry.Key, out var safeKey))
+                        continue;
 
-                ExtractEntryToDestination(entry, key, destinationDirectory);
+                    var extracted = await ExtractEntryToDestinationAsync(
+                        entry,
+                        safeKey,
+                        destinationDirectory,
+                        budget,
+                        token).ConfigureAwait(false);
+                    if (extracted is not null)
+                        createdFiles.Add(extracted);
+                }
+            }
+            catch
+            {
+                foreach (var file in createdFiles)
+                    TryDeleteFile(file);
+                throw;
             }
         }, token).ConfigureAwait(false);
     }
@@ -201,76 +327,730 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         IReadOnlyList<string> virtualPaths,
         string destinationDirectory,
         CancellationToken token = default)
+        => _ = await ExtractVirtualEntriesAsync(virtualPaths, destinationDirectory, options: null, token).ConfigureAwait(false);
+
+    public async ValueTask<ArchiveExtractionResult> ExtractVirtualEntriesAsync(
+        IReadOnlyList<string> virtualPaths,
+        string destinationDirectory,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
     {
         if (virtualPaths.Count == 0)
-            return;
+            return ArchiveExtractionResult.Empty;
 
         token.ThrowIfCancellationRequested();
-        await Task.Run(() =>
+        var budgets = (options ?? new ArchiveOperationOptions()).EffectiveBudgets;
+
+        return await Task.Run(async () =>
         {
             Directory.CreateDirectory(destinationDirectory);
+            var extractedPaths = new List<string>();
+            var skippedUnsafeCount = 0;
+            var skippedCount = 0;
+            var budget = new DecompressionBudget(budgets);
 
-            var grouped = new Dictionary<string, List<string>>(PathUtilities.PathComparer);
-            foreach (var virtualPath in virtualPaths)
+            try
             {
-                if (!ArchivePath.TryParse(virtualPath, out var archiveFile, out var inner))
-                    continue;
-
-                if (!grouped.TryGetValue(archiveFile, out var prefixes))
+                // Group selections by their full archive mount chain (host + nested layers)
+                // so each nested archive layer is unpacked only once per batch.
+                var grouped = new Dictionary<string, (string Host, IReadOnlyList<string> Layers, List<string> Prefixes)>(StringComparer.Ordinal);
+                foreach (var virtualPath in virtualPaths)
                 {
-                    prefixes = new List<string>();
-                    grouped[archiveFile] = prefixes;
+                    if (!ArchivePath.TryParseLayers(virtualPath, out var hostArchive, out var layers, out var inner))
+                    {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    if (layers.Count > budgets.MaxNestingDepth)
+                        throw new ArchiveBudgetExceededException(
+                            $"Archive nesting depth ({layers.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+
+                    var normalizedInner = string.Empty;
+                    if (!string.IsNullOrEmpty(inner))
+                    {
+                        if (!ArchivePath.IsSafeInnerPath(inner, out normalizedInner))
+                        {
+                            skippedUnsafeCount++;
+                            continue;
+                        }
+                    }
+
+                    var mountKey = BuildMountPrefix(hostArchive, layers);
+                    if (!grouped.TryGetValue(mountKey, out var group))
+                    {
+                        group = (hostArchive, layers, new List<string>());
+                        grouped[mountKey] = group;
+                    }
+
+                    group.Prefixes.Add(normalizedInner);
                 }
 
-                prefixes.Add(inner.Replace('\\', '/').Trim('/'));
-            }
-
-            foreach (var (archiveFile, prefixes) in grouped)
-            {
-                token.ThrowIfCancellationRequested();
-                if (!File.Exists(archiveFile))
-                    continue;
-
-                var comparison = ArchivePath.GetEntryComparison(archiveFile);
-                using var archive = ArchiveFactory.OpenArchive(new FileInfo(archiveFile));
-                foreach (var entry in archive.Entries)
+                foreach (var (mountKey, group) in grouped)
                 {
                     token.ThrowIfCancellationRequested();
-                    if (entry.IsDirectory)
+                    if (!File.Exists(group.Host))
                         continue;
 
-                    var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/').TrimEnd('/');
-                    if (string.IsNullOrEmpty(key))
+                    var comparison = ArchivePath.GetEntryComparison(group.Host);
+                    await using var opened = await OpenNestedChainAsync(
+                        group.Host,
+                        group.Layers,
+                        options,
+                        budget,
+                        token).ConfigureAwait(false);
+                    if (opened is null)
                         continue;
 
-                    if (!prefixes.Any(prefix => EntryMatches(key, prefix, comparison)))
+                    // Materialise the matching safe keys first so password retry can reopen cleanly if needed.
+                    var matchedKeys = new List<string>();
+                    foreach (var entry in opened.Archive.Entries)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (entry.IsDirectory)
+                            continue;
+
+                        if (entry.LinkTarget is not null || !ArchivePath.IsSafeInnerPath(entry.Key, out var safeKey))
+                        {
+                            skippedUnsafeCount++;
+                            continue;
+                        }
+
+                        if (!group.Prefixes.Any(prefix => EntryMatches(safeKey, prefix, comparison)))
+                            continue;
+
+                        matchedKeys.Add(safeKey);
+                    }
+
+                    if (matchedKeys.Count == 0)
                         continue;
 
-                    ExtractEntryToDestination(entry, key, destinationDirectory);
+                    foreach (var safeKey in matchedKeys)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        var destPath = ResolveSafeDestinationPath(safeKey, destinationDirectory);
+                        if (destPath is null)
+                        {
+                            skippedUnsafeCount++;
+                            continue;
+                        }
+
+                        var destDir = Path.GetDirectoryName(destPath);
+                        if (!string.IsNullOrEmpty(destDir))
+                            Directory.CreateDirectory(destDir);
+
+                        var partFile = destPath + "." + Guid.NewGuid().ToString("N")[..8] + ".part";
+                        try
+                        {
+                            await CopyEntryToFileWithPasswordAsync(
+                                opened.ArchivePath,
+                                safeKey,
+                                opened.ArchiveName,
+                                mountKey + safeKey,
+                                partFile,
+                                comparison,
+                                options,
+                                budget,
+                                token).ConfigureAwait(false);
+
+                            File.Move(partFile, destPath, overwrite: false);
+                            extractedPaths.Add(destPath);
+                        }
+                        catch
+                        {
+                            TryDeleteFile(partFile);
+                            throw;
+                        }
+                    }
                 }
+
+                var notice = skippedUnsafeCount > 0
+                    ? $"Skipped {skippedUnsafeCount} unsafe archive {(skippedUnsafeCount == 1 ? "entry" : "entries")}."
+                    : null;
+
+                return new ArchiveExtractionResult(extractedPaths, skippedUnsafeCount, skippedCount, notice);
+            }
+            catch
+            {
+                foreach (var path in extractedPaths)
+                    TryDeleteFile(path);
+                throw;
             }
         }, token).ConfigureAwait(false);
     }
 
-    private static void ExtractEntryToDestination(IArchiveEntry entry, string key, string destinationDirectory)
+    public async ValueTask<ArchiveSearchResult> SearchAsync(
+        string virtualRootPath,
+        string query,
+        ArchiveSearchOptions? options = null,
+        CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(query)
+            || !ArchivePath.TryParseLayers(virtualRootPath, out var hostArchive, out var nestedArchives, out var innerFilter))
+        {
+            return ArchiveSearchResult.Empty;
+        }
+
+        var effectiveOptions = options ?? new ArchiveSearchOptions();
+        var budgets = effectiveOptions.EffectiveBudgets;
+        if (nestedArchives.Count > budgets.MaxNestingDepth)
+            throw new ArchiveBudgetExceededException(
+                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+
+        var parsed = SearchQueryParser.Parse(query);
+        var searchTerm = query.Trim();
+
+        return await Task.Run(async () =>
+        {
+            var state = new ArchiveSearchState();
+            var budget = new DecompressionBudget(budgets);
+            var opOptions = new ArchiveOperationOptions(budgets, effectiveOptions.PasswordProvider);
+
+            await using var opened = await OpenNestedChainAsync(
+                hostArchive,
+                nestedArchives,
+                opOptions,
+                budget,
+                token).ConfigureAwait(false);
+            if (opened is null)
+                return ArchiveSearchResult.Empty;
+
+            var mountPrefix = BuildMountPrefix(hostArchive, nestedArchives);
+            var normalizedFilter = innerFilter.Replace('\\', '/').Trim('/');
+            var filterPrefix = string.IsNullOrEmpty(normalizedFilter) ? string.Empty : normalizedFilter + "/";
+
+            await SearchArchiveRecursiveAsync(
+                opened.Archive,
+                hostArchive,
+                mountPrefix,
+                filterPrefix,
+                nestedArchives.Count,
+                parsed,
+                searchTerm,
+                effectiveOptions,
+                budget,
+                state,
+                token).ConfigureAwait(false);
+
+            return new ArchiveSearchResult(state.Items, state.ScannedCount, state.UnreadableCount, state.Capped, state.Notice);
+        }, token).ConfigureAwait(false);
+    }
+
+    private async Task SearchArchiveRecursiveAsync(
+        IArchive archive,
+        string hostArchive,
+        string mountPrefix,
+        string filterPrefix,
+        int currentDepth,
+        ParsedSearchQuery parsed,
+        string searchTerm,
+        ArchiveSearchOptions options,
+        DecompressionBudget budget,
+        ArchiveSearchState state,
+        CancellationToken token)
+    {
+        var comparison = ArchivePath.GetEntryComparison(hostArchive);
+        var budgets = options.EffectiveBudgets;
+
+        foreach (var entry in archive.Entries)
+        {
+            token.ThrowIfCancellationRequested();
+            if (state.Items.Count >= budgets.MaxSearchMatches || state.ScannedCount >= budgets.MaxEntryCount)
+            {
+                state.Capped = true;
+                return;
+            }
+
+            if (entry.LinkTarget is not null || !ArchivePath.IsSafeInnerPath(entry.Key, out var safeKey))
+            {
+                state.UnreadableCount++;
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(filterPrefix)
+                && !safeKey.StartsWith(filterPrefix, comparison))
+            {
+                continue;
+            }
+
+            state.ScannedCount++;
+            var name = Path.GetFileName(safeKey);
+            var virtualEntryPath = mountPrefix + safeKey + (entry.IsDirectory ? "/" : string.Empty);
+            var parentDir = ArchivePath.GetParent(virtualEntryPath);
+
+            var nameMatched = name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+                || safeKey.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+            ContentMatchSnippet? contentSnippet = null;
+
+            if (!entry.IsDirectory
+                && !nameMatched
+                && options.SearchContents
+                && !entry.IsEncrypted
+                && !ArchivePath.HasArchiveExtension(name)
+                && entry.Size is > 0 and <= int.MaxValue
+                && entry.Size <= budgets.MaxContentSearchBytesPerFile)
+            {
+                try
+                {
+                    contentSnippet = await TryFindContentMatchAsync(
+                        entry,
+                        searchTerm,
+                        budgets.MaxContentSearchBytesPerFile,
+                        budget,
+                        token).ConfigureAwait(false);
+                }
+                catch (ArchiveBudgetExceededException)
+                {
+                    state.Capped = true;
+                    state.Notice = "Archive decompression budget reached while searching.";
+                    return;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    state.UnreadableCount++;
+                    logger.LogDebug(ex, "Skipped unreadable archive member during search: '{Key}'", safeKey);
+                }
+            }
+
+            if (nameMatched || contentSnippet is not null)
+            {
+                var highlights = SearchMatchHighlighter.FindNameHighlights(name, parsed);
+                var fsEntry = new FileSystemEntry(
+                    virtualEntryPath,
+                    name,
+                    entry.IsDirectory,
+                    entry.IsDirectory ? 0L : entry.Size,
+                    entry.LastModifiedTime ?? DateTime.MinValue,
+                    entry.IsDirectory ? string.Empty : Path.GetExtension(name));
+
+                var context = new SearchMatchContext(
+                    contentSnippet?.Text,
+                    contentSnippet?.LineNumber,
+                    highlights,
+                    parentDir);
+
+                state.Items.Add(new SearchMatchItem(fsEntry, context));
+            }
+
+            if (!entry.IsDirectory
+                && options.SearchNestedArchives
+                && ArchivePath.HasArchiveExtension(name)
+                && currentDepth < budgets.MaxNestingDepth)
+            {
+                if (entry.IsEncrypted)
+                {
+                    state.UnreadableCount++;
+                    continue;
+                }
+
+                string? scratchDir = null;
+                try
+                {
+                    scratchDir = CreateOperationScratchDir();
+                    var nestedFile = Path.Combine(scratchDir, MakeUniqueTempFileName(safeKey));
+                    await using (var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false))
+                    await using (var dst = File.Create(nestedFile))
+                    {
+                        await CopyBoundedAsync(src, dst, budget, token).ConfigureAwait(false);
+                    }
+
+                    using var nestedArchive = ArchiveFactory.OpenArchive(new FileInfo(nestedFile));
+                    var nestedMount = mountPrefix + safeKey + ArchivePath.NestedSeparator;
+                    await SearchArchiveRecursiveAsync(
+                        nestedArchive,
+                        hostArchive,
+                        nestedMount,
+                        string.Empty,
+                        currentDepth + 1,
+                        parsed,
+                        searchTerm,
+                        options,
+                        budget,
+                        state,
+                        token).ConfigureAwait(false);
+                }
+                catch (ArchiveBudgetExceededException)
+                {
+                    state.Capped = true;
+                    state.Notice = "Archive decompression budget reached while searching nested archives.";
+                    return;
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    state.UnreadableCount++;
+                    logger.LogDebug(ex, "Skipped unreadable nested archive during search: '{Key}'", safeKey);
+                }
+                finally
+                {
+                    TryDeleteDirectory(scratchDir);
+                }
+            }
+        }
+    }
+
+    private sealed class ArchiveSearchState
+    {
+        public List<SearchMatchItem> Items { get; } = [];
+        public int ScannedCount { get; set; }
+        public int UnreadableCount { get; set; }
+        public bool Capped { get; set; }
+        public string? Notice { get; set; }
+    }
+
+    private static async Task<ContentMatchSnippet?> TryFindContentMatchAsync(
+        IArchiveEntry entry,
+        string searchTerm,
+        int maxBytes,
+        DecompressionBudget budget,
+        CancellationToken token)
+    {
+        await using var stream = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
+        using var buffer = new MemoryStream((int)Math.Min(entry.Size, maxBytes));
+        await CopyBoundedAsync(stream, buffer, budget, token, maxBytes).ConfigureAwait(false);
+
+        var bytes = buffer.GetBuffer();
+        var length = (int)buffer.Length;
+        // Skip binary files quickly by checking for NUL bytes in the first 4 KiB.
+        var probeLen = Math.Min(length, 4096);
+        if (Array.IndexOf(bytes, (byte)0, 0, probeLen) >= 0)
+            return null;
+
+        var text = Encoding.UTF8.GetString(bytes, 0, length);
+        var lineNumber = 1;
+        var lineStart = 0;
+        while (lineStart < text.Length)
+        {
+            token.ThrowIfCancellationRequested();
+            var lineEnd = text.IndexOf('\n', lineStart);
+            if (lineEnd < 0)
+                lineEnd = text.Length;
+
+            var lineLength = lineEnd - lineStart;
+            if (lineLength > 0 && text[lineStart + lineLength - 1] == '\r')
+                lineLength--;
+
+            var line = text.Substring(lineStart, lineLength);
+            if (line.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+            {
+                var trimmed = line.Trim();
+                if (trimmed.Length > 140)
+                    trimmed = trimmed[..140] + "…";
+                return new ContentMatchSnippet(trimmed, lineNumber);
+            }
+
+            lineStart = lineEnd + 1;
+            lineNumber++;
+        }
+
+        return null;
+    }
+
+    private async Task<OpenedArchiveScope?> OpenNestedChainAsync(
+        string hostArchive,
+        IReadOnlyList<string> nestedArchives,
+        ArchiveOperationOptions? options,
+        DecompressionBudget budget,
+        CancellationToken token)
+    {
+        if (!File.Exists(hostArchive))
+            return null;
+
+        string? scratchDir = null;
+        IArchive? currentArchive = null;
+        var currentFilePath = hostArchive;
+        var currentDisplayName = Path.GetFileName(hostArchive);
+        var currentVirtualPath = ArchivePath.Mount(hostArchive);
+
+        try
+        {
+            currentArchive = await OpenArchiveWithPasswordAsync(
+                currentFilePath,
+                currentDisplayName,
+                currentVirtualPath,
+                options,
+                token).ConfigureAwait(false);
+
+            if (nestedArchives.Count == 0)
+                return new OpenedArchiveScope(currentArchive, currentFilePath, currentDisplayName, null, TryDeleteDirectory);
+
+            scratchDir = CreateOperationScratchDir();
+            var comparison = ArchivePath.GetEntryComparison(hostArchive);
+
+            for (var i = 0; i < nestedArchives.Count; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                var layerKey = nestedArchives[i];
+                if (!ArchivePath.IsSafeInnerPath(layerKey, out var safeLayerKey))
+                {
+                    currentArchive.Dispose();
+                    TryDeleteDirectory(scratchDir);
+                    return null;
+                }
+
+                var extractedLayerPath = Path.Combine(scratchDir, $"layer_{i}_{MakeUniqueTempFileName(safeLayerKey)}");
+                var layerVirtualPath = currentVirtualPath + safeLayerKey;
+
+                var found = false;
+                foreach (var entry in currentArchive.Entries)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (entry.IsDirectory || entry.LinkTarget is not null)
+                        continue;
+                    if (!ArchivePath.IsSafeInnerPath(entry.Key, out var entrySafeKey))
+                        continue;
+                    if (!entrySafeKey.Equals(safeLayerKey, comparison))
+                        continue;
+
+                    found = true;
+                    break;
+                }
+
+                if (!found)
+                {
+                    currentArchive.Dispose();
+                    TryDeleteDirectory(scratchDir);
+                    return null;
+                }
+
+                await CopyEntryToFileWithPasswordAsync(
+                    currentFilePath,
+                    safeLayerKey,
+                    currentDisplayName,
+                    layerVirtualPath,
+                    extractedLayerPath,
+                    comparison,
+                    options,
+                    budget,
+                    token).ConfigureAwait(false);
+
+                currentArchive.Dispose();
+                currentArchive = null;
+
+                currentFilePath = extractedLayerPath;
+                currentDisplayName = Path.GetFileName(safeLayerKey);
+                currentVirtualPath = layerVirtualPath + ArchivePath.NestedSeparator;
+
+                currentArchive = await OpenArchiveWithPasswordAsync(
+                    currentFilePath,
+                    currentDisplayName,
+                    currentVirtualPath,
+                    options,
+                    token).ConfigureAwait(false);
+            }
+
+            return new OpenedArchiveScope(currentArchive, currentFilePath, currentDisplayName, scratchDir, TryDeleteDirectory);
+        }
+        catch
+        {
+            currentArchive?.Dispose();
+            TryDeleteDirectory(scratchDir);
+            throw;
+        }
+    }
+
+    private static async Task<IArchive> OpenArchiveWithPasswordAsync(
+        string archiveFilePath,
+        string displayName,
+        string virtualPath,
+        ArchiveOperationOptions? options,
+        CancellationToken token)
+    {
+        try
+        {
+            return ArchiveFactory.OpenArchive(new FileInfo(archiveFilePath));
+        }
+        catch (Exception ex) when (IsPasswordError(ex))
+        {
+            if (options?.PasswordProvider is null)
+                throw new ArchivePasswordRequiredException($"Archive '{displayName}' requires a password.");
+
+            for (var attempt = 0; attempt < MaxPasswordAttempts; attempt++)
+            {
+                token.ThrowIfCancellationRequested();
+                var password = await options.PasswordProvider(
+                    new ArchivePasswordRequest(displayName, virtualPath, IsRetry: attempt > 0),
+                    token).ConfigureAwait(false);
+                if (password is null)
+                    throw new OperationCanceledException("Password prompt cancelled.", token);
+
+                try
+                {
+                    return ArchiveFactory.OpenArchive(
+                        new FileInfo(archiveFilePath),
+                        new ReaderOptions { Password = password });
+                }
+                catch (Exception retryEx) when (IsPasswordError(retryEx) && attempt + 1 < MaxPasswordAttempts)
+                {
+                    // Retry with a fresh prompt without retaining the previous password.
+                }
+            }
+
+            throw new ArchivePasswordRequiredException($"Incorrect password for archive '{displayName}'.");
+        }
+    }
+
+    private static async Task CopyEntryToFileWithPasswordAsync(
+        string archiveFilePath,
+        string safeKey,
+        string displayName,
+        string virtualPath,
+        string destinationFilePath,
+        StringComparison comparison,
+        ArchiveOperationOptions? options,
+        DecompressionBudget budget,
+        CancellationToken token)
+    {
+        string? password = null;
+        for (var attempt = 0; attempt <= MaxPasswordAttempts; attempt++)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                var readerOptions = password is null ? null : new ReaderOptions { Password = password };
+                using var archive = readerOptions is null
+                    ? ArchiveFactory.OpenArchive(new FileInfo(archiveFilePath))
+                    : ArchiveFactory.OpenArchive(new FileInfo(archiveFilePath), readerOptions);
+
+                var entry = archive.Entries.FirstOrDefault(e =>
+                    !e.IsDirectory
+                    && e.LinkTarget is null
+                    && ArchivePath.IsSafeInnerPath(e.Key, out var k)
+                    && k.Equals(safeKey, comparison));
+                if (entry is null)
+                    throw new FileNotFoundException("Archive entry was not found.", safeKey);
+
+                if (entry.IsEncrypted && password is null)
+                {
+                    if (options?.PasswordProvider is null)
+                        throw new ArchivePasswordRequiredException($"Archive member '{displayName}' requires a password.");
+
+                    password = await options.PasswordProvider(
+                        new ArchivePasswordRequest(displayName, virtualPath, IsRetry: false),
+                        token).ConfigureAwait(false);
+                    if (password is null)
+                        throw new OperationCanceledException("Password prompt cancelled.", token);
+
+                    continue;
+                }
+
+                await using var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
+                await using var dst = File.Create(destinationFilePath);
+                await CopyBoundedAsync(src, dst, budget, token).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception ex) when (IsPasswordError(ex))
+            {
+                if (File.Exists(destinationFilePath))
+                    File.Delete(destinationFilePath);
+
+                if (options?.PasswordProvider is null)
+                    throw new ArchivePasswordRequiredException($"Archive member '{displayName}' requires a password.");
+
+                if (attempt >= MaxPasswordAttempts)
+                    throw new ArchivePasswordRequiredException($"Incorrect password for archive '{displayName}'.");
+
+                password = await options.PasswordProvider(
+                    new ArchivePasswordRequest(displayName, virtualPath, IsRetry: attempt > 0),
+                    token).ConfigureAwait(false);
+                if (password is null)
+                    throw new OperationCanceledException("Password prompt cancelled.", token);
+            }
+        }
+    }
+
+    private static bool IsPasswordError(Exception ex)
+        => ex is SharpCompress.Common.CryptographicException
+            or System.Security.Cryptography.CryptographicException
+            || (ex.Message?.Contains("password", StringComparison.OrdinalIgnoreCase) ?? false)
+            || (ex.InnerException is not null && IsPasswordError(ex.InnerException));
+
+    private static async Task CopyBoundedAsync(
+        Stream source,
+        Stream destination,
+        DecompressionBudget budget,
+        CancellationToken token,
+        int? perStreamLimit = null)
+    {
+        var buffer = new byte[8192];
+        long writtenForStream = 0;
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            var read = await source.ReadAsync(buffer, token).ConfigureAwait(false);
+            if (read == 0)
+                return;
+
+            writtenForStream += read;
+            if (perStreamLimit.HasValue && writtenForStream > perStreamLimit.Value)
+                throw new ArchiveBudgetExceededException("Archive member exceeds the per-file size limit.");
+
+            budget.ConsumeBytes(read);
+            await destination.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+        }
+    }
+
+    private static string? ResolveSafeDestinationPath(string safeKey, string destinationDirectory)
     {
         var destPath = Path.Combine(
             destinationDirectory,
-            key.Replace('/', Path.DirectorySeparatorChar));
+            safeKey.Replace('/', Path.DirectorySeparatorChar));
 
         var fullDest = Path.GetFullPath(destPath);
         var fullBase = Path.GetFullPath(destinationDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
-            return;
+            return null;
 
         if (File.Exists(destPath))
             destPath = FileOperationPathHelper.EnsureUniqueFilePath(destPath);
+
+        return destPath;
+    }
+
+    private static async Task<string?> ExtractEntryToDestinationAsync(
+        IArchiveEntry entry,
+        string safeKey,
+        string destinationDirectory,
+        DecompressionBudget budget,
+        CancellationToken token)
+    {
+        var destPath = ResolveSafeDestinationPath(safeKey, destinationDirectory);
+        if (destPath is null)
+            return null;
 
         var destDir = Path.GetDirectoryName(destPath);
         if (!string.IsNullOrEmpty(destDir))
             Directory.CreateDirectory(destDir);
 
-        entry.WriteToFile(destPath, new ExtractionOptions { Overwrite = false });
+        var partFile = destPath + "." + Guid.NewGuid().ToString("N")[..8] + ".part";
+        try
+        {
+            await using (var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false))
+            await using (var dst = File.Create(partFile))
+            {
+                await CopyBoundedAsync(src, dst, budget, token).ConfigureAwait(false);
+            }
+
+            File.Move(partFile, destPath, overwrite: false);
+            return destPath;
+        }
+        catch
+        {
+            if (File.Exists(partFile))
+                File.Delete(partFile);
+            throw;
+        }
+    }
+
+    private static string BuildMountPrefix(string hostArchive, IReadOnlyList<string> nestedArchives)
+    {
+        var prefix = ArchivePath.Mount(hostArchive);
+        foreach (var layer in nestedArchives)
+            prefix += layer.Replace('\\', '/').Trim('/') + ArchivePath.NestedSeparator;
+        return prefix;
     }
 
     private static string MakeUniqueTempFileName(string innerKey)
@@ -322,86 +1102,119 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                || entryKey.StartsWith(wantedPrefix + "/", comparison);
     }
 
-    private IReadOnlyList<FileSystemEntry> Enumerate(
-        string archivePath,
+    private IReadOnlyList<FileSystemEntry> EnumerateOpenedArchive(
+        IArchive archive,
+        string hostArchivePath,
+        string mountPrefix,
         string innerFilter,
+        DecompressionBudget budget,
         CancellationToken token)
     {
-        if (!File.Exists(archivePath))
-            return Array.Empty<FileSystemEntry>();
-
         using var poolList = new ArrayPoolList<FileSystemEntry>(128);
         var normalizedFilter = innerFilter.Replace('\\', '/').Trim('/');
         var filterPrefix = string.IsNullOrEmpty(normalizedFilter) ? string.Empty : normalizedFilter + "/";
-        var comparison = ArchivePath.GetEntryComparison(archivePath);
-        var seenChildren = new HashSet<string>(ArchivePath.GetEntryComparer(archivePath));
+        var comparison = ArchivePath.GetEntryComparison(hostArchivePath);
+        var seenChildren = new HashSet<string>(ArchivePath.GetEntryComparer(hostArchivePath));
 
-        try
+        foreach (var entry in archive.Entries)
         {
-            using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-            foreach (var entry in archive.Entries)
+            token.ThrowIfCancellationRequested();
+            budget.ConsumeEntry();
+
+            if (entry.LinkTarget is not null || !ArchivePath.IsSafeInnerPath(entry.Key, out var key))
+                continue;
+
+            if (!key.StartsWith(filterPrefix, comparison))
+                continue;
+
+            var tail = key[filterPrefix.Length..].TrimEnd('/');
+            if (string.IsNullOrEmpty(tail))
+                continue;
+
+            var slash = tail.IndexOf('/');
+            if (slash < 0)
             {
-                token.ThrowIfCancellationRequested();
-                var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/');
-                if (string.IsNullOrEmpty(key))
-                    continue;
-
-                if (!key.StartsWith(filterPrefix, comparison))
-                    continue;
-
-                var tail = key[filterPrefix.Length..].TrimEnd('/');
-                if (string.IsNullOrEmpty(tail))
-                    continue;
-
-                var slash = tail.IndexOf('/');
-                if (slash < 0)
+                if (entry.IsDirectory)
                 {
-                    if (entry.IsDirectory)
-                    {
-                        if (seenChildren.Add(tail))
-                        {
-                            poolList.Add(new FileSystemEntry(
-                                ArchivePath.Combine(archivePath, filterPrefix + tail + "/"),
-                                tail,
-                                true,
-                                0L,
-                                entry.LastModifiedTime ?? DateTime.MinValue,
-                                string.Empty));
-                        }
-                    }
-                    else if (seenChildren.Add(tail))
+                    if (seenChildren.Add(tail))
                     {
                         poolList.Add(new FileSystemEntry(
-                            ArchivePath.Combine(archivePath, filterPrefix + tail),
+                            mountPrefix + filterPrefix + tail + "/",
                             tail,
-                            false,
-                            entry.Size,
-                            entry.LastModifiedTime ?? DateTime.MinValue,
-                            Path.GetExtension(tail)));
-                    }
-                }
-                else
-                {
-                    var child = tail[..slash];
-                    if (seenChildren.Add(child))
-                    {
-                        poolList.Add(new FileSystemEntry(
-                            ArchivePath.Combine(archivePath, filterPrefix + child + "/"),
-                            child,
                             true,
                             0L,
-                            DateTime.MinValue,
+                            entry.LastModifiedTime ?? DateTime.MinValue,
                             string.Empty));
                     }
                 }
+                else if (seenChildren.Add(tail))
+                {
+                    poolList.Add(new FileSystemEntry(
+                        mountPrefix + filterPrefix + tail,
+                        tail,
+                        false,
+                        entry.Size,
+                        entry.LastModifiedTime ?? DateTime.MinValue,
+                        Path.GetExtension(tail)));
+                }
             }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
-                                       or NotSupportedException or InvalidOperationException)
-        {
-            logger.LogError(ex, "Archive enumerate failed for '{ArchivePath}'", archivePath);
+            else
+            {
+                var child = tail[..slash];
+                if (seenChildren.Add(child))
+                {
+                    poolList.Add(new FileSystemEntry(
+                        mountPrefix + filterPrefix + child + "/",
+                        child,
+                        true,
+                        0L,
+                        DateTime.MinValue,
+                        string.Empty));
+                }
+            }
         }
 
         return poolList.ToArray();
+    }
+
+    private sealed class DecompressionBudget(ArchiveBudgets budgets)
+    {
+        private long _bytes;
+        private int _entries;
+
+        public void ConsumeBytes(int count)
+        {
+            _bytes += count;
+            if (_bytes > budgets.MaxDecompressedBytes)
+                throw new ArchiveBudgetExceededException(
+                    $"Archive decompression exceeded the {budgets.MaxDecompressedBytes:N0}-byte safety budget.");
+        }
+
+        public void ConsumeEntry()
+        {
+            _entries++;
+            if (_entries > budgets.MaxEntryCount)
+                throw new ArchiveBudgetExceededException(
+                    $"Archive entry count exceeded the {budgets.MaxEntryCount:N0}-entry safety budget.");
+        }
+    }
+
+    private sealed class OpenedArchiveScope(
+        IArchive archive,
+        string archivePath,
+        string archiveName,
+        string? scratchDir,
+        Action<string?> cleanupDirectory) : IAsyncDisposable
+    {
+        public IArchive Archive { get; } = archive;
+        public string ArchivePath { get; } = archivePath;
+        public string ArchiveName { get; } = archiveName;
+
+        public ValueTask DisposeAsync()
+        {
+            Archive.Dispose();
+            cleanupDirectory(scratchDir);
+            return ValueTask.CompletedTask;
+        }
     }
 }

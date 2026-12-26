@@ -23,6 +23,7 @@ public static class WindowsServiceExtensions
         services.AddSingleton<INetworkLocationProvider, FileSystem.WinNetworkLocationProvider>();
         services.AddSingleton<INetworkConnectionService, FileSystem.WinNetworkConnectionService>();
         services.AddSingleton<IFileOperationService, FileSystem.WinFileOperationService>();
+        services.AddSingleton<IFileStorageInfoProvider, FileSystem.WinFileStorageInfoProvider>();
         services.AddSingleton<IShellContextMenuService, Shell.WinShellContextMenuService>();
         services.AddSingleton<IFileLauncher, WinFileLauncher>();
         services.AddSingleton<ITerminalLauncher, WinTerminalLauncher>();

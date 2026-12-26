@@ -384,6 +384,10 @@ public sealed partial class PaneView : UserControl
         OrganiseContextMenuItems(menu.Items, pane);
     }
 
+    // The scan belongs to the window, so this runs the same command as the palette and the More menu.
+    private void OnFindDuplicatesClick(object? sender, RoutedEventArgs e)
+        => (TopLevel.GetTopLevel(this)?.DataContext as MainWindowViewModel)?.ShowDuplicateFilesCommand.Execute(null);
+
     private void OnEntryContextMenuOpened(object? sender, RoutedEventArgs e)
     {
         if (sender is ContextMenu menu && Pane is { } pane)

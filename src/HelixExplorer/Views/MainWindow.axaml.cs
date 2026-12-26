@@ -184,6 +184,12 @@ public partial class MainWindow : Window
                 WorkspacePanel.FocusEditor(window);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsDuplicateFilesOpen))
+            {
+                SuspendWindowShortcuts(window.IsDuplicateFilesOpen, window.OpenInTerminalGesture);
+                UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+            }
             else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
@@ -201,17 +207,46 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateEditorFocus(bool open, Control editor)
+    private KeyBinding[] _suspendedShortcuts = [];
+
+    /// <summary>
+    /// Window key bindings run before a focused control sees the key. Left in place, Delete pressed in
+    /// the overlay would remove the files selected in the pane behind it.
+    /// </summary>
+    private void SuspendWindowShortcuts(bool suspend, string terminalGesture)
+    {
+        if (suspend)
+        {
+            _suspendedShortcuts = [.. KeyBindings];
+            KeyBindings.Clear();
+            return;
+        }
+
+        KeyBindings.AddRange(_suspendedShortcuts);
+        _suspendedShortcuts = [];
+        ApplyOpenInTerminalKeyBinding(terminalGesture);
+    }
+
+    private void UpdateEditorFocus(bool open, Control editor, Action? focusFallback = null)
     {
         if (open)
         {
             _previousEditorFocus = FocusManager?.GetFocusedElement() as Control;
+
+            // A menu item is gone by the time focus returns, so remember what opened its menu instead.
+            if (_previousEditorFocus?.FindLogicalAncestorOfType<Popup>() is { PlacementTarget: { } menuOwner })
+                _previousEditorFocus = menuOwner;
             DispatcherTimer.RunOnce(() => editor.Focus(), TimeSpan.Zero, DispatcherPriority.Loaded);
         }
         else
         {
             if (_previousEditorFocus?.Focus() != true)
-                TabStrip.Focus();
+            {
+                if (focusFallback is null)
+                    TabStrip.Focus();
+                else
+                    focusFallback();
+            }
             _previousEditorFocus = null;
         }
     }
@@ -1578,13 +1613,15 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen))
+            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen || vm.IsDuplicateFilesOpen))
             return false;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
             if (vm.IsFolderSyncOpen)
                 vm.CloseFolderSyncCommand.Execute(null);
+            else if (vm.IsDuplicateFilesOpen)
+                vm.DuplicateFiles.CloseCommand.Execute(null);
             else if (vm.IsBatchRenameOpen)
                 vm.CloseBatchRenameCommand.Execute(null);
             else

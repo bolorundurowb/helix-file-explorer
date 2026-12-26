@@ -314,6 +314,14 @@
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="Find duplicate files…"
+                      IsVisible="{Binding IsFileSystem}"
+                      controls:CommandShortcut.CommandId="file.findDuplicates"
+                      Click="OnFindDuplicatesClick">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="Sort by" Tag="{x:Static vm:CommandRegistry.SortMenu}">
                 <MenuItem.Icon>

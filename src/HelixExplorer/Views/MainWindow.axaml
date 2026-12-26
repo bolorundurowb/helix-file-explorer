@@ -1585,6 +1585,7 @@
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
                                         <MenuItem Header="Compare folders" Command="{Binding SelectedTab.CompareFoldersCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
+                                        <MenuItem Header="Find duplicate files…" Command="{Binding ShowDuplicateFilesCommand}" controls:CommandShortcut.CommandId="file.findDuplicates" />
                                         <MenuItem Header="Preview pane" Command="{Binding TogglePreviewPaneCommand}" controls:CommandShortcut.CommandId="view.togglePreviewPane" />
                                         <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
@@ -1823,6 +1824,9 @@
                 IsVisible="{Binding IsFolderSyncOpen}"
                 Background="#55000000">
             <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
+        </Border>
+        <Border IsVisible="{Binding IsDuplicateFilesOpen}" Background="#55000000">
+            <views:DuplicateFilesView x:Name="DuplicateFilesPanel" DataContext="{Binding DuplicateFiles}" />
         </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border MaxWidth="630" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"

@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Find files with identical contents across chosen folders, review every location and the space you could reclaim, then move extra copies to the Recycle Bin. ([#114](https://github.com/bolorundurowb/helix-file-explorer/issues/114))
+
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))

@@ -19,14 +19,22 @@ public interface INetworkLocationHost
 public sealed class NetworkLocationCoordinator(
     INetworkLocationProvider networkLocations,
     INetworkDiscoveryAvailability networkAvailability,
-    IUiThreadDispatcher dispatcher) : IDisposable
+    IUiThreadDispatcher dispatcher,
+    Func<DateTimeOffset>? utcNow = null) : IDisposable
 {
+    private readonly Func<DateTimeOffset> _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
     private IReadOnlyList<NetworkLocationInfo> _locations = [];
     private CancellationTokenSource? _cancellation;
     private bool _networkBrowsingVerified;
+    private bool _isUsingCachedLocations;
+    private DateTimeOffset? _lastDiscoveredAtUtc;
     private bool _disposed;
 
     public IReadOnlyList<NetworkLocationInfo> Locations => _locations;
+
+    public bool IsUsingCachedLocations => _isUsingCachedLocations;
+
+    public DateTimeOffset? LastDiscoveredAtUtc => _lastDiscoveredAtUtc;
 
     public event EventHandler? AvailabilityChanged;
 
@@ -61,9 +69,20 @@ public sealed class NetworkLocationCoordinator(
             if (cancellationToken.IsCancellationRequested || _disposed)
                 return;
 
-            _locations = result.Locations;
-            if (result.Status == NetworkDiscoveryStatus.Discovered)
-                _networkBrowsingVerified = true;
+            var hasFreshSnapshot = result.Status == NetworkDiscoveryStatus.Discovered || result.Locations.Count > 0;
+            if (hasFreshSnapshot)
+            {
+                _locations = result.Locations;
+                _lastDiscoveredAtUtc = _utcNow();
+                _isUsingCachedLocations = false;
+                if (result.Status == NetworkDiscoveryStatus.Discovered)
+                    _networkBrowsingVerified = true;
+            }
+            else if (_locations.Count > 0)
+            {
+                // Preserve the last-known network locations during outages until a refresh succeeds.
+                _isUsingCachedLocations = true;
+            }
 
             if (host is not null && !host.IsDisposed)
             {
@@ -71,8 +90,22 @@ public sealed class NetworkLocationCoordinator(
                 UpdateNotice(host);
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+        }
+        catch (Exception)
+        {
+            if (cancellationToken.IsCancellationRequested || _disposed)
+                return;
+
+            if (_locations.Count > 0)
+                _isUsingCachedLocations = true;
+
+            if (host is not null && !host.IsDisposed)
+            {
+                host.RebuildSidebar(_locations);
+                UpdateNotice(host);
+            }
         }
         finally
         {

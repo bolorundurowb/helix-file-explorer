@@ -151,6 +151,7 @@ public sealed class PaneRefreshLoadingTests
         public void SetStatusText(string text) => Status = text;
         public void SetRefreshActive(bool active) { }
         public void SetRefreshFault(string? message, bool accessDenied) { }
+        public void SetCachedListingState(bool isCached, DateTimeOffset? capturedAtUtc, string? errorMessage) { }
 
         public ListingPublishResult ApplySortAndPublish(ListingPublishRequest request)
         {

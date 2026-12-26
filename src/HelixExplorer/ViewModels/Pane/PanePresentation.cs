@@ -54,7 +54,11 @@ public static class PanePresentation
         return PaneContentState.Ready;
     }
 
-    public static PaneContentCopy DescribeContent(PaneContentState state, string? filterText, string? faultMessage)
+    public static PaneContentCopy DescribeContent(
+        PaneContentState state,
+        string? filterText,
+        string? faultMessage,
+        bool isNetworkLocationWithoutCache = false)
     {
         switch (state)
         {
@@ -72,9 +76,16 @@ public static class PanePresentation
                     false,
                     true);
             case PaneContentState.Unavailable:
+                var detail = string.IsNullOrWhiteSpace(faultMessage) ? null : faultMessage;
+                if (isNetworkLocationWithoutCache)
+                {
+                    detail = detail is null
+                        ? Localization.UiStrings.NetworkOfflineNoCacheDetail
+                        : $"{detail} {Localization.UiStrings.NetworkOfflineNoCacheDetail}";
+                }
                 return new PaneContentCopy(
                     "This location is unavailable",
-                    string.IsNullOrWhiteSpace(faultMessage) ? null : faultMessage,
+                    detail,
                     false,
                     true);
             default:

@@ -39,6 +39,11 @@ public interface IPaneRefreshHost
     /// Stores the listing fault for the content panel. Null clears it. Applied on the next publish.
     /// </summary>
     void SetRefreshFault(string? message, bool accessDenied);
+
+    /// <summary>
+    /// Updates the offline cached-listing state when a network share falls back to its last-known snapshot.
+    /// </summary>
+    void SetCachedListingState(bool isCached, DateTimeOffset? capturedAtUtc, string? errorMessage);
     ListingPublishResult ApplySortAndPublish(ListingPublishRequest request);
     void OnNavigated();
     void ApplyGitSnapshot(GitStatusSnapshot snapshot, GitStatus status);
@@ -57,9 +62,12 @@ public sealed class PaneRefreshCoordinator(
     IArchiveProvider archive,
     IGitProvider git,
     IUiThreadDispatcher dispatcher,
-    ILogger<PaneRefreshCoordinator> logger)
+    ILogger<PaneRefreshCoordinator> logger,
+    INetworkListingCache? networkListingCache = null,
+    Func<DateTimeOffset>? utcNow = null)
     : IDisposable
 {
+    private readonly Func<DateTimeOffset> _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
     private CancellationTokenSource? _refreshCts;
     private CancellationTokenSource? _gitCts;
     private int _refreshGeneration;
@@ -111,6 +119,9 @@ public sealed class PaneRefreshCoordinator(
             var sw = Stopwatch.StartNew();
             DirectoryListing listing;
             string? errorMessage = null;
+            var isNetworkLocation = !ArchivePath.IsVirtual(path) && NetworkPath.IsNetworkLocation(path);
+            var isShowingCached = false;
+            DateTimeOffset? cachedAtUtc = null;
             try
             {
                 if (ArchivePath.IsVirtual(path))
@@ -121,9 +132,11 @@ public sealed class PaneRefreshCoordinator(
                 else
                 {
                     listing = await fileSystem.GetDirectoryContentsAsync(path, token).ConfigureAwait(false);
+                    if (isNetworkLocation && !IsTokenCancelled(token))
+                        networkListingCache?.Save(path, listing.Entries, _utcNow());
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (IsTokenCancelled(token))
             {
                 // A newer generation owns loading state; do not leave a cancelled refresh stuck.
                 return;
@@ -133,7 +146,19 @@ public sealed class PaneRefreshCoordinator(
                 errorMessage = FileSystemErrorMessages.Describe(ex, path);
                 accessDenied = FileSystemErrorClassifier.FromException(ex, path) == FileSystemError.AccessDenied;
                 logger.LogError(ex, "Pane refresh failed for '{Path}'", path);
-                listing = DirectoryListing.Empty;
+
+                if (isNetworkLocation
+                    && networkListingCache is not null
+                    && networkListingCache.TryGet(path, out var snapshot))
+                {
+                    listing = new DirectoryListing(path, snapshot.Entries);
+                    isShowingCached = true;
+                    cachedAtUtc = snapshot.CapturedAtUtc;
+                }
+                else
+                {
+                    listing = DirectoryListing.Empty;
+                }
             }
 
             sw.Stop();
@@ -151,9 +176,10 @@ public sealed class PaneRefreshCoordinator(
                 if (!PathsEqual(path, host.CurrentPath))
                     return;
 
+                host.SetCachedListingState(isShowingCached, cachedAtUtc, isShowingCached ? errorMessage : null);
                 host.SetRefreshFault(
-                    string.IsNullOrEmpty(errorMessage) ? null : errorMessage,
-                    accessDenied);
+                    isShowingCached || string.IsNullOrEmpty(errorMessage) ? null : errorMessage,
+                    !isShowingCached && accessDenied);
 
                 var result = host.ApplySortAndPublish(new ListingPublishRequest
                 {
@@ -167,7 +193,7 @@ public sealed class PaneRefreshCoordinator(
                     SortDescending = host.SortDescending,
                     DirectorySort = host.DirectorySort,
                     GroupBy = host.GroupBy,
-                    GroupingUtcNow = DateTime.UtcNow
+                    GroupingUtcNow = _utcNow().UtcDateTime
                 });
 
                 if (!string.IsNullOrEmpty(errorMessage))
@@ -194,7 +220,8 @@ public sealed class PaneRefreshCoordinator(
             if (!PathsEqual(path, host.CurrentPath))
                 return;
 
-            StartGitStatusRefresh(host, generation, path);
+            if (!isShowingCached)
+                StartGitStatusRefresh(host, generation, path);
         }
         finally
         {

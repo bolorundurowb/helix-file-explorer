@@ -1781,6 +1781,12 @@
                 Background="#55000000">
             <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
         </Border>
+        <Border IsVisible="{Binding IsArchiveCreationOpen}" Background="#55000000">
+            <views:ArchiveCreationView x:Name="ArchiveCreationPanel" DataContext="{Binding ArchiveCreation}" />
+        </Border>
+        <Border IsVisible="{Binding IsArchiveCheckOpen}" Background="#55000000">
+            <views:ArchiveCheckView x:Name="ArchiveCheckPanel" DataContext="{Binding ArchiveCheck}" />
+        </Border>
         <Border x:Name="StorageAnalysisOverlay"
                 IsVisible="{Binding IsStorageAnalysisOpen}"
                 Background="#55000000">

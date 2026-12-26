@@ -22,7 +22,7 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
     public static readonly TimeSpan NoteDuration = TimeSpan.FromSeconds(2);
 
     private readonly FileOperationReporter _reporter;
-    private readonly Func<bool> _isCommandPaletteOpen;
+    private readonly Func<bool> _shouldStayClosed;
     private readonly IStatusCentreScheduler _scheduler;
     private readonly IAttentionService? _attention;
     private IDisposable? _autoDismiss;
@@ -33,12 +33,12 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
 
     public StatusCentreCoordinator(
         FileOperationReporter reporter,
-        Func<bool> isCommandPaletteOpen,
+        Func<bool> shouldStayClosed,
         IStatusCentreScheduler? scheduler = null,
         IAttentionService? attention = null)
     {
         _reporter = reporter;
-        _isCommandPaletteOpen = isCommandPaletteOpen;
+        _shouldStayClosed = shouldStayClosed;
         _scheduler = scheduler ?? new DispatcherStatusCentreScheduler();
         _attention = attention;
         _reporter.PropertyChanged += OnReporterPropertyChanged;
@@ -129,7 +129,7 @@ public sealed partial class StatusCentreCoordinator : ObservableObject, IDisposa
         _taskbarShowsError = false;
         ShowTaskbarProgress();
 
-        if (!_isCommandPaletteOpen())
+        if (!_shouldStayClosed())
             Open(fromUser: false);
     }
 

@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             x:Class="HelixExplorer.Views.ArchiveOutcomeView"
+             x:DataType="vm:ArchiveOutcome">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <Panel Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0">
+            <PathIcon Data="{DynamicResource HelixIconCheckmarkGeometry}" Foreground="{DynamicResource HelixSuccessBrush}" IsVisible="{Binding IsPassed}" />
+            <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" IsVisible="{Binding IsUnconfirmed}" />
+            <PathIcon Data="{DynamicResource HelixIconErrorGeometry}" Foreground="{DynamicResource HelixDangerBrush}" IsVisible="{Binding IsFailed}" />
+        </Panel>
+        <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock x:Name="OutcomeTitle" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="OutcomeDetail" Text="{Binding Detail}" FontSize="{DynamicResource HelixControlFontSize}"
+                       Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</UserControl>

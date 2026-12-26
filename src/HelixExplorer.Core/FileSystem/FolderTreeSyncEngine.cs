@@ -47,7 +47,8 @@ public sealed record FolderTreeCompareOptions(
     bool VerifyContent = false,
     string? NameFilter = null,
     bool IncludeHidden = false,
-    int MaxConcurrency = 4);
+    int MaxConcurrency = 4,
+    bool CompareTimestamps = true);
 
 public sealed record FolderTreeCompareProgress(
     string Phase,
@@ -371,6 +372,18 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                 var idx = comparisons.Count;
                 comparisons.Add(new FolderTreeEntryComparison(relPath, false, FolderTreeEntryStatus.EqualMetadata, left, right));
                 hashQueue.Add((idx, left, right, relPath));
+                continue;
+            }
+
+            if (!options.CompareTimestamps)
+            {
+                comparisons.Add(new FolderTreeEntryComparison(
+                    relPath,
+                    false,
+                    sameSize ? FolderTreeEntryStatus.EqualMetadata : FolderTreeEntryStatus.SizeMismatch,
+                    left,
+                    right,
+                    sameSize ? "Size matches (not byte-verified)" : "Different size"));
                 continue;
             }
 

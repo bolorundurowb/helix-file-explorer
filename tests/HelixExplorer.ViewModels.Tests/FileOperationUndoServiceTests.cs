@@ -363,16 +363,42 @@ public class FileOperationUndoServiceTests
         }
     }
 
+    [Fact]
+    public async Task RedoAsync_shouldKeepTheChosenFormat_whenRepeatingArchiveCreation()
+    {
+        using var workspace = new ArchiveWorkspace();
+        var archive = workspace.PathTo("Notes.tar.gz");
+        var request = new ArchiveCreationRequest([workspace.PathTo("Coastal survey")], archive,
+            ArchiveFormat.TarGZip, ArchiveCompressionLevel.Smallest, VerifyAfterCreation: true, ReplaceExisting: false);
+        await workspace.Archives.CreateArchiveAsync(request);
+        var history = new FileOperationHistory();
+        history.Push(new FileOperationBatch(UndoableOperationKind.Compress, "archive", [new FileOperationChange(workspace.Root, archive)])
+        {
+            Sources = request.SourcePaths,
+            Archive = request,
+        });
+        var service = CreateService(history, new RecordingFileOps(), archives: workspace.Archives);
+        await service.UndoAsync();
+        File.Delete(archive);
+
+        await service.RedoAsync();
+
+        var report = await workspace.Archives.TestIntegrityAsync(archive);
+        report.Status.Must().Be(ArchiveIntegrityStatus.Verified);
+        report.VerifiedFiles.Must().Be(4);
+    }
+
     private static FileOperationUndoService CreateService(
         IFileOperationHistory history,
         IFileOperationService fileOps,
         IShellFolderEnumerator? shell = null,
-        IFileOperationReporter? reporter = null)
+        IFileOperationReporter? reporter = null,
+        IArchiveProvider? archives = null)
         => new(
             history,
             fileOps,
             shell ?? new RecordingShellEnumerator(),
-            new UnusedArchiveProvider(),
+            archives ?? new UnusedArchiveProvider(),
             reporter ?? new StubReporter(),
             new SilentDialogs(),
             NullLogger<FileOperationUndoService>.Instance);

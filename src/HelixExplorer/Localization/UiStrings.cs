@@ -136,6 +136,14 @@ public static class UiStrings
 
     public static string NetworkConnectionFailed => "Could not connect to the network location";
 
+    public static string NetworkOfflineCachedTitle => "Offline · Showing cached items";
+
+    public static string NetworkOfflineCachedTimestamp(string formattedTime) => $"Last updated {formattedTime}";
+
+    public static string NetworkOfflineNoCacheDetail => "No cached data is available for this network location.";
+
+    public static string RetryButton => "Retry";
+
     public const string MoveToNewFolder = "Move to new folder";
     public static string NewFolderDefaultName => "New Folder";
 

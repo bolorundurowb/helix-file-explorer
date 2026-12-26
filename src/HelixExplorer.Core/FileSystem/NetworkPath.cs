@@ -21,6 +21,14 @@ public static class NetworkPath
                (OperatingSystem.IsWindows() && (a is '\\' or '/') && (b is '\\' or '/'));
     }
 
+    public static bool IsNetworkLocation(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+
+        return IsUnc(path) || PathUtilities.Classify(path) == PathKind.Remote;
+    }
+
     public static bool IsNetworkRoot(string? path)
     {
         if (!IsUnc(path))

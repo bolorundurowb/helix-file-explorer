@@ -196,19 +196,10 @@ public sealed partial class ArchiveCreationViewModel : ObservableObject
     {
         var name = TrimExtension(Name).Trim();
         var fileName = name + Extension;
-        Error = name.Length == 0 ? UiStrings.ArchiveNameRequired
-            : !_fileSystem.IsValidFileName(fileName) ? UiStrings.ArchiveNameInvalid
-            : _reporter.HasActive ? UiStrings.ArchiveOperationBusy
-            : string.Empty;
+        var destination = Path.Combine(Directory, fileName);
+        Error = Validate(name, fileName, destination);
         if (Error.Length > 0 || SelectedFormat is not { IsAvailable: true } format || SelectedLevel is not { } level)
             return null;
-
-        var destination = Path.Combine(Directory, fileName);
-        if (_sources.Any(source => PathUtilities.PathsEqual(source, destination)))
-        {
-            Error = UiStrings.ArchiveNameIsSource;
-            return null;
-        }
 
         if (!IsConfirmingReplacement)
         {
@@ -221,6 +212,17 @@ public sealed partial class ArchiveCreationViewModel : ObservableObject
         }
 
         return new ArchiveCreationRequest(_sources, destination, format.Info.Format, level.Level, ShouldVerify, IsConfirmingReplacement);
+    }
+
+    private string Validate(string name, string fileName, string destination)
+    {
+        if (name.Length == 0)
+            return UiStrings.ArchiveNameRequired;
+        if (!_fileSystem.IsValidFileName(fileName))
+            return UiStrings.ArchiveNameInvalid;
+        if (_reporter.HasActive)
+            return UiStrings.ArchiveOperationBusy;
+        return _sources.Any(source => PathUtilities.PathsEqual(source, destination)) ? UiStrings.ArchiveNameIsSource : string.Empty;
     }
 
     private async Task RunAsync(ArchiveCreationRequest request, string sourceSummary, Func<Task> refreshAsync)

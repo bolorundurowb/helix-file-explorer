@@ -342,7 +342,7 @@ public sealed class SharpCompressArchiveProviderTests
         try
         {
             var source = Path.Combine(root, "log.txt");
-            await File.WriteAllLinesAsync(source, Enumerable.Range(0, 20_000).Select(line => $"{line * 7919 % 10007} request completed in {line % 97} ms"));
+            await File.WriteAllLinesAsync(source, Enumerable.Range(0, 20_000).Select(line => $"{(line * 7919) % 10007} request completed in {line % 97} ms"));
             var provider = CreateProvider();
 
             var fastest = await provider.CreateArchiveAsync(new([source], Path.Combine(root, "fast"), format, ArchiveCompressionLevel.Fastest));

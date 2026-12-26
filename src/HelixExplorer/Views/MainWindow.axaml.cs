@@ -178,17 +178,8 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel window)
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
-                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.WorkspaceEditor))
-                WorkspacePanel.FocusEditor(window);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
-                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsArchiveCreationOpen))
-                UpdateEditorFocus(window.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsArchiveCheckOpen))
-                UpdateEditorFocus(window.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
+            UpdateFileEditorFocus(window, e.PropertyName);
+            if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
                      or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
@@ -202,6 +193,28 @@ public partial class MainWindow : Window
             && DataContext is MainWindowViewModel vm)
         {
             ApplyKeyboardBindings(vm);
+        }
+    }
+
+    private void UpdateFileEditorFocus(MainWindowViewModel vm, string? changedProperty)
+    {
+        switch (changedProperty)
+        {
+            case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
+                UpdateEditorFocus(vm.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.WorkspaceEditor):
+                WorkspacePanel.FocusEditor(vm);
+                break;
+            case nameof(MainWindowViewModel.IsBatchRenameOpen):
+                UpdateEditorFocus(vm.IsBatchRenameOpen, BatchRuleField);
+                break;
+            case nameof(MainWindowViewModel.IsArchiveCreationOpen):
+                UpdateEditorFocus(vm.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.IsArchiveCheckOpen):
+                UpdateEditorFocus(vm.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
+                break;
         }
     }
 
@@ -1609,6 +1622,20 @@ public partial class MainWindow : Window
         => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
            || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen;
 
+    private static void DismissFileEditor(MainWindowViewModel vm)
+    {
+        if (vm.IsArchiveCreationOpen)
+            vm.ArchiveCreation.DismissCommand.Execute(null);
+        else if (vm.IsArchiveCheckOpen)
+            vm.ArchiveCheck.CloseCommand.Execute(null);
+        else if (vm.IsFolderSyncOpen)
+            vm.CloseFolderSyncCommand.Execute(null);
+        else if (vm.IsBatchRenameOpen)
+            vm.CloseBatchRenameCommand.Execute(null);
+        else
+            vm.CloseWorkspacesCommand.Execute(null);
+    }
+
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm || !IsFileEditorOpen(vm))
@@ -1622,17 +1649,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsArchiveCreationOpen)
-                vm.ArchiveCreation.DismissCommand.Execute(null);
-            else if (vm.IsArchiveCheckOpen)
-                vm.ArchiveCheck.CloseCommand.Execute(null);
-            else if (vm.IsFolderSyncOpen)
-                vm.CloseFolderSyncCommand.Execute(null);
-            else if (vm.IsBatchRenameOpen)
-                vm.CloseBatchRenameCommand.Execute(null);
-            else
-                vm.CloseWorkspacesCommand.Execute(null);
-
+            DismissFileEditor(vm);
             e.Handled = true;
         }
 

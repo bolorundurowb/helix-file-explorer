@@ -215,6 +215,8 @@ public sealed partial class PaneViewModel :
     [NotifyPropertyChangedFor(nameof(IsGridView))]
     [NotifyPropertyChangedFor(nameof(IsMillerView))]
     [NotifyPropertyChangedFor(nameof(IsArchive))]
+    [NotifyPropertyChangedFor(nameof(ArchiveBannerTitle))]
+    [NotifyPropertyChangedFor(nameof(ArchiveBannerSummary))]
     private string _currentPath = string.Empty;
 
     [ObservableProperty]
@@ -353,6 +355,51 @@ public sealed partial class PaneViewModel :
     public bool IsGridView => ViewMode == LayoutMode.Grid;
     public bool IsMillerView => ViewMode == LayoutMode.Miller;
     public bool IsArchive => ArchivePath.IsVirtual(CurrentPath);
+
+    public string ArchiveBannerTitle
+    {
+        get
+        {
+            if (!IsArchive)
+                return string.Empty;
+
+            var depth = ArchivePath.GetNestingDepth(CurrentPath);
+            return depth > 0
+                ? $"Nested archive (depth {depth} of {ArchiveBudgets.Default.MaxNestingDepth})"
+                : "Browsing archive";
+        }
+    }
+
+    public string ArchiveBannerSummary
+    {
+        get
+        {
+            if (!IsArchive)
+                return string.Empty;
+
+            return SelectedEntries.Count > 0
+                ? $"{SelectedEntries.Count} selected · extract or drag out"
+                : "Select files to extract or drag out";
+        }
+    }
+
+    private ArchiveOperationOptions CreateArchiveOperationOptions()
+        => new(ArchiveBudgets.Default, PromptArchivePasswordAsync);
+
+    private ArchiveSearchOptions CreateArchiveSearchOptions()
+        => new(SearchContents: true, SearchNestedArchives: true, ArchiveBudgets.Default, PromptArchivePasswordAsync);
+
+    private async ValueTask<string?> PromptArchivePasswordAsync(ArchivePasswordRequest request, CancellationToken token)
+    {
+        var message = request.IsRetry
+            ? $"Incorrect password for {request.ArchiveName}. Try again."
+            : $"Enter the password to unlock {request.ArchiveName}. Passwords are not saved.";
+        return await _dialogs.PromptPasswordAsync(
+            "Password required",
+            message,
+            confirmLabel: "Unlock",
+            cancellationToken: token).ConfigureAwait(true);
+    }
     public bool IsHome => LocationKind == PaneLocationKind.Home;
     public bool IsFileSystem => LocationKind == PaneLocationKind.FileSystem;
     public bool IsShellNamespace => LocationKind == PaneLocationKind.ShellNamespace;
@@ -615,13 +662,21 @@ public sealed partial class PaneViewModel :
             SearchScannedCount = 0;
             SearchUnreadableCount = 0;
 
-            _activeSearchGeneration = _searchCoordinator.StartStreamingSearchRoots(
-                _fileSystem,
-                GetEffectiveSearchRoots(),
-                value,
-                options,
-                onBatch: (generation, batch) => TryApplySearchBatch(generation, batch),
-                isAlive: () => !_disposed && IsSearchMode);
+            _activeSearchGeneration = IsArchive
+                ? _searchCoordinator.StartArchiveSearch(
+                    _archive,
+                    CurrentPath,
+                    value,
+                    CreateArchiveSearchOptions(),
+                    onBatch: (generation, batch) => TryApplySearchBatch(generation, batch),
+                    isAlive: () => !_disposed && IsSearchMode)
+                : _searchCoordinator.StartStreamingSearchRoots(
+                    _fileSystem,
+                    GetEffectiveSearchRoots(),
+                    value,
+                    options,
+                    onBatch: (generation, batch) => TryApplySearchBatch(generation, batch),
+                    isAlive: () => !_disposed && IsSearchMode);
             OnPropertyChanged(nameof(HasSearchStatusBanner));
             OnPropertyChanged(nameof(SearchStatusBannerText));
             return;
@@ -1429,10 +1484,17 @@ public sealed partial class PaneViewModel :
 
     public void ActivateEntry(FileSystemEntry entry)
     {
-        if ((entry.IsDirectory && !_fileSystem.IsApplicationBundle(entry.FullPath))
-            || (!IsShowingCachedListing && _archive.IsArchiveFile(entry.FullPath)))
+        if (entry.IsDirectory && !_fileSystem.IsApplicationBundle(entry.FullPath))
         {
             NavigateTo(entry.FullPath);
+            return;
+        }
+
+        if (!IsShowingCachedListing
+            && ((ArchivePath.IsVirtual(entry.FullPath) && ArchivePath.HasArchiveExtension(entry.Name))
+                || _archive.IsArchiveFile(entry.FullPath)))
+        {
+            NavigateTo(ArchivePath.IsVirtual(entry.FullPath) ? ArchivePath.Mount(entry.FullPath) : entry.FullPath);
             return;
         }
 
@@ -1500,13 +1562,26 @@ public sealed partial class PaneViewModel :
     public async Task<IReadOnlyList<string>> ResolvePhysicalPathsAsync(IReadOnlyList<string> paths)
     {
         var result = new List<string>(paths.Count);
+        var options = CreateArchiveOperationOptions();
         foreach (var path in paths)
         {
             if (ArchivePath.IsVirtual(path))
             {
-                var extracted = await _archive.ExtractEntryAsync(path).ConfigureAwait(true);
-                if (!string.IsNullOrEmpty(extracted))
-                    result.Add(extracted);
+                try
+                {
+                    var extracted = await _archive.ExtractEntryAsync(path, options).ConfigureAwait(true);
+                    if (!string.IsNullOrEmpty(extracted))
+                        result.Add(extracted);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex) when (ex is ArchiveBudgetExceededException or ArchivePasswordRequiredException)
+                {
+                    _reporter.Fail(ex.Message);
+                    break;
+                }
             }
             else if (File.Exists(path) || Directory.Exists(path))
             {
@@ -2055,10 +2130,16 @@ public sealed partial class PaneViewModel :
                 // extracted tree to find out would be expensive. Diffing the top level before and
                 // after is cheap and yields exactly the entries undo needs to remove.
                 var before = SnapshotTopLevelNames(hostDir);
-                await _archive.ExtractVirtualEntriesAsync(virtualPaths, hostDir).ConfigureAwait(true);
+                var result = await _archive.ExtractVirtualEntriesAsync(
+                    virtualPaths,
+                    hostDir,
+                    CreateArchiveOperationOptions()).ConfigureAwait(true);
 
                 foreach (var created in SnapshotTopLevelNames(hostDir).Except(before, before.Comparer))
                     extractChanges.Add(new FileOperationChange(hostDir, Path.Combine(hostDir, created)));
+
+                if (!string.IsNullOrEmpty(result.Notice))
+                    _reporter.Complete(FileOperationKind.Copy, result.ExtractedPaths.Count, result.Notice);
             }
 
             if (extractChanges.Count > 0)
@@ -2078,17 +2159,97 @@ public sealed partial class PaneViewModel :
             if (!IsArchive)
                 await RefreshAsync(showLoading: false).ConfigureAwait(true);
         }
+        catch (OperationCanceledException)
+        {
+            _reporter.Fail("Extraction cancelled");
+        }
         catch (Exception ex)
         {
             Debug.WriteLine($"ExtractHere failed: {ex.Message}");
             if (!extracted)
-                _reporter.Fail(UiStrings.ExtractFailed);
+                _reporter.Fail(ex is ArchiveBudgetExceededException or ArchivePasswordRequiredException ? ex.Message : UiStrings.ExtractFailed);
         }
         finally
         {
             // showLoading: false never clears the flag raised above. Every exit, including the
             // unknown-host return and a failed extract, drops it here. The release waits out a
             // refresh this operation already queued so that refresh cannot turn the overlay back on.
+            await ReleaseArchiveOverlayAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExtractSelection))]
+    private async Task ExtractTo()
+    {
+        var physicalArchives = SelectedEntries
+            .Select(e => e.FullPath)
+            .Where(path => !ArchivePath.IsVirtual(path) && _archive.IsArchiveFile(path))
+            .ToList();
+        var virtualPaths = SelectedEntries
+            .Select(e => e.FullPath)
+            .Where(ArchivePath.IsVirtual)
+            .ToList();
+
+        if (physicalArchives.Count == 0 && virtualPaths.Count == 0)
+            return;
+
+        var initialDir = PaneFileOperationCoordinator.GetPhysicalHostDirectory(CurrentPath, IsArchive);
+        var destinationDir = await _dialogs.PickFolderAsync("Extract selected items to", initialDir).ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(destinationDir))
+            return;
+
+        var extracted = false;
+        _archiveOverlayHeld = true;
+        try
+        {
+            IsLoading = true;
+            _reporter.Begin(FileOperationKind.Copy, totalItems: 0, UiStrings.Extracting);
+            var options = CreateArchiveOperationOptions();
+            var extractChanges = new List<FileOperationChange>();
+
+            foreach (var archivePath in physicalArchives)
+            {
+                var destination = PaneFileOperationCoordinator.GetUniqueDirectory(Path.Combine(
+                    destinationDir,
+                    Path.GetFileNameWithoutExtension(archivePath)));
+                await _archive.ExtractArchiveToDirectoryAsync(archivePath, destination).ConfigureAwait(true);
+                extractChanges.Add(new FileOperationChange(archivePath, destination));
+            }
+
+            if (virtualPaths.Count > 0)
+            {
+                var before = SnapshotTopLevelNames(destinationDir);
+                await _archive.ExtractVirtualEntriesAsync(virtualPaths, destinationDir, options).ConfigureAwait(true);
+                foreach (var created in SnapshotTopLevelNames(destinationDir).Except(before, before.Comparer))
+                    extractChanges.Add(new FileOperationChange(destinationDir, Path.Combine(destinationDir, created)));
+            }
+
+            if (extractChanges.Count > 0)
+            {
+                _history.Push(new FileOperationBatch(
+                    UndoableOperationKind.Extract,
+                    UiStrings.UndoExtractDescription(extractChanges.Count),
+                    extractChanges)
+                {
+                    Sources = [.. physicalArchives, .. virtualPaths]
+                });
+            }
+
+            _reporter.Complete(FileOperationKind.Copy, physicalArchives.Count + virtualPaths.Count, UiStrings.Extracted);
+            extracted = true;
+        }
+        catch (OperationCanceledException)
+        {
+            _reporter.Fail("Extraction cancelled");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"ExtractTo failed: {ex.Message}");
+            if (!extracted)
+                _reporter.Fail(ex is ArchiveBudgetExceededException or ArchivePasswordRequiredException ? ex.Message : UiStrings.ExtractFailed);
+        }
+        finally
+        {
             await ReleaseArchiveOverlayAsync().ConfigureAwait(true);
         }
     }
@@ -2622,6 +2783,8 @@ public sealed partial class PaneViewModel :
         OpenWithCommand.NotifyCanExecuteChanged();
         CompressToZipCommand.NotifyCanExecuteChanged();
         ExtractHereCommand.NotifyCanExecuteChanged();
+        ExtractToCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ArchiveBannerSummary));
         NewFolderCommand.NotifyCanExecuteChanged();
         BeginMoveToNewFolderCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanMoveToNewFolder));
@@ -2720,6 +2883,7 @@ public sealed partial class PaneViewModel :
     bool IPaneRefreshHost.IsHome => IsHome;
 
     bool IPaneRefreshHost.IsArchive => IsArchive;
+    ArchiveOperationOptions? IPaneRefreshHost.GetArchiveOperationOptions() => CreateArchiveOperationOptions();
 
     bool IPaneRefreshHost.IsShellNamespace => IsShellNamespace;
 

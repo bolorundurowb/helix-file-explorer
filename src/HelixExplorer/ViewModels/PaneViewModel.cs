@@ -267,6 +267,11 @@ public sealed partial class PaneViewModel :
     [ObservableProperty] private bool _isListingRefreshActive;
     [ObservableProperty] private string? _selectionSummary;
     [ObservableProperty] private PaneContentState _contentState = PaneContentState.Ready;
+    [ObservableProperty] private bool _isShowingCachedListing;
+    [ObservableProperty] private DateTimeOffset? _cachedListingCapturedAtUtc;
+    [ObservableProperty] private string _cachedListingBannerTitle = UiStrings.NetworkOfflineCachedTitle;
+    [ObservableProperty] private string _cachedListingTimestampText = string.Empty;
+    [ObservableProperty] private string? _cachedListingError;
     [ObservableProperty] private string _contentTitle = string.Empty;
     [ObservableProperty] private string _contentDetail = string.Empty;
     [ObservableProperty] private bool _hasContentDetail;
@@ -332,6 +337,15 @@ public sealed partial class PaneViewModel :
     {
         OnPropertyChanged(nameof(CanStopLoading));
         OnPropertyChanged(nameof(ShowStopLoading));
+    }
+
+    partial void OnIsShowingCachedListingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasSelectionForOps));
+        OnPropertyChanged(nameof(CanCreateFolderHere));
+        OnPropertyChanged(nameof(CanSelectAllHere));
+        OnPropertyChanged(nameof(CanAcceptFileDrop));
+        NotifyCommandsCanExecuteChanged();
     }
 
     public bool IsDetailsView => ViewMode == LayoutMode.Details;
@@ -454,6 +468,10 @@ public sealed partial class PaneViewModel :
         _selection.Clear();
         _refreshFaultMessage = null;
         _refreshFaultAccessDenied = false;
+        IsShowingCachedListing = false;
+        CachedListingCapturedAtUtc = null;
+        CachedListingTimestampText = string.Empty;
+        CachedListingError = null;
         _hasFreshListing = false;
         ItemCount = 0;
         TotalCount = 0;
@@ -1320,7 +1338,11 @@ public sealed partial class PaneViewModel :
             _refreshFaultAccessDenied,
             ItemCount,
             IsFilterActive || IsSearchActive);
-        var copy = PanePresentation.DescribeContent(state, FilterText, _refreshFaultMessage);
+        var copy = PanePresentation.DescribeContent(
+            state,
+            FilterText,
+            _refreshFaultMessage,
+            isNetworkLocationWithoutCache: !IsShowingCachedListing && NetworkPath.IsNetworkLocation(CurrentPath));
         ContentState = state;
         ContentTitle = copy.Title;
         ContentDetail = copy.Detail ?? string.Empty;
@@ -1407,11 +1429,15 @@ public sealed partial class PaneViewModel :
 
     public void ActivateEntry(FileSystemEntry entry)
     {
-        if ((entry.IsDirectory && !_fileSystem.IsApplicationBundle(entry.FullPath)) || _archive.IsArchiveFile(entry.FullPath))
+        if ((entry.IsDirectory && !_fileSystem.IsApplicationBundle(entry.FullPath))
+            || (!IsShowingCachedListing && _archive.IsArchiveFile(entry.FullPath)))
         {
             NavigateTo(entry.FullPath);
             return;
         }
+
+        if (IsShowingCachedListing)
+            return;
 
         EntryActivated?.Invoke(this, entry);
     }
@@ -2187,7 +2213,10 @@ public sealed partial class PaneViewModel :
            && SelectedEntries[0].IsDirectory
            && !ArchivePath.IsVirtual(SelectedEntries[0].FullPath);
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private bool CanOpenSelection()
+        => HasSelection() && (!IsShowingCachedListing || SelectedEntries.All(e => e.IsDirectory));
+
+    [RelayCommand(CanExecute = nameof(CanOpenSelection))]
     private void Open()
     {
         if (SelectedEntries.Count == 1)
@@ -2260,7 +2289,7 @@ public sealed partial class PaneViewModel :
 
     private bool CanOpenInTerminal()
     {
-        if (IsArchive || IsHome || string.IsNullOrEmpty(CurrentPath))
+        if (IsArchive || IsHome || IsShowingCachedListing || string.IsNullOrEmpty(CurrentPath))
             return false;
 
         if (SelectedEntries.Count == 0)
@@ -2418,7 +2447,9 @@ public sealed partial class PaneViewModel :
         => SelectedEntries.Count > 0
            || (!IsHome && !string.IsNullOrEmpty(CurrentPath));
 
-    [RelayCommand(CanExecute = nameof(HasSingleSelection))]
+    private bool CanShowProperties() => HasSingleSelection() && !IsShowingCachedListing;
+
+    [RelayCommand(CanExecute = nameof(CanShowProperties))]
     private async Task ShowProperties()
     {
         if (SelectedEntries.Count != 1)
@@ -2464,7 +2495,7 @@ public sealed partial class PaneViewModel :
 
     private bool HasSingleSelection() => SelectedEntries.Count == 1;
 
-    public bool CanModifyHere() => !IsArchive && !IsHome && !IsShellNamespace;
+    public bool CanModifyHere() => !IsArchive && !IsHome && !IsShellNamespace && !IsShowingCachedListing;
 
     public bool CanModifySelection() => CanModifyHere() && HasSelection();
 
@@ -2726,6 +2757,21 @@ public sealed partial class PaneViewModel :
         _refreshFaultAccessDenied = accessDenied && _refreshFaultMessage is not null;
     }
 
+    void IPaneRefreshHost.SetCachedListingState(bool isCached, DateTimeOffset? capturedAtUtc, string? errorMessage)
+    {
+        IsShowingCachedListing = isCached;
+        CachedListingCapturedAtUtc = isCached ? capturedAtUtc : null;
+        CachedListingError = isCached ? errorMessage : null;
+        CachedListingTimestampText = isCached && capturedAtUtc is { } timestamp
+            ? UiStrings.NetworkOfflineCachedTimestamp(
+                PanePresentation.FormatModified(
+                    timestamp.UtcDateTime,
+                    DateTime.UtcNow,
+                    TimeZoneInfo.Local,
+                    System.Globalization.CultureInfo.CurrentCulture))
+            : string.Empty;
+    }
+
     void IPaneRefreshHost.SetStatusText(string text) => StatusText = text;
 
     void IPaneRefreshHost.OnNavigated() => Navigated?.Invoke(this, EventArgs.Empty);
@@ -2741,7 +2787,7 @@ public sealed partial class PaneViewModel :
 
     void IPaneRefreshHost.RestartWatcher()
     {
-        if (!_disposed && !IsSuspended && !string.IsNullOrEmpty(CurrentPath) && !IsArchive && !IsShellNamespace)
+        if (!_disposed && !IsSuspended && !string.IsNullOrEmpty(CurrentPath) && !IsArchive && !IsShellNamespace && !IsShowingCachedListing)
             StartWatchingPath(CurrentPath);
     }
 

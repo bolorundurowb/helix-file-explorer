@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
+
 ## [3.0.0-preview.3](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.3) (2026-12-23)
 
 ### Added

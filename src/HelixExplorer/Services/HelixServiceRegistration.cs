@@ -43,6 +43,7 @@ public static class HelixServiceRegistration
         // in a multi-window process; a WeakReferenceMessenger avoids leaking window-scoped recipients.
         services.AddScoped<IMessenger>(_ => new WeakReferenceMessenger());
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
+        services.AddSingleton<INetworkListingCache, BoundedNetworkListingCache>();
         services.AddSingleton<IAppDatabase, SqliteAppDatabase>();
         services.AddSingleton<IFolderViewPreferencesStore, FolderViewPreferencesStore>();
         services.AddSingleton<IFolderColorStore, FolderColorStore>();

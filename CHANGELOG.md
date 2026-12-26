@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Browse bounded nested archives, search archive member names and text contents, extract selected safe entries to a chosen folder or drag them out, and prompt for archive passwords without retaining secrets. ([#116](https://github.com/bolorundurowb/helix-file-explorer/issues/116))
+
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))

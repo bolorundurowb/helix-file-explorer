@@ -40,6 +40,8 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
     FolderTreeSyncEngine FolderTreeSyncEngine,
+    DuplicateFileFinder DuplicateFileFinder,
+    IPaneCoordinatorFactory CoordinatorFactory,
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
     Func<DateTimeOffset> UtcClock,

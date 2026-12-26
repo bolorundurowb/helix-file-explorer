@@ -23,7 +23,7 @@ Keep two folders open side by side, preview a file before opening it, and save t
 
 Open two folders side by side or stacked, then drag files between them. Link the panes to browse matching subfolders together, or compare folders by name, size and modification time to spot missing and changed files. The **File Shelf** lets you collect items from several folders and copy or move them together. Select several files and press **F2** to check proposed names before applying a batch rename. Open nested destinations by hovering over folders or tabs while dragging files.
 
-Compare entire folder trees recursively, with optional glob filters and SHA-256 content verification. Review proposed copies and conflicts before synchronising folders, with undo history for completed operations.
+Compare entire folder trees recursively, with optional glob filters and SHA-256 content verification. Review proposed copies and conflicts before synchronising folders, with undo history for completed operations. Find files with identical contents, see how much space the extra copies use and move the ones you choose to the Recycle Bin.
 
 ### Manage transfers
 

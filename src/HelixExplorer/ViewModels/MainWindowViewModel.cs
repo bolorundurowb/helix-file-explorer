@@ -153,6 +153,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
                     await right.RefreshAsync().ConfigureAwait(true);
                 }
             });
+        DuplicateFiles = new DuplicateFilesViewModel(
+            dependencies.DuplicateFileFinder,
+            dependencies.FileOperations,
+            dependencies.CoordinatorFactory.CreateFileOperationCoordinator(),
+            dependencies.OperationReporter,
+            dependencies.Dialogs,
+            dependencies.Logger,
+            () => SizeDisplay,
+            OpenDuplicateLocation,
+            RefreshVisiblePanesAsync,
+            () => IsDuplicateFilesOpen = false);
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -2222,6 +2233,42 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         IsFolderSyncOpen = false;
     }
 
+    public DuplicateFilesViewModel DuplicateFiles { get; }
+
+    [ObservableProperty]
+    private bool _isDuplicateFilesOpen;
+
+    [RelayCommand]
+    private void ShowDuplicateFiles()
+    {
+        var folder = ActivePane?.CurrentPath;
+        DuplicateFiles.Prepare(
+            PathUtilities.Classify(folder) is PathKind.Physical or PathKind.Unc ? folder : null,
+            ShowHiddenFiles);
+        IsDuplicateFilesOpen = true;
+    }
+
+    private void OpenDuplicateLocation(string filePath)
+    {
+        if (Path.GetDirectoryName(filePath) is not { Length: > 0 } folder)
+            return;
+
+        var tab = CreateTab();
+        tab.LeftPane.RestoreNavigationSnapshot(folder, [filePath]);
+        AddTab(tab);
+        SelectedTab = tab;
+    }
+
+    private async Task RefreshVisiblePanesAsync()
+    {
+        if (SelectedTab is not { } tab)
+            return;
+
+        await tab.LeftPane.RefreshAsync(showLoading: false).ConfigureAwait(true);
+        if (tab is { IsDualPane: true, RightPane: { } right })
+            await right.RefreshAsync(showLoading: false).ConfigureAwait(true);
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -2230,6 +2277,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _settingsPage.DownloadUpdateCancelCommand.Execute(null);
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
+        DuplicateFiles.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;
         _homePage.HistoryCleared -= OnHistoryCleared;

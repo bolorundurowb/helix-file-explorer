@@ -15,6 +15,7 @@ public static class MacServiceExtensions
         services.AddSingleton(identity);
         services.AddSingleton<IPathIdentity>(identity);
         services.AddSingleton<IStorageIdentityResolver, MacStorageIdentityResolver>();
+        services.AddSingleton<IFileStorageInfoProvider, MacFileStorageInfoProvider>();
         services.AddSingleton<MacTrash>();
         services.AddSingleton<IShellFolderEnumerator, MacShellFolderEnumerator>();
         services.AddSingleton<IFileSystemProvider, MacFileSystemProvider>();

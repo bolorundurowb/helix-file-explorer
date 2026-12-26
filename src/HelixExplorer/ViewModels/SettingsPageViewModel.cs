@@ -122,7 +122,6 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [RelayCommand] private void ResetShortcuts() => Main.ResetKeyboardShortcuts();
 
-
     public ObservableCollection<ToolbarCommandEditorItem> ToolbarItems { get; }
 
     public ObservableCollection<SidebarSectionEditorItem> SidebarSectionItems { get; }

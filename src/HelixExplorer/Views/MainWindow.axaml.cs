@@ -372,14 +372,25 @@ public partial class MainWindow : Window
                 Gesture = gesture,
                 Command = new CommunityToolkit.Mvvm.Input.RelayCommand(
                     () => definition.Execute(vm),
-                    () => FocusManager?.GetFocusedElement() is not Button { DataContext: ShortcutEditorItem }
-                        && (FocusManager?.GetFocusedElement() is not TextBox || definition.Id == "window.commandPalette")
-                        && vm.ActivePane is not { IsRenaming: true }
-                        && (!CommandRegistry.IsPaneCommand(definition.Id) || !vm.IsSettingsTab)
-                        && (definition.Id != "selection.clear" || vm.ActivePane is { CanStopLoading: false, IsFilterMode: false, IsSearchMode: false })
-                        && (definition.CanExecute?.Invoke(vm) ?? true))
+                    () => CanExecuteKeyboardBinding(definition, vm))
             });
         }
+    }
+
+    private bool CanExecuteKeyboardBinding(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel vm)
+    {
+        var focused = FocusManager?.GetFocusedElement();
+        if (focused is Button { DataContext: ShortcutEditorItem })
+            return false;
+        if (focused is TextBox && definition.Id != "window.commandPalette")
+            return false;
+        if (vm.ActivePane is { IsRenaming: true })
+            return false;
+        if (CommandRegistry.IsPaneCommand(definition.Id) && vm.IsSettingsTab)
+            return false;
+        if (definition.Id == "selection.clear" && vm.ActivePane is not { CanStopLoading: false, IsFilterMode: false, IsSearchMode: false })
+            return false;
+        return definition.CanExecute?.Invoke(vm) ?? true;
     }
 
     private void OnWindowPointerPressed(object? sender, PointerPressedEventArgs e)

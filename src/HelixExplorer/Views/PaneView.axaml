@@ -208,6 +208,11 @@
                     <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="Extract to…" Command="{Binding ExtractToCommand}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
             <Separator />
             <MenuItem Header="Sort by" Tag="{x:Static vm:CommandRegistry.SortMenu}">
                 <MenuItem.Icon>
@@ -352,7 +357,7 @@
         </ContextMenu>
     </UserControl.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,*"
+    <Grid RowDefinitions="Auto,Auto,Auto,*"
           Background="{DynamicResource HelixFileAreaBrush}"
           ContextMenu="{StaticResource EmptyAreaContextMenu}">
         <views:SearchBarControl x:Name="PaneSearchBar" Grid.Row="0" />
@@ -393,7 +398,52 @@
                         FontSize="12" />
             </Grid>
         </Border>
-        <Grid Grid.Row="2">
+        <Border x:Name="ArchiveContextBanner"
+                Grid.Row="2"
+                IsVisible="{Binding IsArchive}"
+                Background="{DynamicResource HelixToolbarBrush}"
+                BorderBrush="{DynamicResource HelixBorderColor}"
+                BorderThickness="0,0,0,1"
+                Padding="12,6">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <PathIcon Grid.Column="0"
+                          Data="{DynamicResource HelixIconArchiveGeometry}"
+                          Width="14" Height="14"
+                          VerticalAlignment="Center"
+                          Foreground="{DynamicResource HelixAccentBrush}" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <TextBlock x:Name="ArchiveBannerTitleText"
+                               Text="{Binding ArchiveBannerTitle}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="ArchiveBannerSummaryText"
+                               Text="{Binding ArchiveBannerSummary}"
+                               FontSize="12"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                    <Button x:Name="ArchiveExtractToButton"
+                            Content="Extract to…"
+                            Command="{Binding ExtractToCommand}"
+                            Padding="10,3"
+                            FontSize="12" />
+                    <Button x:Name="ArchiveExtractHereButton"
+                            Content="Extract here"
+                            Command="{Binding ExtractHereCommand}"
+                            Padding="10,3"
+                            FontSize="12" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="3">
         <Grid IsVisible="{Binding IsDetailsView}" RowDefinitions="*,28">
         <DataGrid x:Name="DetailsGrid"
                   Grid.Row="0"

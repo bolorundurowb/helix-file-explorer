@@ -173,21 +173,33 @@ public static class CommandRegistry
             or "file.rename" or "file.openInTerminal" or "file.copyToOtherPane" or "file.moveToOtherPane"
             or "file.stageToShelf";
 
+    private static readonly HashSet<Key> ReservedNavigationKeys =
+    [
+        Key.Enter, Key.Back, Key.Space, Key.Tab, Key.Escape, Key.F6, Key.Apps
+    ];
+
     public static string? ReservedScope(KeyGesture gesture)
     {
-        if (gesture.KeyModifiers == KeyModifiers.None && gesture.Key is Key.Enter or Key.Back or Key.Space or Key.Tab or Key.Escape or Key.F6 or Key.Apps)
+        if (gesture.KeyModifiers == KeyModifiers.None)
+            return ReservedUnmodifiedScope(gesture.Key);
+
+        return (gesture.Key, gesture.KeyModifiers) switch
+        {
+            (Key.Tab, KeyModifiers.Shift) => "Focus navigation",
+            (Key.F10, KeyModifiers.Shift) => "Context menu",
+            (Key.F4, KeyModifiers.Alt) => "System",
+            (Key.Tab, var modifiers) when modifiers.HasFlag(KeyModifiers.Meta) || modifiers.HasFlag(KeyModifiers.Alt) => "System",
+            _ => null
+        };
+    }
+
+    private static string? ReservedUnmodifiedScope(Key key)
+    {
+        if (ReservedNavigationKeys.Contains(key))
             return "Navigation and editing";
-        if (gesture.Key == Key.Tab && gesture.KeyModifiers == KeyModifiers.Shift)
-            return "Focus navigation";
-        if (gesture.Key == Key.F10 && gesture.KeyModifiers == KeyModifiers.Shift)
-            return "Context menu";
-        if (gesture.Key == Key.Tab && (gesture.KeyModifiers.HasFlag(KeyModifiers.Meta) || gesture.KeyModifiers.HasFlag(KeyModifiers.Alt)))
-            return "System";
-        if (gesture.Key == Key.F4 && gesture.KeyModifiers == KeyModifiers.Alt)
-            return "System";
-        if (gesture.KeyModifiers == KeyModifiers.None && gesture.Key is not (>= Key.F1 and <= Key.F24) && gesture.Key != Key.Delete)
-            return "Text editing";
-        return null;
+        if (key is >= Key.F1 and <= Key.F24 || key == Key.Delete)
+            return null;
+        return "Text editing";
     }
 
     public static IEnumerable<string> ResolveGestures(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel window)

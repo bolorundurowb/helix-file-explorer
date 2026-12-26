@@ -8,6 +8,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Enable filename indexing for chosen folders and search across them with coverage, freshness and controls for exclusions, pausing and rebuilding. ([#108](https://github.com/bolorundurowb/helix-file-explorer/issues/108))
 
+- Browse bounded nested archives, search archive member names and text contents, extract selected safe entries to a chosen folder or drag them out, and prompt for archive passwords without retaining secrets. ([#116](https://github.com/bolorundurowb/helix-file-explorer/issues/116))
+
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))

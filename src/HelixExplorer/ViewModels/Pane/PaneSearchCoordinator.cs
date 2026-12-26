@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
@@ -223,6 +224,75 @@ public sealed class PaneSearchCoordinator(ILogger<PaneSearchCoordinator> logger,
         // Direct enumeration can be synchronous until the first batch, especially on Windows.
         while (await Task.Run(async () => await direct.MoveNextAsync().ConfigureAwait(false), token).ConfigureAwait(false))
             yield return direct.Current;
+    }
+
+    public long StartArchiveSearch(
+        IArchiveProvider archive,
+        string virtualRootPath,
+        string query,
+        ArchiveSearchOptions? options,
+        Action<long, SearchBatch> onBatch,
+        Func<bool> isAlive,
+        TimeSpan? debounce = null)
+    {
+        Cancel();
+        if (_disposed || string.IsNullOrWhiteSpace(query) || !ArchivePath.IsVirtual(virtualRootPath))
+            return CurrentGeneration;
+
+        var generation = Interlocked.Increment(ref _generation);
+        var cts = new CancellationTokenSource();
+        _searchCts = cts;
+        IsSearching = true;
+        FireAndForgetSafe.Run(
+            RunArchiveSearchAsync(archive, virtualRootPath, query, options, generation, cts, onBatch, isAlive, debounce ?? SearchDebounce),
+            logger,
+            "PaneSearchCoordinator.RunArchiveSearchAsync");
+        return generation;
+    }
+
+    private async Task RunArchiveSearchAsync(
+        IArchiveProvider archive,
+        string virtualRootPath,
+        string query,
+        ArchiveSearchOptions? options,
+        long generation,
+        CancellationTokenSource cts,
+        Action<long, SearchBatch> onBatch,
+        Func<bool> isAlive,
+        TimeSpan debounce)
+    {
+        try
+        {
+            if (debounce > TimeSpan.Zero)
+                await Task.Delay(debounce, cts.Token).ConfigureAwait(false);
+
+            if (!IsGenerationCurrent(generation) || !isAlive())
+                return;
+
+            var result = await archive.SearchAsync(virtualRootPath, query, options, cts.Token).ConfigureAwait(false);
+            if (!IsGenerationCurrent(generation) || !isAlive())
+                return;
+
+            ResultsCapped = result.Capped;
+            IsSearching = false;
+            onBatch(generation, new SearchBatch(
+                result.Items,
+                result.ScannedCount,
+                result.UnreadableCount,
+                result.Capped,
+                IsFinal: true));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            if (ReferenceEquals(cts, Interlocked.CompareExchange(ref _searchCts, null, cts)))
+            {
+                IsSearching = false;
+                cts.Dispose();
+            }
+        }
     }
 
     public void Dispose()

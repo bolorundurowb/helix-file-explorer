@@ -96,6 +96,14 @@ dotnet run --project src/HelixExplorer
 
 See the [contribution guide](CONTRIBUTING.md) for more development and testing instructions.
 
+## Screenshots for UI changes
+
+Every pull request that changes the user interface must include screenshots captured through Avalonia Headless. Capture both the previous UI and the updated UI with the real view and app styles, then attach the comparison to the pull request description.
+
+Run the scenario on the headless UI thread, render through Skia with `UseHeadlessDrawing = false`, and save each frame with `CaptureRenderedFrame()`. Store the PNGs under `docs/screenshots/pr-<number>/`, named `<Scenario>-<width>-<before|after>.png`, and commit them with the change. Embed the images with raw GitHub URLs pinned to the commit SHA. Capture each relevant state when one comparison cannot show the change.
+
+The [contribution guide](CONTRIBUTING.md) has the capture commands and the helper used by the tests.
+
 ## Project links
 
 - [What's new](CHANGELOG.md)

@@ -59,6 +59,8 @@ dotnet test tests/HelixExplorer.ViewModels.Tests -c Release --filter FullyQualif
 
 On macOS, run `dotnet test tests/HelixExplorer.ViewModels.Tests -c Release --filter FullyQualifiedName~MacWindowChromeTests --logger "console;verbosity=detailed"` to capture horizontal and vertical tab layouts. The test log prints each PNG path under the platform temporary directory in `HelixScreenshots`. Each run uses unique filenames. Inspect the frames and embed the relevant images in the pull request.
 
+Every pull request that changes the user interface must include these Avalonia Headless screenshots. Capture both the previous UI and the updated UI, store the PNGs under `docs/screenshots/pr-<number>/` as `<Scenario>-<width>-<before|after>.png`, commit them with the change, and embed them in the pull request description with raw GitHub URLs pinned to the commit SHA.
+
 For another scenario, call `HeadlessScreenshot.Capture` from a test with a filename stem, pixel size, theme, service overrides and an asynchronous interaction callback. Use synthetic locations, await the expected state and assert the effect of the input in the callback. The helper already runs the callback on the shared headless UI thread, closes the window and restores the theme. See `HeadlessScreenshotTests.cs` for examples.
 
 ## Pull requests
@@ -69,6 +71,7 @@ For another scenario, call `HeadlessScreenshot.Capture` from a test with a filen
 4. Add or update tests when you change behavior.
 5. Ensure `dotnet build` and `dotnet test` succeed before you open the PR.
 6. Include one bullet per feature under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) in the same PR. Describe what changes for users.
+7. For every user-interface change, attach Avalonia Headless before-and-after screenshots as described above.
 
 ## License
 

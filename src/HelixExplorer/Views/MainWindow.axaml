@@ -1780,6 +1780,11 @@
                 Background="#55000000">
             <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
         </Border>
+        <Border x:Name="StorageAnalysisOverlay"
+                IsVisible="{Binding IsStorageAnalysisOpen}"
+                Background="#55000000">
+            <views:StorageAnalysisView x:Name="StorageAnalysisPanel" DataContext="{Binding StorageAnalysis}" />
+        </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border MaxWidth="630" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                     Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"

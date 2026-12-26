@@ -1,3 +1,5 @@
+using HelixExplorer.Core.Storage;
+
 namespace HelixExplorer.Localization;
 
 /// <summary>Single table of user-facing strings for localization review.</summary>
@@ -197,4 +199,69 @@ public static class UiStrings
     public static string UndoRemoveFavourite(string label) => $"Undo removing \"{label}\"";
 
     public static string MissingFavouriteTarget => "Target not found";
+
+    public const string AnalyseStorage = "Analyse storage";
+    public static string StorageCalculateSize => "Calculate size";
+    public static string StorageScanAgain => "Scan again";
+    public static string StorageNotCalculated => "Not calculated";
+    public static string StorageSizeUnavailable => "Size unavailable";
+    public static string StorageAtLeast(string size) => $"At least {size}";
+    public static string StorageSoFar(string size) => $"{size} so far";
+    public static string StorageFileCount(int count) => $"{count:N0} file{(count == 1 ? "" : "s")}";
+    public static string StorageCounts(int files, int folders)
+        => $"{StorageFileCount(files)} · {folders:N0} folder{(folders == 1 ? "" : "s")}";
+    public static string StorageStopping => "Stopping the scan…";
+    public static string StorageCancelledNotice => "Scan cancelled. The total is incomplete.";
+    public static string StorageFailedNotice => "This folder could not be read. Check that it is available and that you have permission to open it.";
+    public static string StorageUnreadableNotice(int count)
+        => $"{count:N0} folder{(count == 1 ? "" : "s")} could not be read. The total is incomplete.";
+    public static string StorageIncomplete => "Incomplete";
+    public static string StorageWaiting => "The breakdown appears when the scan finishes or is cancelled.";
+    public static string StorageNothingRead => "The contents of this folder have not been read.";
+
+    public static string StorageViewFolders => "Folders";
+    public static string StorageViewLargestFiles => "Largest files";
+    public static string StorageViewTypes => "File types";
+    public static string StorageViewBuildOutputs => "Build outputs";
+    public static string StorageViewEmptyFolders => "Empty folders";
+    public static string StorageViewGrowth => "Growth";
+    public static string StorageViewSkipped => "Skipped";
+
+    public static string StorageRowLimit(int shown, int total) => $"Showing {shown:N0} of {total:N0}.";
+    public static string StorageLooseFiles => "Files directly in this folder";
+    public static string StorageNoExtension => "No extension";
+    public static string StorageNoFiles => "No files with content were found.";
+    public static string StorageFolderEmpty => "This folder is empty.";
+    public static string StorageFoldersCaption => "Open a folder to see what is inside it.";
+    public static string StorageLargestFilesCaption(int limit) => $"Up to {limit:N0} of the largest files, including subfolders.";
+    public static string StorageTypesCaption => "Files grouped by extension, including subfolders.";
+    public static string StorageBuildOutputsCaption => "Folders that development tools usually create again. Check each one before you delete it.";
+    public static string StorageNoBuildOutputs => "No build outputs, dependencies or tool caches were recognised.";
+    public static string StorageOutputKind(DeveloperOutputKind kind) => kind switch
+    {
+        DeveloperOutputKind.Dependencies => "Dependencies",
+        DeveloperOutputKind.ToolCache => "Tool cache",
+        _ => "Build output",
+    };
+    public static string StorageEmptyFoldersCaption => "Folders that hold no files, even in their subfolders.";
+    public static string StorageEmptySubfolders(int count) => $"{count:N0} empty subfolder{(count == 1 ? "" : "s")}";
+    public static string StorageNoEmptyFolders => "No empty folders were found.";
+    public static string StorageNoEmptyFoldersSoFar => "No empty folders were found in the part that was read.";
+    public static string StorageGrowthCaption => $"Keeps sizes from the last {Core.Persistence.IStorageSnapshotStore.MaxSnapshotsPerFolder} finished scans of a folder.";
+    public static string StorageGrowthSummary(string change) => $"Total change: {change}.";
+    public static string StorageGrowthPartial => "One of these scans was incomplete, so the change is approximate.";
+    public static string StorageGrowthNeedsFullScan => "Finish the scan to compare it with an earlier one.";
+    public static string StorageGrowthNeedsSnapshot => "There is no earlier scan to compare with. Analyse this folder again later to see what has grown.";
+    public static string StorageNoGrowth => "No folder sizes have changed since that scan.";
+    public static string StorageChangeDetail(string before, string after) => $"{before} → {after}";
+    public static string StorageIncompleteSnapshot(string taken) => $"{taken} (incomplete)";
+    public static string StorageSkippedCaption => "Items left out of the total.";
+    public static string StorageNothingSkipped => "Nothing was skipped.";
+    public static string StorageNothingSkippedSoFar => "Nothing has been skipped so far.";
+    public static string StorageSkipReason(StorageSkipReason reason) => reason switch
+    {
+        Core.Storage.StorageSkipReason.Unreadable => "Could not be read",
+        Core.Storage.StorageSkipReason.Link => "Link, not followed",
+        _ => "Same item, already counted",
+    };
 }

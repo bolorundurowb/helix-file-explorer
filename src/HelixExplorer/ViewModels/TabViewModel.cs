@@ -338,6 +338,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         pane.CopyToOtherPaneRequested += OnPaneCopyToOtherPaneRequested;
         pane.MoveToOtherPaneRequested += OnPaneMoveToOtherPaneRequested;
         pane.PinPathRequested += OnPanePinPathRequested;
+        pane.AnalyzeStorageRequested += OnPaneAnalyzeStorageRequested;
         pane.SelectionChanged += OnPaneSelectionChanged;
         pane.DirectoryContentsChanged += OnPaneDirectoryContentsChanged;
         pane.ActivationRequested += OnPaneActivationRequested;
@@ -362,6 +363,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     public event EventHandler<string>? OpenInNewTabRequested;
     public event EventHandler<(string Path, bool Pin)>? PinPathRequested;
+    public event EventHandler<string>? AnalyzeStorageRequested;
 
     private void OnOpenInNewTabRequested(object? sender, string path)
         => OpenInNewTabRequested?.Invoke(this, path);
@@ -391,6 +393,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     private void OnPanePinPathRequested(object? sender, (string Path, bool Pin) args)
         => PinPathRequested?.Invoke(this, args);
+
+    private void OnPaneAnalyzeStorageRequested(object? sender, string path)
+        => AnalyzeStorageRequested?.Invoke(this, path);
 
     private void OnPaneNavigated(object? sender, EventArgs e)
     {
@@ -933,6 +938,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         pane.CopyToOtherPaneRequested -= OnPaneCopyToOtherPaneRequested;
         pane.MoveToOtherPaneRequested -= OnPaneMoveToOtherPaneRequested;
         pane.PinPathRequested -= OnPanePinPathRequested;
+        pane.AnalyzeStorageRequested -= OnPaneAnalyzeStorageRequested;
         pane.SelectionChanged -= OnPaneSelectionChanged;
         pane.DirectoryContentsChanged -= OnPaneDirectoryContentsChanged;
         pane.ActivationRequested -= OnPaneActivationRequested;

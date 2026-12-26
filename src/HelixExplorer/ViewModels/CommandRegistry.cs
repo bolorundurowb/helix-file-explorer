@@ -11,6 +11,7 @@ namespace HelixExplorer.ViewModels;
 public static class CommandRegistry
 {
     public const string OpenInTerminalId = "file.openInTerminal";
+    public const string AnalyzeStorageId = "view.analyseStorage";
 
     private static readonly Dictionary<string, string> ContextOnlyGestures = new(StringComparer.Ordinal)
     {
@@ -36,6 +37,7 @@ public static class CommandRegistry
         Window("view.toggleLinkedNavigation", "Link Split Pane Navigation", "View", vm => vm.SelectedTab?.ToggleLinkedNavigationCommand.Execute(null), canExecute: vm => vm.IsDualPaneActive),
         Window("view.compareFolders", "Compare Open Folders", "View", vm => _ = vm.SelectedTab?.CompareFoldersCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
         Window("view.compareFolderTrees", "Compare Folder Trees and Sync", "View", vm => _ = vm.OpenFolderSyncCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
+        Window(AnalyzeStorageId, "Analyse Storage", "View", vm => vm.ActivePane?.AnalyzeStorageCommand.Execute(null), canExecute: vm => vm.ActivePane?.AnalyzeStorageCommand.CanExecute(null) == true),
         Window("view.togglePreviewPane", "Toggle Preview Pane", "View", vm => vm.TogglePreviewPaneCommand.Execute(null), "Alt+P"),
         Window("view.previewPanePlacement", "Switch Preview Pane Placement", "View", vm => vm.TogglePreviewPanePlacementCommand.Execute(null)),
         Window("view.filter", "Filter", "View", vm => vm.FocusFilterCommand.Execute(null), "Ctrl+F"),

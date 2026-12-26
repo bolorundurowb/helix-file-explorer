@@ -79,7 +79,7 @@ public sealed class UiSurfaceStyleTests(ITestOutputHelper output)
             query.Focus(NavigationMethod.Tab).Must().BeTrue();
             query.Bounds.Width.Must().BeGreaterThan(300);
             var container = query.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("inputContainer"));
-            ((ISolidColorBrush)container.BorderBrush!).Color.Must().Be(((ISolidColorBrush)container.FindResource("HelixFocusBorderBrush")!).Color);
+            ((ISolidColorBrush)container.BorderBrush!).Color.Must().Be(Color.FromUInt32(AccentColorDefaults.Fallback));
             AssertCentredSearchPills(window);
             output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"UiQuery-{theme}-{width}"));
             query.Text = "brief";

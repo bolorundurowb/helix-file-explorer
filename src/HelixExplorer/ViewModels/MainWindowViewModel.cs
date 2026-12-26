@@ -91,7 +91,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _networkCoordinator = dependencies.NetworkLocations;
         _messenger = dependencies.Messenger;
         _windowHost = dependencies.WindowHost;
-        _settingsPage = new SettingsPageViewModel(this, _messenger);
+        _settingsPage = new SettingsPageViewModel(this, _messenger, _dialogs, _quickAccess.GetPath(KnownFolderKind.Downloads));
         _batchLogger = dependencies.Logger;
         SpringLoadedDrag = new SpringLoadedDragCoordinator(
             dependencies.DelayScheduler,
@@ -329,23 +329,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(true);
 
-        if (!AutoCheckForUpdates || _settingsPage.IsCheckingForUpdates)
+        if (_disposed || !AutoCheckForUpdates || _settingsPage.IsCheckingForUpdates)
             return;
 
         var command = _settingsPage.CheckForUpdatesCommand;
         if (command.CanExecute(null))
-            command.Execute(null);
+            await command.ExecuteAsync(null);
 
-        while (_settingsPage.IsCheckingForUpdates)
-            await Task.Delay(200).ConfigureAwait(true);
-
-        if (_settingsPage.HasUpdate && _settingsPage.UpdateReleaseUrl is { Length: > 0 } url)
+        if (!_disposed && _settingsPage.HasUpdate)
         {
             var wantsDownload = await _dialogs.ConfirmAsync(
                 "Update Available",
                 $"A new version of Helix Explorer is available.\n\n{_settingsPage.UpdateStatus}\n\nWould you like to download it now?");
-            if (wantsDownload)
-                OpenUrl(url);
+            if (!_disposed && wantsDownload)
+            {
+                OpenSettings();
+                _settingsPage.SelectSection(_settingsPage.Sections.First(section => section.Key == "about"));
+                if (_settingsPage.AvailableDownloads.Count == 1)
+                    await _settingsPage.DownloadUpdateCommand.ExecuteAsync(null);
+            }
         }
     }
 
@@ -2225,6 +2227,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         if (_disposed)
             return;
         _disposed = true;
+        _settingsPage.DownloadUpdateCancelCommand.Execute(null);
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
 

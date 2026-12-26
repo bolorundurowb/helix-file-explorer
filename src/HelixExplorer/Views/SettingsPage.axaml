@@ -4,6 +4,7 @@
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:theme="using:HelixExplorer.Core.Theming"
              xmlns:settings="using:HelixExplorer.Core.Settings"
+             xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
              xmlns:views="using:HelixExplorer.Views"
@@ -657,7 +658,7 @@
                             <TextBlock Text="Updates"
                                        FontSize="14"
                                        FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding UpdateStatus}"
+                            <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"
                                        FontSize="13"
                                        Opacity="0.85" />
                             <Button Content="Check for Updates"
@@ -688,11 +689,25 @@
                                        FontSize="12"
                                        Opacity="0.6"
                                        TextWrapping="Wrap" />
+                            <ComboBox ItemsSource="{Binding AvailableDownloads}"
+                                      SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
+                                      IsVisible="{Binding HasUpdate}" IsEnabled="{Binding !IsDownloading}"
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="Update package">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="infrastructure:ReleaseDownload">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <Button Content="Download Update"
-                                    Command="{Binding OpenReleaseUrlCommand}"
+                                    Command="{Binding DownloadUpdateCommand}"
                                     HorizontalAlignment="Left"
                                     IsVisible="{Binding HasUpdate}"
                                     Padding="16,8" />
+                            <ProgressBar IsVisible="{Binding IsDownloading}" Value="{Binding DownloadProgress}" Maximum="100" />
+                            <Button Content="Cancel download" Command="{Binding DownloadUpdateCancelCommand}"
+                                    IsVisible="{Binding IsDownloading}" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding DownloadStatus}" TextWrapping="Wrap" FontSize="13" />
                         </StackPanel>
                     </Border>
                     <Border Classes="settingsRow">

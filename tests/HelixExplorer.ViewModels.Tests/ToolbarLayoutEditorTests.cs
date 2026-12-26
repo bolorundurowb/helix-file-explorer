@@ -27,7 +27,7 @@ public sealed class ToolbarLayoutEditorTests
                 {
                     var vm = scope1.ServiceProvider.GetRequiredService<MainWindowViewModel>();
                     vm.InitializeWindow(restoreSession: false);
-                    var settingsVm = new SettingsPageViewModel(vm, scope1.ServiceProvider.GetRequiredService<CommunityToolkit.Mvvm.Messaging.IMessenger>());
+                    var settingsVm = new SettingsPageViewModel(vm, scope1.ServiceProvider.GetRequiredService<CommunityToolkit.Mvvm.Messaging.IMessenger>(), scope1.ServiceProvider.GetRequiredService<HelixExplorer.Core.Infrastructure.IUserDialogService>(), null);
 
                     var deleteItem = settingsVm.ToolbarItems.First(i => i.CommandId == "file.delete");
                     deleteItem.IsVisible = false;
@@ -148,7 +148,7 @@ public sealed class ToolbarLayoutEditorTests
             {
                 var vm = scope.ServiceProvider.GetRequiredService<MainWindowViewModel>();
                 vm.InitializeWindow(restoreSession: false);
-                var settingsVm = new SettingsPageViewModel(vm, scope.ServiceProvider.GetRequiredService<CommunityToolkit.Mvvm.Messaging.IMessenger>());
+                var settingsVm = new SettingsPageViewModel(vm, scope.ServiceProvider.GetRequiredService<CommunityToolkit.Mvvm.Messaging.IMessenger>(), scope.ServiceProvider.GetRequiredService<HelixExplorer.Core.Infrastructure.IUserDialogService>(), null);
 
                 var network = settingsVm.SidebarSectionItems.First(s =>
                     string.Equals(s.SectionId, "network", StringComparison.OrdinalIgnoreCase));

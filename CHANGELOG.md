@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [3.0.0-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.4) (2026-12-26)
+
 ### Added
 
 - Enable filename indexing for chosen folders and search across them with coverage, freshness and controls for exclusions, pausing and rebuilding. ([#108](https://github.com/bolorundurowb/helix-file-explorer/issues/108))
@@ -27,10 +29,6 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))
 
 - Search commands, customise keyboard shortcuts, resolve conflicting assignments and restore defaults.
-
-## [3.0.0-preview.3](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.3) (2026-12-23)
-
-### Added
 
 - Inspect PDF pages with navigation and zoom, read bounded Office document text, and view EPUB covers and document thumbnails from Quick Look and the preview pane.
 

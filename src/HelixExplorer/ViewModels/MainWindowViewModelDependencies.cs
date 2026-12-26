@@ -5,6 +5,8 @@ using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Search;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
@@ -42,9 +44,12 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationHistory FileHistory,
     FolderTreeSyncEngine FolderTreeSyncEngine,
     IArchiveProvider Archives,
+    IStorageEntrySource StorageEntries,
+    IStorageSnapshotStore StorageSnapshots,
     DuplicateFileFinder DuplicateFileFinder,
     IPaneCoordinatorFactory CoordinatorFactory,
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
     Func<DateTimeOffset> UtcClock,
-    ILogger<MainWindowViewModel> Logger);
+    ILogger<MainWindowViewModel> Logger,
+    FilenameIndex FilenameIndex);

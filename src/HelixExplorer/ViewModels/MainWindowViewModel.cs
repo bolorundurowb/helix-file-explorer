@@ -13,6 +13,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Input;
 using HelixExplorer.Localization;
@@ -51,6 +52,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private bool _disposed;
     private TabViewModel? _lastBrowserTab;
 
+    public FilenameIndex FilenameIndex { get; }
+    internal IUiThreadDispatcher IndexUiDispatcher { get; }
+
     public SpringLoadedDragCoordinator SpringLoadedDrag { get; }
 
     public TabResourceCoordinator TabResources { get; }
@@ -59,6 +63,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public MainWindowViewModel(MainWindowViewModelDependencies dependencies)
     {
+        FilenameIndex = dependencies.FilenameIndex;
+        IndexUiDispatcher = dependencies.UiDispatcher;
         FileShelf = dependencies.FileShelf;
         FilePreview = dependencies.FilePreview;
         _workspaceSettings = dependencies.SettingsStore;
@@ -93,6 +99,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _messenger = dependencies.Messenger;
         _windowHost = dependencies.WindowHost;
         _settingsPage = new SettingsPageViewModel(this, _messenger, _dialogs, _quickAccess.GetPath(KnownFolderKind.Downloads));
+        _settingsPage.AttachIndex();
         _batchLogger = dependencies.Logger;
         SpringLoadedDrag = new SpringLoadedDragCoordinator(
             dependencies.DelayScheduler,
@@ -168,6 +175,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             _operationReporter,
             dependencies.Logger,
             () => IsArchiveCheckOpen = false);
+        InitializeStorageAnalysis(dependencies);
         DuplicateFiles = new DuplicateFilesViewModel(
             dependencies.DuplicateFileFinder,
             dependencies.FileOperations,
@@ -801,6 +809,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested += OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested += OnOpenFolderSyncRequested;
         tab.PinPathRequested += OnPinPathRequested;
+        tab.AnalyzeStorageRequested += OnAnalyzeStorageRequested;
         tab.SelectionChanged += OnTabSelectionChanged;
         tab.SetSelectionActive(IsWindowActive);
         if (applyDefaults)
@@ -937,6 +946,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested -= OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested -= OnOpenFolderSyncRequested;
         tab.PinPathRequested -= OnPinPathRequested;
+        tab.AnalyzeStorageRequested -= OnAnalyzeStorageRequested;
         tab.SelectionChanged -= OnTabSelectionChanged;
     }
 
@@ -2290,9 +2300,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             return;
         _disposed = true;
         _settingsPage.DownloadUpdateCancelCommand.Execute(null);
+        _settingsPage.DetachIndex();
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
         ArchiveCheck.Dispose();
+        StorageAnalysis.Dispose();
         DuplicateFiles.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;

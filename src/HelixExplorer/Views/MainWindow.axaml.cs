@@ -215,6 +215,12 @@ public partial class MainWindow : Window
             case nameof(MainWindowViewModel.IsArchiveCheckOpen):
                 UpdateEditorFocus(window.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
                 break;
+            case nameof(MainWindowViewModel.IsStorageAnalysisOpen):
+                UpdateEditorFocus(
+                    window.IsStorageAnalysisOpen,
+                    StorageAnalysisPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+                break;
             case nameof(MainWindowViewModel.IsDuplicateFilesOpen):
                 UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
                     () => BrowserPanes.FocusFileSurface(window.ActivePane));
@@ -222,6 +228,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <param name="focusFallback">
+    /// Used when the control that opened the editor is gone, such as an item in a closed menu.
+    /// </param>
     private void UpdateEditorFocus(bool open, Control editor, Action? focusFallback = null)
     {
         if (open)
@@ -235,13 +244,14 @@ public partial class MainWindow : Window
         }
         else
         {
-            if (_previousEditorFocus?.Focus() != true)
+            if (_previousEditorFocus is not { IsEffectivelyVisible: true } previous || !previous.Focus())
             {
                 if (focusFallback is null)
                     TabStrip.Focus();
                 else
                     focusFallback();
             }
+
             _previousEditorFocus = null;
         }
     }
@@ -1633,7 +1643,8 @@ public partial class MainWindow : Window
 
     private static bool IsFileEditorOpen(MainWindowViewModel vm)
         => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
-           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen || vm.IsDuplicateFilesOpen;
+           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen
+           || vm.IsStorageAnalysisOpen || vm.IsDuplicateFilesOpen;
 
     private static void DismissFileEditor(MainWindowViewModel vm)
     {
@@ -1641,6 +1652,8 @@ public partial class MainWindow : Window
             vm.ArchiveCreation.DismissCommand.Execute(null);
         else if (vm.IsArchiveCheckOpen)
             vm.ArchiveCheck.CloseCommand.Execute(null);
+        else if (vm.IsStorageAnalysisOpen)
+            vm.CloseStorageAnalysisCommand.Execute(null);
         else if (vm.IsFolderSyncOpen)
             vm.CloseFolderSyncCommand.Execute(null);
         else if (vm.IsDuplicateFilesOpen)

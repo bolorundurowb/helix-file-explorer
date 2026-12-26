@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:search="using:HelixExplorer.Core.Search"
              xmlns:theme="using:HelixExplorer.Core.Theming"
              xmlns:settings="using:HelixExplorer.Core.Settings"
              xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
@@ -636,6 +637,83 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                </StackPanel>
+
+                <StackPanel x:Name="IndexSettingsPanel" Spacing="8">
+                    <Border Classes="settingsRow">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Filename index" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="Search filenames across chosen folders without scanning the disk for every query. File contents are never indexed."
+                                       TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="EnableIndexButton" Classes="action" Classes.primary="{Binding !IndexEnabled}"
+                                        Content="{Binding IndexEnableLabel}" Command="{Binding ToggleIndexCommand}" />
+                                <Button Classes="action" Classes.primary="{Binding IndexPaused}" Content="{Binding IndexPauseLabel}"
+                                        Command="{Binding ToggleIndexPauseCommand}" IsEnabled="{Binding IndexEnabled}" />
+                                <Button Classes="action" Content="Rebuild" Command="{Binding RebuildIndexCommand}" IsEnabled="{Binding CanRebuildIndex}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding IndexError}" IsVisible="{Binding HasIndexError}" Foreground="{DynamicResource HelixDangerBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,8,2,0">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Included folders" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding IndexCoverage}" FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="action" Command="{Binding AddIndexRootCommand}" VerticalAlignment="Center"
+                                AutomationProperties.Name="Add folder">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
+                                <TextBlock Text="Add folder" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding IndexRoots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="search:FilenameIndexStatus">
+                                <Border Classes="settingsRow" Margin="0,2">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Root}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}">
+                                                <Run Text="{Binding StateLabel}" /><Run Text=" · " /><Run Text="{Binding Count}" /><Run Text=" entries" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Freshness}"
+                                                       FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="action subtle compact" Content="Remove" AutomationProperties.Name="{Binding Root, StringFormat='Remove folder {0}'}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexRootCommand}" CommandParameter="{Binding Root}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,8,2,0">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Excluded folders" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="Skip these folders and their descendants." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="action" Command="{Binding AddIndexExclusionCommand}" VerticalAlignment="Center"
+                                AutomationProperties.Name="Add exclusion">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
+                                <TextBlock Text="Add exclusion" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding IndexExclusions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Classes="settingsRow" Margin="0,2">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="action subtle compact" Content="Remove" AutomationProperties.Name="{Binding StringFormat='Remove exclusion {0}'}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexExclusionCommand}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="When indexing is paused or unavailable, searches use a direct filename scan. Resuming refreshes the index."
+                               FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" Margin="2,6" />
                 </StackPanel>
 
                 <StackPanel Spacing="4">

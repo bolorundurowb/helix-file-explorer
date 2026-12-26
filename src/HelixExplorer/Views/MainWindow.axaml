@@ -1787,6 +1787,11 @@
         <Border IsVisible="{Binding IsArchiveCheckOpen}" Background="#55000000">
             <views:ArchiveCheckView x:Name="ArchiveCheckPanel" DataContext="{Binding ArchiveCheck}" />
         </Border>
+        <Border x:Name="StorageAnalysisOverlay"
+                IsVisible="{Binding IsStorageAnalysisOpen}"
+                Background="#55000000">
+            <views:StorageAnalysisView x:Name="StorageAnalysisPanel" DataContext="{Binding StorageAnalysis}" />
+        </Border>
         <Border IsVisible="{Binding IsDuplicateFilesOpen}" Background="#55000000">
             <views:DuplicateFilesView x:Name="DuplicateFilesPanel" DataContext="{Binding DuplicateFiles}" />
         </Border>

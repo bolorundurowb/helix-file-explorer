@@ -246,7 +246,8 @@
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
                                 <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
-                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" />
+                                <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" IsVisible="{Binding !HasFolderSize}" />
+                                <views:FolderSizeControl x:Name="RightFolderSize" Grid.Column="1" IsVisible="{Binding HasFolderSize}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
                                 <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />
@@ -355,7 +356,8 @@
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
-                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" />
+                                    <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" IsVisible="{Binding !HasFolderSize}" />
+                                    <views:FolderSizeControl x:Name="BottomFolderSize" Grid.Column="1" IsVisible="{Binding HasFolderSize}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
                                     <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />

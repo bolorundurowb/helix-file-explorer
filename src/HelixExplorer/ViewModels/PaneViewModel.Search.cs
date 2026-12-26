@@ -9,8 +9,16 @@ namespace HelixExplorer.ViewModels;
 
 public partial class PaneViewModel
 {
-    public const string IndexedScopeUnavailableTooltip =
-        "Indexed system search is unavailable until a search index provider is installed.";
+    private void OnIndexConfigurationChanged() => _dispatcher.Post(() =>
+    {
+        if (_disposed)
+            return;
+        OnPropertyChanged(nameof(CanUseIndexedScope));
+        if (IsIndexedScope && !CanUseIndexedScope)
+            SetSearchScope(SearchScopeKind.Subfolders);
+        else if (IsIndexedScope && !string.IsNullOrWhiteSpace(FilterText))
+            OnFilterTextChanged(FilterText);
+    });
 
     private readonly Dictionary<string, SearchMatchContext> _searchMatchContexts = new(PathUtilities.PathComparer);
     private readonly List<FileSystemEntry> _streamedSearchEntries = [];
@@ -20,6 +28,7 @@ public partial class PaneViewModel
     [NotifyPropertyChangedFor(nameof(IsCurrentFolderScope))]
     [NotifyPropertyChangedFor(nameof(IsSubfoldersScope))]
     [NotifyPropertyChangedFor(nameof(IsSelectedLocationsScope))]
+    [NotifyPropertyChangedFor(nameof(IsIndexedScope))]
     [NotifyPropertyChangedFor(nameof(CanResetSearch))]
     private SearchScopeKind _searchScope = SearchScopeKind.CurrentFolder;
 
@@ -53,6 +62,8 @@ public partial class PaneViewModel
 
     public bool IsSubfoldersScope => SearchScope == SearchScopeKind.Subfolders;
 
+    public bool IsIndexedScope => SearchScope == SearchScopeKind.IndexedSystem;
+    public bool CanUseIndexedScope => _searchCoordinator.Index?.Configuration is { Enabled: true, Roots.Length: > 0 };
     public bool IsSelectedLocationsScope => SearchScope == SearchScopeKind.SelectedLocations;
 
     public bool HasSearchFilterChips => SearchFilterChips.Count > 0;
@@ -228,6 +239,8 @@ public partial class PaneViewModel
 
     internal IReadOnlyList<string> GetEffectiveSearchRoots()
     {
+        if (IsIndexedScope && _searchCoordinator.Index is { } index)
+            return index.Configuration.Roots;
         if (SearchScope == SearchScopeKind.SelectedLocations && SelectedSearchLocations.Count > 0)
             return SelectedSearchLocations.ToList();
 
@@ -238,14 +251,17 @@ public partial class PaneViewModel
     public async Task OpenContainingFolderAsync(EntryItemViewModel? item = null)
     {
         var target = item ?? SelectedEntry;
-        if (target is null || string.IsNullOrWhiteSpace(target.FullPath))
-            return;
+        if (target is not null)
+            await ShowInContainingFolderAsync(target.FullPath).ConfigureAwait(true);
+    }
 
-        var parent = Path.GetDirectoryName(target.FullPath);
+    /// <summary>Opens the folder that holds <paramref name="targetPath"/> and selects the item there.</summary>
+    internal async Task ShowInContainingFolderAsync(string targetPath)
+    {
+        var parent = Path.GetDirectoryName(targetPath);
         if (string.IsNullOrWhiteSpace(parent))
             return;
 
-        var targetPath = target.FullPath;
         ClearFilter();
         _pendingSelectionRestore = new HashSet<string>(PathUtilities.PathComparer) { targetPath };
         _pendingSelectedEntryPath = targetPath;
@@ -256,7 +272,7 @@ public partial class PaneViewModel
     [RelayCommand]
     public void SetSearchScope(SearchScopeKind scope)
     {
-        if (scope == SearchScopeKind.IndexedSystem || !CanQueryListing)
+        if ((scope == SearchScopeKind.IndexedSystem && !CanUseIndexedScope) || !CanQueryListing)
             return;
 
         SearchScope = scope;
@@ -294,6 +310,9 @@ public partial class PaneViewModel
 
     [RelayCommand]
     public void SelectLocationsScope() => SetSearchScope(SearchScopeKind.SelectedLocations);
+
+    [RelayCommand]
+    public void SelectIndexedScope() => SetSearchScope(SearchScopeKind.IndexedSystem);
 
     public void AddSearchLocation(string path)
     {
@@ -534,7 +553,7 @@ public partial class PaneViewModel
         EditingSavedSearchId = saved.Id;
         SaveSearchNameInput = saved.Name;
         SaveSearchQueryInput = saved.Query;
-        SearchScope = saved.Scope == SearchScopeKind.IndexedSystem ? SearchScopeKind.Subfolders : saved.Scope;
+        SearchScope = saved.Scope == SearchScopeKind.IndexedSystem && !CanUseIndexedScope ? SearchScopeKind.SelectedLocations : saved.Scope;
         if (SearchScope == SearchScopeKind.SelectedLocations)
         {
             SelectedSearchLocations.Clear();
@@ -751,8 +770,8 @@ public partial class PaneViewModel
 
     private async Task ExecuteStoredSearchAsync(string query, SearchScopeKind scope, IReadOnlyList<string> roots)
     {
-        var effectiveScope = scope == SearchScopeKind.IndexedSystem
-            ? SearchScopeKind.Subfolders
+        var effectiveScope = scope == SearchScopeKind.IndexedSystem && !CanUseIndexedScope
+            ? SearchScopeKind.SelectedLocations
             : scope;
 
         if (effectiveScope == SearchScopeKind.SelectedLocations)

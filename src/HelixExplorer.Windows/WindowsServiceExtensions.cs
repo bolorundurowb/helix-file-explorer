@@ -1,6 +1,8 @@
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Windows.Shell;
 using HelixExplorer.Windows.Theming;
@@ -12,10 +14,12 @@ public static class WindowsServiceExtensions
 {
     public static IServiceCollection AddHelixWindowsServices(this IServiceCollection services)
     {
+        services.AddSingleton<IFilenameIndexSource, FileSystem.WinFilenameIndexSource>();
         services.AddSingleton<IShellFolderEnumerator, Shell.WinShellFolderEnumerator>();
         services.AddSingleton<IFileSystemProvider, FileSystem.WinFileSystemProvider>();
         services.AddSingleton<IMediaPreviewProvider, FileSystem.WinMediaPreviewProvider>();
         services.AddSingleton<IFilePreviewSource, FileSystem.WinFilePreviewSource>();
+        services.AddSingleton<IStorageEntrySource, FileSystem.WinStorageEntrySource>();
         services.AddSingleton<IQuickAccessProvider, FileSystem.WinQuickAccessProvider>();
         services.AddSingleton<IVolumeProvider, FileSystem.WinVolumeProvider>();
         services.AddSingleton<IVolumeChangeWatcher, FileSystem.WinVolumeChangeWatcher>();

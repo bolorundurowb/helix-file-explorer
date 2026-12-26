@@ -1,10 +1,12 @@
 using HelixExplorer.Core.Models;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Theming;
 
 namespace HelixExplorer.Core.Settings;
 
 public sealed class AppSettings
 {
+    public FilenameIndexConfiguration? FilenameIndex { get; set; }
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public LayoutDensity Density { get; set; }
     public int InterfaceScale { get; set; } = 100;

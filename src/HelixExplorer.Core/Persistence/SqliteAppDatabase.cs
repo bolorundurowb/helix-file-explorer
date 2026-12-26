@@ -14,7 +14,7 @@ namespace HelixExplorer.Core.Persistence;
 /// </summary>
 public sealed class SqliteAppDatabase : IAppDatabase
 {
-    private const int SchemaVersion = 4;
+    private const int SchemaVersion = 5;
 
     private static readonly JsonSerializerOptions LegacyJsonOptions = new()
     {
@@ -117,6 +117,9 @@ public sealed class SqliteAppDatabase : IAppDatabase
 
         if (currentVersion < 4)
             ApplySchemaV4();
+
+        if (currentVersion < 5)
+            ApplySchemaV5();
     }
 
     private void ApplySchemaV1()
@@ -237,6 +240,29 @@ public sealed class SqliteAppDatabase : IAppDatabase
             """;
         batch.ExecuteNonQuery();
         transaction.Commit();
+    }
+
+    private void ApplySchemaV5()
+    {
+        using var batch = _connection.CreateCommand();
+        batch.CommandText = """
+            CREATE TABLE IF NOT EXISTS storage_snapshots (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                path TEXT NOT NULL,
+                path_key TEXT NOT NULL,
+                taken_utc TEXT NOT NULL,
+                total_bytes INTEGER NOT NULL,
+                is_partial INTEGER NOT NULL,
+                is_truncated INTEGER NOT NULL,
+                folders_json TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_storage_snapshots_path_key
+                ON storage_snapshots(path_key, id DESC);
+
+            PRAGMA user_version = 5;
+            """;
+        batch.ExecuteNonQuery();
     }
 
     private void MigrateLegacyJson()

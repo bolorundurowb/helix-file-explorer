@@ -8,6 +8,14 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
+- Create ZIP, TAR and TAR.GZ archives with a choice of compression level and an integrity check before the archive is saved. An existing archive stays in place if creation fails. ([#117](https://github.com/bolorundurowb/helix-file-explorer/issues/117))
+
+- Test an archive for damage, with files that could not be verified reported separately from a pass. ([#117](https://github.com/bolorundurowb/helix-file-explorer/issues/117))
+
+- Compare the paths and sizes of files in an archive with a folder before extracting anything. ([#117](https://github.com/bolorundurowb/helix-file-explorer/issues/117))
+
+- Browse and extract TAR.GZ archives, including their empty folders. ([#117](https://github.com/bolorundurowb/helix-file-explorer/issues/117))
+
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))
 
 - Search commands, customise keyboard shortcuts, resolve conflicting assignments and restore defaults.

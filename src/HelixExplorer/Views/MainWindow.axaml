@@ -1780,6 +1780,12 @@
                 Background="#55000000">
             <views:FolderSyncView x:Name="FolderSyncPanel" DataContext="{Binding FolderSync}" />
         </Border>
+        <Border IsVisible="{Binding IsArchiveCreationOpen}" Background="#55000000">
+            <views:ArchiveCreationView x:Name="ArchiveCreationPanel" DataContext="{Binding ArchiveCreation}" />
+        </Border>
+        <Border IsVisible="{Binding IsArchiveCheckOpen}" Background="#55000000">
+            <views:ArchiveCheckView x:Name="ArchiveCheckPanel" DataContext="{Binding ArchiveCheck}" />
+        </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border MaxWidth="630" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                     Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"

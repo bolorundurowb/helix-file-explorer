@@ -66,6 +66,8 @@ public static class CommandRegistry
         Window("file.copyToOtherPane", "Copy to Other Pane", "File", vm => _ = vm.CopyToOtherPaneCommand.ExecuteAsync(null), "Alt+F5", CanCopyToOtherPane),
         Window("file.moveToOtherPane", "Move to Other Pane", "File", vm => _ = vm.MoveToOtherPaneCommand.ExecuteAsync(null), "Alt+F6", CanMoveToOtherPane),
         Window("file.stageToShelf", "Add Selection to File Shelf", "File", vm => vm.AddSelectionToShelfCommand.Execute(null), "Ctrl+Shift+S", vm => vm.ActivePane?.HasSelectionForOps == true),
+        Window("file.createArchive", "Create Archive", "File", vm => vm.OpenArchiveCreationCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCreateArchive == true),
+        Window("file.checkArchive", "Check Archive", "File", vm => vm.OpenArchiveCheckCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCheckArchive == true),
         Window("navigation.restorePreDragLocation", "Return to Pre-Drag Folder", "Navigation", vm => vm.SpringLoadedDrag.RestoreOriginCommand.Execute(null), canExecute: vm => vm.SpringLoadedDrag.HasNavigated),
         Window("file.paste", "Paste", "File", vm => vm.PasteCommand.Execute(null), "Ctrl+V", CanPaste),
         Window("file.delete", "Delete", "File", vm => vm.DeleteCommand.Execute(null), "Delete", CanDelete),
@@ -171,7 +173,7 @@ public static class CommandRegistry
         || id is "file.properties" or "file.newFolder" or "file.copyPath" or "file.undo" or "file.redo"
             or "file.cut" or "file.copy" or "file.paste" or "file.delete" or "file.deletePermanently"
             or "file.rename" or "file.openInTerminal" or "file.copyToOtherPane" or "file.moveToOtherPane"
-            or "file.stageToShelf";
+            or "file.stageToShelf" or "file.createArchive" or "file.checkArchive";
 
     private static readonly HashSet<Key> ReservedNavigationKeys =
     [

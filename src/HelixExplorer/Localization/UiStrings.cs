@@ -110,6 +110,68 @@ public static class UiStrings
 
     public static string CreatingArchive => "Creating archive…";
 
+    public static string CreateArchiveTitle => "Create archive";
+    public static string CreateArchiveMenu => "Create archive…";
+    public static string CheckArchiveMenu => "Check archive…";
+    public static string ArchiveDefaultName => "Archive";
+    public static string ArchiveChooseDestination => "Choose where to save the archive";
+    public static string ArchiveChooseComparisonFolder => "Choose a folder to compare";
+    public static string ArchiveNameRequired => "Enter a name for the archive.";
+    public static string ArchiveNameInvalid => "This name contains characters that cannot be used in a file name.";
+    public static string ArchiveNameIsSource => "The archive cannot replace one of the items being archived. Choose another name.";
+    public static string ArchiveNameIsFolder => "A folder with this name already exists. Choose another name.";
+    public static string ArchiveOperationBusy => "Another file operation is running. Wait for it to finish, then try again.";
+    public static string ArchiveReplaceTitle(string name) => $"Replace {name}?";
+    public static string ArchiveReplaceMessage => "The existing archive stays in place until the new one is complete. Once replaced, it cannot be restored with Undo.";
+    public static string CreatingNamedArchive(string name) => $"Creating {name}…";
+    public static string VerifyingNamedArchive(string name) => $"Checking {name}…";
+    public static string CreatedNamedArchive(string name, int files, string size, bool verified)
+        => $"Created {name} ({Files(files)}, {size}){(verified ? " and verified its contents" : string.Empty)}";
+    public static string CreateNamedArchiveFailed(string name) => $"Could not create {name}";
+    public static string CreateNamedArchiveCancelled(string name) => $"Cancelled creating {name}";
+    public static string ExistingArchiveUnchanged => "The existing archive was not changed.";
+    public static string ArchiveFailedVerification => "The new archive did not pass its integrity check, so it was not saved.";
+
+    public static string ArchiveVerifiedTitle => "No problems found";
+    public static string ArchiveVerifiedDetail(int files) => files == 0
+        ? "The archive is readable and contains no files."
+        : $"{Files(files)} matched the {(files == 1 ? "checksum" : "checksums")} stored in the archive.";
+    public static string ArchiveIncompleteTitle => "Could not check everything";
+    public static string ArchiveDamagedTitle => "This archive is damaged";
+    public static string ArchiveCounts(int verified, int damaged, int uncheckedFiles)
+        => $"{verified} verified · {damaged} damaged · {uncheckedFiles} not checked";
+    public static string ArchiveTestStoppedTitle => "Test stopped";
+    public static string ArchiveTestStoppedDetail => "The archive was not fully checked, so its condition is unknown.";
+    public static string ArchiveTestPassed(string name) => $"Checked {name}: no problems found";
+    public static string ArchiveTestIncomplete(string name) => $"Checked {name}: some contents could not be verified";
+    public static string ArchiveTestDamaged(string name) => $"Checked {name}: the archive is damaged";
+    public static string ArchiveTestStopped(string name) => $"Stopped checking {name}";
+    public static string WholeArchive => "Whole archive";
+
+    public static string ArchiveMatchesTitle => "Paths and sizes match";
+    public static string ArchiveMatchesDetail(int files) => $"{Files(files)} matched. File contents were not compared.";
+    public static string ArchiveDiffersTitle(int differences) => $"{differences} {(differences == 1 ? "difference" : "differences")} found";
+    public static string ArchiveComparisonCounts(int matching, int differentSize, int archiveOnly, int folderOnly)
+        => $"{matching} matching · {differentSize} different size · {archiveOnly} only in archive · {folderOnly} only in folder";
+    public static string ArchiveComparisonIncompleteTitle => "Comparison is incomplete";
+    public static string ArchiveComparisonUnread(int count) => $"{count} {(count == 1 ? "item" : "items")} could not be compared.";
+    public static string ArchiveNothingToCompareTitle => "Nothing to compare";
+    public static string ArchiveNothingToCompareDetail => "Neither the archive nor the folder contains any files.";
+    public static string ArchiveComparedInside(string folder) => $"Compared from inside “{folder}”, the archive’s top-level folder.";
+    public static string ArchiveComparisonFailedTitle => "Could not compare";
+    public static string ArchiveUnreadable => "The archive could not be read. It may be damaged. Test its integrity to find out more.";
+    public static string ArchiveComparisonStoppedTitle => "Comparison stopped";
+    public static string ArchiveComparisonStoppedDetail => "No result is available.";
+    public static string ArchiveStatusSame => "Same size";
+    public static string ArchiveStatusDifferent => "Different size";
+    public static string ArchiveStatusArchiveOnly => "Only in archive";
+    public static string ArchiveStatusFolderOnly => "Only in folder";
+    public static string ArchiveStatusConflict => "File and folder";
+    public static string ArchiveStatusUnread => "Not compared";
+    public static string ArchiveSizes(string archiveSize, string folderSize) => $"Archive {archiveSize} · Folder {folderSize}";
+
+    private static string Files(int count) => $"{count} {(count == 1 ? "file" : "files")}";
+
     public static string CreatedArchive(string name) => $"Created {name}";
 
     public static string FolderColored(string name) => $"Coloured {name}";

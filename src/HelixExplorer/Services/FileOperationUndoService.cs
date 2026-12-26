@@ -428,7 +428,10 @@ public sealed class FileOperationUndoService(
         if (Exists(change.DestinationPath) || !batch.Sources.All(Exists))
             return null;
 
-        await archive.CreateZipAsync(batch.Sources, change.DestinationPath, ct).ConfigureAwait(true);
+        if (batch.Archive is { } request)
+            await archive.CreateArchiveAsync(request with { ReplaceExisting = false }, control: reporter, token: ct).ConfigureAwait(true);
+        else
+            await archive.CreateZipAsync(batch.Sources, change.DestinationPath, ct).ConfigureAwait(true);
         return batch;
     }
 

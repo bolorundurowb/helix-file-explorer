@@ -178,13 +178,8 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel window)
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
-                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.WorkspaceEditor))
-                WorkspacePanel.FocusEditor(window);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
-                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
+            UpdateFileEditorFocus(window, e.PropertyName);
+            if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
                      or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
@@ -198,6 +193,28 @@ public partial class MainWindow : Window
             && DataContext is MainWindowViewModel vm)
         {
             ApplyKeyboardBindings(vm);
+        }
+    }
+
+    private void UpdateFileEditorFocus(MainWindowViewModel vm, string? changedProperty)
+    {
+        switch (changedProperty)
+        {
+            case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
+                UpdateEditorFocus(vm.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.WorkspaceEditor):
+                WorkspacePanel.FocusEditor(vm);
+                break;
+            case nameof(MainWindowViewModel.IsBatchRenameOpen):
+                UpdateEditorFocus(vm.IsBatchRenameOpen, BatchRuleField);
+                break;
+            case nameof(MainWindowViewModel.IsArchiveCreationOpen):
+                UpdateEditorFocus(vm.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.IsArchiveCheckOpen):
+                UpdateEditorFocus(vm.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
+                break;
         }
     }
 
@@ -379,6 +396,11 @@ public partial class MainWindow : Window
 
     private bool CanExecuteKeyboardBinding(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel vm)
     {
+        // Key bindings run before key events, so without this a shortcut such as Delete would act on the
+        // files selected behind the dialogue.
+        if (IsFileEditorOpen(vm))
+            return false;
+
         var focused = FocusManager?.GetFocusedElement();
         if (focused is Button { DataContext: ShortcutEditorItem })
             return false;
@@ -1596,21 +1618,38 @@ public partial class MainWindow : Window
     private void OnWindowCloseRequested(object? sender, EventArgs e)
         => Close();
 
+    private static bool IsFileEditorOpen(MainWindowViewModel vm)
+        => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
+           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen;
+
+    private static void DismissFileEditor(MainWindowViewModel vm)
+    {
+        if (vm.IsArchiveCreationOpen)
+            vm.ArchiveCreation.DismissCommand.Execute(null);
+        else if (vm.IsArchiveCheckOpen)
+            vm.ArchiveCheck.CloseCommand.Execute(null);
+        else if (vm.IsFolderSyncOpen)
+            vm.CloseFolderSyncCommand.Execute(null);
+        else if (vm.IsBatchRenameOpen)
+            vm.CloseBatchRenameCommand.Execute(null);
+        else
+            vm.CloseWorkspacesCommand.Execute(null);
+    }
+
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen))
+        if (DataContext is not MainWindowViewModel vm || !IsFileEditorOpen(vm))
             return false;
+
+        // This handler runs before the focused control sees the key. An open list is the innermost
+        // surface, so it closes first.
+        if (e.Key == Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && focused.FindLogicalAncestorOfType<ComboBox>(includeSelf: true) is { IsDropDownOpen: true })
+            return true;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsFolderSyncOpen)
-                vm.CloseFolderSyncCommand.Execute(null);
-            else if (vm.IsBatchRenameOpen)
-                vm.CloseBatchRenameCommand.Execute(null);
-            else
-                vm.CloseWorkspacesCommand.Execute(null);
-
+            DismissFileEditor(vm);
             e.Handled = true;
         }
 

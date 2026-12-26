@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using System.Reflection;
 using System.Net;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,13 +9,14 @@ using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Theming;
+using HelixExplorer.Services;
 
 namespace HelixExplorer.ViewModels;
 
 public sealed partial class SettingsPageViewModel : ObservableObject
 {
     private static readonly Assembly AppAssembly = typeof(SettingsPageViewModel).Assembly;
-    private static readonly HttpClient _httpClient = new()
+    private static readonly ReleaseMetadataClient DefaultMetadataClient = new(new HttpClient
     {
         Timeout = TimeSpan.FromSeconds(15),
         DefaultRequestHeaders =
@@ -23,7 +24,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             { "User-Agent", "HelixExplorer" },
             { "Accept", "application/vnd.github+json" }
         }
-    };
+    });
     private const string LatestReleaseUrl =
         "https://api.github.com/repos/bolorundurowb/helix-file-explorer/releases/latest";
 
@@ -32,9 +33,9 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     private const string AllReleasesUrl =
         "https://api.github.com/repos/bolorundurowb/helix-file-explorer/releases?per_page=100";
 
-    private static readonly HttpClient DownloadClient = new() { Timeout = TimeSpan.FromMinutes(30) };
-    private static readonly SemaphoreSlim ReleaseCheckGate = new(1);
-    private static readonly Dictionary<string, (DateTimeOffset Expires, HttpStatusCode Status, string Json)> ReleaseCache = new();
+    private static readonly HttpClient DefaultDownloadClient = new() { Timeout = TimeSpan.FromMinutes(30) };
+    private readonly ReleaseMetadataClient _metadataClient;
+    private readonly HttpClient _downloadClient;
     private readonly IMessenger _messenger;
     private readonly IUserDialogService _dialogs;
     private readonly string? _downloadsFolder;
@@ -48,7 +49,15 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     };
 
     public SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger, IUserDialogService dialogs, string? downloadsFolder)
+        : this(main, messenger, dialogs, downloadsFolder, DefaultMetadataClient, DefaultDownloadClient)
     {
+    }
+
+    internal SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger, IUserDialogService dialogs,
+        string? downloadsFolder, ReleaseMetadataClient metadataClient, HttpClient downloadClient)
+    {
+        _metadataClient = metadataClient;
+        _downloadClient = downloadClient;
         Main = main;
         _messenger = messenger;
         _dialogs = dialogs;
@@ -225,7 +234,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         Func<string, (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> select)
     {
         var generation = _updateGeneration;
-        var (status, json) = await GetReleaseJsonAsync(url);
+        var (status, json) = await _metadataClient.GetAsync(url);
         if (generation != _updateGeneration)
             return null;
         if (status is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
@@ -245,44 +254,6 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             UpdateStatus = "No release information found.";
 
         return selected;
-    }
-
-    // All windows share a short cache to avoid spending GitHub's unauthenticated API
-    // allowance on repeated checks. Downloading uses the public asset URL directly.
-    private static async Task<(HttpStatusCode Status, string Json)> GetReleaseJsonAsync(string url)
-    {
-        await ReleaseCheckGate.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            if (ReleaseCache.TryGetValue(url, out var cached) && cached.Expires > DateTimeOffset.UtcNow)
-                return (cached.Status, cached.Json);
-
-            using var response = await _httpClient.GetAsync(url).ConfigureAwait(false);
-            var json = response.IsSuccessStatusCode
-                ? await response.Content.ReadAsStringAsync().ConfigureAwait(false) : string.Empty;
-            var expiry = DateTimeOffset.UtcNow.AddMinutes(5);
-            if (response.Headers.RetryAfter?.Date is { } retryDate && retryDate > expiry)
-                expiry = retryDate;
-            if (response.Headers.RetryAfter?.Delta is { } retryDelay && DateTimeOffset.UtcNow.Add(retryDelay) > expiry)
-                expiry = DateTimeOffset.UtcNow.Add(retryDelay);
-
-            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
-                && response.Headers.TryGetValues("X-RateLimit-Reset", out var resetValues)
-                && long.TryParse(resetValues.FirstOrDefault(), out var resetSeconds)
-                && resetSeconds >= 0 && resetSeconds <= 253402300799)
-            {
-                var reset = DateTimeOffset.FromUnixTimeSeconds(resetSeconds);
-                if (reset > expiry)
-                    expiry = reset;
-            }
-
-            ReleaseCache[url] = (expiry, response.StatusCode, json);
-            return (response.StatusCode, json);
-        }
-        finally
-        {
-            ReleaseCheckGate.Release();
-        }
     }
 
     /// <summary>
@@ -363,7 +334,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromMinutes(30));
             var progress = new Progress<int>(value => DownloadProgress = value);
-            var path = await download.SaveAsync(DownloadClient, folder, progress, timeout.Token);
+            var path = await download.SaveAsync(_downloadClient, folder, progress, timeout.Token);
             DownloadStatus = $"Update saved to {path}";
         }
         catch (OperationCanceledException)
@@ -398,7 +369,6 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         SelectedDownload = null;
         AvailableDownloads = [];
         UpdateStatus = string.Empty;
-
     }
 
     public void RefreshToolbarItems()

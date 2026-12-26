@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Theming;
+using HelixExplorer.Input;
 using HelixExplorer.Localization;
 using HelixExplorer.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -153,6 +154,27 @@ public sealed class ArchiveDialogTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void KeyBindings_shouldNotReachTheFilesBehind_whenADialogueIsOpen()
+    {
+        using var workspace = new ArchiveWorkspace();
+
+        Capture(workspace, "ArchiveShortcuts", ThemeMode.Light, 1200, async (window, vm) =>
+        {
+            var archive = await workspace.CreateArchiveAsync();
+            var pane = await ShowFolderAsync(window, vm, workspace);
+            pane.UpdateSelection([pane.Entries.Single(entry => entry.FullPath == archive)]);
+            await vm.OpenArchiveCheckAsync(pane);
+            await WaitFor(() => window.FindControl<ArchiveCheckView>("ArchiveCheckPanel")!.FindControl<Button>("TestButton")!.IsFocused);
+
+            window.KeyPress(Key.A, PlatformGestures.PrimaryModifier == KeyModifiers.Meta ? RawInputModifiers.Meta : RawInputModifiers.Control,
+                PhysicalKey.A, null);
+
+            pane.SelectedCount.Must().Be(1);
+            vm.IsArchiveCheckOpen.Must().BeTrue();
+        });
+    }
+
+    [Fact]
     public void ArchiveCommands_shouldFollowTheSelection_inTheMenuAndPalette()
     {
         using var workspace = new ArchiveWorkspace();
@@ -163,6 +185,8 @@ public sealed class ArchiveDialogTests(ITestOutputHelper output)
             var create = CommandRegistry.Palette.Single(command => command.Id == "file.createArchive");
             var check = CommandRegistry.Palette.Single(command => command.Id == "file.checkArchive");
             var pane = await ShowFolderAsync(window, vm, workspace);
+            CommandRegistry.IsPaneCommand(create.Id).Must().BeTrue();
+            CommandRegistry.IsPaneCommand(check.Id).Must().BeTrue();
 
             pane.UpdateSelection([]);
             create.CanExecute!(vm).Must().BeFalse();

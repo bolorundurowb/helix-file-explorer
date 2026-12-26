@@ -173,7 +173,7 @@ public static class CommandRegistry
         || id is "file.properties" or "file.newFolder" or "file.copyPath" or "file.undo" or "file.redo"
             or "file.cut" or "file.copy" or "file.paste" or "file.delete" or "file.deletePermanently"
             or "file.rename" or "file.openInTerminal" or "file.copyToOtherPane" or "file.moveToOtherPane"
-            or "file.stageToShelf";
+            or "file.stageToShelf" or "file.createArchive" or "file.checkArchive";
 
     private static readonly HashSet<Key> ReservedNavigationKeys =
     [

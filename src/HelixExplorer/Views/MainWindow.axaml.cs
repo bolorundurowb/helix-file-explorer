@@ -383,6 +383,11 @@ public partial class MainWindow : Window
 
     private bool CanExecuteKeyboardBinding(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel vm)
     {
+        // Key bindings run before key events, so without this a shortcut such as Delete would act on the
+        // files selected behind the dialogue.
+        if (IsFileEditorOpen(vm))
+            return false;
+
         var focused = FocusManager?.GetFocusedElement();
         if (focused is Button { DataContext: ShortcutEditorItem })
             return false;
@@ -1600,11 +1605,13 @@ public partial class MainWindow : Window
     private void OnWindowCloseRequested(object? sender, EventArgs e)
         => Close();
 
+    private static bool IsFileEditorOpen(MainWindowViewModel vm)
+        => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
+           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen;
+
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
-                || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen))
+        if (DataContext is not MainWindowViewModel vm || !IsFileEditorOpen(vm))
             return false;
 
         // This handler runs before the focused control sees the key. An open list is the innermost

@@ -48,22 +48,10 @@ public sealed class WinFilenameIndexSource : IFilenameIndexSource
 
     public IEnumerable<IndexedFile> Enumerate(string root, string path, bool includeSelf, Func<string, bool> excluded, CancellationToken token)
     {
-        if (excluded(path))
+        if (excluded(path) || !TryGetAttributes(path, out var attributes))
             yield break;
-        FileAttributes attributes;
-        try { attributes = File.GetAttributes(path); }
-        catch (FileNotFoundException) { yield break; }
-        catch (DirectoryNotFoundException) { yield break; }
-
-        var hiddenAncestor = false;
-        for (var parent = Path.GetDirectoryName(path); parent is not null && !PathUtilities.PathsEqual(parent, root) &&
-             PathUtilities.IsSameOrChildPath(root, parent); parent = Path.GetDirectoryName(parent))
-        {
-            var parentAttributes = File.GetAttributes(parent);
-            if ((parentAttributes & FileAttributes.ReparsePoint) != 0)
-                yield break;
-            hiddenAncestor |= HiddenOrSystem(parentAttributes);
-        }
+        if (!TryReadAncestors(root, path, out var hiddenAncestor))
+            yield break;
 
         var isDirectory = (attributes & FileAttributes.Directory) != 0;
         var hidden = hiddenAncestor || (includeSelf && HiddenOrSystem(attributes));
@@ -73,8 +61,52 @@ public sealed class WinFilenameIndexSource : IFilenameIndexSource
         if (!isDirectory || (attributes & FileAttributes.ReparsePoint) != 0)
             yield break;
 
+        foreach (var entry in EnumerateDirectory((DirectoryInfo)start, hidden, excluded, token))
+            yield return entry;
+    }
+
+    private static bool TryGetAttributes(string path, out FileAttributes attributes)
+    {
+        try
+        {
+            attributes = File.GetAttributes(path);
+            return true;
+        }
+        catch (FileNotFoundException)
+        {
+            attributes = default;
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            attributes = default;
+            return false;
+        }
+    }
+
+    private static bool TryReadAncestors(string root, string path, out bool hiddenAncestor)
+    {
+        hiddenAncestor = false;
+        for (var parent = Path.GetDirectoryName(path); parent is not null && !PathUtilities.PathsEqual(parent, root) &&
+             PathUtilities.IsSameOrChildPath(root, parent); parent = Path.GetDirectoryName(parent))
+        {
+            var parentAttributes = File.GetAttributes(parent);
+            if ((parentAttributes & FileAttributes.ReparsePoint) != 0)
+                return false;
+            hiddenAncestor |= HiddenOrSystem(parentAttributes);
+        }
+
+        return true;
+    }
+
+    private static IEnumerable<IndexedFile> EnumerateDirectory(
+        DirectoryInfo start,
+        bool hidden,
+        Func<string, bool> excluded,
+        CancellationToken token)
+    {
         var queue = new Queue<(DirectoryInfo Directory, bool Hidden)>();
-        queue.Enqueue(((DirectoryInfo)start, hidden));
+        queue.Enqueue((start, hidden));
         var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
         while (queue.TryDequeue(out var item))
         {

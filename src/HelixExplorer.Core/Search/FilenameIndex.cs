@@ -214,81 +214,125 @@ public sealed class FilenameIndex : IDisposable
                 {
                     if (source is null || !source.Supports(root))
                     {
-                        _state = FilenameIndexState.DirectSearch;
-                        changed();
-                        await Task.Delay(TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
+                        await FallBackToDirectSearchAsync(token).ConfigureAwait(false);
                         continue;
                     }
 
                     using var watcher = source.Watch(root, OnChange);
                     Interlocked.Exchange(ref _invalid, 1);
-                    var nextReconcile = DateTimeOffset.UtcNow;
-                    while (!token.IsCancellationRequested)
-                    {
-                        if (Interlocked.Exchange(ref _invalid, 0) != 0 || DateTimeOffset.UtcNow >= nextReconcile)
-                        {
-                            if (!source.Supports(root))
-                                throw new IOException("Indexed root is unavailable.");
-                            _state = FilenameIndexState.Building;
-                            changed();
-                            DrainPending();
-                            lock (_sync) _entries = new(PathUtilities.PathComparer);
-                            var fresh = new Dictionary<string, IndexedFile>(PathUtilities.PathComparer);
-                            foreach (var entry in source.Enumerate(root, root, false, Excluded, token))
-                            {
-                                if (!Excluded(entry.Entry.FullPath))
-                                    fresh[entry.Entry.FullPath] = entry;
-                                if ((fresh.Count & 8191) == 0 && fresh.Count > 0)
-                                {
-                                    _publishedStatus = new(root, _state, fresh.Count, _publishedStatus?.Updated);
-                                    changed();
-                                }
-                            }
-                            lock (_sync) _entries = fresh;
-                            nextReconcile = DateTimeOffset.UtcNow.AddMinutes(10);
-                        }
-
-                        foreach (var path in DrainPending())
-                        {
-                            token.ThrowIfCancellationRequested();
-                            var replacement = Excluded(path) ? [] : source.Enumerate(root, path, true, Excluded, token)
-                                .Where(entry => !Excluded(entry.Entry.FullPath)).ToArray();
-                            lock (_sync)
-                            {
-                                if (_entries.TryGetValue(path, out var previous) && previous.Entry.IsDirectory)
-                                {
-                                    foreach (var key in _entries.Keys.Where(key => PathUtilities.IsSameOrChildPath(path, key)).ToArray())
-                                        _entries.Remove(key);
-                                }
-                                else
-                                    _entries.Remove(path);
-                                foreach (var entry in replacement)
-                                    _entries[entry.Entry.FullPath] = entry;
-                            }
-                        }
-
-                        lock (_sync)
-                        {
-                            _state = Volatile.Read(ref _pendingCount) == 0 && Volatile.Read(ref _invalid) == 0 ? FilenameIndexState.Ready : FilenameIndexState.Updating;
-                            _publishedStatus = new(root, _state, _entries.Count, DateTimeOffset.Now);
-                        }
-                        changed();
-                        if (Volatile.Read(ref _pendingCount) != 0 || Volatile.Read(ref _invalid) != 0)
-                            continue;
-                        var remaining = nextReconcile - DateTimeOffset.UtcNow;
-                        if (remaining > TimeSpan.Zero)
-                            await _signal.WaitAsync(remaining, token).ConfigureAwait(false);
-                    }
+                    await WatchRootAsync(token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
                 {
                     logger.LogDebug(ex, "Index unavailable for {Root}", root);
-                    _state = FilenameIndexState.DirectSearch;
-                    changed();
-                    await Task.Delay(TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
+                    await FallBackToDirectSearchAsync(token).ConfigureAwait(false);
                 }
             }
+        }
+
+        private async Task FallBackToDirectSearchAsync(CancellationToken token)
+        {
+            _state = FilenameIndexState.DirectSearch;
+            changed();
+            await Task.Delay(TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
+        }
+
+        private async Task WatchRootAsync(CancellationToken token)
+        {
+            var nextReconcile = DateTimeOffset.UtcNow;
+            while (!token.IsCancellationRequested)
+            {
+                if (NeedsRebuild(nextReconcile))
+                    nextReconcile = Rebuild(token);
+
+                ApplyPendingChanges(token);
+                PublishScanState();
+                if (HasPendingWork())
+                    continue;
+
+                await WaitForSignalAsync(nextReconcile, token).ConfigureAwait(false);
+            }
+        }
+
+        private bool NeedsRebuild(DateTimeOffset nextReconcile)
+            => Interlocked.Exchange(ref _invalid, 0) != 0 || DateTimeOffset.UtcNow >= nextReconcile;
+
+        private DateTimeOffset Rebuild(CancellationToken token)
+        {
+            if (source is null || !source.Supports(root))
+                throw new IOException("Indexed root is unavailable.");
+
+            _state = FilenameIndexState.Building;
+            changed();
+            DrainPending();
+            lock (_sync) _entries = new(PathUtilities.PathComparer);
+            var fresh = new Dictionary<string, IndexedFile>(PathUtilities.PathComparer);
+            foreach (var entry in source.Enumerate(root, root, false, Excluded, token))
+            {
+                if (!Excluded(entry.Entry.FullPath))
+                    fresh[entry.Entry.FullPath] = entry;
+                if ((fresh.Count & 8191) == 0 && fresh.Count > 0)
+                {
+                    _publishedStatus = new(root, _state, fresh.Count, _publishedStatus?.Updated);
+                    changed();
+                }
+            }
+
+            lock (_sync) _entries = fresh;
+            return DateTimeOffset.UtcNow.AddMinutes(10);
+        }
+
+        private void ApplyPendingChanges(CancellationToken token)
+        {
+            foreach (var path in DrainPending())
+            {
+                token.ThrowIfCancellationRequested();
+                var replacement = EnumerateReplacement(path, token);
+                lock (_sync)
+                    ReplacePath(path, replacement);
+            }
+        }
+
+        private IndexedFile[] EnumerateReplacement(string path, CancellationToken token)
+            => Excluded(path) || source is null
+                ? []
+                : source.Enumerate(root, path, true, Excluded, token)
+                    .Where(entry => !Excluded(entry.Entry.FullPath)).ToArray();
+
+        private void ReplacePath(string path, IndexedFile[] replacement)
+        {
+            if (_entries.TryGetValue(path, out var previous) && previous.Entry.IsDirectory)
+            {
+                foreach (var key in _entries.Keys.Where(key => PathUtilities.IsSameOrChildPath(path, key)).ToArray())
+                    _entries.Remove(key);
+            }
+            else
+                _entries.Remove(path);
+
+            foreach (var entry in replacement)
+                _entries[entry.Entry.FullPath] = entry;
+        }
+
+        private void PublishScanState()
+        {
+            lock (_sync)
+            {
+                _state = HasPendingWork() ? FilenameIndexState.Updating : FilenameIndexState.Ready;
+                _publishedStatus = new(root, _state, _entries.Count, DateTimeOffset.Now);
+            }
+
+            changed();
+        }
+
+        private bool HasPendingWork()
+            => Volatile.Read(ref _pendingCount) != 0 || Volatile.Read(ref _invalid) != 0;
+
+        private async Task WaitForSignalAsync(DateTimeOffset nextReconcile, CancellationToken token)
+        {
+            var remaining = nextReconcile - DateTimeOffset.UtcNow;
+            if (remaining > TimeSpan.Zero)
+                await _signal.WaitAsync(remaining, token).ConfigureAwait(false);
         }
 
         public bool TrySearch(ParsedSearchQuery parsed, SearchOptions options, CancellationToken token, out SearchBatch? batch)
@@ -304,37 +348,67 @@ public sealed class FilenameIndex : IDisposable
 
             lock (_sync)
             {
-                if (_state != FilenameIndexState.Ready || Volatile.Read(ref _pendingCount) != 0 || Volatile.Read(ref _invalid) != 0)
+                if (!IsSearchable())
                     return false;
 
-                var items = new List<SearchMatchItem>();
-                var prefixLength = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1;
-                var scanned = 0;
-                var capped = false;
-                foreach (var indexed in _entries.Values)
-                {
-                    token.ThrowIfCancellationRequested();
-                    var entry = indexed.Entry;
-                    if ((!options.IncludeHiddenAndSystem && indexed.HiddenOrSystem) ||
-                        !SearchQueryEvaluator.MatchesMetadata(entry, parsed))
-                        continue;
-                    var relative = entry.FullPath[prefixLength..];
-                    if (options.MaxDepth != int.MaxValue && relative.Count(c => c == Path.DirectorySeparatorChar) > options.MaxDepth)
-                        continue;
-                    scanned++;
-                    if (!SearchQueryEvaluator.MatchesName(entry, parsed, relative.Replace(Path.DirectorySeparatorChar, '/')))
-                        continue;
-                    if (items.Count >= options.MaxResults)
-                    {
-                        capped = true;
-                        break;
-                    }
-                    items.Add(new SearchMatchItem(entry, new SearchMatchContext(null, null,
-                        SearchMatchHighlighter.FindNameHighlights(entry.Name, parsed), Path.GetDirectoryName(entry.FullPath))));
-                }
-                batch = new SearchBatch(items, scanned, 0, capped, true);
-                return _state == FilenameIndexState.Ready && Volatile.Read(ref _pendingCount) == 0 && Volatile.Read(ref _invalid) == 0;
+                batch = CollectMatches(parsed, options, token);
+                return IsSearchable();
             }
+        }
+
+        private bool IsSearchable()
+            => _state == FilenameIndexState.Ready
+               && Volatile.Read(ref _pendingCount) == 0
+               && Volatile.Read(ref _invalid) == 0;
+
+        private SearchBatch CollectMatches(ParsedSearchQuery parsed, SearchOptions options, CancellationToken token)
+        {
+            var items = new List<SearchMatchItem>();
+            var prefixLength = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1;
+            var scanned = 0;
+            var capped = false;
+            foreach (var indexed in _entries.Values)
+            {
+                token.ThrowIfCancellationRequested();
+                if (!TryCreateMatch(indexed, parsed, options, prefixLength, ref scanned, out var match))
+                    continue;
+                if (items.Count >= options.MaxResults)
+                {
+                    capped = true;
+                    break;
+                }
+
+                items.Add(match);
+            }
+
+            return new SearchBatch(items, scanned, 0, capped, true);
+        }
+
+        private static bool TryCreateMatch(
+            IndexedFile indexed,
+            ParsedSearchQuery parsed,
+            SearchOptions options,
+            int prefixLength,
+            ref int scanned,
+            out SearchMatchItem match)
+        {
+            match = null!;
+            var entry = indexed.Entry;
+            if ((!options.IncludeHiddenAndSystem && indexed.HiddenOrSystem) ||
+                !SearchQueryEvaluator.MatchesMetadata(entry, parsed))
+                return false;
+
+            var relative = entry.FullPath[prefixLength..];
+            if (options.MaxDepth != int.MaxValue && relative.Count(c => c == Path.DirectorySeparatorChar) > options.MaxDepth)
+                return false;
+
+            scanned++;
+            if (!SearchQueryEvaluator.MatchesName(entry, parsed, relative.Replace(Path.DirectorySeparatorChar, '/')))
+                return false;
+
+            match = new SearchMatchItem(entry, new SearchMatchContext(null, null,
+                SearchMatchHighlighter.FindNameHighlights(entry.Name, parsed), Path.GetDirectoryName(entry.FullPath)));
+            return true;
         }
 
         public void Dispose()

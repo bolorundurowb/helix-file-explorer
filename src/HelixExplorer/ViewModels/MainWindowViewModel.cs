@@ -128,7 +128,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         ApplyStartupSettings(settings);
         DefaultSplitOrientation = settings.DefaultSplitOrientation;
         AccentColorArgb = settings.AccentColorArgb;
-        ApplyOpenInTerminalGesture(settings.OpenInTerminalGesture);
+        LoadKeyboardShortcuts(settings);
         AutoCheckForUpdates = settings.AutoCheckForUpdates;
         UpdateChannel = settings.UpdateChannel;
         _tabOrientation = settings.TabOrientation;
@@ -181,47 +181,85 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
     public static string AppDefaultTerminalGesture => PlatformGestures.Default("Ctrl+OemTilde");
 
-    /// <summary>
-    /// Bound by <see cref="Views.MainWindow"/> to a rebuildable <see cref="KeyBinding"/>.
-    /// Empty or invalid values fall back to <see cref="AppDefaultTerminalGesture"/>.
-    /// </summary>
-    [ObservableProperty]
-    private string _openInTerminalGesture = AppDefaultTerminalGesture;
+    public IReadOnlyDictionary<string, string> KeyboardShortcuts { get; private set; } = new Dictionary<string, string>();
 
-    partial void OnOpenInTerminalGestureChanged(string value)
+    public string OpenInTerminalGesture
     {
-        if (string.IsNullOrWhiteSpace(value) || !IsValidKeyGesture(value))
+        get => CommandRegistry.ResolveGesture(CommandRegistry.OpenInTerminalId, this);
+        set => SetKeyboardShortcut(CommandRegistry.OpenInTerminalId, value);
+    }
+
+    private void LoadKeyboardShortcuts(AppSettings settings)
+    {
+        var shortcuts = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (id, value) in settings.KeyboardShortcuts ?? [])
+            if (value == string.Empty || CommandRegistry.TryParseGesture(value, out _))
+                shortcuts[id] = value;
+        if (!shortcuts.ContainsKey(CommandRegistry.OpenInTerminalId)
+            && settings.OpenInTerminalGesture != "Ctrl+OemTilde"
+            && CommandRegistry.TryParseGesture(settings.OpenInTerminalGesture, out _))
         {
-            OpenInTerminalGesture = AppDefaultTerminalGesture;
+            var legacy = settings.OpenInTerminalGesture;
+            if (!CommandRegistry.Palette.Any(command => command.Id != CommandRegistry.OpenInTerminalId
+                && CommandRegistry.TryParseGesture(command.Gesture, out var assigned)
+                && CommandRegistry.TryParseGesture(legacy, out var candidate) && assigned == candidate))
+                shortcuts[CommandRegistry.OpenInTerminalId] = legacy;
+        }
+        KeyboardShortcuts = shortcuts;
+        if (settings.OpenInTerminalGesture != "Ctrl+OemTilde")
+        {
+            _settingsCoordinator.ScheduleSave(persisted =>
+            {
+                persisted.KeyboardShortcuts ??= new(StringComparer.Ordinal);
+                if (shortcuts.TryGetValue(CommandRegistry.OpenInTerminalId, out var terminal))
+                    persisted.KeyboardShortcuts.TryAdd(CommandRegistry.OpenInTerminalId, terminal);
+                persisted.OpenInTerminalGesture = "Ctrl+OemTilde";
+            });
+        }
+        OnPropertyChanged(nameof(KeyboardShortcuts));
+    }
+
+    public void SetKeyboardShortcut(string id, string? gesture, IReadOnlyList<string>? displaced = null)
+    {
+        if (gesture is { Length: > 0 } && !CommandRegistry.TryParseGesture(gesture, out _))
             return;
-        }
-
-        _settingsCoordinator.ScheduleSave(settings => settings.OpenInTerminalGesture = value);
+        var changes = new Dictionary<string, string?>(StringComparer.Ordinal) { [id] = gesture };
+        if (displaced is not null)
+            foreach (var other in displaced)
+                changes[other] = string.Empty;
+        ApplyKeyboardShortcutChanges(changes);
     }
 
-    private static bool IsValidKeyGesture(string gesture)
-    {
-        if (string.IsNullOrWhiteSpace(gesture))
-            return false;
+    public void ResetKeyboardShortcuts()
+        => ApplyKeyboardShortcutChanges(KeyboardShortcuts.Keys.ToDictionary(id => id, _ => (string?)null));
 
-        try
-        {
-            return KeyGesture.Parse(gesture) is not null;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Applied at construction before the property setter runs (setter would persist immediately).
-    /// </summary>
-    private void ApplyOpenInTerminalGesture(string? persisted)
+    private void ApplyKeyboardShortcutChanges(Dictionary<string, string?> changes)
     {
-        OpenInTerminalGesture = string.IsNullOrWhiteSpace(persisted) || !IsValidKeyGesture(persisted)
-            ? AppDefaultTerminalGesture
-            : persisted == "Ctrl+OemTilde" ? AppDefaultTerminalGesture : persisted!;
+        var next = new Dictionary<string, string>(KeyboardShortcuts);
+        foreach (var (id, gesture) in changes)
+        {
+            if (gesture is null)
+                next.Remove(id);
+            else
+                next[id] = gesture;
+        }
+        KeyboardShortcuts = next;
+        _settingsCoordinator.ScheduleSave(settings =>
+        {
+            settings.KeyboardShortcuts ??= new(StringComparer.Ordinal);
+            foreach (var (id, gesture) in changes)
+            {
+                if (gesture is null)
+                    settings.KeyboardShortcuts.Remove(id);
+                else
+                    settings.KeyboardShortcuts[id] = gesture;
+            }
+            if (changes.ContainsKey(CommandRegistry.OpenInTerminalId))
+                settings.OpenInTerminalGesture = "Ctrl+OemTilde";
+        });
+        OnPropertyChanged(nameof(KeyboardShortcuts));
+        OnPropertyChanged(nameof(OpenInTerminalGesture));
+        RefreshCommandPalette(CommandPaletteQuery);
     }
 
     [ObservableProperty]

@@ -91,10 +91,36 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         SidebarSectionItems = [];
         RefreshToolbarItems();
         RefreshSidebarSectionItems();
+        RefreshShortcutItems();
+        Main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainWindowViewModel.KeyboardShortcuts)) { RefreshShortcutItems(); RefreshToolbarItems(); } };
         Main.ToolbarLayoutChanged += (_, _) => RefreshToolbarItems();
     }
 
     public MainWindowViewModel Main { get; }
+    public ObservableCollection<ShortcutEditorItem> ShortcutItems { get; } = [];
+    [ObservableProperty] private string _shortcutQuery = string.Empty;
+    partial void OnShortcutQueryChanged(string value) => RefreshShortcutItems();
+
+    private void RefreshShortcutItems()
+    {
+        var matching = CommandRegistry.Palette.Where(definition =>
+            definition.Label.Contains(ShortcutQuery, StringComparison.OrdinalIgnoreCase)
+            || definition.Category.Contains(ShortcutQuery, StringComparison.OrdinalIgnoreCase)
+            || CommandRegistry.ResolveGesture(definition.Id, Main).Contains(ShortcutQuery, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(definition => definition.Label).ToArray();
+        if (ShortcutItems.Select(item => item.Id).SequenceEqual(matching.Select(definition => definition.Id)))
+        {
+            foreach (var item in ShortcutItems)
+                item.Refresh();
+            return;
+        }
+        ShortcutItems.Clear();
+        foreach (var definition in matching)
+            ShortcutItems.Add(new ShortcutEditorItem(Main, definition));
+    }
+
+    [RelayCommand] private void ResetShortcuts() => Main.ResetKeyboardShortcuts();
+
 
     public ObservableCollection<ToolbarCommandEditorItem> ToolbarItems { get; }
 

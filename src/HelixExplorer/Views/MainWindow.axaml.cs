@@ -128,7 +128,7 @@ public partial class MainWindow : Window
         if (DataContext is MainWindowViewModel vm)
         {
             vm.ApplyWindowLayout(this);
-            ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
+            ApplyKeyboardBindings(vm);
             ApplyToolbarLayout(vm);
             ApplyPreviewPaneLayout(vm);
             vm.PropertyChanged += OnViewModelPropertyChanged;
@@ -199,10 +199,10 @@ public partial class MainWindow : Window
                 PositionTabPreviewForTab(window, previewTab);
         }
 
-        if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
+        if (e.PropertyName == nameof(MainWindowViewModel.KeyboardShortcuts)
             && DataContext is MainWindowViewModel vm)
         {
-            ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
+            ApplyKeyboardBindings(vm);
         }
     }
 
@@ -368,21 +368,31 @@ public partial class MainWindow : Window
         TabScrollViewer.Offset = new Vector(newOffset, 0);
     }
 
-    private void ApplyOpenInTerminalKeyBinding(string gesture)
+    private void ApplyKeyboardBindings(MainWindowViewModel vm)
     {
-        var binding = KeyBindings.OfType<KeyBinding>().FirstOrDefault(b => b.Command is { } cmd
-            && cmd == (DataContext as MainWindowViewModel)?.OpenInTerminalCommand);
-
-        if (binding is null)
-            return;
-
-        try
+        KeyBindings.Clear();
+        var statusGesture = CommandRegistry.ResolveGesture("view.toggleStatusCentre", vm);
+        ToolTip.SetTip(StatusCentreChip, CommandRegistry.FormatTooltip("Status centre", statusGesture));
+        Avalonia.Automation.AutomationProperties.SetAcceleratorKey(StatusCentreChip, PlatformGestures.Display(statusGesture));
+        var assigned = new HashSet<KeyGesture>();
+        foreach (var definition in CommandRegistry.Palette)
+        foreach (var shortcut in CommandRegistry.ResolveGestures(definition, vm))
         {
-            binding.Gesture = KeyGesture.Parse(gesture);
-        }
-        catch
-        {
-            binding.Gesture = KeyGesture.Parse(MainWindowViewModel.AppDefaultTerminalGesture);
+            if (!CommandRegistry.TryParseGesture(shortcut, out var gesture)
+                || gesture is null || !assigned.Add(gesture))
+                continue;
+            KeyBindings.Add(new KeyBinding
+            {
+                Gesture = gesture,
+                Command = new CommunityToolkit.Mvvm.Input.RelayCommand(
+                    () => definition.Execute(vm),
+                    () => FocusManager?.GetFocusedElement() is not Button { DataContext: ShortcutEditorItem }
+                        && (FocusManager?.GetFocusedElement() is not TextBox || definition.Id == "window.commandPalette")
+                        && vm.ActivePane is not { IsRenaming: true }
+                        && (!CommandRegistry.IsPaneCommand(definition.Id) || !vm.IsSettingsTab)
+                        && (definition.Id != "selection.clear" || vm.ActivePane is { CanStopLoading: false, IsFilterMode: false, IsSearchMode: false })
+                        && (definition.CanExecute?.Invoke(vm) ?? true))
+            });
         }
     }
 
@@ -1614,6 +1624,9 @@ public partial class MainWindow : Window
 
     private void OnChromeKeyDown(object? sender, KeyEventArgs e)
     {
+        if (FocusManager?.GetFocusedElement() is Button { DataContext: ShortcutEditorItem { IsCapturing: true } })
+            return;
+
         if (RouteFileEditorInput(e))
             return;
 
@@ -1633,16 +1646,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Key == Key.P && e.KeyModifiers == (KeyModifiers.Alt | KeyModifiers.Shift)
-            && DataContext is MainWindowViewModel shortcutVm)
-        {
-            shortcutVm.ToggleActiveTabPreviewCommand.Execute(null);
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None
-            && DataContext is MainWindowViewModel batchWindow && batchWindow.TryBeginBatchRename())
+        if (DataContext is MainWindowViewModel batchWindow
+            && CommandRegistry.TryParseGesture(CommandRegistry.ResolveGesture("file.rename", batchWindow), out var renameGesture)
+            && renameGesture?.Matches(e) == true && batchWindow.TryBeginBatchRename())
         {
             e.Handled = true;
             return;
@@ -1872,6 +1878,12 @@ public partial class MainWindow : Window
             return;
 
         vm.UnpinPath(path);
+    }
+
+    private void OnCommandContextMenuOpening(object? sender, CancelEventArgs e)
+    {
+        if (sender is ContextMenu menu && DataContext is MainWindowViewModel vm)
+            CommandMenuBuilder.ApplyCommandShortcuts(menu.Items, vm);
     }
 
     private void OnSidebarContextMenuOpening(object? sender, CancelEventArgs e)

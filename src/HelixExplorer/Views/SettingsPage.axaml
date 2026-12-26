@@ -13,22 +13,8 @@
              Background="{DynamicResource HelixSettingsContentBrush}">
     <UserControl.Resources>
         <views:AccentSwatchSelectedConverter x:Key="AccentSwatchSelectedConverter" />
-        <views:TerminalGestureConflictConverter x:Key="TerminalGestureConflictConverter" />
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Border.gestureCapture">
-            <Setter Property="Background" Value="{DynamicResource HelixAddressBarBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="MinWidth" Value="180" />
-            <Setter Property="MinHeight" Value="32" />
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="Focusable" Value="True" />
-        </Style>
-        <Style Selector="Border.gestureCapture:focus">
-            <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
-        </Style>
         <Style Selector="Button.settingsReset">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="Margin" Value="0,4,0,0" />
@@ -432,7 +418,7 @@
                                 Content="Reset toolbar" AutomationProperties.Name="Reset toolbar"
                                 Command="{Binding ResetToolbarLayoutCommand}" />
                     </Grid>
-                    <TextBlock Text="{input:PlatformShortcutText 'Show, hide or reorder file toolbar actions. Hidden actions remain available from the Command Palette (Ctrl+Shift+P).'}"
+                    <TextBlock Text="{input:PlatformShortcutText 'Show, hide or reorder file toolbar actions. Hidden actions remain available from the Command Palette.'}"
                                FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="2,0,0,4" />
                     <ItemsControl x:Name="ToolbarEditorList" ItemsSource="{Binding ToolbarItems}">
                         <ItemsControl.ItemTemplate>
@@ -600,37 +586,56 @@
                     </Border>
                 </StackPanel>
 
-                <StackPanel Spacing="4">
-                    <Border Classes="settingsRow">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Open in Terminal shortcut" FontSize="14" />
-                                <TextBlock Text="Focus the field and press a key combination."
-                                           FontSize="12" Opacity="0.6" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Border x:Name="TerminalGestureCapture"
-                                            Classes="gestureCapture"
-                                            ToolTip.Tip="Press a key combination. The stored value is an Avalonia key gesture.">
-                                        <TextBlock Text="{Binding Main.OpenInTerminalGesture}"
-                                                   VerticalAlignment="Center" />
-                                    </Border>
-                                    <Button Content="Reset"
-                                            Click="OnResetTerminalGestureClick"
-                                            Padding="10,4"
-                                            VerticalAlignment="Center"
-                                            ToolTip.Tip="{input:PlatformShortcutText 'Reset to default (Ctrl+`)'}" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}}"
-                                           Foreground="{DynamicResource HelixDangerBrush}"
-                                           FontSize="12"
-                                           TextWrapping="Wrap"
-                                           MaxWidth="260"
-                                           IsVisible="{Binding Main.OpenInTerminalGesture, Converter={StaticResource TerminalGestureConflictConverter}, ConverterParameter=visible}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Classes="inputContainer" CornerRadius="5" BorderThickness="1"
+                                Background="{DynamicResource HelixHomeCardBrush}" Padding="8,0">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14"
+                                          Foreground="{DynamicResource HelixSecondaryTextBrush}" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" x:Name="ShortcutSearch" PlaceholderText="Search commands"
+                                         Text="{Binding ShortcutQuery}" Background="Transparent" BorderThickness="0" />
+                            </Grid>
+                        </Border>
+                        <Button Grid.Column="1" Classes="action" Content="Restore all defaults" Command="{Binding ResetShortcutsCommand}" />
+                    </Grid>
+                    <TextBlock Text="Select a shortcut and press a key combination. Press Esc to cancel."
+                               FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" Margin="2,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding ShortcutItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShortcutEditorItem">
+                                <Border Classes="settingsRow" Margin="0,0,0,4">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Scope}" Foreground="{DynamicResource HelixSecondaryTextBrush}" FontSize="12" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <Button Classes="action compact" Classes.primary="{Binding IsCapturing}"
+                                                        Content="{Binding CaptureLabel}" Click="OnShortcutCaptureClick" MinWidth="104"
+                                                        AutomationProperties.Name="{Binding CaptureAutomationName}" />
+                                                <Button Classes="action compact subtle" Content="Remove" Command="{Binding RemoveCommand}"
+                                                        AutomationProperties.Name="{Binding RemoveAutomationName}" />
+                                                <Button Classes="action compact subtle" Content="Reset" Command="{Binding ResetCommand}"
+                                                        AutomationProperties.Name="{Binding ResetAutomationName}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Border IsVisible="{Binding HasCaptureMessage}" Background="{DynamicResource HelixSelectionFillBrush}"
+                                                CornerRadius="5" Padding="10">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="{Binding CaptureMessage}" TextWrapping="Wrap" FontSize="13" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasConflict}">
+                                                    <Button Classes="action compact primary" Content="Reassign" Click="OnConfirmShortcutClick" />
+                                                    <Button Classes="action compact" Content="Cancel" Click="OnCancelShortcutClick" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <StackPanel Spacing="4">

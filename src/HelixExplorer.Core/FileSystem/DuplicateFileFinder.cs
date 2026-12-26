@@ -148,14 +148,8 @@ public sealed class DuplicateFileFinder(ITreeSyncFileAccessor files, IFileStorag
                 foreach (var entry in files.EnumerateChildren(directory, options.IncludeHidden))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-
-                    // A link repeats contents stored elsewhere. Following one could also loop forever or
-                    // offer the only real copy for removal.
-                    if (exclusions.IsExcluded(entry)
-                        || (entry.IsReparsePoint && IsLink(entry.FullPath, entry.IsDirectory)))
-                    {
+                    if (ShouldSkip(entry, exclusions))
                         continue;
-                    }
 
                     if (entry.IsDirectory)
                     {
@@ -164,13 +158,7 @@ public sealed class DuplicateFileFinder(ITreeSyncFileAccessor files, IFileStorag
                     }
 
                     scanned++;
-                    if (entry.SizeBytes > 0)
-                    {
-                        if (!bySize.TryGetValue(entry.SizeBytes, out var paths))
-                            bySize[entry.SizeBytes] = paths = new List<string>(1);
-                        paths.Add(entry.FullPath);
-                    }
-
+                    AddBySize(bySize, entry);
                     if (progress is not null && Environment.TickCount64 - lastReport >= ProgressIntervalMilliseconds)
                     {
                         lastReport = Environment.TickCount64;
@@ -184,14 +172,26 @@ public sealed class DuplicateFileFinder(ITreeSyncFileAccessor files, IFileStorag
             }
         }
 
-        var sameSize = new List<ScannedFile>();
-        foreach (var (size, paths) in bySize)
-        {
-            if (paths.Count > 1)
-                sameSize.AddRange(paths.Select(path => new ScannedFile(path, size)));
-        }
-
+        var sameSize = bySize
+            .Where(group => group.Value.Count > 1)
+            .SelectMany(group => group.Value.Select(path => new ScannedFile(path, group.Key)))
+            .ToList();
         return (sameSize, scanned);
+    }
+
+    // A link repeats contents stored elsewhere. Following one could also loop forever or offer the only
+    // real copy for removal.
+    private static bool ShouldSkip(in TreeScannedEntry entry, ExclusionMatcher exclusions)
+        => exclusions.IsExcluded(entry) || (entry.IsReparsePoint && IsLink(entry.FullPath, entry.IsDirectory));
+
+    private static void AddBySize(Dictionary<long, List<string>> bySize, in TreeScannedEntry file)
+    {
+        if (file.SizeBytes <= 0)
+            return;
+
+        if (!bySize.TryGetValue(file.SizeBytes, out var paths))
+            bySize[file.SizeBytes] = paths = new List<string>(1);
+        paths.Add(file.FullPath);
     }
 
     private async Task<List<StoredCopy>> InspectAsync(

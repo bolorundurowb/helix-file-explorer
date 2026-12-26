@@ -178,19 +178,8 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel window)
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
-                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.WorkspaceEditor))
-                WorkspacePanel.FocusEditor(window);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
-                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsDuplicateFilesOpen))
-            {
-                SuspendWindowShortcuts(window.IsDuplicateFilesOpen, window.OpenInTerminalGesture);
-                UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
-                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
-            }
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
+            UpdateOverlayFocus(window, e.PropertyName);
+            if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
                      or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
@@ -204,6 +193,27 @@ public partial class MainWindow : Window
             && DataContext is MainWindowViewModel vm)
         {
             ApplyOpenInTerminalKeyBinding(vm.OpenInTerminalGesture);
+        }
+    }
+
+    private void UpdateOverlayFocus(MainWindowViewModel window, string? propertyName)
+    {
+        switch (propertyName)
+        {
+            case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
+                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.WorkspaceEditor):
+                WorkspacePanel.FocusEditor(window);
+                break;
+            case nameof(MainWindowViewModel.IsBatchRenameOpen):
+                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+                break;
+            case nameof(MainWindowViewModel.IsDuplicateFilesOpen):
+                SuspendWindowShortcuts(window.IsDuplicateFilesOpen, window.OpenInTerminalGesture);
+                UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+                break;
         }
     }
 

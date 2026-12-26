@@ -34,6 +34,26 @@ public sealed partial class PaneView : UserControl
             window.AddPaneSelectionToShelf(pane);
     }
 
+    private void OnCreateArchive(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is PaneViewModel pane && TopLevel.GetTopLevel(this)?.DataContext is MainWindowViewModel window)
+        {
+            // The dialogue returns focus to whatever had it before, which must not be the closing menu.
+            FocusActiveListing();
+            window.OpenArchiveCreationCommand.Execute(pane);
+        }
+    }
+
+    private void OnCheckArchive(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is PaneViewModel pane && TopLevel.GetTopLevel(this)?.DataContext is MainWindowViewModel window)
+        {
+            // The dialogue returns focus to whatever had it before, which must not be the closing menu.
+            FocusActiveListing();
+            window.OpenArchiveCheckCommand.Execute(pane);
+        }
+    }
+
     private const double WheelThumbnailStep = 16;
     private const double DragThreshold = 4;
 

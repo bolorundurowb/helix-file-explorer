@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Infrastructure;
 
 namespace HelixExplorer.Core.FileSystem.Undo;
@@ -44,6 +45,11 @@ public sealed record FileOperationBatch(
     /// the originals, which are not derivable from the zip path alone).
     /// </summary>
     public IReadOnlyList<string> Sources { get; init; } = [];
+
+    /// <summary>
+    /// The options a compress used, so redo rebuilds the same kind of archive. Null for a default ZIP.
+    /// </summary>
+    public ArchiveCreationRequest? Archive { get; init; }
 
     public string? CreatedFolderPath { get; init; }
 

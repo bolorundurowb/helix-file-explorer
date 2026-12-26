@@ -184,6 +184,10 @@ public partial class MainWindow : Window
                 WorkspacePanel.FocusEditor(window);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsArchiveCreationOpen))
+                UpdateEditorFocus(window.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsArchiveCheckOpen))
+                UpdateEditorFocus(window.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
@@ -1599,12 +1603,23 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen))
+            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
+                || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen))
             return false;
+
+        // This handler runs before the focused control sees the key. An open list is the innermost
+        // surface, so it closes first.
+        if (e.Key == Key.Escape && FocusManager?.GetFocusedElement() is Control focused
+            && focused.FindLogicalAncestorOfType<ComboBox>(includeSelf: true) is { IsDropDownOpen: true })
+            return true;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsFolderSyncOpen)
+            if (vm.IsArchiveCreationOpen)
+                vm.ArchiveCreation.DismissCommand.Execute(null);
+            else if (vm.IsArchiveCheckOpen)
+                vm.ArchiveCheck.CloseCommand.Execute(null);
+            else if (vm.IsFolderSyncOpen)
                 vm.CloseFolderSyncCommand.Execute(null);
             else if (vm.IsBatchRenameOpen)
                 vm.CloseBatchRenameCommand.Execute(null);

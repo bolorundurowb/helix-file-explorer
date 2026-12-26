@@ -83,7 +83,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         OperationReporter = dependencies.OperationReporter;
         _statusCentre = new StatusCentreCoordinator(
             _operationReporter,
-            () => IsCommandPaletteOpen,
+            // The archive check shows its own progress and result, which the card would cover.
+            () => IsCommandPaletteOpen || IsArchiveCheckOpen,
             attention: dependencies.Attention);
         _statusCentre.PropertyChanged += OnStatusCentrePropertyChanged;
         _homePage = dependencies.HomePage;
@@ -153,6 +154,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
                     await right.RefreshAsync().ConfigureAwait(true);
                 }
             });
+        ArchiveCreation = new ArchiveCreationViewModel(
+            dependencies.Archives,
+            dependencies.FileSystem,
+            _dialogs,
+            _operationReporter,
+            dependencies.FileHistory,
+            dependencies.Logger,
+            () => IsArchiveCreationOpen = false);
+        ArchiveCheck = new ArchiveCheckViewModel(
+            dependencies.Archives,
+            _dialogs,
+            _operationReporter,
+            dependencies.Logger,
+            () => IsArchiveCheckOpen = false);
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -2230,6 +2245,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _settingsPage.DownloadUpdateCancelCommand.Execute(null);
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
+        ArchiveCheck.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;
         _homePage.HistoryCleared -= OnHistoryCleared;

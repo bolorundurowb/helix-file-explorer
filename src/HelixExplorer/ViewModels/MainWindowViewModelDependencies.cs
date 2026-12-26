@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.FileSystem.Undo;
 using HelixExplorer.Core.Infrastructure;
@@ -40,6 +41,7 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
     FolderTreeSyncEngine FolderTreeSyncEngine,
+    IArchiveProvider Archives,
     IUiThreadDispatcher UiDispatcher,
     IDelayScheduler DelayScheduler,
     Func<DateTimeOffset> UtcClock,

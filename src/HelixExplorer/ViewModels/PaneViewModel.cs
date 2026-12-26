@@ -2585,6 +2585,28 @@ public sealed partial class PaneViewModel :
         => CanModifySelection()
            && SelectedEntries.All(e => !ArchivePath.IsVirtual(e.FullPath));
 
+    public bool CanCreateArchive => CanCompressSelection() && !string.IsNullOrEmpty(CurrentPath);
+
+    /// <summary>
+    /// The selected archive, or the one being browsed. Null when there is no single archive to act on.
+    /// </summary>
+    public string? ArchiveToCheck
+    {
+        get
+        {
+            if (IsShowingCachedListing)
+                return null;
+            if (IsArchive)
+                return ArchivePath.TryParse(CurrentPath, out var mounted, out _) ? mounted : null;
+
+            return CanModifyHere() && SelectedEntries is [{ IsDirectory: false } entry] && _archive.IsArchiveFile(entry.FullPath)
+                ? entry.FullPath
+                : null;
+        }
+    }
+
+    public bool CanCheckArchive => ArchiveToCheck is not null;
+
     private bool CanExtractSelection()
         => HasSelection()
            && SelectedEntries.Any(e => _archive.IsArchiveFile(e.FullPath) || ArchivePath.IsVirtual(e.FullPath));
@@ -2622,6 +2644,8 @@ public sealed partial class PaneViewModel :
         OpenWithCommand.NotifyCanExecuteChanged();
         CompressToZipCommand.NotifyCanExecuteChanged();
         ExtractHereCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanCreateArchive));
+        OnPropertyChanged(nameof(CanCheckArchive));
         NewFolderCommand.NotifyCanExecuteChanged();
         BeginMoveToNewFolderCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanMoveToNewFolder));

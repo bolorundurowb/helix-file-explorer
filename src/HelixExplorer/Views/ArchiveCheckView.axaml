@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:views="using:HelixExplorer.Views"
+             x:Class="HelixExplorer.Views.ArchiveCheckView"
+             x:DataType="vm:ArchiveCheckViewModel"
+             AutomationProperties.Name="Check archive"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="{DynamicResource HelixControlFontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ListBox.results">
+            <Setter Property="Background" Value="{DynamicResource HelixToolbarBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixBorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="ListBox.results ListBoxItem">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border MaxWidth="640" Margin="16" Padding="20"
+            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+            Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+            CornerRadius="{DynamicResource HelixContentCornerRadius}"
+            BoxShadow="0 12 30 0 #38000000">
+        <Grid RowDefinitions="Auto,*" RowSpacing="16">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Check archive" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ArchiveName}" ToolTip.Tip="{Binding ArchivePath}"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="CloseButton" Classes="action subtle" Padding="8" VerticalAlignment="Top"
+                        AutomationProperties.Name="Close archive check" ToolTip.Tip="Close (Esc)" Command="{Binding CloseCommand}">
+                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" Margin="0,0,-16,0" Padding="0,0,16,0" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Integrity" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
+                                <TextBlock Classes="hint" Text="Read every file and compare it with the checksums stored in the archive."
+                                           IsVisible="{Binding Support.CanTestIntegrity}" />
+                                <TextBlock x:Name="IntegrityLimitation" Classes="hint" Text="{Binding Support.IntegrityLimitation}"
+                                           IsVisible="{Binding !Support.CanTestIntegrity}" />
+                            </StackPanel>
+                            <Panel Grid.Column="1" VerticalAlignment="Top">
+                                <Button x:Name="TestButton" Classes="action" Content="Test integrity"
+                                        Command="{Binding TestIntegrityCommand}" IsVisible="{Binding !IsTesting}" />
+                                <Button x:Name="StopTestButton" Classes="action" Content="Stop test"
+                                        Command="{Binding StopTestCommand}" IsVisible="{Binding IsTesting}" />
+                            </Panel>
+                        </Grid>
+                        <StackPanel Spacing="4" IsVisible="{Binding IsTesting}">
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding TestProgress}" AutomationProperties.Name="Integrity test progress" />
+                            <TextBlock Classes="hint" Text="{Binding TestProgressText}" TextWrapping="NoWrap" TextTrimming="PrefixCharacterEllipsis" />
+                        </StackPanel>
+                        <views:ArchiveOutcomeView x:Name="IntegrityResult" DataContext="{Binding IntegrityOutcome}"
+                                                  IsVisible="{Binding $parent[views:ArchiveCheckView].((vm:ArchiveCheckViewModel)DataContext).IntegrityOutcome, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                        <ListBox x:Name="IssueList" Classes="results" MaxHeight="150" ItemsSource="{Binding Issues}" IsVisible="{Binding HasIssues}"
+                                 AutomationProperties.Name="Integrity problems">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ArchiveIssueRow">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Path}" ToolTip.Tip="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" />
+                                        <TextBlock Classes="hint" Text="{Binding Reason}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+
+                    <Border Height="1" Background="{DynamicResource HelixBorderColor}" />
+
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Compare with a folder" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
+                            <TextBlock Classes="hint" Text="Compare file paths and sizes without extracting anything."
+                                       IsVisible="{Binding CanCompareFolder}" />
+                            <TextBlock x:Name="ComparisonLimitation" Classes="hint" Text="{Binding Support.ComparisonLimitation}"
+                                       IsVisible="{Binding !CanCompareFolder}" />
+                        </StackPanel>
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="FolderText" Text="{Binding FolderPath}" ToolTip.Tip="{Binding FolderPath}"
+                                       IsVisible="{Binding HasFolder}" TextTrimming="PrefixCharacterEllipsis" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                <Button x:Name="ChooseFolderButton" Classes="action" Content="Choose folder…" Command="{Binding ChooseFolderCommand}" />
+                                <Button x:Name="CompareButton" Classes="action" Content="Compare" Command="{Binding CompareCommand}"
+                                        IsVisible="{Binding !IsComparing}" />
+                                <Button x:Name="StopCompareButton" Classes="action" Content="Stop comparing" Command="{Binding StopComparisonCommand}"
+                                        IsVisible="{Binding IsComparing}" />
+                                <CheckBox x:Name="ShowMatchesField" Content="Show matching files" IsChecked="{Binding ShowMatches}"
+                                          IsVisible="{Binding HasMatches}" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Spacing="4" IsVisible="{Binding IsComparing}">
+                            <ProgressBar IsIndeterminate="{Binding IsComparing}" AutomationProperties.Name="Comparison progress" />
+                            <TextBlock Classes="hint" Text="{Binding CompareProgressText}" TextWrapping="NoWrap" TextTrimming="PrefixCharacterEllipsis" />
+                        </StackPanel>
+                        <views:ArchiveOutcomeView x:Name="ComparisonResult" DataContext="{Binding ComparisonOutcome}"
+                                                  IsVisible="{Binding $parent[views:ArchiveCheckView].((vm:ArchiveCheckViewModel)DataContext).ComparisonOutcome, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                        <ListBox x:Name="ComparisonList" Classes="results" MaxHeight="220" ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}"
+                                 AutomationProperties.Name="Compared files">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ArchiveComparisonRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Path}" ToolTip.Tip="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" />
+                                            <TextBlock Classes="hint" Text="{Binding Detail}"
+                                                       IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="{DynamicResource HelixControlFontSize}" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

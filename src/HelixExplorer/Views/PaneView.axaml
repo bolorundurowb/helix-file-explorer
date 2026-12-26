@@ -203,9 +203,19 @@
                     <PathIcon Data="{DynamicResource HelixIconFolderZipGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{x:Static loc:UiStrings.CreateArchiveMenu}" Click="OnCreateArchive" IsVisible="{Binding CanCreateArchive}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="Extract here" Command="{Binding ExtractHereCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{x:Static loc:UiStrings.CheckArchiveMenu}" Click="OnCheckArchive" IsVisible="{Binding CanCheckArchive}">
+                <MenuItem.Icon>
+                    <PathIcon Data="{DynamicResource HelixIconCheckmarkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />

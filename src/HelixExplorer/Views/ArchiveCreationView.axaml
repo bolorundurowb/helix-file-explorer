@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:loc="using:HelixExplorer.Localization"
+             x:Class="HelixExplorer.Views.ArchiveCreationView"
+             x:DataType="vm:ArchiveCreationViewModel"
+             AutomationProperties.Name="{x:Static loc:UiStrings.CreateArchiveTitle}"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="FontSize" Value="{DynamicResource HelixControlFontSize}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border MaxWidth="520" Margin="16" Padding="20"
+            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+            Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+            CornerRadius="{DynamicResource HelixContentCornerRadius}"
+            BoxShadow="0 12 30 0 #38000000">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Static loc:UiStrings.CreateArchiveTitle}"
+                           FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SourceSummary}" ToolTip.Tip="{Binding SourceSummary}"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" Margin="0,0,-16,0" Padding="0,0,16,0" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16" IsEnabled="{Binding !IsConfirmingReplacement}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Name" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox x:Name="NameField" Text="{Binding Name}" AutomationProperties.Name="Archive name" />
+                            <TextBlock Grid.Column="1" x:Name="ExtensionText" Text="{Binding Extension}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Save in" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{Binding Directory}" ToolTip.Tip="{Binding Directory}" VerticalAlignment="Center"
+                                       TextTrimming="PrefixCharacterEllipsis" />
+                            <Button Grid.Column="1" Classes="action" Content="Choose folder…" Command="{Binding ChooseDirectoryCommand}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                        <TextBlock Classes="fieldLabel" Text="Format" />
+                        <ComboBox Grid.Row="1" x:Name="FormatField" HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
+                                  AutomationProperties.Name="Archive format">
+                            <ComboBox.Styles>
+                                <Style Selector="ComboBoxItem" x:DataType="vm:ArchiveFormatChoice">
+                                    <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                                    <Setter Property="AutomationProperties.HelpText" Value="{Binding Limitation}" />
+                                </Style>
+                            </ComboBox.Styles>
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ArchiveFormatChoice">
+                                    <StackPanel MaxWidth="260">
+                                        <TextBlock Text="{Binding Label}" />
+                                        <TextBlock Classes="hint" Text="{Binding Limitation}"
+                                                   IsVisible="{Binding Limitation, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Grid.Column="1" Classes="fieldLabel" Text="Compression" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="LevelField" HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}"
+                                  IsEnabled="{Binding CanChooseLevel}" DisplayMemberBinding="{Binding Label, x:DataType=vm:ArchiveLevelChoice}"
+                                  AutomationProperties.Name="Compression level" AutomationProperties.HelpText="{Binding LevelLimitation}" />
+                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="LevelHint" Classes="hint" Text="{Binding LevelLimitation}"
+                                   IsVisible="{Binding LevelLimitation, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+
+                    <StackPanel Spacing="4">
+                        <CheckBox x:Name="VerifyField" Content="Check integrity before saving"
+                                  IsChecked="{Binding ShouldVerify}" IsEnabled="{Binding CanVerify}"
+                                  AutomationProperties.HelpText="{Binding VerificationLimitation}" />
+                        <TextBlock x:Name="VerifyHint" Classes="hint" Text="{Binding VerificationLimitation}"
+                                   IsVisible="{Binding VerificationLimitation, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                      IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <PathIcon Data="{DynamicResource HelixIconErrorGeometry}" Width="16" Height="16" VerticalAlignment="Top"
+                              Foreground="{DynamicResource HelixDangerBrush}" />
+                    <TextBlock Grid.Column="1" x:Name="ErrorText" Text="{Binding Error}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" IsVisible="{Binding !IsConfirmingReplacement}">
+                    <Button x:Name="CancelButton" Classes="action" Content="{x:Static loc:UiStrings.CancelButton}" Command="{Binding DismissCommand}" />
+                    <Button x:Name="CreateButton" Classes="action primary" Content="{x:Static loc:UiStrings.CreateArchiveTitle}"
+                            IsDefault="{Binding !IsConfirmingReplacement}" Command="{Binding CreateCommand}" />
+                </StackPanel>
+                <StackPanel x:Name="ReplacePanel" Spacing="12" IsVisible="{Binding IsConfirmingReplacement}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="{Binding ReplaceTitle}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Assertive" />
+                            <TextBlock Classes="hint" Text="{x:Static loc:UiStrings.ArchiveReplaceMessage}" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="BackButton" Classes="action" Content="Go back" Command="{Binding DismissCommand}" />
+                        <Button x:Name="ReplaceButton" Classes="action danger" Content="Replace archive" Command="{Binding CreateCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

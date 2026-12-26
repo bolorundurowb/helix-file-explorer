@@ -85,7 +85,7 @@ public sealed partial class SettingsPage : UserControl
     {
         if (_captureItem is not { } item || _captureButton is not { IsFocused: true })
             return;
-        if (e.Key == Key.Escape || e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+        if (IsCancelCaptureKey(e))
         {
             CancelCapture();
             e.Handled = e.Key != Key.Tab;
@@ -100,6 +100,14 @@ public sealed partial class SettingsPage : UserControl
         if (!TerminalGestureSyntax.TryFormat(e.Key, e.KeyModifiers, out var gesture))
             return;
         e.Handled = true;
+        ApplyCapturedGesture(item, e, gesture);
+    }
+
+    private static bool IsCancelCaptureKey(KeyEventArgs e) =>
+        e.Key == Key.Escape || (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift);
+
+    private void ApplyCapturedGesture(ShortcutEditorItem item, KeyEventArgs e, string gesture)
+    {
         if (CommandRegistry.ReservedScope(new KeyGesture(e.Key, e.KeyModifiers)) is { } scope)
         {
             _pendingGesture = null;
@@ -107,17 +115,26 @@ public sealed partial class SettingsPage : UserControl
             item.CaptureMessage = $"This shortcut is reserved for {scope.ToLowerInvariant()}.";
             return;
         }
+
         var conflicts = item.FindConflicts(gesture);
         _pendingGesture = null;
         if (conflicts.Count > 0)
         {
             _pendingGesture = gesture;
             item.HasConflict = true;
-            item.CaptureMessage = $"{HelixExplorer.Input.PlatformGestures.Display(gesture)} is already assigned to {string.Join(", ", conflicts.Select(other => other.Label + (CommandRegistry.IsPaneCommand(other.Id) ? " (file pane)" : " (window)")))}. Press Enter to reassign or Esc to cancel.";
+            item.CaptureMessage = FormatConflictMessage(gesture, conflicts);
             return;
         }
+
         CancelCapture();
         item.Assign(gesture, []);
+    }
+
+    private static string FormatConflictMessage(string gesture, IReadOnlyList<CommandDefinition<MainWindowViewModel>> conflicts)
+    {
+        var names = string.Join(", ", conflicts.Select(other =>
+            other.Label + (CommandRegistry.IsPaneCommand(other.Id) ? " (file pane)" : " (window)")));
+        return $"{HelixExplorer.Input.PlatformGestures.Display(gesture)} is already assigned to {names}. Press Enter to reassign or Esc to cancel.";
     }
 
     private void OnLayoutItemKeyDown(object? sender, KeyEventArgs e)

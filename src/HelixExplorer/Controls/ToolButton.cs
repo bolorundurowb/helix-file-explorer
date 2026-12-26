@@ -76,7 +76,8 @@ public sealed class ToolButton : Button
 
     private void UpdateWindowSubscription()
     {
-        var window = DataContext as MainWindowViewModel;
+        var window = DataContext as MainWindowViewModel
+            ?? (TopLevel.GetTopLevel(this) as Window)?.DataContext as MainWindowViewModel;
         if (ReferenceEquals(window, _subscribedWindow))
             return;
 
@@ -99,8 +100,7 @@ public sealed class ToolButton : Button
 
     private void OnWindowPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.OpenInTerminalGesture)
-            && string.Equals(CommandId, CommandRegistry.OpenInTerminalId, StringComparison.Ordinal))
+        if (e.PropertyName == nameof(MainWindowViewModel.KeyboardShortcuts))
         {
             ApplyAccessibility();
         }
@@ -115,7 +115,7 @@ public sealed class ToolButton : Button
 
         var gesture = !string.IsNullOrEmpty(Gesture)
             ? Gesture
-            : CommandRegistry.ResolveGesture(CommandId, DataContext as MainWindowViewModel);
+            : CommandRegistry.ResolveGesture(CommandId, _subscribedWindow ?? DataContext as MainWindowViewModel);
 
         if (string.IsNullOrEmpty(gesture))
         {

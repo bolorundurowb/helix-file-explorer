@@ -12,11 +12,7 @@ public sealed partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
-        // Tunnel so the chord is stored before a window KeyBinding runs the same keys.
-        TerminalGestureCapture.AddHandler(
-            InputElement.KeyDownEvent,
-            OnTerminalGestureKeyDown,
-            RoutingStrategies.Tunnel);
+        AddHandler(InputElement.KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
     }
 
     private (bool Sidebar, string Id)? _draggedLayoutItem;
@@ -44,25 +40,84 @@ public sealed partial class SettingsPage : UserControl
             ViewModel?.Main.SetAccentColorCommand.Execute(hex);
     }
 
-    private void OnResetTerminalGestureClick(object? sender, RoutedEventArgs e)
+    private Button? _captureButton;
+    private ShortcutEditorItem? _captureItem;
+    private string? _pendingGesture;
+
+    private void OnShortcutCaptureClick(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is { } vm)
-            vm.Main.OpenInTerminalGesture = MainWindowViewModel.AppDefaultTerminalGesture;
+        if (sender is not Button { DataContext: ShortcutEditorItem item } button)
+            return;
+        CancelCapture();
+        _captureButton = button;
+        _captureItem = item;
+        item.IsCapturing = true;
+        button.Focus(NavigationMethod.Tab);
     }
 
-    private void OnTerminalGestureKeyDown(object? sender, KeyEventArgs e)
+    private void CancelCapture()
     {
-        // Plain Tab still moves focus. Ctrl+Tab is a real chord and must be captured here.
-        if (e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
-            return;
+        if (_captureButton is not null && _captureItem is not null)
+        {
+            _captureItem.IsCapturing = false;
+            _captureItem.CaptureMessage = string.Empty;
+            _captureItem.HasConflict = false;
+        }
+        _captureButton = null;
+        _captureItem = null;
+        _pendingGesture = null;
+    }
 
+    private void OnCancelShortcutClick(object? sender, RoutedEventArgs e) => CancelCapture();
+
+    private void OnConfirmShortcutClick(object? sender, RoutedEventArgs e) => ConfirmShortcut();
+
+    private void ConfirmShortcut()
+    {
+        if (_captureItem is not { } item || _pendingGesture is not { } pending)
+            return;
+        var displaced = item.FindConflicts(pending).Select(other => other.Id).ToArray();
+        CancelCapture();
+        item.Assign(pending, displaced);
+    }
+
+    private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_captureItem is not { } item || _captureButton is not { IsFocused: true })
+            return;
+        if (e.Key == Key.Escape || e.Key == Key.Tab && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift)
+        {
+            CancelCapture();
+            e.Handled = e.Key != Key.Tab;
+            return;
+        }
+        if (_pendingGesture is not null && e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            ConfirmShortcut();
+            return;
+        }
         if (!TerminalGestureSyntax.TryFormat(e.Key, e.KeyModifiers, out var gesture))
             return;
-
-        if (ViewModel is { } vm)
-            vm.Main.OpenInTerminalGesture = gesture;
-
         e.Handled = true;
+        if (CommandRegistry.ReservedScope(new KeyGesture(e.Key, e.KeyModifiers)) is { } scope)
+        {
+            _pendingGesture = null;
+            item.HasConflict = false;
+            item.CaptureMessage = $"This shortcut is reserved for {scope.ToLowerInvariant()}.";
+            return;
+        }
+        var conflicts = item.FindConflicts(gesture);
+        _pendingGesture = null;
+        if (conflicts.Count > 0)
+        {
+            _pendingGesture = gesture;
+            item.HasConflict = true;
+            item.CaptureMessage = $"{HelixExplorer.Input.PlatformGestures.Display(gesture)} is already assigned to {string.Join(", ", conflicts.Select(other => other.Label + (CommandRegistry.IsPaneCommand(other.Id) ? " (file pane)" : " (window)")))}. Press Enter to reassign or Esc to cancel.";
+            return;
+        }
+        CancelCapture();
+        item.Assign(gesture, []);
     }
 
     private void OnLayoutItemKeyDown(object? sender, KeyEventArgs e)

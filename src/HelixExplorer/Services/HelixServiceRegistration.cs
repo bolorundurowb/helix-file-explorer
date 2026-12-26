@@ -6,6 +6,7 @@ using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Session;
+using HelixExplorer.Core.Search;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.ViewModels;
@@ -43,6 +44,7 @@ public static class HelixServiceRegistration
         // in a multi-window process; a WeakReferenceMessenger avoids leaking window-scoped recipients.
         services.AddScoped<IMessenger>(_ => new WeakReferenceMessenger());
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
+        services.AddSingleton<FilenameIndex>();
         services.AddSingleton<INetworkListingCache, BoundedNetworkListingCache>();
         services.AddSingleton<IAppDatabase, SqliteAppDatabase>();
         services.AddSingleton<IFolderViewPreferencesStore, FolderViewPreferencesStore>();

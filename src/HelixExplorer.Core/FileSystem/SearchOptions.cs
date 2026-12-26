@@ -14,6 +14,10 @@ public sealed record SearchOptions
     /// <summary>When true, scan text-file contents for a literal (non-glob) query.</summary>
     public bool SearchFileContents { get; init; } = true;
 
+    /// <summary>Use the configured filename index when available, with equivalent direct traversal otherwise.</summary>
+    public bool UseFilenameIndex { get; init; }
+    /// <summary>Directory roots and descendants to omit from the search.</summary>
+    public IReadOnlyList<string> ExcludedDirectories { get; init; } = [];
     public long MaxContentBytes { get; init; } = Search.TextFileClassifier.DefaultMaxBytes;
 
     /// <summary>Maximum number of matched items buffered before flushing a streamed UI batch.</summary>

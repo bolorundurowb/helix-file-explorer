@@ -260,6 +260,8 @@ public sealed class WinFileSystemProvider(
         {
             token.ThrowIfCancellationRequested();
             var (currentDir, depth) = dirQueue.Dequeue();
+            if (options.ExcludedDirectories.Count > 0 && options.ExcludedDirectories.Any(excluded => PathUtilities.IsSameOrChildPath(excluded, currentDir)))
+                continue;
 
             IEnumerable<FileSystemInfo> children;
             try
@@ -299,9 +301,12 @@ public sealed class WinFileSystemProvider(
                     break;
                 }
 
+                if (options.ExcludedDirectories.Count > 0 && options.ExcludedDirectories.Any(excluded => PathUtilities.IsSameOrChildPath(excluded, info.FullName)))
+                    continue;
                 batchScanned++;
                 var isDir = (info.Attributes & FileAttributes.Directory) != 0;
-                if (isDir && depth < options.MaxDepth)
+                if (isDir && depth < options.MaxDepth &&
+                    (!options.UseFilenameIndex || (info.Attributes & FileAttributes.ReparsePoint) == 0))
                     dirQueue.Enqueue((info.FullName, depth + 1));
 
                 long size = 0;

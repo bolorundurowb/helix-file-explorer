@@ -132,6 +132,8 @@ public sealed partial class PaneViewModel :
         _fileOperations = dependencies.CoordinatorFactory.CreateFileOperationCoordinator();
         _refreshCoordinator = dependencies.CoordinatorFactory.CreateRefreshCoordinator();
         _searchCoordinator = dependencies.CoordinatorFactory.CreateSearchCoordinator();
+        if (_searchCoordinator.Index is { } index)
+            index.ConfigurationChanged += OnIndexConfigurationChanged;
         _shellActions = dependencies.CoordinatorFactory.CreateShellActionCoordinator();
         _thumbnails = dependencies.CoordinatorFactory.CreateThumbnailCoordinator();
         _inlineRename = dependencies.CoordinatorFactory.CreateInlineRenameCoordinator();
@@ -655,7 +657,14 @@ public sealed partial class PaneViewModel :
                 return;
             }
 
-            var options = DefaultSearchOptions with { IncludeHiddenAndSystem = ShowHiddenFiles };
+            var options = DefaultSearchOptions with
+            {
+                IncludeHiddenAndSystem = ShowHiddenFiles,
+                SearchFileContents = !IsIndexedScope,
+                UseFilenameIndex = IsIndexedScope,
+                MaxDepth = IsIndexedScope ? int.MaxValue : DefaultSearchOptions.MaxDepth,
+                ExcludedDirectories = IsIndexedScope ? _searchCoordinator.Index?.Configuration.Exclusions ?? [] : []
+            };
             _streamedSearchEntries.Clear();
             _searchMatchContexts.Clear();
             IsSearchStreaming = true;
@@ -3046,6 +3055,8 @@ public sealed partial class PaneViewModel :
             _shellEnumerator.StopRecycleBinWatcher();
             _isRecycleBinWatcherSubscribed = false;
         }
+        if (_searchCoordinator.Index is { } index)
+            index.ConfigurationChanged -= OnIndexConfigurationChanged;
         _searchCoordinator.Dispose();
         _refreshCoordinator.Dispose();
         IsLoading = false;

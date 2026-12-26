@@ -5,10 +5,6 @@ using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using Microsoft.Extensions.Logging;
-using SharpCompress.Archives;
-using SharpCompress.Archives.Zip;
-using SharpCompress.Common;
-using SharpCompress.Writers.Zip;
 
 namespace HelixExplorer.Core.Archives;
 
@@ -99,14 +95,13 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 if (!File.Exists(archivePath))
                     return null;
 
-                using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-                foreach (var entry in archive.Entries)
+                foreach (var entry in ArchiveReader.Read(archivePath))
                 {
                     token.ThrowIfCancellationRequested();
                     if (entry.IsDirectory)
                         continue;
 
-                    var key = (entry.Key ?? string.Empty).Replace('\\', '/').Trim('/');
+                    var key = entry.Key;
                     if (!key.Equals(wanted, ArchivePath.GetEntryComparison(archivePath)))
                         continue;
 
@@ -125,7 +120,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                     if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
                         return null;
 
-                    await using var src = await entry.OpenEntryStreamAsync(token).ConfigureAwait(false);
+                    await using var src = entry.Open();
                     await using var fs = File.Create(dest);
                     await src.CopyToAsync(fs, token).ConfigureAwait(false);
                     return dest;
@@ -152,25 +147,41 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         if (sourcePaths.Count == 0)
             return;
 
-        token.ThrowIfCancellationRequested();
-        await Task.Run(() =>
-        {
-            var directory = Path.GetDirectoryName(destinationZipPath);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+        await CreateArchiveAsync(new ArchiveCreationRequest(sourcePaths, destinationZipPath, ReplaceExisting: true), token: token)
+            .ConfigureAwait(false);
+    }
 
-            using var archive = ZipArchive.CreateArchive();
-            // SharpCompress rejects case-only duplicate keys even on case-sensitive volumes.
-            var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var source in sourcePaths)
+    public IReadOnlyList<ArchiveFormatInfo> Formats => ArchiveFormats.All;
+
+    public Task<ArchiveCreationResult> CreateArchiveAsync(
+        ArchiveCreationRequest request,
+        IProgress<ArchiveOperationProgress>? progress = null,
+        IFileOperationControl? control = null,
+        CancellationToken token = default)
+        => Task.Run(() => ArchiveWriter.Create(request, progress, control, logger, token), token);
+
+    public ArchiveInspectionSupport GetInspectionSupport(string archivePath) => ArchiveFormats.GetInspectionSupport(archivePath);
+
+    public Task<ArchiveIntegrityReport> TestIntegrityAsync(
+        string archivePath,
+        IProgress<ArchiveOperationProgress>? progress = null,
+        IFileOperationControl? control = null,
+        CancellationToken token = default)
+        => Task.Run(() => ArchiveIntegrityTester.Test(archivePath, ArchiveFormats.GetKind(archivePath), progress, control, token), token);
+
+    public Task<IReadOnlyList<ArchiveMember>> ListMembersAsync(string archivePath, CancellationToken token = default)
+        => Task.Run<IReadOnlyList<ArchiveMember>>(() =>
+        {
+            var members = new List<ArchiveMember>();
+            foreach (var item in ArchiveReader.Read(archivePath))
             {
                 token.ThrowIfCancellationRequested();
-                AddSourceToArchive(archive, source, entryNames, token);
+                if (item.Key.Length > 0)
+                    members.Add(new ArchiveMember(item.Key, item.IsDirectory, item.Size, item.LastModified?.ToUniversalTime() ?? default));
             }
 
-            archive.SaveTo(destinationZipPath, CompressionType.Deflate);
-        }, token).ConfigureAwait(false);
-    }
+            return members;
+        }, token);
 
     public async ValueTask ExtractArchiveToDirectoryAsync(
         string archivePath,
@@ -181,14 +192,10 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         await Task.Run(() =>
         {
             Directory.CreateDirectory(destinationDirectory);
-            using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-            foreach (var entry in archive.Entries)
+            foreach (var entry in ArchiveReader.Read(archivePath))
             {
                 token.ThrowIfCancellationRequested();
-                if (entry.IsDirectory)
-                    continue;
-
-                var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/').TrimEnd('/');
+                var key = entry.Key;
                 if (string.IsNullOrEmpty(key))
                     continue;
 
@@ -232,14 +239,10 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                     continue;
 
                 var comparison = ArchivePath.GetEntryComparison(archiveFile);
-                using var archive = ArchiveFactory.OpenArchive(new FileInfo(archiveFile));
-                foreach (var entry in archive.Entries)
+                foreach (var entry in ArchiveReader.Read(archiveFile))
                 {
                     token.ThrowIfCancellationRequested();
-                    if (entry.IsDirectory)
-                        continue;
-
-                    var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/').TrimEnd('/');
+                    var key = entry.Key;
                     if (string.IsNullOrEmpty(key))
                         continue;
 
@@ -252,7 +255,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         }, token).ConfigureAwait(false);
     }
 
-    private static void ExtractEntryToDestination(IArchiveEntry entry, string key, string destinationDirectory)
+    private static void ExtractEntryToDestination(ArchiveItem entry, string key, string destinationDirectory)
     {
         var destPath = Path.Combine(
             destinationDirectory,
@@ -263,6 +266,13 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         if (!fullDest.StartsWith(fullBase, PathUtilities.GetComparison(fullBase)))
             return;
 
+        // Empty folders only exist as entries of their own.
+        if (entry.IsDirectory)
+        {
+            Directory.CreateDirectory(destPath);
+            return;
+        }
+
         if (File.Exists(destPath))
             destPath = FileOperationPathHelper.EnsureUniqueFilePath(destPath);
 
@@ -270,7 +280,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         if (!string.IsNullOrEmpty(destDir))
             Directory.CreateDirectory(destDir);
 
-        entry.WriteToFile(destPath, new ExtractionOptions { Overwrite = false });
+        entry.ExtractTo(destPath);
     }
 
     private static string MakeUniqueTempFileName(string innerKey)
@@ -280,37 +290,6 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         if (string.IsNullOrEmpty(fileName))
             fileName = "entry";
         return $"{hash}_{fileName}";
-    }
-
-    private static void AddSourceToArchive(IWritableArchive<ZipWriterOptions> archive, string source,
-        HashSet<string> entryNames, CancellationToken cancellationToken)
-    {
-        var isFile = File.Exists(source);
-        if (!isFile && !Directory.Exists(source))
-            throw new FileNotFoundException("An archive source is unavailable.", source);
-
-        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(source));
-        if (string.IsNullOrEmpty(name))
-            name = "Volume";
-
-        var extension = isFile ? Path.GetExtension(name) : string.Empty;
-        var stem = name[..(name.Length - extension.Length)];
-        var rootName = name;
-        for (var suffix = 2; !entryNames.Add(rootName); suffix++)
-            rootName = $"{stem} ({suffix}){extension}";
-
-        if (isFile)
-        {
-            archive.AddEntry(rootName, source);
-            return;
-        }
-
-        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var relative = Path.GetRelativePath(source, file).Replace(Path.DirectorySeparatorChar, '/');
-            archive.AddEntry($"{rootName}/{relative}", file);
-        }
     }
 
     private static bool EntryMatches(string entryKey, string wantedPrefix, StringComparison comparison)
@@ -338,18 +317,17 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
         try
         {
-            using var archive = ArchiveFactory.OpenArchive(new FileInfo(archivePath));
-            foreach (var entry in archive.Entries)
+            foreach (var entry in ArchiveReader.Read(archivePath))
             {
                 token.ThrowIfCancellationRequested();
-                var key = (entry.Key ?? string.Empty).Replace('\\', '/').TrimStart('/');
+                var key = entry.Key;
                 if (string.IsNullOrEmpty(key))
                     continue;
 
                 if (!key.StartsWith(filterPrefix, comparison))
                     continue;
 
-                var tail = key[filterPrefix.Length..].TrimEnd('/');
+                var tail = key[filterPrefix.Length..];
                 if (string.IsNullOrEmpty(tail))
                     continue;
 
@@ -365,7 +343,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                                 tail,
                                 true,
                                 0L,
-                                entry.LastModifiedTime ?? DateTime.MinValue,
+                                entry.LastModified ?? DateTime.MinValue,
                                 string.Empty));
                         }
                     }
@@ -376,7 +354,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                             tail,
                             false,
                             entry.Size,
-                            entry.LastModifiedTime ?? DateTime.MinValue,
+                            entry.LastModified ?? DateTime.MinValue,
                             Path.GetExtension(tail)));
                     }
                 }

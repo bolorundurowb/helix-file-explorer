@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.Archives;
@@ -17,6 +18,45 @@ public interface IArchiveProvider
     ValueTask<string?> ExtractEntryAsync(string virtualPath, CancellationToken token = default);
 
     ValueTask CreateZipAsync(IReadOnlyList<string> sourcePaths, string destinationZipPath, CancellationToken token = default);
+
+    /// <summary>
+    /// Every known format, including those that can be opened but not created, so the interface can explain
+    /// what is unavailable instead of leaving it out.
+    /// </summary>
+    IReadOnlyList<ArchiveFormatInfo> Formats => [];
+
+    /// <summary>
+    /// Creates an archive without touching an existing file at the destination until the new archive is
+    /// complete and, when requested, verified.
+    /// </summary>
+    /// <exception cref="ArchiveVerificationException">The new archive failed its integrity check and was discarded.</exception>
+    Task<ArchiveCreationResult> CreateArchiveAsync(
+        ArchiveCreationRequest request,
+        IProgress<ArchiveOperationProgress>? progress = null,
+        IFileOperationControl? control = null,
+        CancellationToken token = default)
+        => throw new NotSupportedException();
+
+    ArchiveInspectionSupport GetInspectionSupport(string archivePath)
+        => new("Integrity tests are unavailable.", "Folder comparison is unavailable.");
+
+    /// <summary>
+    /// Reads every member and checks it against the stored checksums. Damage and unreadable files are
+    /// described by the report; only cancellation is thrown.
+    /// </summary>
+    Task<ArchiveIntegrityReport> TestIntegrityAsync(
+        string archivePath,
+        IProgress<ArchiveOperationProgress>? progress = null,
+        IFileOperationControl? control = null,
+        CancellationToken token = default)
+        => throw new NotSupportedException();
+
+    /// <summary>
+    /// Lists every member. Unlike <see cref="EnumerateAsync"/>, this throws when the archive cannot be read
+    /// in full, so a partial listing is never mistaken for a complete one.
+    /// </summary>
+    Task<IReadOnlyList<ArchiveMember>> ListMembersAsync(string archivePath, CancellationToken token = default)
+        => throw new NotSupportedException();
 
     ValueTask ExtractArchiveToDirectoryAsync(string archivePath, string destinationDirectory, CancellationToken token = default);
 

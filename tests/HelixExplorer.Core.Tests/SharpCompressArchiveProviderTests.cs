@@ -296,6 +296,539 @@ public sealed class SharpCompressArchiveProviderTests
         System.Text.Encoding.UTF8.GetString(preview.Bytes!).Must().Be("notes");
     }
 
+    [Theory]
+    [InlineData(ArchiveFormat.Zip, ArchiveCompressionLevel.Store)]
+    [InlineData(ArchiveFormat.Zip, ArchiveCompressionLevel.Fastest)]
+    [InlineData(ArchiveFormat.Zip, ArchiveCompressionLevel.Balanced)]
+    [InlineData(ArchiveFormat.Zip, ArchiveCompressionLevel.Smallest)]
+    [InlineData(ArchiveFormat.TarGZip, ArchiveCompressionLevel.Fastest)]
+    [InlineData(ArchiveFormat.TarGZip, ArchiveCompressionLevel.Balanced)]
+    [InlineData(ArchiveFormat.TarGZip, ArchiveCompressionLevel.Smallest)]
+    [InlineData(ArchiveFormat.Tar, ArchiveCompressionLevel.Store)]
+    public async Task CreateArchiveAsync_shouldRoundTripFilesAndEmptyFolders(ArchiveFormat format, ArchiveCompressionLevel level)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var provider = CreateProvider();
+            var info = provider.Formats.Single(item => item.Format == format);
+            var archive = Path.Combine(root, "Package" + info.Extension);
+            var restored = Path.Combine(root, "restored");
+
+            var result = await provider.CreateArchiveAsync(new([source], archive, format, level, VerifyAfterCreation: info.CanVerify));
+            await provider.ExtractArchiveToDirectoryAsync(archive, restored);
+
+            result.FileCount.Must().Be(3);
+            (result.Integrity?.Status).Must().Be(info.CanVerify ? ArchiveIntegrityStatus.Verified : (ArchiveIntegrityStatus?)null);
+            (await File.ReadAllTextAsync(Path.Combine(restored, "Package", "Résumé.txt"))).Must().Be(PackageText);
+            File.ReadAllBytes(Path.Combine(restored, "Package", "data", "blob.bin")).SequenceEqual(PackageBytes).Must().BeTrue();
+            new FileInfo(Path.Combine(restored, "Package", "data", "empty.txt")).Length.Must().Be(0L);
+            Directory.Exists(Path.Combine(restored, "Package", "empty folder")).Must().BeTrue();
+            StagedFiles(root).Must().BeEmpty();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Theory]
+    [InlineData(ArchiveFormat.Zip)]
+    [InlineData(ArchiveFormat.TarGZip)]
+    public async Task CreateArchiveAsync_shouldProduceSmallerArchive_whenCompressionIsStronger(ArchiveFormat format)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(root, "log.txt");
+            await File.WriteAllLinesAsync(source, Enumerable.Range(0, 20_000).Select(line => $"{line * 7919 % 10007} request completed in {line % 97} ms"));
+            var provider = CreateProvider();
+
+            var fastest = await provider.CreateArchiveAsync(new([source], Path.Combine(root, "fast"), format, ArchiveCompressionLevel.Fastest));
+            var smallest = await provider.CreateArchiveAsync(new([source], Path.Combine(root, "small"), format, ArchiveCompressionLevel.Smallest));
+
+            smallest.ArchiveBytes.Must().BeLessThan(fastest.ArchiveBytes);
+            fastest.ArchiveBytes.Must().BeLessThan(fastest.SourceBytes);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Theory]
+    [InlineData(ArchiveFormat.SevenZip)]
+    [InlineData(ArchiveFormat.Rar)]
+    public async Task CreateArchiveAsync_shouldRefuse_whenFormatCannotBeCreated(ArchiveFormat format)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var provider = CreateProvider();
+            var destination = Path.Combine(root, "output");
+
+            await Ensure.ThrowsAsync<NotSupportedException>(() => provider.CreateArchiveAsync(new([source], destination, format)));
+
+            provider.Formats.Single(item => item.Format == format).CreationLimitation.Must().NotBeNull();
+            File.Exists(destination).Must().BeFalse();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldKeepExistingDestination_whenSourceCannotBeRead()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var readable = Path.Combine(root, "first.txt");
+            await File.WriteAllTextAsync(readable, "first");
+            var missing = Path.Combine(root, "missing.txt");
+            var destination = Path.Combine(root, "package.zip");
+            await File.WriteAllTextAsync(destination, "earlier archive");
+            var provider = CreateProvider();
+
+            await Ensure.ThrowsAsync<FileNotFoundException>(() => provider.CreateArchiveAsync(new([readable, missing], destination, ReplaceExisting: true)));
+
+            (await File.ReadAllTextAsync(destination)).Must().Be("earlier archive");
+            StagedFiles(root).Must().BeEmpty();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldKeepExistingDestination_whenCancelledPartWay()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var destination = Path.Combine(root, "package.zip");
+            await File.WriteAllTextAsync(destination, "earlier archive");
+            using var cancellation = new CancellationTokenSource();
+            var progress = new ImmediateProgress(_ => cancellation.Cancel());
+            var provider = CreateProvider();
+
+            await Ensure.ThrowsAsync<OperationCanceledException>(() => provider.CreateArchiveAsync(
+                new([source], destination, ReplaceExisting: true), progress, token: cancellation.Token));
+
+            (await File.ReadAllTextAsync(destination)).Must().Be("earlier archive");
+            StagedFiles(root).Must().BeEmpty();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldKeepExistingDestination_whenReplacementWasNotConfirmed()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var destination = Path.Combine(root, "package.zip");
+            await File.WriteAllTextAsync(destination, "earlier archive");
+            var provider = CreateProvider();
+
+            await Ensure.ThrowsAsync<InvalidOperationException>(() => provider.CreateArchiveAsync(new([source], destination)));
+
+            (await File.ReadAllTextAsync(destination)).Must().Be("earlier archive");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldReplaceDestination_whenReplacementWasConfirmed()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var destination = Path.Combine(root, "package.zip");
+            await File.WriteAllTextAsync(destination, "earlier archive");
+            var provider = CreateProvider();
+
+            var result = await provider.CreateArchiveAsync(new([source], destination, VerifyAfterCreation: true, ReplaceExisting: true));
+
+            result.ReplacedExisting.Must().BeTrue();
+            (await provider.TestIntegrityAsync(destination)).Status.Must().Be(ArchiveIntegrityStatus.Verified);
+            (File.GetAttributes(destination) & (FileAttributes.Hidden | FileAttributes.Temporary)).Must().Be((FileAttributes)0);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldRefuse_whenDestinationIsASource()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(root, "package.zip");
+            await File.WriteAllTextAsync(source, "source");
+            var provider = CreateProvider();
+
+            await Ensure.ThrowsAsync<InvalidOperationException>(() => provider.CreateArchiveAsync(new([source], source, ReplaceExisting: true)));
+
+            (await File.ReadAllTextAsync(source)).Must().Be("source");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldKeepDuplicateNamesApart_whenSourcesShareAName()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var first = Path.Combine(Directory.CreateDirectory(Path.Combine(root, "a")).FullName, "notes.txt");
+            var second = Path.Combine(Directory.CreateDirectory(Path.Combine(root, "b")).FullName, "notes.txt");
+            await File.WriteAllTextAsync(first, "first");
+            await File.WriteAllTextAsync(second, "second");
+            var archive = Path.Combine(root, "notes.zip");
+            var provider = CreateProvider();
+
+            await provider.CreateArchiveAsync(new([first, second], archive));
+            var members = await provider.ListMembersAsync(archive);
+
+            string.Join(",", members.Select(member => member.Path)).Must().Be("notes.txt,notes (2).txt");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task CreateArchiveAsync_shouldClampDate_whenZipCannotStoreIt()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(root, "old.txt");
+            await File.WriteAllTextAsync(source, "old");
+            File.SetLastWriteTime(source, new DateTime(1975, 6, 1));
+            var archive = Path.Combine(root, "old.zip");
+            var provider = CreateProvider();
+
+            await provider.CreateArchiveAsync(new([source], archive));
+
+            (await provider.ListMembersAsync(archive)).Single().ModifiedUtc.ToLocalTime().Year.Must().Be(1980);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task EnumerateAsync_shouldListMembers_whenTarIsGZipCompressed()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var archive = Path.Combine(root, "package.tar.gz");
+            var provider = CreateProvider();
+            await provider.CreateArchiveAsync(new([source], archive, ArchiveFormat.TarGZip));
+
+            var entries = await provider.EnumerateAsync(ArchivePath.Combine(archive, "Package/"));
+            var extracted = await provider.ExtractEntryAsync(ArchivePath.Combine(archive, "Package/Résumé.txt"));
+
+            string.Join(",", entries.Select(entry => entry.Name).Order(StringComparer.Ordinal)).Must().Be("Résumé.txt,data,empty folder");
+            (await File.ReadAllTextAsync(extracted!)).Must().Be(PackageText);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Theory]
+    [InlineData(ArchiveCompressionLevel.Store)]
+    [InlineData(ArchiveCompressionLevel.Balanced)]
+    public async Task TestIntegrityAsync_shouldNameTheDamagedFile_whenZipContentsWereAltered(ArchiveCompressionLevel level)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var damaged = Path.Combine(root, "damaged.txt");
+            var intact = Path.Combine(root, "intact.txt");
+            await File.WriteAllTextAsync(damaged, PackageText);
+            await File.WriteAllTextAsync(intact, PackageText);
+            var archive = Path.Combine(root, "package.zip");
+            var provider = CreateProvider();
+            await provider.CreateArchiveAsync(new([damaged, intact], archive, Level: level));
+            FlipByte(archive, offset: 30 + "damaged.txt".Length + 40);
+
+            var report = await provider.TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Damaged);
+            report.DamagedFiles.Must().Be(1);
+            report.VerifiedFiles.Must().Be(1);
+            report.Issues.Single().MemberPath.Must().Be("damaged.txt");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Theory]
+    [InlineData(ArchiveFormat.Zip)]
+    [InlineData(ArchiveFormat.TarGZip)]
+    [InlineData(ArchiveFormat.Tar)]
+    public async Task TestIntegrityAsync_shouldReportDamage_whenArchiveIsCutShort(ArchiveFormat format)
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var provider = CreateProvider();
+            var archive = Path.Combine(root, "package" + provider.Formats.Single(item => item.Format == format).Extension);
+            await provider.CreateArchiveAsync(new([source], archive, format, format == ArchiveFormat.Tar ? ArchiveCompressionLevel.Store : ArchiveCompressionLevel.Balanced));
+            using (var stream = File.OpenWrite(archive))
+                stream.SetLength(stream.Length / 2);
+
+            var report = await provider.TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Damaged);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldNotClaimSuccess_whenGZipTrailerIsMissing()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var archive = Path.Combine(root, "package.tar.gz");
+            var provider = CreateProvider();
+            await provider.CreateArchiveAsync(new([source], archive, ArchiveFormat.TarGZip));
+            using (var stream = File.OpenWrite(archive))
+                stream.SetLength(stream.Length - 8);
+
+            var report = await provider.TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Incomplete);
+            report.VerifiedFiles.Must().Be(0);
+            report.UncheckedFiles.Must().Be(3);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldBeIncomplete_whenTarHasNoChecksums()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var archive = Path.Combine(root, "package.tar");
+            var provider = CreateProvider();
+            await provider.CreateArchiveAsync(new([source], archive, ArchiveFormat.Tar, ArchiveCompressionLevel.Store));
+
+            var report = await provider.TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Incomplete);
+            report.UncheckedFiles.Must().Be(3);
+            report.Issues.Single().Reason.Must().Contain("checksums");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldBeIncomplete_whenMemberIsPasswordProtected()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archive = Path.Combine(root, "protected.zip");
+            await File.WriteAllBytesAsync(archive, Convert.FromBase64String(ProtectedZip));
+
+            var report = await CreateProvider().TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Incomplete);
+            report.UncheckedFiles.Must().Be(1);
+            report.Issues.Single().Reason.Must().Contain("password protected");
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldBeIncomplete_whenArchiveCannotBeOpened()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var report = await CreateProvider().TestIntegrityAsync(Path.Combine(root, "missing.zip"));
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Incomplete);
+            report.Issues.Single().IsDamage.Must().BeFalse();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldVerifySevenZipContents()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archive = CreateSevenZip(root);
+
+            var report = await CreateProvider().TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Verified);
+            report.VerifiedFiles.Must().Be(2);
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Fact]
+    public async Task TestIntegrityAsync_shouldReportDamage_whenSevenZipContentsWereAltered()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var archive = CreateSevenZip(root);
+            FlipByte(archive, offset: 2000);
+
+            var report = await CreateProvider().TestIntegrityAsync(archive);
+
+            report.Status.Must().Be(ArchiveIntegrityStatus.Damaged);
+            report.Issues[0].IsDamage.Must().BeTrue();
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+    [Fact]
+    public async Task TestIntegrityAsync_shouldStop_whenCancelled()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = CreatePackage(root);
+            var archive = Path.Combine(root, "package.zip");
+            var provider = CreateProvider();
+            await provider.CreateArchiveAsync(new([source], archive));
+            using var cancellation = new CancellationTokenSource();
+            var progress = new ImmediateProgress(_ => cancellation.Cancel());
+
+            await Ensure.ThrowsAsync<OperationCanceledException>(() => provider.TestIntegrityAsync(archive, progress, token: cancellation.Token));
+        }
+        finally
+        {
+            TryDeleteDirectory(root);
+        }
+    }
+
+    [Theory]
+    [InlineData("photos.zip", true, true)]
+    [InlineData("photos.tar.gz", true, true)]
+    [InlineData("photos.gz", true, false)]
+    [InlineData("photos.tar.xz", false, false)]
+    public void GetInspectionSupport_shouldExplainEachUnavailableCheck(string path, bool canTest, bool canCompare)
+    {
+        var support = CreateProvider().GetInspectionSupport(path);
+
+        support.CanTestIntegrity.Must().Be(canTest);
+        support.CanCompare.Must().Be(canCompare);
+        (support.IntegrityLimitation is null).Must().Be(canTest);
+        (support.ComparisonLimitation is null).Must().Be(canCompare);
+    }
+
+    private const string ProtectedZip = "UEsDBAoACQAAAE+elV3M+XgVGQAAAA0AAAAKAAAAc2VjcmV0LnR4dOYXJu7PAnC/Vchxn2eBvU4fdEDlb4OO9+1QSwcIzPl4FRkAAAANAAAAUEsBAh4DCgAJAAAAT56VXcz5eBUZAAAADQAAAAoAAAAAAAAAAQAAAKSBAAAAAHNlY3JldC50eHRQSwUGAAAAAAEAAQA4AAAAUQAAAAAA";
+
+    private static readonly string PackageText = string.Join('\n', Enumerable.Range(0, 400).Select(line => $"Line {line}: quarterly figures"));
+
+    // Random data stays large when compressed, so cutting or altering the archive always reaches a file.
+    private static readonly byte[] PackageBytes = CreatePackageBytes();
+
+    private static byte[] CreatePackageBytes()
+    {
+        var bytes = new byte[300_003];
+        new Random(117).NextBytes(bytes);
+        return bytes;
+    }
+
+    private static string CreatePackage(string root)
+    {
+        var package = Directory.CreateDirectory(Path.Combine(root, "Package")).FullName;
+        Directory.CreateDirectory(Path.Combine(package, "empty folder"));
+        var data = Directory.CreateDirectory(Path.Combine(package, "data")).FullName;
+        File.WriteAllText(Path.Combine(package, "Résumé.txt"), PackageText);
+        File.WriteAllBytes(Path.Combine(data, "blob.bin"), PackageBytes);
+        File.WriteAllText(Path.Combine(data, "empty.txt"), string.Empty);
+        return package;
+    }
+
+    private static string CreateSevenZip(string root)
+    {
+        var archive = Path.Combine(root, "package.7z");
+        using var output = File.Create(archive);
+        using var writer = new SharpCompress.Writers.SevenZip.SevenZipWriter(output, new SharpCompress.Writers.SevenZip.SevenZipWriterOptions());
+        writer.Write("first.bin", new MemoryStream(PackageBytes), DateTime.UnixEpoch);
+        writer.Write("second.bin", new MemoryStream(PackageBytes), DateTime.UnixEpoch);
+        return archive;
+    }
+
+    private static string[] StagedFiles(string root) => Directory.GetFiles(root, "*.tmp", new EnumerationOptions { AttributesToSkip = 0 });
+
+    private static void FlipByte(string path, int offset)
+    {
+        using var stream = File.Open(path, FileMode.Open);
+        stream.Position = offset;
+        var value = stream.ReadByte();
+        stream.Position = offset;
+        stream.WriteByte((byte)(value ^ 0xFF));
+    }
+
+    private sealed class ImmediateProgress(Action<ArchiveOperationProgress> report) : IProgress<ArchiveOperationProgress>
+    {
+        public void Report(ArchiveOperationProgress value) => report(value);
+    }
+
     private static SharpCompressArchiveProvider CreateProvider()
         => new(NullLogger<SharpCompressArchiveProvider>.Instance);
 

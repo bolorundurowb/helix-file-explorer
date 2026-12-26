@@ -184,6 +184,11 @@ public partial class MainWindow : Window
                 WorkspacePanel.FocusEditor(window);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsStorageAnalysisOpen))
+                UpdateEditorFocus(
+                    window.IsStorageAnalysisOpen,
+                    StorageAnalysisPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
             else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
@@ -201,7 +206,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateEditorFocus(bool open, Control editor)
+    /// <param name="focusFallback">
+    /// Used when the control that opened the editor is gone, such as an item in a closed menu.
+    /// </param>
+    private void UpdateEditorFocus(bool open, Control editor, Action? focusFallback = null)
     {
         if (open)
         {
@@ -210,8 +218,14 @@ public partial class MainWindow : Window
         }
         else
         {
-            if (_previousEditorFocus?.Focus() != true)
-                TabStrip.Focus();
+            if (_previousEditorFocus is not { IsEffectivelyVisible: true } previous || !previous.Focus())
+            {
+                if (focusFallback is null)
+                    TabStrip.Focus();
+                else
+                    focusFallback();
+            }
+
             _previousEditorFocus = null;
         }
     }
@@ -1578,12 +1592,14 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen))
+            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen || vm.IsStorageAnalysisOpen))
             return false;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsFolderSyncOpen)
+            if (vm.IsStorageAnalysisOpen)
+                vm.CloseStorageAnalysisCommand.Execute(null);
+            else if (vm.IsFolderSyncOpen)
                 vm.CloseFolderSyncCommand.Execute(null);
             else if (vm.IsBatchRenameOpen)
                 vm.CloseBatchRenameCommand.Execute(null);

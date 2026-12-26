@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Calculate a folder's size from the preview pane, and analyse storage by folder, largest files, file type, build outputs, empty folders and growth since an earlier scan. Scans start only when you ask, can be cancelled and resumed, and label incomplete totals and skipped items. ([#113](https://github.com/bolorundurowb/helix-file-explorer/issues/113))
+
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
 - Download installer or portable updates directly in Helix Explorer with progress and cancellation. ([#179](https://github.com/bolorundurowb/helix-file-explorer/issues/179))

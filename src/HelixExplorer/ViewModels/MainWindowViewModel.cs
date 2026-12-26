@@ -153,6 +153,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
                     await right.RefreshAsync().ConfigureAwait(true);
                 }
             });
+        InitializeStorageAnalysis(dependencies);
         InitializePreviewPane(dependencies, settings);
 
         _accentBrushes.ApplyCustomAccent(AccentColorArgb);
@@ -737,6 +738,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested += OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested += OnOpenFolderSyncRequested;
         tab.PinPathRequested += OnPinPathRequested;
+        tab.AnalyzeStorageRequested += OnAnalyzeStorageRequested;
         tab.SelectionChanged += OnTabSelectionChanged;
         tab.SetSelectionActive(IsWindowActive);
         if (applyDefaults)
@@ -873,6 +875,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested -= OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested -= OnOpenFolderSyncRequested;
         tab.PinPathRequested -= OnPinPathRequested;
+        tab.AnalyzeStorageRequested -= OnAnalyzeStorageRequested;
         tab.SelectionChanged -= OnTabSelectionChanged;
     }
 
@@ -2192,6 +2195,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _settingsPage.DownloadUpdateCancelCommand.Execute(null);
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
+        StorageAnalysis.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;
         _homePage.HistoryCleared -= OnHistoryCleared;

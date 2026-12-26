@@ -8,6 +8,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
 
@@ -27,6 +28,8 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private readonly IUiThreadDispatcher _uiDispatcher;
     private readonly Action<string> _openFile;
     private readonly Action<Action<AppSettings>> _scheduleSave;
+    private readonly IStorageEntrySource _storageEntries;
+    private readonly Action<string> _analyzeStorage;
     private readonly CancellationTokenScope _loadScope = new();
 
     private FilePreview? _currentPreview;
@@ -44,12 +47,16 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         IUiThreadDispatcher uiDispatcher,
         Action<string> openFile,
         Action<Action<AppSettings>> scheduleSave,
-        AppSettings settings)
+        AppSettings settings,
+        IStorageEntrySource storageEntries,
+        Action<string> analyzeStorage)
     {
         _previewProvider = previewProvider;
         _uiDispatcher = uiDispatcher;
         _openFile = openFile;
         _scheduleSave = scheduleSave;
+        _storageEntries = storageEntries;
+        _analyzeStorage = analyzeStorage;
 
         _suppressPersistence = true;
         _isOpen = settings.IsPreviewPaneOpen;
@@ -145,6 +152,20 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string _itemSize = string.Empty;
+
+    /// <summary>The size calculation for a selected folder. Null for files and folders that cannot be scanned.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFolderSize))]
+    private StorageScanViewModel? _folderSize;
+
+    public bool HasFolderSize => FolderSize is not null;
+
+    [RelayCommand]
+    private void AnalyzeStorage()
+    {
+        if (FolderSize is { } folderSize)
+            _analyzeStorage(folderSize.Path);
+    }
 
     [ObservableProperty]
     private string _itemModified = string.Empty;
@@ -382,6 +403,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         ItemModified = string.IsNullOrEmpty(modified) ? "—" : modified;
         ItemLocation = Path.GetDirectoryName(item.FullPath) ?? pane.CurrentPath;
         Subheading = item.IsDirectory ? ItemType : $"{ItemType} · {ItemSize}";
+        UpdateFolderSize(pane.StorageTarget is { } target && PathUtilities.PathsEqual(target, item.FullPath) ? target : null);
 
         if (PathUtilities.PathsEqual(_loadedPath, item.FullPath)
             && (HasImage || HasMedia || HasArchive || HasPdf || HasText || IsLoading || IsUnavailable))
@@ -390,6 +412,19 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         }
 
         BeginLoadPreview(item.FullPath, item.IsDirectory);
+    }
+
+    // Selecting a folder only offers the calculation. A listing refresh keeps a result that is already shown.
+    private void UpdateFolderSize(string? path)
+    {
+        if (FolderSize is { } current && PathUtilities.PathsEqual(current.Path, path))
+        {
+            current.SizeDisplay = _sizeDisplay;
+            return;
+        }
+
+        FolderSize?.Dispose();
+        FolderSize = path is null ? null : new StorageScanViewModel(_storageEntries, path, _sizeDisplay);
     }
 
     private void BeginLoadPreview(string path, bool isDirectory)
@@ -521,6 +556,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         _loadScope.Cancel();
         _loadGeneration++;
         _loadedPath = null;
+        UpdateFolderSize(null);
         DisposeCurrentPreview();
         IsLoading = false;
         HasMedia = false;

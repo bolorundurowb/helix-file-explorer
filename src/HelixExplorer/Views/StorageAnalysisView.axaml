@@ -1,0 +1,252 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:loc="using:HelixExplorer.Localization"
+             x:Class="HelixExplorer.Views.StorageAnalysisView"
+             x:DataType="vm:StorageAnalysisViewModel"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <Border Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}"
+            BorderThickness="1"
+            CornerRadius="14"
+            BoxShadow="0 12 30 0 #38000000"
+            MaxWidth="820"
+            MaxHeight="680"
+            Margin="16"
+            Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+            <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                <Border Background="{DynamicResource HelixSelectionFillBrush}"
+                        CornerRadius="10" Width="40" Height="40">
+                    <PathIcon Data="{DynamicResource HelixIconHardDriveGeometry}"
+                              Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{x:Static loc:UiStrings.AnalyseStorage}"
+                               FontSize="{DynamicResource HelixDialogFontSize}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Scan.Path}"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                               TextTrimming="PrefixCharacterEllipsis"
+                               ToolTip.Tip="{Binding Scan.Path}" />
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="CloseButton"
+                        Classes="toolButton"
+                        VerticalAlignment="Top"
+                        AutomationProperties.Name="Close storage analysis"
+                        ToolTip.Tip="Close (Esc)"
+                        Command="{Binding CloseCommand}">
+                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
+                </Button>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="TotalText"
+                               Text="{Binding Scan.TotalText}"
+                               FontSize="{DynamicResource HelixDialogFontSize}"
+                               FontWeight="SemiBold"
+                               ToolTip.Tip="The sum of file sizes. Space used on the drive can differ." />
+                    <TextBlock x:Name="CountsText"
+                               Text="{Binding Scan.CountsText}"
+                               FontSize="{DynamicResource HelixCaptionFontSize}"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="CancelScanButton"
+                            Classes="action"
+                            Content="Cancel scan"
+                            Command="{Binding Scan.CancelCommand}"
+                            IsVisible="{Binding Scan.IsBusy, FallbackValue=False}" />
+                    <Button x:Name="ResumeScanButton"
+                            Classes="action primary"
+                            Content="Resume scan"
+                            Command="{Binding Scan.ResumeCommand}"
+                            IsVisible="{Binding Scan.CanResume, FallbackValue=False}" />
+                    <Button x:Name="ScanAgainButton"
+                            Classes="action"
+                            Content="{Binding Scan.StartLabel}"
+                            Command="{Binding Scan.StartCommand}"
+                            IsVisible="{Binding Scan.CanStart, FallbackValue=False}" />
+                </StackPanel>
+            </Grid>
+
+            <Panel Grid.Row="2">
+                <ProgressBar IsIndeterminate="True" Height="3"
+                             AutomationProperties.Name="Scanning folder"
+                             IsVisible="{Binding Scan.IsBusy, FallbackValue=False}" />
+                <Border Height="1" VerticalAlignment="Center"
+                        Background="{DynamicResource HelixBorderColor}"
+                        IsVisible="{Binding !Scan.IsBusy, FallbackValue=True}" />
+            </Panel>
+
+            <StackPanel Grid.Row="3" Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                      IsVisible="{Binding Scan.HasNotice, FallbackValue=False}">
+                    <PathIcon Data="{DynamicResource HelixIconErrorGeometry}"
+                              Width="16" Height="16"
+                              VerticalAlignment="Top"
+                              Foreground="{DynamicResource HelixGitModifiedBrush}" />
+                    <TextBlock Grid.Column="1" x:Name="NoticeText"
+                               Text="{Binding Scan.NoticeText}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+
+                <ListBox x:Name="ViewList"
+                         Classes="choiceChips"
+                         AutomationProperties.Name="Storage breakdown"
+                         ItemsSource="{Binding Views}"
+                         SelectedItem="{Binding SelectedView, Mode=TwoWay}"
+                         SelectionMode="AlwaysSelected">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StorageViewChoice">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsFoldersView}">
+                    <Button x:Name="GoUpButton"
+                            Classes="toolButton"
+                            AutomationProperties.Name="Go to the parent folder in this breakdown"
+                            ToolTip.Tip="Up one folder (Backspace)"
+                            Command="{Binding GoUpCommand}">
+                        <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="16" Height="16" />
+                    </Button>
+                    <TextBlock Grid.Column="1" x:Name="CurrentFolderText"
+                               Text="{Binding CurrentFolderPath}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               VerticalAlignment="Center"
+                               TextTrimming="PrefixCharacterEllipsis"
+                               ToolTip.Tip="{Binding CurrentFolderPath}" />
+                </Grid>
+
+                <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsGrowthView}">
+                    <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasBaselines}">
+                        <TextBlock Text="Compare with"
+                                   FontSize="{DynamicResource HelixControlFontSize}"
+                                   VerticalAlignment="Center" />
+                        <ComboBox x:Name="BaselineBox"
+                                  MinWidth="220"
+                                  AutomationProperties.Name="Earlier scan to compare with"
+                                  ItemsSource="{Binding Baselines}"
+                                  SelectedItem="{Binding SelectedBaseline, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StorageBaselineChoice">
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button x:Name="ClearSnapshotsButton"
+                                Classes="action"
+                                Content="Clear scan history"
+                                ToolTip.Tip="Remove the sizes saved for this folder"
+                                Command="{Binding ClearSnapshotsCommand}" />
+                    </WrapPanel>
+                </WrapPanel>
+            </StackPanel>
+
+            <Border Grid.Row="4"
+                    Background="{DynamicResource HelixToolbarBrush}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource HelixContentCornerRadius}"
+                    MinHeight="140"
+                    Padding="4">
+                <Panel>
+                    <ListBox x:Name="StorageRowList"
+                             Classes="panelRows"
+                             AutomationProperties.Name="{Binding SelectedView.Label}"
+                             ItemsSource="{Binding Rows}"
+                             SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                             IsVisible="{Binding HasRows}"
+                             DoubleTapped="OnRowDoubleTapped">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StorageRow">
+                                <Grid ColumnDefinitions="16,*,Auto,72,16" ColumnSpacing="12"
+                                      ToolTip.Tip="{Binding Location}">
+                                    <Panel VerticalAlignment="Center">
+                                        <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
+                                                  Width="16" Height="16"
+                                                  Foreground="{DynamicResource HelixAccentBrush}"
+                                                  IsVisible="{Binding IsFolder}" />
+                                        <PathIcon Data="{DynamicResource HelixIconDocumentGeometry}"
+                                                  Width="16" Height="16"
+                                                  Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                  IsVisible="{Binding !IsFolder}" />
+                                    </Panel>
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="{DynamicResource HelixControlFontSize}"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}"
+                                                   IsVisible="{Binding HasDetail}"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding SizeText}"
+                                               FontSize="{DynamicResource HelixControlFontSize}"
+                                               TextAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="3" Spacing="4" VerticalAlignment="Center"
+                                                IsVisible="{Binding HasShare}">
+                                        <TextBlock Text="{Binding ShareText}"
+                                                   FontSize="{DynamicResource HelixCaptionFontSize}"
+                                                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                                   HorizontalAlignment="Right" />
+                                        <ProgressBar Value="{Binding ShareValue}" Maximum="100"
+                                                     MinWidth="0" Height="3" MinHeight="3"
+                                                     AutomationProperties.AccessibilityView="Raw" />
+                                    </StackPanel>
+                                    <PathIcon Grid.Column="4"
+                                              Data="{DynamicResource HelixIconChevronRightGeometry}"
+                                              Width="12" Height="12"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                                              IsVisible="{Binding CanDrillDown}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="EmptyText"
+                               Text="{Binding EmptyText}"
+                               IsVisible="{Binding !HasRows}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="420"
+                               Margin="16"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                </Panel>
+            </Border>
+
+            <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock x:Name="CaptionText"
+                           Text="{Binding Caption}"
+                           FontSize="{DynamicResource HelixCaptionFontSize}"
+                           Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Button Grid.Column="1" x:Name="ShowInPaneButton"
+                        Classes="action"
+                        Content="Show in file list"
+                        ToolTip.Tip="Close this panel and select the item in the active pane"
+                        Command="{Binding ShowInPaneCommand}" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

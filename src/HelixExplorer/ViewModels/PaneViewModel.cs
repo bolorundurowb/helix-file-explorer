@@ -180,6 +180,7 @@ public sealed partial class PaneViewModel :
     public event EventHandler<FileSystemEntry>? EntryActivated;
     public event EventHandler<string>? OpenInNewTabRequested;
     public event EventHandler<string>? OpenInOtherPaneRequested;
+    public event EventHandler<string>? AnalyzeStorageRequested;
     public event EventHandler<IReadOnlyList<string>>? CopyToOtherPaneRequested;
     public event EventHandler<IReadOnlyList<string>>? MoveToOtherPaneRequested;
     public event EventHandler? SelectionChanged;
@@ -2447,6 +2448,38 @@ public sealed partial class PaneViewModel :
         => SelectedEntries.Count > 0
            || (!IsHome && !string.IsNullOrEmpty(CurrentPath));
 
+    /// <summary>The selected folder, or the open folder when nothing is selected. Null when neither can be scanned.</summary>
+    internal string? StorageTarget
+    {
+        get
+        {
+            if (!CanModifyHere() || string.IsNullOrEmpty(CurrentPath))
+                return null;
+
+            var target = SelectedEntries.Count switch
+            {
+                0 => Path.TrimEndingDirectorySeparator(CurrentPath),
+                1 when SelectedEntries[0].IsDirectory => SelectedEntries[0].FullPath,
+                _ => null,
+            };
+            return target is not null
+                   && PathUtilities.Classify(target) is PathKind.Physical or PathKind.Unc
+                   && !NetworkPath.IsNetworkRoot(target)
+                   && !NetworkPath.IsServerRoot(target)
+                ? target
+                : null;
+        }
+    }
+
+    private bool CanAnalyzeStorage() => StorageTarget is not null;
+
+    [RelayCommand(CanExecute = nameof(CanAnalyzeStorage))]
+    private void AnalyzeStorage()
+    {
+        if (StorageTarget is { } path)
+            AnalyzeStorageRequested?.Invoke(this, path);
+    }
+
     private bool CanShowProperties() => HasSingleSelection() && !IsShowingCachedListing;
 
     [RelayCommand(CanExecute = nameof(CanShowProperties))]
@@ -2639,6 +2672,7 @@ public sealed partial class PaneViewModel :
         UnpinFromSidebarCommand.NotifyCanExecuteChanged();
         CopyPathCommand.NotifyCanExecuteChanged();
         ShowPropertiesCommand.NotifyCanExecuteChanged();
+        AnalyzeStorageCommand.NotifyCanExecuteChanged();
         PasteCommand.NotifyCanExecuteChanged();
         OpenInTerminalCommand.NotifyCanExecuteChanged();
         SelectionChanged?.Invoke(this, EventArgs.Empty);

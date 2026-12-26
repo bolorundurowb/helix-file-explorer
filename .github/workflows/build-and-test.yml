@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [master]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   build-and-test:
     strategy:
@@ -54,7 +58,7 @@ jobs:
           mkdir -p "$mount_dir"
           hdiutil create -size 128m -fs 'Case-sensitive APFS' -volname HelixTestVolume "$RUNNER_TEMP/helix-case-sensitive.dmg"
           hdiutil attach -nobrowse -mountpoint "$mount_dir" "$RUNNER_TEMP/helix-case-sensitive.dmg"
-          trap 'hdiutil detach "$mount_dir"' EXIT
+          trap 'hdiutil detach "$mount_dir" -force || true' EXIT
           HELIX_TEST_CASE_SENSITIVE_VOLUME="$mount_dir" dotnet test tests/HelixExplorer.MacOS.Tests/HelixExplorer.MacOS.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
           dotnet test tests/HelixExplorer.ViewModels.Tests/HelixExplorer.ViewModels.Tests.csproj -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
 

@@ -4,6 +4,7 @@ using HelixExplorer.Core.Git;
 using HelixExplorer.Core.Models;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -24,6 +25,8 @@ internal static class HeadlessWindowServices
         var services = new ServiceCollection();
         services.AddLogging(builder => builder.AddDebug());
         services.AddHelixApplicationServices();
+        // Keep rendered colours independent of the host's desktop accent preference.
+        services.AddSingleton<IAccentColorSource, FixedAccentColorSource>();
         // Listing, clipboard, and volume watches continue after the dispatcher job and bind
         // Dispatcher.UIThread to a pool thread for the rest of the suite.
         services.AddSingleton<IFileSystemProvider, ImmediateFileSystem>();
@@ -45,6 +48,11 @@ internal static class HeadlessWindowServices
         services.AddSingleton<INetworkDiscoveryAvailability, AvailableNetworkDiscovery>();
 
         return services;
+    }
+
+    private sealed class FixedAccentColorSource : IAccentColorSource
+    {
+        public uint? TryReadAccentColor() => AccentColorDefaults.Fallback;
     }
 
     private sealed class EmptyVisuals : IFileVisualProvider

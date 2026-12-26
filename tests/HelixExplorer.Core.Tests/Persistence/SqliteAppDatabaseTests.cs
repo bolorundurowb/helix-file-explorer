@@ -103,7 +103,7 @@ public class SqliteAppDatabaseTests
             using var cmd = db.Connection.CreateCommand();
             cmd.CommandText = "PRAGMA user_version;";
             var version = Convert.ToInt32(cmd.ExecuteScalar() ?? 0, System.Globalization.CultureInfo.InvariantCulture);
-            version.Must().Be(4);
+            version.Must().Be(5);
         }
         finally
         {
@@ -678,7 +678,7 @@ public class LegacyJsonMigrationTests
             using var versionCmd = migrated.Connection.CreateCommand();
             versionCmd.CommandText = "PRAGMA user_version;";
             var version = Convert.ToInt32(versionCmd.ExecuteScalar() ?? 0, System.Globalization.CultureInfo.InvariantCulture);
-            version.Must().Be(4);
+            version.Must().Be(5);
 
             var colorStore = new FolderColorStore(migrated);
             colorStore.LoadAll()[@"C:\Users\docs"].Must().Be(0xFF0078D4u);

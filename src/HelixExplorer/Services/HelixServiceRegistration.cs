@@ -49,6 +49,7 @@ public static class HelixServiceRegistration
         services.AddSingleton<IFolderColorStore, FolderColorStore>();
         services.AddSingleton<IFolderIconStore, FolderIconStore>();
         services.AddSingleton<ISearchLibraryStore, SearchLibraryStore>();
+        services.AddSingleton<IStorageSnapshotStore, StorageSnapshotStore>();
         services.AddSingleton<ISessionStore, JsonSessionStore>();
         services.AddSingleton<IThemeService, AvaloniaThemeService>();
         services.AddSingleton<IUiFontService, AvaloniaUiFontService>();

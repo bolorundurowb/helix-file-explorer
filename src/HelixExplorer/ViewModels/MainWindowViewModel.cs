@@ -153,6 +153,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
                     await right.RefreshAsync().ConfigureAwait(true);
                 }
             });
+        InitializeStorageAnalysis(dependencies);
         DuplicateFiles = new DuplicateFilesViewModel(
             dependencies.DuplicateFileFinder,
             dependencies.FileOperations,
@@ -786,6 +787,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested += OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested += OnOpenFolderSyncRequested;
         tab.PinPathRequested += OnPinPathRequested;
+        tab.AnalyzeStorageRequested += OnAnalyzeStorageRequested;
         tab.SelectionChanged += OnTabSelectionChanged;
         tab.SetSelectionActive(IsWindowActive);
         if (applyDefaults)
@@ -922,6 +924,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         tab.OpenInNewTabRequested -= OnOpenInNewTabRequested;
         tab.OpenFolderSyncRequested -= OnOpenFolderSyncRequested;
         tab.PinPathRequested -= OnPinPathRequested;
+        tab.AnalyzeStorageRequested -= OnAnalyzeStorageRequested;
         tab.SelectionChanged -= OnTabSelectionChanged;
     }
 
@@ -2277,6 +2280,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         _settingsPage.DownloadUpdateCancelCommand.Execute(null);
         _batchPreviewScope.Dispose();
         FolderSync.Dispose();
+        StorageAnalysis.Dispose();
         DuplicateFiles.Dispose();
 
         _homePage.DrivesChanged -= OnDrivesChanged;

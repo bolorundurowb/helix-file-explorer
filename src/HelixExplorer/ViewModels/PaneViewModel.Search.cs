@@ -238,14 +238,17 @@ public partial class PaneViewModel
     public async Task OpenContainingFolderAsync(EntryItemViewModel? item = null)
     {
         var target = item ?? SelectedEntry;
-        if (target is null || string.IsNullOrWhiteSpace(target.FullPath))
-            return;
+        if (target is not null)
+            await ShowInContainingFolderAsync(target.FullPath).ConfigureAwait(true);
+    }
 
-        var parent = Path.GetDirectoryName(target.FullPath);
+    /// <summary>Opens the folder that holds <paramref name="targetPath"/> and selects the item there.</summary>
+    internal async Task ShowInContainingFolderAsync(string targetPath)
+    {
+        var parent = Path.GetDirectoryName(targetPath);
         if (string.IsNullOrWhiteSpace(parent))
             return;
 
-        var targetPath = target.FullPath;
         ClearFilter();
         _pendingSelectionRestore = new HashSet<string>(PathUtilities.PathComparer) { targetPath };
         _pendingSelectedEntryPath = targetPath;

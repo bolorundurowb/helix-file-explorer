@@ -27,7 +27,9 @@ public partial class MainWindowViewModel
             dependencies.UiDispatcher,
             OpenPreviewedFile,
             _settingsCoordinator.ScheduleSave,
-            settings);
+            settings,
+            dependencies.StorageEntries,
+            RequestStorageAnalysis);
         PreviewPane.PropertyChanged += OnPreviewPanePropertyChanged;
     }
 

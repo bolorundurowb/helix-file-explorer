@@ -180,6 +180,7 @@ public sealed partial class PaneViewModel :
     public event EventHandler<FileSystemEntry>? EntryActivated;
     public event EventHandler<string>? OpenInNewTabRequested;
     public event EventHandler<string>? OpenInOtherPaneRequested;
+    public event EventHandler<string>? AnalyzeStorageRequested;
     public event EventHandler<IReadOnlyList<string>>? CopyToOtherPaneRequested;
     public event EventHandler<IReadOnlyList<string>>? MoveToOtherPaneRequested;
     public event EventHandler? SelectionChanged;
@@ -2102,56 +2103,13 @@ public sealed partial class PaneViewModel :
             _reporter.Begin(FileOperationKind.Copy, totalItems: 0, UiStrings.Extracting);
             var extractChanges = new List<FileOperationChange>();
 
-            foreach (var archivePath in physicalArchives)
-            {
-                var hostDir = Path.GetDirectoryName(archivePath);
-                if (string.IsNullOrEmpty(hostDir))
-                    continue;
+            await ExtractPhysicalArchivesHereAsync(physicalArchives, extractChanges).ConfigureAwait(true);
 
-                var destination = PaneFileOperationCoordinator.GetUniqueDirectory(Path.Combine(
-                    hostDir,
-                    Path.GetFileNameWithoutExtension(archivePath)));
-                await _archive.ExtractArchiveToDirectoryAsync(archivePath, destination).ConfigureAwait(true);
+            if (virtualPaths.Count > 0
+                && !await ExtractVirtualEntriesHereAsync(virtualPaths, extractChanges).ConfigureAwait(true))
+                return;
 
-                // One folder per archive, so undo recycles the folder rather than the extracted tree.
-                extractChanges.Add(new FileOperationChange(archivePath, destination));
-            }
-
-            if (virtualPaths.Count > 0)
-            {
-                var hostDir = PaneFileOperationCoordinator.GetPhysicalHostDirectory(CurrentPath, IsArchive);
-                if (string.IsNullOrEmpty(hostDir))
-                {
-                    _reporter.Fail(UiStrings.ExtractLocationUnknown);
-                    return;
-                }
-
-                // Extracting into an existing folder gives no list of what it created, and walking the
-                // extracted tree to find out would be expensive. Diffing the top level before and
-                // after is cheap and yields exactly the entries undo needs to remove.
-                var before = SnapshotTopLevelNames(hostDir);
-                var result = await _archive.ExtractVirtualEntriesAsync(
-                    virtualPaths,
-                    hostDir,
-                    CreateArchiveOperationOptions()).ConfigureAwait(true);
-
-                foreach (var created in SnapshotTopLevelNames(hostDir).Except(before, before.Comparer))
-                    extractChanges.Add(new FileOperationChange(hostDir, Path.Combine(hostDir, created)));
-
-                if (!string.IsNullOrEmpty(result.Notice))
-                    _reporter.Complete(FileOperationKind.Copy, result.ExtractedPaths.Count, result.Notice);
-            }
-
-            if (extractChanges.Count > 0)
-            {
-                _history.Push(new FileOperationBatch(
-                    UndoableOperationKind.Extract,
-                    UiStrings.UndoExtractDescription(extractChanges.Count),
-                    extractChanges)
-                {
-                    Sources = [.. physicalArchives, .. virtualPaths]
-                });
-            }
+            RecordExtractUndo(physicalArchives, virtualPaths, extractChanges);
 
             _reporter.Complete(FileOperationKind.Copy, physicalArchives.Count + virtualPaths.Count, UiStrings.Extracted);
             extracted = true;
@@ -2176,6 +2134,72 @@ public sealed partial class PaneViewModel :
             // refresh this operation already queued so that refresh cannot turn the overlay back on.
             await ReleaseArchiveOverlayAsync().ConfigureAwait(true);
         }
+    }
+
+    private async Task ExtractPhysicalArchivesHereAsync(
+        IReadOnlyList<string> physicalArchives,
+        List<FileOperationChange> extractChanges)
+    {
+        foreach (var archivePath in physicalArchives)
+        {
+            var hostDir = Path.GetDirectoryName(archivePath);
+            if (string.IsNullOrEmpty(hostDir))
+                continue;
+
+            var destination = PaneFileOperationCoordinator.GetUniqueDirectory(Path.Combine(
+                hostDir,
+                Path.GetFileNameWithoutExtension(archivePath)));
+            await _archive.ExtractArchiveToDirectoryAsync(archivePath, destination).ConfigureAwait(true);
+
+            // One folder per archive, so undo recycles the folder rather than the extracted tree.
+            extractChanges.Add(new FileOperationChange(archivePath, destination));
+        }
+    }
+
+    private async Task<bool> ExtractVirtualEntriesHereAsync(
+        IReadOnlyList<string> virtualPaths,
+        List<FileOperationChange> extractChanges)
+    {
+        var hostDir = PaneFileOperationCoordinator.GetPhysicalHostDirectory(CurrentPath, IsArchive);
+        if (string.IsNullOrEmpty(hostDir))
+        {
+            _reporter.Fail(UiStrings.ExtractLocationUnknown);
+            return false;
+        }
+
+        // Extracting into an existing folder gives no list of what it created, and walking the
+        // extracted tree to find out would be expensive. Diffing the top level before and
+        // after is cheap and yields exactly the entries undo needs to remove.
+        var before = SnapshotTopLevelNames(hostDir);
+        var result = await _archive.ExtractVirtualEntriesAsync(
+            virtualPaths,
+            hostDir,
+            CreateArchiveOperationOptions()).ConfigureAwait(true);
+
+        foreach (var created in SnapshotTopLevelNames(hostDir).Except(before, before.Comparer))
+            extractChanges.Add(new FileOperationChange(hostDir, Path.Combine(hostDir, created)));
+
+        if (!string.IsNullOrEmpty(result.Notice))
+            _reporter.Complete(FileOperationKind.Copy, result.ExtractedPaths.Count, result.Notice);
+
+        return true;
+    }
+
+    private void RecordExtractUndo(
+        IReadOnlyList<string> physicalArchives,
+        IReadOnlyList<string> virtualPaths,
+        List<FileOperationChange> extractChanges)
+    {
+        if (extractChanges.Count == 0)
+            return;
+
+        _history.Push(new FileOperationBatch(
+            UndoableOperationKind.Extract,
+            UiStrings.UndoExtractDescription(extractChanges.Count),
+            extractChanges)
+        {
+            Sources = [.. physicalArchives, .. virtualPaths]
+        });
     }
 
     [RelayCommand(CanExecute = nameof(CanExtractSelection))]
@@ -2608,6 +2632,38 @@ public sealed partial class PaneViewModel :
         => SelectedEntries.Count > 0
            || (!IsHome && !string.IsNullOrEmpty(CurrentPath));
 
+    /// <summary>The selected folder, or the open folder when nothing is selected. Null when neither can be scanned.</summary>
+    internal string? StorageTarget
+    {
+        get
+        {
+            if (!CanModifyHere() || string.IsNullOrEmpty(CurrentPath))
+                return null;
+
+            var target = SelectedEntries.Count switch
+            {
+                0 => Path.TrimEndingDirectorySeparator(CurrentPath),
+                1 when SelectedEntries[0].IsDirectory => SelectedEntries[0].FullPath,
+                _ => null,
+            };
+            return target is not null
+                   && PathUtilities.Classify(target) is PathKind.Physical or PathKind.Unc
+                   && !NetworkPath.IsNetworkRoot(target)
+                   && !NetworkPath.IsServerRoot(target)
+                ? target
+                : null;
+        }
+    }
+
+    private bool CanAnalyzeStorage() => StorageTarget is not null;
+
+    [RelayCommand(CanExecute = nameof(CanAnalyzeStorage))]
+    private void AnalyzeStorage()
+    {
+        if (StorageTarget is { } path)
+            AnalyzeStorageRequested?.Invoke(this, path);
+    }
+
     private bool CanShowProperties() => HasSingleSelection() && !IsShowingCachedListing;
 
     [RelayCommand(CanExecute = nameof(CanShowProperties))]
@@ -2802,6 +2858,7 @@ public sealed partial class PaneViewModel :
         UnpinFromSidebarCommand.NotifyCanExecuteChanged();
         CopyPathCommand.NotifyCanExecuteChanged();
         ShowPropertiesCommand.NotifyCanExecuteChanged();
+        AnalyzeStorageCommand.NotifyCanExecuteChanged();
         PasteCommand.NotifyCanExecuteChanged();
         OpenInTerminalCommand.NotifyCanExecuteChanged();
         SelectionChanged?.Invoke(this, EventArgs.Empty);

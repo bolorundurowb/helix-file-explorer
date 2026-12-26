@@ -209,6 +209,12 @@ public partial class MainWindow : Window
             case nameof(MainWindowViewModel.IsBatchRenameOpen):
                 UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
                 break;
+            case nameof(MainWindowViewModel.IsStorageAnalysisOpen):
+                UpdateEditorFocus(
+                    window.IsStorageAnalysisOpen,
+                    StorageAnalysisPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+                break;
             case nameof(MainWindowViewModel.IsDuplicateFilesOpen):
                 UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
                     () => BrowserPanes.FocusFileSurface(window.ActivePane));
@@ -216,6 +222,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <param name="focusFallback">
+    /// Used when the control that opened the editor is gone, such as an item in a closed menu.
+    /// </param>
     private void UpdateEditorFocus(bool open, Control editor, Action? focusFallback = null)
     {
         if (open)
@@ -229,13 +238,14 @@ public partial class MainWindow : Window
         }
         else
         {
-            if (_previousEditorFocus?.Focus() != true)
+            if (_previousEditorFocus is not { IsEffectivelyVisible: true } previous || !previous.Focus())
             {
                 if (focusFallback is null)
                     TabStrip.Focus();
                 else
                     focusFallback();
             }
+
             _previousEditorFocus = null;
         }
     }
@@ -1628,12 +1638,18 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen || vm.IsDuplicateFilesOpen))
+            || !(vm.IsWorkspaceManagerOpen
+                 || vm.IsBatchRenameOpen
+                 || vm.IsFolderSyncOpen
+                 || vm.IsStorageAnalysisOpen
+                 || vm.IsDuplicateFilesOpen))
             return false;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
-            if (vm.IsFolderSyncOpen)
+            if (vm.IsStorageAnalysisOpen)
+                vm.CloseStorageAnalysisCommand.Execute(null);
+            else if (vm.IsFolderSyncOpen)
                 vm.CloseFolderSyncCommand.Execute(null);
             else if (vm.IsDuplicateFilesOpen)
                 vm.DuplicateFiles.CloseCommand.Execute(null);

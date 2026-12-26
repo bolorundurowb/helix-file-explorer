@@ -97,6 +97,13 @@ public sealed class AvaloniaUserDialogService(
         string? confirmLabel = null)
         => RunOnUiAsync(() => ShowPromptTextAsync(title, message, initialValue, placeholder, confirmLabel));
 
+    public Task<string?> PromptPasswordAsync(
+        string title,
+        string message,
+        string? confirmLabel = null,
+        CancellationToken cancellationToken = default)
+        => RunOnUiAsync(() => ShowPromptPasswordAsync(title, message, confirmLabel, cancellationToken));
+
     private static async Task RunOnUiAsync(Func<Task> action)
     {
         if (Dispatcher.UIThread.CheckAccess())
@@ -455,6 +462,79 @@ public sealed class AvaloniaUserDialogService(
 
         using var _ = attention?.BeginIntervention(title);
         return await dialog.ShowDialog<string?>(owner).ConfigureAwait(true);
+    }
+
+    private async Task<string?> ShowPromptPasswordAsync(
+        string title,
+        string message,
+        string? confirmLabel,
+        CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+            return null;
+
+        var owner = GetOwnerWindow();
+        if (owner is null)
+            return null;
+
+        var dialog = BuildDialog(owner, title, 440);
+        var input = new TextBox
+        {
+            PasswordChar = '•',
+            PlaceholderText = "Password"
+        };
+
+        void Confirm()
+        {
+            var value = input.Text;
+            input.Text = string.Empty;
+            if (!string.IsNullOrEmpty(value))
+                dialog.Close(value);
+        }
+
+        void Cancel()
+        {
+            input.Text = string.Empty;
+            dialog.Close(null);
+        }
+
+        var okButton = CreateButton(confirmLabel ?? "Unlock", Confirm, primary: true, isDefault: true);
+        var cancelButton = CreateButton("Cancel", Cancel, isCancel: true);
+
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Spacing = 14,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = message,
+                    TextWrapping = TextWrapping.Wrap
+                },
+                input,
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children = { cancelButton, okButton }
+                }
+            }
+        };
+
+        dialog.Opened += (_, _) => input.Focus();
+        using var cancelRegistration = cancellationToken.Register(() =>
+            Dispatcher.UIThread.Post(Cancel));
+        using var _ = attention?.BeginIntervention(title);
+        try
+        {
+            return await dialog.ShowDialog<string?>(owner).ConfigureAwait(true);
+        }
+        finally
+        {
+            input.Text = string.Empty;
+        }
     }
 
     private static Window BuildDialog(Window? owner, string title, double width)

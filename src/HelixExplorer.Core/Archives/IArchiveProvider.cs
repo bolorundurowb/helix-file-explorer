@@ -14,13 +14,42 @@ public interface IArchiveProvider
 
     ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(string virtualPath, CancellationToken token = default);
 
+    ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(
+        string virtualPath,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
+        => EnumerateAsync(virtualPath, token);
+
     ValueTask<string?> ExtractEntryAsync(string virtualPath, CancellationToken token = default);
+
+    ValueTask<string?> ExtractEntryAsync(
+        string virtualPath,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
+        => ExtractEntryAsync(virtualPath, token);
 
     ValueTask CreateZipAsync(IReadOnlyList<string> sourcePaths, string destinationZipPath, CancellationToken token = default);
 
     ValueTask ExtractArchiveToDirectoryAsync(string archivePath, string destinationDirectory, CancellationToken token = default);
 
     ValueTask ExtractVirtualEntriesAsync(IReadOnlyList<string> virtualPaths, string destinationDirectory, CancellationToken token = default);
+
+    async ValueTask<ArchiveExtractionResult> ExtractVirtualEntriesAsync(
+        IReadOnlyList<string> virtualPaths,
+        string destinationDirectory,
+        ArchiveOperationOptions? options,
+        CancellationToken token = default)
+    {
+        await ExtractVirtualEntriesAsync(virtualPaths, destinationDirectory, token).ConfigureAwait(false);
+        return ArchiveExtractionResult.Empty;
+    }
+
+    ValueTask<ArchiveSearchResult> SearchAsync(
+        string virtualRootPath,
+        string query,
+        ArchiveSearchOptions? options = null,
+        CancellationToken token = default)
+        => ValueTask.FromResult(ArchiveSearchResult.Empty);
 
     /// <summary>
     /// Temp extracts may still be locked (e.g. preview); best-effort so shutdown never throws.

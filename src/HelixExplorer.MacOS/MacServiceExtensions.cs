@@ -1,6 +1,7 @@
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Core.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,7 @@ public static class MacServiceExtensions
         services.AddSingleton<IFileSystemProvider, MacFileSystemProvider>();
         services.AddSingleton<IMediaPreviewProvider, MacMediaPreviewProvider>();
         services.AddSingleton<IFilePreviewSource, MacFilePreviewSource>();
+        services.AddSingleton<IStorageEntrySource, MacStorageEntrySource>();
         services.AddSingleton<IQuickAccessProvider, MacQuickAccessProvider>();
         services.AddSingleton<MacVolumeProvider>();
         services.AddSingleton<IVolumeProvider>(sp => sp.GetRequiredService<MacVolumeProvider>());

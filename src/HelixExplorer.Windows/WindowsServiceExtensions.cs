@@ -1,6 +1,7 @@
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Preview;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Windows.Shell;
 using HelixExplorer.Windows.Theming;
@@ -16,6 +17,7 @@ public static class WindowsServiceExtensions
         services.AddSingleton<IFileSystemProvider, FileSystem.WinFileSystemProvider>();
         services.AddSingleton<IMediaPreviewProvider, FileSystem.WinMediaPreviewProvider>();
         services.AddSingleton<IFilePreviewSource, FileSystem.WinFilePreviewSource>();
+        services.AddSingleton<IStorageEntrySource, FileSystem.WinStorageEntrySource>();
         services.AddSingleton<IQuickAccessProvider, FileSystem.WinQuickAccessProvider>();
         services.AddSingleton<IVolumeProvider, FileSystem.WinVolumeProvider>();
         services.AddSingleton<IVolumeChangeWatcher, FileSystem.WinVolumeChangeWatcher>();

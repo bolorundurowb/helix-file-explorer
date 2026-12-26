@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
+using System.Net;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -30,12 +32,27 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     private const string AllReleasesUrl =
         "https://api.github.com/repos/bolorundurowb/helix-file-explorer/releases?per_page=100";
 
+    private static readonly HttpClient DownloadClient = new() { Timeout = TimeSpan.FromMinutes(30) };
+    private static readonly SemaphoreSlim ReleaseCheckGate = new(1);
+    private static readonly Dictionary<string, (DateTimeOffset Expires, HttpStatusCode Status, string Json)> ReleaseCache = new();
     private readonly IMessenger _messenger;
+    private readonly IUserDialogService _dialogs;
+    private readonly string? _downloadsFolder;
+    private int _updateGeneration;
 
-    public SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger)
+    private static readonly string[] PackageSuffixes = RuntimeInformation.RuntimeIdentifier switch
+    {
+        "osx-arm64" => ["osx-arm64.dmg", "osx-arm64-portable.zip"],
+        "win-x64" => ["windows-x64.exe", "windows-x64-portable.zip"],
+        _ => []
+    };
+
+    public SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger, IUserDialogService dialogs, string? downloadsFolder)
     {
         Main = main;
         _messenger = messenger;
+        _dialogs = dialogs;
+        _downloadsFolder = downloadsFolder;
         AppVersion = AppAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                      ?? AppAssembly.GetName().Version?.ToString(3)
                      ?? "0.0.0";
@@ -83,6 +100,8 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     public IReadOnlyList<UiFontOption> UiFontOptions => UiFontCatalog.Options;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
     private bool _isCheckingForUpdates;
 
     [ObservableProperty]
@@ -90,9 +109,24 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdate))]
-    private string? _updateReleaseUrl;
+    private IReadOnlyList<ReleaseDownload> _availableDownloads = [];
 
-    public bool HasUpdate => !string.IsNullOrEmpty(UpdateReleaseUrl);
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    private ReleaseDownload? _selectedDownload;
+
+    public bool HasUpdate => AvailableDownloads.Count > 0;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    private bool _isDownloading;
+
+    [ObservableProperty]
+    private int _downloadProgress;
+
+    [ObservableProperty]
+    private string _downloadStatus = string.Empty;
 
     private readonly string _currentVersion;
 
@@ -121,15 +155,18 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         SelectedSection = section;
     }
 
-    [RelayCommand]
+    private bool CanCheckForUpdates() => !IsCheckingForUpdates && !IsDownloading;
+
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
     private async Task CheckForUpdates()
     {
-        if (IsCheckingForUpdates)
+        if (IsCheckingForUpdates || IsDownloading)
             return;
 
         IsCheckingForUpdates = true;
+        ResetUpdateCheckState();
         UpdateStatus = "Checking for updates...";
-        UpdateReleaseUrl = null;
+        var generation = _updateGeneration;
 
         try
         {
@@ -143,14 +180,17 @@ public sealed partial class SettingsPageViewModel : ObservableObject
                 ? await FindBestPreviewReleaseAsync().ConfigureAwait(true)
                 : await FindLatestStableReleaseAsync().ConfigureAwait(true);
 
-            if (found is null)
+            if (generation != _updateGeneration || found is null)
                 return;
 
-            var (latest, htmlUrl) = found.Value;
+            var (latest, _, downloads) = found.Value;
             if (latest > current)
             {
                 UpdateStatus = $"Update available: v{latest} (current: v{current})";
-                UpdateReleaseUrl = htmlUrl;
+                AvailableDownloads = downloads;
+                SelectedDownload = downloads.FirstOrDefault();
+                if (!HasUpdate)
+                    UpdateStatus += " — no compatible download found.";
             }
             else
             {
@@ -159,11 +199,13 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         }
         catch (TaskCanceledException)
         {
-            UpdateStatus = "Could not check for updates (timed out). Try again later.";
+            if (generation == _updateGeneration)
+                UpdateStatus = "Could not check for updates (timed out). Try again later.";
         }
         catch (Exception)
         {
-            UpdateStatus = "Could not check for updates. Try again later.";
+            if (generation == _updateGeneration)
+                UpdateStatus = "Could not check for updates. Try again later.";
         }
         finally
         {
@@ -175,81 +217,106 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     /// Stable channel: GitHub's own "latest" already excludes drafts and prereleases, so a
     /// stable install is never offered a preview build.
     /// </summary>
-    private async Task<(HelixVersion Version, string? Url)?> FindLatestStableReleaseAsync()
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindLatestStableReleaseAsync()
+        => await FindReleaseAsync(LatestReleaseUrl, SelectStableRelease);
+
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindReleaseAsync(
+        string url,
+        Func<string, (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> select)
     {
-        var response = await _httpClient.GetAsync(LatestReleaseUrl).ConfigureAwait(true);
-        if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        var generation = _updateGeneration;
+        var (status, json) = await GetReleaseJsonAsync(url);
+        if (generation != _updateGeneration)
+            return null;
+        if (status is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
         {
-            // Unauthenticated GitHub API calls are rate limited; this is the usual "at times" failure.
             UpdateStatus = "Could not check for updates (rate limited). Try again later.";
             return null;
         }
 
-        if (!response.IsSuccessStatusCode)
+        if (status != HttpStatusCode.OK)
         {
             UpdateStatus = "Could not check for updates. Try again later.";
             return null;
         }
 
-        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(true);
-        var selected = SelectStableRelease(json);
+        var selected = select(json);
         if (selected is null)
             UpdateStatus = "No release information found.";
 
         return selected;
+    }
+
+    // All windows share a short cache to avoid spending GitHub's unauthenticated API
+    // allowance on repeated checks. Downloading uses the public asset URL directly.
+    private static async Task<(HttpStatusCode Status, string Json)> GetReleaseJsonAsync(string url)
+    {
+        await ReleaseCheckGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (ReleaseCache.TryGetValue(url, out var cached) && cached.Expires > DateTimeOffset.UtcNow)
+                return (cached.Status, cached.Json);
+
+            using var response = await _httpClient.GetAsync(url).ConfigureAwait(false);
+            var json = response.IsSuccessStatusCode
+                ? await response.Content.ReadAsStringAsync().ConfigureAwait(false) : string.Empty;
+            var expiry = DateTimeOffset.UtcNow.AddMinutes(5);
+            if (response.Headers.RetryAfter?.Date is { } retryDate && retryDate > expiry)
+                expiry = retryDate;
+            if (response.Headers.RetryAfter?.Delta is { } retryDelay && DateTimeOffset.UtcNow.Add(retryDelay) > expiry)
+                expiry = DateTimeOffset.UtcNow.Add(retryDelay);
+
+            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
+                && response.Headers.TryGetValues("X-RateLimit-Reset", out var resetValues)
+                && long.TryParse(resetValues.FirstOrDefault(), out var resetSeconds)
+                && resetSeconds >= 0 && resetSeconds <= 253402300799)
+            {
+                var reset = DateTimeOffset.FromUnixTimeSeconds(resetSeconds);
+                if (reset > expiry)
+                    expiry = reset;
+            }
+
+            ReleaseCache[url] = (expiry, response.StatusCode, json);
+            return (response.StatusCode, json);
+        }
+        finally
+        {
+            ReleaseCheckGate.Release();
+        }
     }
 
     /// <summary>
     /// Pulled out of <see cref="FindLatestStableReleaseAsync"/> so the selection logic is
     /// testable without an HTTP round trip; internal rather than private only for that reason.
     /// </summary>
-    internal static (HelixVersion Version, string? Url)? SelectStableRelease(string releaseJson)
+    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)? SelectStableRelease(string releaseJson)
     {
         using var doc = JsonDocument.Parse(releaseJson);
         var tagName = doc.RootElement.GetProperty("tag_name").GetString();
         var htmlUrl = doc.RootElement.GetProperty("html_url").GetString();
 
-        return HelixVersion.TryParse(tagName, out var version) ? (version, htmlUrl) : null;
+        return HelixVersion.TryParse(tagName, out var version) ? (version, htmlUrl, SelectDownloads(doc.RootElement, version)) : null;
     }
 
     /// <summary>
-    /// Preview channel: pages through every release (drafts excluded, since a half-finished
+    /// Preview channel: inspects the most recent release page (drafts excluded, since a half-finished
     /// release should never be offered as an update) and picks the greatest version across
     /// both channels, so a newer stable release still supersedes an older preview.
     /// </summary>
-    private async Task<(HelixVersion Version, string? Url)?> FindBestPreviewReleaseAsync()
-    {
-        var response = await _httpClient.GetAsync(AllReleasesUrl).ConfigureAwait(true);
-        if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
-        {
-            UpdateStatus = "Could not check for updates (rate limited). Try again later.";
-            return null;
-        }
-
-        if (!response.IsSuccessStatusCode)
-        {
-            UpdateStatus = "Could not check for updates. Try again later.";
-            return null;
-        }
-
-        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(true);
-        var selected = SelectBestPreviewRelease(json);
-        if (selected is null)
-            UpdateStatus = "No release information found.";
-
-        return selected;
-    }
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindBestPreviewReleaseAsync()
+        => await FindReleaseAsync(AllReleasesUrl, SelectBestPreviewRelease);
 
     /// <summary>
     /// Pulled out of <see cref="FindBestPreviewReleaseAsync"/> so the selection logic is
     /// testable without an HTTP round trip; internal rather than private only for that reason.
     /// </summary>
-    internal static (HelixVersion Version, string? Url)? SelectBestPreviewRelease(string releasesJson)
+    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)? SelectBestPreviewRelease(string releasesJson)
     {
         using var doc = JsonDocument.Parse(releasesJson);
 
         HelixVersion? best = null;
         string? bestUrl = null;
+        IReadOnlyList<ReleaseDownload> bestDownloads = [];
 
         foreach (var release in doc.RootElement.EnumerateArray())
         {
@@ -263,18 +330,54 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             if (best is null || version > best.Value)
             {
                 best = version;
+                bestDownloads = SelectDownloads(release, version);
                 bestUrl = release.TryGetProperty("html_url", out var urlProp) ? urlProp.GetString() : null;
             }
         }
 
-        return best is null ? null : (best.Value, bestUrl);
+        return best is null ? null : (best.Value, bestUrl, bestDownloads);
     }
 
-    [RelayCommand]
-    private void OpenReleaseUrl()
+    private static IReadOnlyList<ReleaseDownload> SelectDownloads(JsonElement release, HelixVersion version)
+        => PackageSuffixes.Select(suffix => ReleaseDownload.Select(release, version, suffix))
+            .OfType<ReleaseDownload>().ToArray();
+
+    private bool CanDownloadUpdate() => SelectedDownload is not null && CanCheckForUpdates();
+
+    [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanDownloadUpdate))]
+    private async Task DownloadUpdate(CancellationToken cancellationToken)
     {
-        if (UpdateReleaseUrl is { Length: > 0 } url)
-            _messenger.Send(new OpenUrlRequestMessage(url));
+        if (SelectedDownload is not { } download || IsCheckingForUpdates || IsDownloading)
+            return;
+
+        IsDownloading = true;
+        DownloadProgress = 0;
+        DownloadStatus = string.Empty;
+        try
+        {
+            var folder = await _dialogs.PickFolderAsync("Choose update download folder", _downloadsFolder, cancellationToken);
+            if (folder is null)
+                return;
+
+            DownloadStatus = "Downloading update…";
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromMinutes(30));
+            var progress = new Progress<int>(value => DownloadProgress = value);
+            var path = await download.SaveAsync(DownloadClient, folder, progress, timeout.Token);
+            DownloadStatus = $"Update saved to {path}";
+        }
+        catch (OperationCanceledException)
+        {
+            DownloadStatus = cancellationToken.IsCancellationRequested ? "Download cancelled." : "Download timed out. Try again.";
+        }
+        catch (Exception)
+        {
+            DownloadStatus = "Could not save the update. Check the destination and try again.";
+        }
+        finally
+        {
+            IsDownloading = false;
+        }
     }
 
     [RelayCommand]
@@ -286,13 +389,16 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Called when the update channel changes so a stale status/URL from the previous
+    /// Called when the update channel changes so a stale status/package from the previous
     /// channel's check cannot linger and point at the wrong release.
     /// </summary>
     public void ResetUpdateCheckState()
     {
+        _updateGeneration++;
+        SelectedDownload = null;
+        AvailableDownloads = [];
         UpdateStatus = string.Empty;
-        UpdateReleaseUrl = null;
+
     }
 
     public void RefreshToolbarItems()

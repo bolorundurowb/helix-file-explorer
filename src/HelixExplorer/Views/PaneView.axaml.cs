@@ -1881,17 +1881,7 @@ public sealed partial class PaneView : UserControl
         if (Pane is null)
             return;
 
-        // Prefer the pre-collapse snapshot when the drag began on a member of a group: the native
-        // control (and grid selection) reduce SelectedEntries to the pressed row on press, so reading
-        // the live selection here would drag only one item. The snapshot is only honoured when the
-        // current (collapsed) selection is contained in it, i.e. the collapse happened on a member.
-        var live = Pane.SelectedEntries;
-        IReadOnlyList<EntryItemViewModel> source = live;
-        if (selectionSnapshot is { Count: > 1 }
-            && (live.Count == 0 || (live.Count == 1 && selectionSnapshot.Contains(live[0]))))
-        {
-            source = selectionSnapshot;
-        }
+        var source = ResolveDragOutSelection(Pane.SelectedEntries, selectionSnapshot);
 
         // Resolve and materialize the payload BEFORE starting the OS drag. Building the transfer while
         // the drag is already in flight risks the user releasing over the target (e.g. a browser upload
@@ -1902,6 +1892,33 @@ public sealed partial class PaneView : UserControl
 
         var physicalPaths = await Pane.ResolvePhysicalPathsAsync(virtualPaths).ConfigureAwait(true);
         if (physicalPaths.Count == 0)
+            return;
+
+        await StartResolvedDragOutAsync(pressArgs, physicalPaths).ConfigureAwait(true);
+    }
+
+    private static IReadOnlyList<EntryItemViewModel> ResolveDragOutSelection(
+        IReadOnlyList<EntryItemViewModel> live,
+        IReadOnlyList<EntryItemViewModel>? selectionSnapshot)
+    {
+        // Prefer the pre-collapse snapshot when the drag began on a member of a group: the native
+        // control (and grid selection) reduce SelectedEntries to the pressed row on press, so reading
+        // the live selection here would drag only one item. The snapshot is only honoured when the
+        // current (collapsed) selection is contained in it, i.e. the collapse happened on a member.
+        if (selectionSnapshot is { Count: > 1 }
+            && (live.Count == 0 || (live.Count == 1 && selectionSnapshot.Contains(live[0]))))
+        {
+            return selectionSnapshot;
+        }
+
+        return live;
+    }
+
+    private async Task StartResolvedDragOutAsync(
+        PointerPressedEventArgs pressArgs,
+        IReadOnlyList<string> physicalPaths)
+    {
+        if (Pane is null)
             return;
 
         if (OperatingSystem.IsWindows() && Pane.ExternalFileDragService is { } nativeDrag)

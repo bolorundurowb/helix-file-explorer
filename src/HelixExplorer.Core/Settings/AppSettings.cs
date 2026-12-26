@@ -76,6 +76,8 @@ public sealed class AppSettings
     /// Avalonia <see cref="Avalonia.Input.KeyGesture"/> syntax for "Open in Terminal".
     /// Empty or invalid values fall back to the default (<c>Ctrl+OemTilde</c>) at load time.
     /// </summary>
+    public Dictionary<string, string> KeyboardShortcuts { get; set; } = new(StringComparer.Ordinal);
+
     public string OpenInTerminalGesture { get; set; } = "Ctrl+OemTilde";
     /// <summary>
     /// Whether executed search queries are recorded in recent search history.

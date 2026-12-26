@@ -691,7 +691,7 @@ public sealed partial class PaneView : UserControl
         if (Pane is null || TextInputFocus.IsActive() || Pane.IsRenaming)
             return;
 
-        if (e.Key == Key.Enter)
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
         {
             Pane.ActivateSelected();
             e.Handled = true;
@@ -700,11 +700,6 @@ public sealed partial class PaneView : UserControl
         {
             if (Pane.GoUpCommand.CanExecute(null))
                 Pane.GoUpCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F5)
-        {
-            Pane.RefreshCommand.Execute(null);
             e.Handled = true;
         }
         else if (e.Key == Key.Escape && Pane.CanStopLoading)
@@ -720,38 +715,6 @@ public sealed partial class PaneView : UserControl
         else if (e.Key == Key.Escape && Pane.IsRenaming)
         {
             Pane.CancelRenameCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && Pane.SelectedCount > 0)
-        {
-            // Lower priority than filter/search/rename; window Escape binding covers other focus cases.
-            Pane.ClearSelection();
-            SyncSelectionToView();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None)
-        {
-            Pane.BeginRenameCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None)
-        {
-            // RelayCommand.Execute does not consult CanExecute, so check it here or Delete runs in
-            // locations (archives, shell folders) where the command is meant to be disabled.
-            if (Pane.DeleteCommand.CanExecute(null))
-                Pane.DeleteCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.A && e.KeyModifiers == PlatformGestures.PrimaryModifier)
-        {
-            Pane.SelectAll();
-            SyncSelectionToView();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.A && e.KeyModifiers == (PlatformGestures.PrimaryModifier | KeyModifiers.Shift))
-        {
-            Pane.InvertSelection();
-            SyncSelectionToView();
             e.Handled = true;
         }
     }

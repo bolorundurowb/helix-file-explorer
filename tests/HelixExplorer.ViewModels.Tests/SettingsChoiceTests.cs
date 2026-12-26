@@ -116,48 +116,6 @@ public sealed class SettingsChoiceTests
     }
 
     [Fact]
-    public void SettingsPage_CaptureField_HandlesChord_AndIgnoresModifierKeys()
-    {
-        HeadlessSession.RunOnUiThread(() =>
-        {
-            var page = new SettingsPage();
-            var window = new Window { Content = page, Width = 900, Height = 700 };
-            window.Show();
-            try
-            {
-                window.UpdateLayout();
-                var capture = page.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "TerminalGestureCapture");
-
-                var chord = new KeyEventArgs
-                {
-                    RoutedEvent = InputElement.KeyDownEvent,
-                    Route = RoutingStrategies.Tunnel,
-                    Source = capture,
-                    Key = Key.T,
-                    KeyModifiers = KeyModifiers.Control,
-                };
-                capture.RaiseEvent(chord);
-                chord.Handled.Must().BeTrue();
-
-                var modifier = new KeyEventArgs
-                {
-                    RoutedEvent = InputElement.KeyDownEvent,
-                    Route = RoutingStrategies.Tunnel,
-                    Source = capture,
-                    Key = Key.LeftCtrl,
-                    KeyModifiers = KeyModifiers.Control,
-                };
-                capture.RaiseEvent(modifier);
-                modifier.Handled.Must().BeFalse();
-            }
-            finally
-            {
-                window.Close();
-            }
-        });
-    }
-
-    [Fact]
     public void SettingsPage_ShowsChoiceLabels_AccentRing_AndCaptureField()
     {
         HeadlessSession.RunOnUiThread(() =>
@@ -208,9 +166,7 @@ public sealed class SettingsChoiceTests
                 text.Must().Contain("Burnt orange");
                 text.Contains("Background colour").Must().BeFalse();
 
-                var capture = page.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "TerminalGestureCapture");
-                capture.Focusable.Must().BeTrue();
-                page.GetVisualDescendants().OfType<TextBox>().Any(box => box.Name == "TerminalGestureCapture").Must().BeFalse();
+                page.FindControl<TextBox>("ShortcutSearch").Must().NotBeNull();
 
                 var blue = page.GetVisualDescendants()
                     .OfType<Button>()

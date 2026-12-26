@@ -1897,6 +1897,8 @@ public sealed partial class PaneView : UserControl
             return;
 
         var physicalPaths = await Pane.ResolvePhysicalPathsAsync(virtualPaths).ConfigureAwait(true);
+        if (physicalPaths.Count == 0)
+            return;
 
         if (OperatingSystem.IsWindows() && Pane.ExternalFileDragService is { } nativeDrag)
         {

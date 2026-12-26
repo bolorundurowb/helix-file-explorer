@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Browse bounded nested archives, search archive member names and text contents, extract selected safe entries to a chosen folder or drag them out, and prompt for archive passwords without retaining secrets. ([#116](https://github.com/bolorundurowb/helix-file-explorer/issues/116))
+
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.
 
 - Create ZIP, TAR and TAR.GZ archives with a choice of compression level and an integrity check before the archive is saved. An existing archive stays in place if creation fails. ([#117](https://github.com/bolorundurowb/helix-file-explorer/issues/117))

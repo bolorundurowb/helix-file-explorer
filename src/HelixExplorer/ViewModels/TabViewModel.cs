@@ -860,9 +860,11 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
             return "New Tab";
 
         if (ArchivePath.IsVirtual(path)
-            && ArchivePath.TryParse(path, out var archiveFile, out var inner))
+            && ArchivePath.TryParseLayers(path, out var archiveFile, out var nestedLayers, out var inner))
         {
-            var archiveName = Path.GetFileName(archiveFile);
+            var archiveName = nestedLayers.Count > 0
+                ? Path.GetFileName(nestedLayers[^1])
+                : Path.GetFileName(archiveFile);
             if (string.IsNullOrEmpty(inner))
                 return archiveName;
 

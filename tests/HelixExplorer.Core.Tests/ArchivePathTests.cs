@@ -136,4 +136,90 @@ public sealed class ArchivePathTests
         ArchivePath.EscapeHost(@"C:\a%21b!c.zip").Must().Be(@"C:\a%2521b%21c.zip");
         ArchivePath.UnescapeHost(@"C:\a%2521b%21c.zip").Must().Be(@"C:\a%21b!c.zip");
     }
+
+    [Fact]
+    public void Mount_shouldAppendNestedSeparator_whenPathIsAlreadyVirtual()
+    {
+        var nestedEntry = ArchivePath.Combine(@"C:\outer.zip", "sub/inner.zip");
+
+        var mounted = ArchivePath.Mount(nestedEntry);
+
+        mounted.Must().Be(@"archive://C:\outer.zip!sub/inner.zip::");
+        ArchivePath.GetNestingDepth(mounted).Must().Be(1);
+        ArchivePath.IsNested(mounted).Must().BeTrue();
+    }
+
+    [Fact]
+    public void TryParseLayers_shouldReturnHostAndNestedLayers_whenPathIsNested()
+    {
+        var virtualPath = @"archive://C:\outer.zip!sub/inner.zip::deep/leaf.tar::docs/readme.txt";
+
+        var parsed = ArchivePath.TryParseLayers(virtualPath, out var host, out var layers, out var inner);
+
+        parsed.Must().BeTrue();
+        host.Must().Be(@"C:\outer.zip");
+        layers.Count.Must().Be(2);
+        layers[0].Must().Be("sub/inner.zip");
+        layers[1].Must().Be("deep/leaf.tar");
+        inner.Must().Be("docs/readme.txt");
+    }
+
+    [Fact]
+    public void GetParent_shouldStepOutOfNestedArchive_whenAtNestedRoot()
+    {
+        var nestedRoot = @"archive://C:\outer.zip!sub/inner.zip::";
+
+        var parent = ArchivePath.GetParent(nestedRoot);
+
+        parent.Must().Be(@"archive://C:\outer.zip!sub/");
+    }
+
+    [Fact]
+    public void GetBreadcrumbs_shouldIncludeNestedArchiveLayers_whenPathIsNested()
+    {
+        var nestedPath = @"archive://C:\outer.zip!sub/inner.zip::docs/notes.txt";
+
+        var crumbs = ArchivePath.GetBreadcrumbs(nestedPath);
+
+        crumbs.Count.Must().Be(5);
+        crumbs[0].DisplayName.Must().Be("outer.zip");
+        crumbs[0].Path.Must().Be(@"archive://C:\outer.zip!");
+        crumbs[1].DisplayName.Must().Be("sub");
+        crumbs[1].Path.Must().Be(@"archive://C:\outer.zip!sub/");
+        crumbs[2].DisplayName.Must().Be("inner.zip");
+        crumbs[2].Path.Must().Be(@"archive://C:\outer.zip!sub/inner.zip::");
+        crumbs[3].DisplayName.Must().Be("docs");
+        crumbs[3].Path.Must().Be(@"archive://C:\outer.zip!sub/inner.zip::docs/");
+        crumbs[4].DisplayName.Must().Be("notes.txt");
+        crumbs[4].IsLast.Must().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("../escape.txt")]
+    [InlineData("sub/../../escape.txt")]
+    [InlineData("/etc/passwd")]
+    [InlineData("\\Windows\\System32\\evil.dll")]
+    [InlineData("//server/share/file.txt")]
+    [InlineData("C:\\evil.txt")]
+    [InlineData("bad\0name.txt")]
+    public void IsSafeInnerPath_shouldReturnFalse_whenPathEscapesOrIsInvalid(string rawKey)
+    {
+        var safe = ArchivePath.IsSafeInnerPath(rawKey, out _);
+
+        safe.Must().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("docs/readme.txt", "docs/readme.txt")]
+    [InlineData("docs\\sub\\file.txt", "docs/sub/file.txt")]
+    [InlineData("./docs/file.txt", "docs/file.txt")]
+    public void IsSafeInnerPath_shouldReturnNormalizedPath_whenPathIsSafe(string rawKey, string expected)
+    {
+        var safe = ArchivePath.IsSafeInnerPath(rawKey, out var normalized);
+
+        safe.Must().BeTrue();
+        normalized.Must().Be(expected);
+    }
 }

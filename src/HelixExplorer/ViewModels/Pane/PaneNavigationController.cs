@@ -159,7 +159,16 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
     public string ResolveDestination(string path, string currentPath)
     {
         if (ArchivePath.IsVirtual(path))
+        {
+            if (!path.EndsWith('/') && !path.EndsWith('\\')
+                && !path.EndsWith('!') && !path.EndsWith(ArchivePath.NestedSeparator, StringComparison.Ordinal)
+                && ArchivePath.HasArchiveExtension(path))
+            {
+                return ArchivePath.Mount(path);
+            }
+
             return ArchivePath.NormalizeDirectory(path);
+        }
 
         if (ShellPath.IsShellPath(path))
             return path;

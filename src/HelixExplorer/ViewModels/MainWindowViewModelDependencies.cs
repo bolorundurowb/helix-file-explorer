@@ -5,6 +5,7 @@ using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Search;
+using HelixExplorer.Core.Storage;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
@@ -41,6 +42,8 @@ public sealed record MainWindowViewModelDependencies(
     IFileOperationService FileOperations,
     IFileOperationHistory FileHistory,
     FolderTreeSyncEngine FolderTreeSyncEngine,
+    IStorageEntrySource StorageEntries,
+    IStorageSnapshotStore StorageSnapshots,
     DuplicateFileFinder DuplicateFileFinder,
     IPaneCoordinatorFactory CoordinatorFactory,
     IUiThreadDispatcher UiDispatcher,

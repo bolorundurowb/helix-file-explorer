@@ -258,6 +258,40 @@
         <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
     </Style>
 
+    <!-- Result rows inside a panel or dialogue. -->
+    <Style Selector="ListBox.panelRows, ListBox.choiceChips">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.panelRows > ListBoxItem">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+    </Style>
+    <Style Selector="ListBox.panelRows > ListBoxItem:pointerover:not(:selected) /template/ ContentPresenter, ListBox.choiceChips > ListBoxItem:pointerover:not(:selected) /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.panelRows > ListBoxItem:selected /template/ ContentPresenter, ListBox.panelRows > ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox.panelRows > ListBoxItem:selected:focus /template/ ContentPresenter, ListBox.choiceChips > ListBoxItem:selected /template/ ContentPresenter, ListBox.choiceChips > ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox.choiceChips > ListBoxItem:selected:focus /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HelixEntryForegroundBrush}" />
+    </Style>
+
+    <!-- A single choice from a short set, shown as chips that wrap on narrow windows. -->
+    <Style Selector="ListBox.choiceChips > ListBoxItem">
+        <Setter Property="MinHeight" Value="{DynamicResource HelixInputHeight}" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+        <Setter Property="FontSize" Value="{DynamicResource HelixControlFontSize}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.choiceChips > ListBoxItem:selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource HelixAccentBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <!-- Title colour itself meets 4.5:1; the inactive chip may keep its structural opacity. -->
     <Style Selector="ListBox#TabStrip ListBoxItem:not(:selected) TextBlock#TabTitle">
         <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />

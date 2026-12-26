@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:loc="using:HelixExplorer.Localization"
+             x:Class="HelixExplorer.Views.FolderSizeControl"
+             x:DataType="vm:PreviewPaneViewModel">
+    <StackPanel Spacing="4">
+        <TextBlock x:Name="FolderSizeTotal"
+                   Text="{Binding FolderSize.TotalText}"
+                   FontSize="{DynamicResource HelixCaptionFontSize}"
+                   TextWrapping="Wrap" />
+        <TextBlock x:Name="FolderSizeCounts"
+                   Text="{Binding FolderSize.CountsText}"
+                   IsVisible="{Binding FolderSize.HasStarted, FallbackValue=False}"
+                   FontSize="{DynamicResource HelixCaptionFontSize}"
+                   Foreground="{DynamicResource HelixSecondaryTextBrush}"
+                   TextWrapping="Wrap" />
+        <ProgressBar IsIndeterminate="True" Height="3" MinWidth="0"
+                     AutomationProperties.Name="Calculating folder size"
+                     IsVisible="{Binding FolderSize.IsBusy, FallbackValue=False}" />
+        <TextBlock x:Name="FolderSizeNotice"
+                   Text="{Binding FolderSize.NoticeText}"
+                   IsVisible="{Binding FolderSize.HasNotice, FallbackValue=False}"
+                   FontSize="{DynamicResource HelixCaptionFontSize}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite" />
+        <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
+            <Button x:Name="CancelFolderSizeButton"
+                    Classes="action compact"
+                    Content="Cancel"
+                    AutomationProperties.Name="Cancel folder size calculation"
+                    Command="{Binding FolderSize.CancelCommand}"
+                    IsVisible="{Binding FolderSize.IsBusy, FallbackValue=False}" />
+            <Button x:Name="ResumeFolderSizeButton"
+                    Classes="action compact"
+                    Content="Resume"
+                    AutomationProperties.Name="Resume folder size calculation"
+                    Command="{Binding FolderSize.ResumeCommand}"
+                    IsVisible="{Binding FolderSize.CanResume, FallbackValue=False}" />
+            <Button x:Name="CalculateFolderSizeButton"
+                    Classes="action compact"
+                    Content="{Binding FolderSize.StartLabel}"
+                    Command="{Binding FolderSize.StartCommand}"
+                    IsVisible="{Binding FolderSize.CanStart, FallbackValue=False}" />
+            <Button x:Name="AnalyseFolderButton"
+                    Classes="action compact"
+                    Content="{x:Static loc:UiStrings.AnalyseStorage}"
+                    Command="{Binding AnalyzeStorageCommand}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

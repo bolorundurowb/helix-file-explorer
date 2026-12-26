@@ -239,12 +239,13 @@ public sealed class DuplicateFilesViewTests(ITestOutputHelper output) : IDisposa
             await ScanAsync(window, view);
             await FocusFirstRowAsync(view);
             var tabs = vm.Tabs.Count;
+            var modifier = OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
 
-            window.KeyPress(Key.T, RawInputModifiers.Control, PhysicalKey.T, "t");
+            window.KeyPress(Key.T, modifier, PhysicalKey.T, "t");
             var tabsWhileOpen = vm.Tabs.Count;
             vm.DuplicateFiles.CloseCommand.Execute(null);
             await SettleAsync();
-            window.KeyPress(Key.T, RawInputModifiers.Control, PhysicalKey.T, "t");
+            window.KeyPress(Key.T, modifier, PhysicalKey.T, "t");
 
             tabsWhileOpen.Must().Be(tabs);
             vm.Tabs.Count.Must().Be(tabs + 1);

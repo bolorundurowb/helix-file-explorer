@@ -21,6 +21,9 @@ public static class CommandRegistry
 
     public static IReadOnlyList<CommandDefinition<MainWindowViewModel>> Palette { get; } =
     [
+        Window("window.commandPalette", "Command Palette", "View", vm => vm.ToggleCommandPaletteCommand.Execute(null), "Ctrl+Shift+P"),
+        Window("file.properties", "Properties", "File", vm => vm.ShowPropertiesCommand.Execute(null), "Alt+Enter", vm => vm.ShowPropertiesCommand.CanExecute(null)),
+        Window("window.close", "Close Window", "File", vm => vm.CloseWindowCommand.Execute(null), "Ctrl+Shift+W"),
         Window("file.newTab", "New Tab", "File", vm => vm.NewTabCommand.Execute(null), "Ctrl+T"),
         Window("settings.resetToolbarLayout", "Reset Toolbar Layout", "Settings", vm => vm.ResetToolbarLayoutCommand.Execute(null), ""),
         Window("file.closeTab", "Close Tab", "File", vm => vm.CloseSelectedTabCommand.Execute(null), "Ctrl+W"),
@@ -139,17 +142,14 @@ public static class CommandRegistry
 
     /// <summary>
     /// Resolves the active shortcut string for <paramref name="commandId"/>, honouring the window's
-    /// configured terminal gesture. Returns an empty string when the command is unassigned.
+    /// configured shortcuts. Returns an empty string when the command is unassigned.
     /// </summary>
     public static string ResolveGesture(string? commandId, MainWindowViewModel? window = null)
     {
         if (string.IsNullOrWhiteSpace(commandId))
             return string.Empty;
 
-        if (string.Equals(commandId, OpenInTerminalId, StringComparison.Ordinal) && window is not null)
-            return window.OpenInTerminalGesture;
-
-        return ResolveGesture(commandId, overrides: null);
+        return ResolveGesture(commandId, window?.KeyboardShortcuts);
     }
 
     /// <summary>
@@ -165,6 +165,64 @@ public static class CommandRegistry
             return overridden?.Trim() ?? string.Empty;
 
         return DefaultGestures.TryGetValue(commandId, out var gesture) ? PlatformGestures.Default(gesture) : string.Empty;
+    }
+
+    public static bool IsPaneCommand(string id) => id.StartsWith("selection.", StringComparison.Ordinal)
+        || id.StartsWith("navigation.", StringComparison.Ordinal)
+        || id is "file.properties" or "file.newFolder" or "file.copyPath" or "file.undo" or "file.redo"
+            or "file.cut" or "file.copy" or "file.paste" or "file.delete" or "file.deletePermanently"
+            or "file.rename" or "file.openInTerminal" or "file.copyToOtherPane" or "file.moveToOtherPane"
+            or "file.stageToShelf";
+
+    public static string? ReservedScope(KeyGesture gesture)
+    {
+        if (gesture.KeyModifiers == KeyModifiers.None && gesture.Key is Key.Enter or Key.Back or Key.Space or Key.Tab or Key.Escape or Key.F6 or Key.Apps)
+            return "Navigation and editing";
+        if (gesture.Key == Key.Tab && gesture.KeyModifiers == KeyModifiers.Shift)
+            return "Focus navigation";
+        if (gesture.Key == Key.F10 && gesture.KeyModifiers == KeyModifiers.Shift)
+            return "Context menu";
+        if (gesture.Key == Key.Tab && (gesture.KeyModifiers.HasFlag(KeyModifiers.Meta) || gesture.KeyModifiers.HasFlag(KeyModifiers.Alt)))
+            return "System";
+        if (gesture.Key == Key.F4 && gesture.KeyModifiers == KeyModifiers.Alt)
+            return "System";
+        if (gesture.KeyModifiers == KeyModifiers.None && gesture.Key is not (>= Key.F1 and <= Key.F24) && gesture.Key != Key.Delete)
+            return "Text editing";
+        return null;
+    }
+
+    public static IEnumerable<string> ResolveGestures(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel window)
+    {
+        if (window.KeyboardShortcuts.TryGetValue(definition.Id, out var overridden))
+        {
+            yield return overridden;
+            yield break;
+        }
+        foreach (var gesture in DefaultShortcuts(definition))
+            yield return gesture;
+    }
+
+    public static IEnumerable<string> DefaultShortcuts(CommandDefinition<MainWindowViewModel> definition)
+    {
+        yield return definition.Gesture;
+        if (definition.Id == "navigation.goToFolder")
+        {
+            yield return "Alt+D";
+            yield return "F4";
+        }
+        if (definition.Id == "file.redo")
+            yield return PlatformGestures.Default("Ctrl+Shift+Z");
+    }
+
+    public static IReadOnlyList<CommandDefinition<MainWindowViewModel>> FindConflicts(
+        string id, IEnumerable<string> gestures, MainWindowViewModel window)
+    {
+        var proposed = new HashSet<KeyGesture>();
+        foreach (var gesture in gestures)
+            if (TryParseGesture(gesture, out var parsed) && parsed is not null)
+                proposed.Add(parsed);
+        return Palette.Where(other => other.Id != id && ResolveGestures(other, window).Any(candidate =>
+            TryParseGesture(candidate, out var existing) && existing is not null && proposed.Contains(existing))).ToArray();
     }
 
     public static bool TryParseGesture(string? gesture, out KeyGesture? parsed)
@@ -275,7 +333,7 @@ public static class CommandRegistry
            && vm.SelectedTab?.CanMoveToOtherPane == true;
 
     private static bool CanPaste(MainWindowViewModel vm)
-        => vm.ActivePane is { IsRenaming: false, CanPasteHere: true };
+        => vm.ActivePane is { IsRenaming: false, CanCreateFolderHere: true };
 
     private static bool CanDelete(MainWindowViewModel vm)
         => vm.ActivePane is { IsRenaming: false, HasSelectionForDelete: true };

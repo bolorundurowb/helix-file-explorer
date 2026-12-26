@@ -178,7 +178,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel window)
         {
-            UpdateFileEditorFocus(window, e.PropertyName);
+            UpdateOverlayFocus(window, e.PropertyName);
             if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
@@ -196,39 +196,52 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateFileEditorFocus(MainWindowViewModel vm, string? changedProperty)
+    private void UpdateOverlayFocus(MainWindowViewModel window, string? propertyName)
     {
-        switch (changedProperty)
+        switch (propertyName)
         {
             case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
-                UpdateEditorFocus(vm.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
                 break;
             case nameof(MainWindowViewModel.WorkspaceEditor):
-                WorkspacePanel.FocusEditor(vm);
+                WorkspacePanel.FocusEditor(window);
                 break;
             case nameof(MainWindowViewModel.IsBatchRenameOpen):
-                UpdateEditorFocus(vm.IsBatchRenameOpen, BatchRuleField);
+                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
                 break;
             case nameof(MainWindowViewModel.IsArchiveCreationOpen):
-                UpdateEditorFocus(vm.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
+                UpdateEditorFocus(window.IsArchiveCreationOpen, ArchiveCreationPanel.InitialFocus);
                 break;
             case nameof(MainWindowViewModel.IsArchiveCheckOpen):
-                UpdateEditorFocus(vm.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
+                UpdateEditorFocus(window.IsArchiveCheckOpen, ArchiveCheckPanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.IsDuplicateFilesOpen):
+                UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
                 break;
         }
     }
 
-    private void UpdateEditorFocus(bool open, Control editor)
+    private void UpdateEditorFocus(bool open, Control editor, Action? focusFallback = null)
     {
         if (open)
         {
             _previousEditorFocus = FocusManager?.GetFocusedElement() as Control;
+
+            // A menu item is gone by the time focus returns, so remember what opened its menu instead.
+            if (_previousEditorFocus?.FindLogicalAncestorOfType<Popup>() is { PlacementTarget: { } menuOwner })
+                _previousEditorFocus = menuOwner;
             DispatcherTimer.RunOnce(() => editor.Focus(), TimeSpan.Zero, DispatcherPriority.Loaded);
         }
         else
         {
             if (_previousEditorFocus?.Focus() != true)
-                TabStrip.Focus();
+            {
+                if (focusFallback is null)
+                    TabStrip.Focus();
+                else
+                    focusFallback();
+            }
             _previousEditorFocus = null;
         }
     }
@@ -1620,7 +1633,7 @@ public partial class MainWindow : Window
 
     private static bool IsFileEditorOpen(MainWindowViewModel vm)
         => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
-           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen;
+           || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen || vm.IsDuplicateFilesOpen;
 
     private static void DismissFileEditor(MainWindowViewModel vm)
     {
@@ -1630,6 +1643,8 @@ public partial class MainWindow : Window
             vm.ArchiveCheck.CloseCommand.Execute(null);
         else if (vm.IsFolderSyncOpen)
             vm.CloseFolderSyncCommand.Execute(null);
+        else if (vm.IsDuplicateFilesOpen)
+            vm.DuplicateFiles.CloseCommand.Execute(null);
         else if (vm.IsBatchRenameOpen)
             vm.CloseBatchRenameCommand.Execute(null);
         else

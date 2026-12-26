@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Find files with identical contents across chosen folders, review every location and the space you could reclaim, then move extra copies to the Recycle Bin. ([#114](https://github.com/bolorundurowb/helix-file-explorer/issues/114))
+
 - Browse bounded nested archives, search archive member names and text contents, extract selected safe entries to a chosen folder or drag them out, and prompt for archive passwords without retaining secrets. ([#116](https://github.com/bolorundurowb/helix-file-explorer/issues/116))
 
 - Browse cached network locations during outages with an offline banner, last-updated timestamp, Retry button and disabled unsafe actions until reconnection succeeds.

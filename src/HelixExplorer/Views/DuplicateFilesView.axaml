@@ -1,0 +1,305 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:controls="using:HelixExplorer.Controls"
+             x:Class="HelixExplorer.Views.DuplicateFilesView"
+             x:DataType="vm:DuplicateFilesViewModel"
+             x:Name="Root"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="FontSize" Value="{DynamicResource HelixCaptionFontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource HelixSecondaryTextBrush}" />
+        </Style>
+        <Style Selector="ListBox#DuplicateList ListBoxItem" x:DataType="vm:DuplicateRow">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource HelixControlRadius}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+        </Style>
+        <Style Selector="ListBox#DuplicateList ListBoxItem:focus /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource HelixFocusBorderBrush}" />
+        </Style>
+        <Style Selector="ListBox#DuplicateList ListBoxItem:pointerover:not(:selected) /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixHoverBrush}" />
+        </Style>
+        <Style Selector="ListBox#DuplicateList ListBoxItem:selected /template/ ContentPresenter, ListBox#DuplicateList ListBoxItem:selected:pointerover /template/ ContentPresenter, ListBox#DuplicateList ListBoxItem:selected:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HelixSelectionFillBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource HelixContentCornerRadius}"
+            BoxShadow="0 12 30 0 #38000000"
+            MaxWidth="860"
+            MaxHeight="720"
+            Margin="16"
+            Padding="16">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="Find duplicate files"
+                           FontSize="{DynamicResource HelixDialogFontSize}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           AutomationProperties.HeadingLevel="1" />
+                <controls:ToolButton x:Name="CloseDuplicatesButton"
+                                     Grid.Column="1"
+                                     Label="Close"
+                                     Gesture="Esc"
+                                     Command="{Binding CloseCommand}">
+                    <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="14" Height="14" />
+                </controls:ToolButton>
+            </Grid>
+
+            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="8" ColumnSpacing="12">
+                <TextBlock Text="Folders"
+                           FontSize="{DynamicResource HelixControlFontSize}"
+                           Margin="0,7,0,0" />
+                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ScrollViewer MaxHeight="96" IsVisible="{Binding HasRoots}">
+                        <ItemsControl x:Name="DuplicateRoots" ItemsSource="{Binding Roots}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                        <TextBlock Text="{Binding}"
+                                                   FontSize="{DynamicResource HelixControlFontSize}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="PathSegmentEllipsis"
+                                                   ToolTip.Tip="{Binding}" />
+                                        <controls:ToolButton Grid.Column="1"
+                                                             Label="{Binding StringFormat='Remove {0}'}"
+                                                             Command="{Binding #Root.((vm:DuplicateFilesViewModel)DataContext).RemoveRootCommand}"
+                                                             CommandParameter="{Binding}"
+                                                             Click="OnRemoveRootClick">
+                                            <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="12" Height="12" />
+                                        </controls:ToolButton>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="No folders chosen"
+                               Classes="secondary"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding !HasRoots}" />
+                    <Button x:Name="AddDuplicateRootButton"
+                            Grid.Column="1"
+                            Classes="action"
+                            VerticalAlignment="Top"
+                            Content="Add folder…"
+                            Command="{Binding AddRootCommand}" />
+                </Grid>
+
+                <TextBlock Grid.Row="1"
+                           Text="Exclude"
+                           FontSize="{DynamicResource HelixControlFontSize}"
+                           VerticalAlignment="Center" />
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox x:Name="DuplicateExclusions"
+                             Text="{Binding Exclusions, Mode=TwoWay}"
+                             PlaceholderText="For example: node_modules; *.tmp"
+                             IsEnabled="{Binding !IsBusy}"
+                             AutomationProperties.Name="Exclude names, patterns or folders"
+                             ToolTip.Tip="Names, patterns or folder paths, separated by semicolons">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <CheckBox Grid.Column="1"
+                              Content="Hidden files"
+                              FontSize="{DynamicResource HelixControlFontSize}"
+                              IsChecked="{Binding IncludeHidden, Mode=TwoWay}"
+                              IsEnabled="{Binding !IsBusy}" />
+                    <Panel Grid.Column="2">
+                        <Button x:Name="ScanDuplicatesButton"
+                                Classes="action primary"
+                                MinWidth="84"
+                                Content="Scan"
+                                IsVisible="{Binding !CanCancel}"
+                                Command="{Binding ScanCommand}" />
+                        <Button x:Name="CancelDuplicatesButton"
+                                Classes="action"
+                                MinWidth="84"
+                                Content="Cancel"
+                                IsVisible="{Binding CanCancel}"
+                                Command="{Binding CancelCommand}" />
+                    </Panel>
+                </Grid>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Spacing="8">
+                <StackPanel Spacing="4" IsVisible="{Binding IsBusy}">
+                    <TextBlock x:Name="DuplicateProgressText"
+                               Text="{Binding ProgressText}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <ProgressBar Height="4"
+                                 Maximum="1"
+                                 Value="{Binding ProgressValue}"
+                                 IsIndeterminate="{Binding IsProgressIndeterminate}"
+                                 AutomationProperties.Name="Duplicate file progress" />
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="8"
+                      IsVisible="{Binding HasFeedback}">
+                    <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" Width="16" Height="16" />
+                    <TextBlock x:Name="DuplicateFeedback"
+                               Grid.Column="1"
+                               Text="{Binding Feedback}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasSummary}">
+                    <TextBlock x:Name="DuplicateSummary"
+                               Text="{Binding Summary}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="ToggleDuplicateIssuesButton"
+                            Grid.Column="1"
+                            Classes="action compact"
+                            Content="{Binding IssuesToggleLabel}"
+                            IsVisible="{Binding HasIssues}"
+                            Command="{Binding ToggleIssuesCommand}" />
+                </Grid>
+            </StackPanel>
+
+            <Panel Grid.Row="3" MinHeight="96">
+                <ListBox x:Name="DuplicateList"
+                         ItemsSource="{Binding Rows}"
+                         IsVisible="{Binding HasRows}"
+                         IsEnabled="{Binding !IsBusy}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         AutomationProperties.Name="Duplicate files"
+                         AutomationProperties.HelpText="Press Space to select a file, or Enter to open its location."
+                         DoubleTapped="OnListDoubleTapped">
+                    <ListBox.DataTemplates>
+                        <DataTemplate x:DataType="vm:DuplicateGroupRow">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="28">
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="{DynamicResource HelixControlFontSize}"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Classes="secondary"
+                                           Text="{Binding ReclaimableLabel}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                        <DataTemplate x:DataType="vm:DuplicateLocationRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" MinHeight="40">
+                                <!-- The list is one Tab stop. Space and Enter act on the current row. -->
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          IsEnabled="{Binding CanSelect}"
+                                          Focusable="False"
+                                          MinWidth="0"
+                                          Margin="8,0,0,0"
+                                          VerticalAlignment="Center"
+                                          AutomationProperties.Name="{Binding AccessibleName}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip.Tip="{Binding Location.FullPath}">
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding NameStem}"
+                                                   FontSize="{DynamicResource HelixControlFontSize}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Extension}"
+                                                   FontSize="{DynamicResource HelixControlFontSize}" />
+                                    </Grid>
+                                    <TextBlock Classes="secondary"
+                                               Text="{Binding Folder}"
+                                               TextTrimming="PathSegmentEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="4"
+                                                IsVisible="{Binding IsHardLink}"
+                                                ToolTip.Tip="Shares its storage with another path. Space is freed only when every link is removed.">
+                                        <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="12" Height="12" />
+                                        <TextBlock Classes="secondary" Text="Hard link" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="4"
+                                                IsVisible="{Binding IsKept}"
+                                                ToolTip.Tip="One copy always stays. Clear another file to select this one.">
+                                        <PathIcon Data="{DynamicResource HelixIconCheckmarkGeometry}" Width="12" Height="12" />
+                                        <TextBlock Classes="secondary" Text="Kept" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Grid.Column="3"
+                                           Classes="secondary"
+                                           Text="{Binding ModifiedLabel}"
+                                           ToolTip.Tip="Date modified"
+                                           VerticalAlignment="Center" />
+                                <controls:ToolButton Grid.Column="4"
+                                                     Label="Open file location"
+                                                     Gesture="Enter"
+                                                     Focusable="False"
+                                                     Command="{Binding #Root.((vm:DuplicateFilesViewModel)DataContext).OpenLocationCommand}"
+                                                     CommandParameter="{Binding}">
+                                    <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" Width="14" Height="14" />
+                                </controls:ToolButton>
+                            </Grid>
+                        </DataTemplate>
+                        <DataTemplate x:DataType="vm:DuplicateIssueRow">
+                            <StackPanel MinHeight="40" ToolTip.Tip="{Binding Path}">
+                                <TextBlock Text="{Binding Path}"
+                                           FontSize="{DynamicResource HelixControlFontSize}"
+                                           TextTrimming="PathSegmentEllipsis" />
+                                <TextBlock Classes="secondary" Text="{Binding Reason}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.DataTemplates>
+                </ListBox>
+                <TextBlock x:Name="DuplicateMessage"
+                           Classes="secondary"
+                           Text="{Binding Message}"
+                           IsVisible="{Binding ShowMessage}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Panel>
+
+            <Border Grid.Row="4"
+                    IsVisible="{Binding HasGroups}"
+                    BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,12,0,0">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock x:Name="DuplicateSelection"
+                               Text="{Binding SelectionText}"
+                               FontSize="{DynamicResource HelixControlFontSize}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="SelectExtraCopiesButton"
+                                Classes="action subtle"
+                                Content="Select extra copies"
+                                ToolTip.Tip="Keeps the oldest copy in each group"
+                                Command="{Binding SelectExtrasCommand}" />
+                        <Button x:Name="ClearDuplicatesButton"
+                                Classes="action subtle"
+                                Content="Clear"
+                                Command="{Binding ClearSelectionCommand}" />
+                        <Button x:Name="RemoveDuplicatesButton"
+                                Classes="action danger"
+                                Content="{Binding RemoveLabel}"
+                                Command="{Binding RemoveSelectedCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

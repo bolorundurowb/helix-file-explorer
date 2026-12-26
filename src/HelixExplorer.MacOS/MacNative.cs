@@ -11,6 +11,7 @@ internal static class MacNative
     {
         [FieldOffset(0)] public int Device;
         [FieldOffset(4)] public ushort Mode;
+        [FieldOffset(6)] public ushort LinkCount;
         [FieldOffset(8)] public ulong Inode;
         [FieldOffset(48)] public long ModifiedSeconds;
         [FieldOffset(56)] public long ModifiedNanoseconds;

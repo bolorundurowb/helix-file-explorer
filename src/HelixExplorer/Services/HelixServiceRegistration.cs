@@ -98,6 +98,7 @@ public static class HelixServiceRegistration
         services.AddSingleton<IFileOperationQueueScheduler, FileOperationQueueScheduler>();
         services.AddSingleton<ITreeSyncFileAccessor>(LocalTreeSyncFileAccessor.Instance);
         services.AddSingleton<FolderTreeSyncEngine>();
+        services.AddSingleton<DuplicateFileFinder>();
         services.AddScoped<FileOperationUndoService>();
         services.AddScoped<FileShelfViewModel>();
         services.AddScoped<MainWindowViewModelDependencies>();

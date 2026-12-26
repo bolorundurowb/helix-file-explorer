@@ -178,18 +178,8 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel window)
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.IsWorkspaceManagerOpen))
-                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
-            else if (e.PropertyName == nameof(MainWindowViewModel.WorkspaceEditor))
-                WorkspacePanel.FocusEditor(window);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsBatchRenameOpen))
-                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsStorageAnalysisOpen))
-                UpdateEditorFocus(
-                    window.IsStorageAnalysisOpen,
-                    StorageAnalysisPanel.InitialFocus,
-                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
-            else if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
+            UpdateOverlayFocus(window, e.PropertyName);
+            if (e.PropertyName == nameof(MainWindowViewModel.IsPreviewPaneVisible))
                 ApplyPreviewPaneLayout(window);
             else if (e.PropertyName is nameof(MainWindowViewModel.SelectedTab)
                      or nameof(MainWindowViewModel.ShowVerticalTabsInSidebar)
@@ -206,6 +196,32 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UpdateOverlayFocus(MainWindowViewModel window, string? propertyName)
+    {
+        switch (propertyName)
+        {
+            case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
+                UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
+                break;
+            case nameof(MainWindowViewModel.WorkspaceEditor):
+                WorkspacePanel.FocusEditor(window);
+                break;
+            case nameof(MainWindowViewModel.IsBatchRenameOpen):
+                UpdateEditorFocus(window.IsBatchRenameOpen, BatchRuleField);
+                break;
+            case nameof(MainWindowViewModel.IsStorageAnalysisOpen):
+                UpdateEditorFocus(
+                    window.IsStorageAnalysisOpen,
+                    StorageAnalysisPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+                break;
+            case nameof(MainWindowViewModel.IsDuplicateFilesOpen):
+                UpdateEditorFocus(window.IsDuplicateFilesOpen, DuplicateFilesPanel.InitialFocus,
+                    () => BrowserPanes.FocusFileSurface(window.ActivePane));
+                break;
+        }
+    }
+
     /// <param name="focusFallback">
     /// Used when the control that opened the editor is gone, such as an item in a closed menu.
     /// </param>
@@ -214,6 +230,10 @@ public partial class MainWindow : Window
         if (open)
         {
             _previousEditorFocus = FocusManager?.GetFocusedElement() as Control;
+
+            // A menu item is gone by the time focus returns, so remember what opened its menu instead.
+            if (_previousEditorFocus?.FindLogicalAncestorOfType<Popup>() is { PlacementTarget: { } menuOwner })
+                _previousEditorFocus = menuOwner;
             DispatcherTimer.RunOnce(() => editor.Focus(), TimeSpan.Zero, DispatcherPriority.Loaded);
         }
         else
@@ -393,6 +413,11 @@ public partial class MainWindow : Window
 
     private bool CanExecuteKeyboardBinding(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel vm)
     {
+        // Window shortcuts run before a focused control sees the key. Delete pressed in the duplicates
+        // overlay would otherwise remove the files selected in the pane behind it.
+        if (vm.IsDuplicateFilesOpen)
+            return false;
+
         var focused = FocusManager?.GetFocusedElement();
         if (focused is Button { DataContext: ShortcutEditorItem })
             return false;
@@ -1613,7 +1638,11 @@ public partial class MainWindow : Window
     private bool RouteFileEditorInput(KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm
-            || !(vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen || vm.IsStorageAnalysisOpen))
+            || !(vm.IsWorkspaceManagerOpen
+                 || vm.IsBatchRenameOpen
+                 || vm.IsFolderSyncOpen
+                 || vm.IsStorageAnalysisOpen
+                 || vm.IsDuplicateFilesOpen))
             return false;
 
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
@@ -1622,6 +1651,8 @@ public partial class MainWindow : Window
                 vm.CloseStorageAnalysisCommand.Execute(null);
             else if (vm.IsFolderSyncOpen)
                 vm.CloseFolderSyncCommand.Execute(null);
+            else if (vm.IsDuplicateFilesOpen)
+                vm.DuplicateFiles.CloseCommand.Execute(null);
             else if (vm.IsBatchRenameOpen)
                 vm.CloseBatchRenameCommand.Execute(null);
             else

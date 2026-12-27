@@ -4,11 +4,19 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [3.0.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0) (2026-12-27)
+
+This stable release includes the 3.0.0 preview features, including Apple Silicon macOS support, indexed search, folder size analysis, duplicate finding, nested archives and in-app updates.
+
 ### Fixed
 
 - In Details view, rename a selected item by clicking its name, and open it when double-clicking Date modified, Type or Size. ([#191](https://github.com/bolorundurowb/helix-file-explorer/issues/191))
 
 - Select a Details row in dark mode without a separate white outline around the current cell or file icon. ([#192](https://github.com/bolorundurowb/helix-file-explorer/issues/192))
+
+### Changed
+
+- Install Helix Explorer with the updated PolyInstall setup wizard.
 
 ## [3.0.0-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.4) (2026-12-26)
 

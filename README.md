@@ -8,8 +8,7 @@
     <a href="https://github.com/bolorundurowb/helix-file-explorer/releases"><img src="https://img.shields.io/github/v/release/bolorundurowb/helix-file-explorer" alt="Latest stable release" /></a>
   </p>
   <p>
-    <strong><a href="https://github.com/bolorundurowb/helix-file-explorer/releases/latest">Download stable (Windows)</a></strong>
-    · <a href="https://github.com/bolorundurowb/helix-file-explorer/releases">Download 3.0 previews (Windows and macOS)</a>
+    <strong><a href="https://github.com/bolorundurowb/helix-file-explorer/releases/latest">Download stable (Windows and macOS)</a></strong>
   </p>
 </div>
 
@@ -57,16 +56,16 @@ Switch between Details, List, Grid and Miller columns. Choose a light, dark or s
 
 ### Windows (10 or 11, x64)
 
-1. Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest) or choose a 3.0 preview from [all releases](https://github.com/bolorundurowb/helix-file-explorer/releases). Download the Windows x64 installer under **Assets**.
+1. Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest). Download the Windows x64 installer under **Assets**.
 2. Run the installer, then open **Helix Explorer** from the Start menu.
-3. With 3.0 previews, you can also download the asset ending in `windows-x64-portable.zip`, extract the entire archive and run `HelixExplorer.exe` directly.
+3. You can also download the asset ending in `windows-x64-portable.zip`, extract the entire archive and run `HelixExplorer.exe` directly.
 4. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
 
 ### macOS (Apple Silicon)
 
-macOS support is available in the 3.0 preview series and requires macOS 15 or later.
+macOS support requires macOS 15 or later.
 
-Choose a 3.0 preview from [all releases](https://github.com/bolorundurowb/helix-file-explorer/releases). Download the asset ending in `osx-arm64.dmg`, open it and drag **Helix Explorer.app** into Applications. Alternatively, extract the asset ending in `osx-arm64-portable.zip` and run the app from the extracted folder. macOS builds are ad-hoc signed and have not been notarised by Apple, so Gatekeeper may require approval for this application before first launch. The app uses Cmd for common shortcuts, such as **Cmd+T** and **Cmd+D**. Use **Ctrl+Tab** to switch tabs.
+Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest). Download the asset ending in `osx-arm64.dmg`, open it and drag **Helix Explorer.app** into Applications. Alternatively, extract the asset ending in `osx-arm64-portable.zip` and run the app from the extracted folder. macOS builds are ad-hoc signed and have not been notarised by Apple, so Gatekeeper may require approval for this application before first launch. The app uses Cmd for common shortcuts, such as **Cmd+T** and **Cmd+D**. Use **Ctrl+Tab** to switch tabs.
 
 Both portable downloads are self-contained and can run without installation. Settings, sessions and application data continue to use the normal per-user profile on each platform.
 

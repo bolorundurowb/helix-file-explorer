@@ -97,6 +97,16 @@
         <Setter Property="BorderBrush" Value="{DynamicResource HelixSelectionBarBrush}" />
         <Setter Property="BorderThickness" Value="2,0,0,0" />
     </Style>
+    <!-- Fluent current-cell chrome uses SystemBaseHighColor, which is white in dark mode and
+         draws a second outline around the Name cell on top of the row selection. -->
+    <Style Selector="DataGrid#DetailsGrid DataGridCell:focus /template/ Grid#FocusVisual,
+                     DataGrid#DetailsGrid DataGridCell:current /template/ Grid#FocusVisual,
+                     DataGrid#DetailsGrid DataGridCell:focus-visible /template/ Grid#FocusVisual">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="DataGrid#DetailsGrid DataGridCell:current /template/ Rectangle#CurrencyVisual">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
 
     <Style Selector="views|PaneView.inactive DataGrid#DetailsGrid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
         <Setter Property="Fill" Value="{DynamicResource HelixSelectionInactiveFillBrush}" />

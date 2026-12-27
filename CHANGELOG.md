@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Fixed
+
+- Select a Details row in dark mode without a separate white outline around the current cell or file icon. ([#192](https://github.com/bolorundurowb/helix-file-explorer/issues/192))
+
 ## [3.0.0-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.4) (2026-12-26)
 
 ### Added

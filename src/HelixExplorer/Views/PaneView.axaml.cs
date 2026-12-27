@@ -92,6 +92,8 @@ public sealed partial class PaneView : UserControl
     private EntryItemViewModel? _dropTargetEntry;
     private DispatcherTimer? _renameClickTimer;
     private EntryItemViewModel? _renameClickTarget;
+    // Set when Details activates on ClickCount so a later DoubleTapped does not open the item twice.
+    private EntryItemViewModel? _detailsActivatedOnClick;
     private readonly List<Control> _millerColumns = new();
     private readonly Dictionary<Control, List<Control>> _headerAndScrollbarCache = new();
     private int _millerRequestVersion;
@@ -557,8 +559,18 @@ public sealed partial class PaneView : UserControl
         }
 
         CancelPendingRenameClick();
-        if (ExtractSelected(sender) is { } entry)
-            Pane?.ActivateEntry(entry);
+        if (ExtractSelected(sender) is not { } entry)
+            return;
+
+        // Details already opened the item on the second press when ClickCount ran. Activating again
+        // would launch a file twice if DoubleTapped still arrives after pointer capture is released.
+        if (ReferenceEquals(_detailsActivatedOnClick, entry))
+        {
+            _detailsActivatedOnClick = null;
+            return;
+        }
+
+        Pane?.ActivateEntry(entry);
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -1001,9 +1013,26 @@ public sealed partial class PaneView : UserControl
         if (preserve)
             e.Handled = true;
 
+        _detailsActivatedOnClick = null;
+
+        // Drag-out captures the pointer, which can suppress DoubleTapped. Detect the second press
+        // here so a double-click still opens the item instead of falling through to rename.
+        if (Pane.IsDetailsView && e.ClickCount >= 2)
+        {
+            CancelPendingRenameClick();
+            if (!Pane.SelectedEntries.Contains(entry))
+                SelectGridEntry(entry, KeyModifiers.None);
+            Pane.ActivateEntry(entry);
+            _detailsActivatedOnClick = entry;
+            return;
+        }
+
         var alreadySelectedAlone = Pane.SelectedCount == 1
                                    && ReferenceEquals(Pane.SelectedEntry, entry);
-        if (alreadySelectedAlone)
+        // Click-to-edit is a name gesture. A later click on Date modified, Type or Size must not
+        // start rename, even when that row is already selected.
+        if (alreadySelectedAlone
+            && (!Pane.IsDetailsView || DetailsRenameHit.IsFileNameHit(e.Source)))
             ScheduleRenameClick(entry);
         else
             CancelPendingRenameClick();

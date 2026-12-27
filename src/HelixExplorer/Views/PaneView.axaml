@@ -523,13 +523,17 @@
                                         Background="{DynamicResource HelixSelectionFillBrush}"
                                         IsHitTestVisible="False"
                                         Grid.ColumnSpan="2" />
+                                <!-- Transparent background so the icon bounds receive the click-to-rename press even when the glyph itself is not hit. -->
                                 <controls:EntryVisualView Grid.Column="0"
+                                                          Classes="detailsNameHit"
+                                                          Background="Transparent"
                                                           Width="16" Height="16" Margin="10,0,8,0" />
                                 <StackPanel Grid.Column="1"
                                             VerticalAlignment="Center"
                                             Margin="0,0,8,0"
                                             IsVisible="{Binding IsNotRenaming}">
-                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                                    <Grid Classes="detailsNameHit"
+                                          ColumnDefinitions="Auto,*,Auto,Auto,Auto"
                                           HorizontalAlignment="Left"
                                           VerticalAlignment="Center">
                                         <TextBlock Grid.Column="0"

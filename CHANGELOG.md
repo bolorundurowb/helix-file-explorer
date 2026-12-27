@@ -6,6 +6,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Fixed
 
+- In Details view, rename a selected item by clicking its name, and open it when double-clicking Date modified, Type or Size. ([#191](https://github.com/bolorundurowb/helix-file-explorer/issues/191))
+
 - Select a Details row in dark mode without a separate white outline around the current cell or file icon. ([#192](https://github.com/bolorundurowb/helix-file-explorer/issues/192))
 
 ## [3.0.0-preview.4](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0-preview.4) (2026-12-26)

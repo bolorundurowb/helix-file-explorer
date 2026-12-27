@@ -111,9 +111,9 @@ jobs:
           -o publish/win-x64
 
       - name: Setup PolyInstall
-        uses: bolorundurowb/PolyInstall/.github/actions/setup-polyinstall@v3.1.0
+        uses: bolorundurowb/PolyInstall/.github/actions/setup-polyinstall@v3.2.0
         with:
-          version: v3.1.0
+          version: v3.2.0
           rid: win-x64
 
       - name: Validate manifest

@@ -239,22 +239,26 @@ public sealed partial class EntryItemViewModel : ObservableObject
         CancellationToken cancellationToken)
     {
         var generation = Interlocked.Increment(ref _visualGeneration);
-        var preferThumbnail = FileVisualRules.PreferThumbnail(FullPath, IsDirectory, gridView);
+        var path = FullPath;
+        var preferThumbnail = FileVisualRules.PreferThumbnail(path, IsDirectory, gridView);
 
         var image = await visuals.GetBitmapAsync(
-            FullPath,
+            path,
             IsDirectory,
             size,
             preferThumbnail,
             cancellationToken).ConfigureAwait(true);
 
-        var hasFolderThumbnail = IsDirectory && preferThumbnail && image is not null && !visuals.HasCustomFolderIcon(FullPath);
+        var hasFolderThumbnail = IsDirectory && preferThumbnail && image is not null && !visuals.HasCustomFolderIcon(path);
         if (image is null && preferThumbnail && !cancellationToken.IsCancellationRequested)
-            image = await visuals.GetBitmapAsync(FullPath, IsDirectory, size, false, cancellationToken).ConfigureAwait(true);
+            image = await visuals.GetBitmapAsync(path, IsDirectory, size, false, cancellationToken).ConfigureAwait(true);
 
         await dispatcher.InvokeAsync(() =>
         {
             if (generation != Volatile.Read(ref _visualGeneration) || cancellationToken.IsCancellationRequested)
+                return;
+            // The pooled view model must still represent the path this load started for.
+            if (!PathUtilities.PathsEqual(path, FullPath))
                 return;
 
             EntryImage = image;

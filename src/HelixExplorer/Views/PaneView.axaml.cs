@@ -214,15 +214,15 @@ public sealed partial class PaneView : UserControl
 
     private PaneViewModel? Pane => DataContext as PaneViewModel;
 
-    private IReadOnlyList<EntryItemViewModel> _lastGridViewport = [];
+    private IReadOnlyList<EntryItemViewModel> _lastVisibleViewport = [];
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         CancelPendingRenameClick();
-        _lastGridViewport = [];
+        _lastVisibleViewport = [];
         if (_pane is not null)
         {
-            _pane.UpdateGridViewport([]);
+            _pane.UpdateVisibleViewport([]);
             _pane.PropertyChanged -= OnPanePropertyChanged;
             _pane.Navigated -= OnPaneNavigated;
             _pane.SortChanged -= OnPaneSortChanged;
@@ -336,25 +336,68 @@ public sealed partial class PaneView : UserControl
     {
         if (!IsEffectivelyVisible)
         {
-            _lastGridViewport = [];
+            _lastVisibleViewport = [];
             return;
         }
 
         if (_selectionSyncPending)
             SyncSelectionToView();
 
-        if (_pane?.IsGridView == true)
+        if (_pane is null)
+            return;
+
+        var visible = new List<EntryItemViewModel>();
+        CollectVisibleEntries(visible);
+        if (!_lastVisibleViewport.SequenceEqual(visible))
         {
-            var visible = new List<EntryItemViewModel>();
-            GridView.CollectEntriesInRect(new Rect(GridView.Bounds.Size), visible);
-            if (!_lastGridViewport.SequenceEqual(visible))
-            {
-                _lastGridViewport = visible;
-                _pane.UpdateGridViewport(visible);
-            }
+            _lastVisibleViewport = visible;
+            _pane.UpdateVisibleViewport(visible);
         }
-        else
-            _lastGridViewport = [];
+    }
+
+    private void CollectVisibleEntries(List<EntryItemViewModel> visible)
+    {
+        if (_pane is null)
+            return;
+
+        if (_pane.IsGridView)
+        {
+            GridView.CollectEntriesInRect(new Rect(GridView.Bounds.Size), visible);
+            return;
+        }
+
+        if (_pane.IsDetailsView)
+        {
+            CollectVisibleItems(DetailsGrid, visible);
+            return;
+        }
+
+        if (_pane.IsListView)
+        {
+            CollectVisibleItems(ListView, visible);
+            return;
+        }
+
+        if (_pane.IsMillerView)
+        {
+            foreach (var column in _millerColumns)
+                CollectVisibleItems(column, visible);
+        }
+    }
+
+    private static void CollectVisibleItems(Control items, List<EntryItemViewModel> visible)
+    {
+        foreach (var descendant in items.GetVisualDescendants())
+        {
+            if (descendant is not Control { DataContext: EntryItemViewModel entry, IsEffectivelyVisible: true } container)
+                continue;
+            if (container is not (DataGridRow or ListBoxItem))
+                continue;
+            if (container.Bounds.Width < 1 || container.Bounds.Height < 1)
+                continue;
+
+            visible.Add(entry);
+        }
     }
 
     private void OnBringEntryIntoViewRequested(object? sender, EntryItemViewModel entry)

@@ -73,6 +73,38 @@ public sealed class AppPathsTests
     }
 
     [Fact]
+    public void HasPortableMarker_shouldReturnTrue_whenTheDistributionFileSaysPortable()
+    {
+        var directory = Directory.CreateTempSubdirectory("helix-distribution-");
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, DistributionType.MarkerName), "portable");
+
+            AppPaths.HasPortableMarker(directory.FullName).Must().BeTrue();
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void HasPortableMarker_shouldReturnFalse_whenTheDistributionFileSaysInstalled()
+    {
+        var directory = Directory.CreateTempSubdirectory("helix-distribution-");
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, DistributionType.MarkerName), "installed");
+
+            AppPaths.HasPortableMarker(directory.FullName).Must().BeFalse();
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void Resolve_shouldKeepPortableProfileBesideTheApplication_whenTheExtractPathContainsSpaces()
     {
         var applicationDirectory = Path.Combine(Path.GetTempPath(), "Helix Portable App");

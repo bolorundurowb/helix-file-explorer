@@ -201,6 +201,9 @@ public partial class MainWindow : Window
     {
         switch (propertyName)
         {
+            case nameof(MainWindowViewModel.IsUpdateDialogOpen):
+                UpdateEditorFocus(window.IsUpdateDialogOpen, UpdateDialogPanel.InitialFocus);
+                break;
             case nameof(MainWindowViewModel.IsWorkspaceManagerOpen):
                 UpdateEditorFocus(window.IsWorkspaceManagerOpen, WorkspacePanel.InitialFocus);
                 break;
@@ -444,7 +447,7 @@ public partial class MainWindow : Window
         var properties = e.GetCurrentPoint(this).Properties;
         if (properties.IsXButton1Pressed || properties.IsXButton2Pressed)
         {
-            if (DataContext is MainWindowViewModel window)
+            if (DataContext is MainWindowViewModel window && !window.IsUpdateDialogOpen)
             {
                 var command = properties.IsXButton1Pressed ? window.GoBackCommand : window.GoForwardCommand;
                 if (command.CanExecute(null))
@@ -1643,13 +1646,15 @@ public partial class MainWindow : Window
         => Close();
 
     private static bool IsFileEditorOpen(MainWindowViewModel vm)
-        => vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
+        => vm.IsUpdateDialogOpen || vm.IsWorkspaceManagerOpen || vm.IsBatchRenameOpen || vm.IsFolderSyncOpen
            || vm.IsArchiveCreationOpen || vm.IsArchiveCheckOpen
            || vm.IsStorageAnalysisOpen || vm.IsDuplicateFilesOpen;
 
     private static void DismissFileEditor(MainWindowViewModel vm)
     {
-        if (vm.IsArchiveCreationOpen)
+        if (vm.IsUpdateDialogOpen)
+            vm.UpdateSettings.CloseUpdateDialogCommand.Execute(null);
+        else if (vm.IsArchiveCreationOpen)
             vm.ArchiveCreation.DismissCommand.Execute(null);
         else if (vm.IsArchiveCheckOpen)
             vm.ArchiveCheck.CloseCommand.Execute(null);

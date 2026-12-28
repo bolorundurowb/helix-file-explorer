@@ -4,7 +4,6 @@ namespace HelixExplorer.Core.Infrastructure;
 
 public static class AppPaths
 {
-    internal const string PortableMarkerFileName = "helix.portable";
     private const string ProductionFolderName = "HelixExplorer";
     private const string DevelopmentFolderName = "HelixExplorer.Dev";
 
@@ -18,8 +17,8 @@ public static class AppPaths
     private static readonly AppPathLayout Layout = Resolve(CreateLiveRequest());
 
     /// <summary>
-    /// True when this process is a Release portable extract: <c>helix.portable</c> sits beside
-    /// the application and the development profile is not active.
+    /// True when this process is a Release portable extract: <c>helix-distribution.txt</c>
+    /// beside the application contains <c>portable</c> and the development profile is not active.
     /// </summary>
     public static bool IsPortable => Layout.IsPortable;
 
@@ -129,7 +128,7 @@ public static class AppPaths
     }
 
     internal static bool HasPortableMarker(string applicationDirectory)
-        => File.Exists(Path.Combine(applicationDirectory, PortableMarkerFileName));
+        => DistributionType.Detect(applicationDirectory, developmentProfile: false) == DistributionKind.Portable;
 
     private static AppPathRequest CreateLiveRequest()
     {

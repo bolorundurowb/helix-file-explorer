@@ -587,6 +587,11 @@ public static class UiStrings
     public static string FilenameIndexDescription => Get(nameof(FilenameIndexDescription));
     public static string RebuildIndex => Get(nameof(RebuildIndex));
     public static string UpdatePackage => Get(nameof(UpdatePackage));
+    public static string UpdateReleaseNotes => Get(nameof(UpdateReleaseNotes));
+    public static string UpdateReview => Get(nameof(UpdateReview));
+    public static string UpdateViewRelease => Get(nameof(UpdateViewRelease));
+    public static string UpdateChoosePackage => Get(nameof(UpdateChoosePackage));
+    public static string UpdateDistributionUnknown => Get(nameof(UpdateDistributionUnknown));
     public static string NoCompatibleDownloadFound => Get(nameof(NoCompatibleDownloadFound));
     public static string ExtractTo => Get(nameof(ExtractTo));
     public static string Close => Get(nameof(Close));

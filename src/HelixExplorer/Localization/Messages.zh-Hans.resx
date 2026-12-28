@@ -1265,4 +1265,16 @@
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>文本编辑</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>正在比较内容… {1} 个文件中的 {0} 个</value></data>
   <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer 无法保存其配置</value></data>
+  <data name="UpdateReleaseNotes" xml:space="preserve"><value>发行说明</value></data>
+  <data name="UpdateViewRelease" xml:space="preserve"><value>查看发行页面</value></data>
+  <data name="UpdateDistributionUnknown" xml:space="preserve"><value>分发类型未知。请选择与当前副本匹配的软件包。</value></data>
+  <data name="UpdatePortablePackage" xml:space="preserve"><value>便携版存档</value></data>
+  <data name="UpdateInstallerPackage" xml:space="preserve"><value>安装程序</value></data>
+  <data name="UpdateDiskImagePackage" xml:space="preserve"><value>磁盘映像</value></data>
+  <data name="UpdateChoosePackage" xml:space="preserve"><value>选择更新包</value></data>
+  <data name="UpdatePackageDetails" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="UpdateTransferDetails" xml:space="preserve"><value>{0}% · {1} · {2}</value></data>
+  <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>正在估算速度…</value></data>
+  <data name="UpdateReview" xml:space="preserve"><value>查看更新</value></data>
+
 </root>

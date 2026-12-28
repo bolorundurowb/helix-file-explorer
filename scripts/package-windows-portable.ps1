@@ -23,21 +23,14 @@ foreach ($existing in @($zipPath, $checksumPath)) {
 [System.IO.Compression.ZipFile]::CreateFromDirectory($publishPath, $zipPath)
 $archive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Update)
 try {
+    $existingMarker = $archive.GetEntry('helix-distribution.txt')
+    if ($existingMarker) { $existingMarker.Delete() }
+    $marker = $archive.CreateEntry('helix-distribution.txt')
+    $writer = [System.IO.StreamWriter]::new($marker.Open())
+    try { $writer.WriteLine('portable') } finally { $writer.Dispose() }
     if (-not $archive.GetEntry('LICENSE')) {
         $license = Join-Path $PSScriptRoot '../LICENSE'
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $license, 'LICENSE') | Out-Null
-    }
-
-    # The marker is added only to the portable archive so an installed copy keeps the per-user profile.
-    if (-not $archive.GetEntry('helix.portable')) {
-        $marker = $archive.CreateEntry('helix.portable')
-        $writer = New-Object System.IO.StreamWriter($marker.Open())
-        try {
-            $writer.WriteLine('portable')
-        }
-        finally {
-            $writer.Dispose()
-        }
     }
 
     if (-not $archive.GetEntry('PORTABLE.txt')) {
@@ -45,7 +38,7 @@ try {
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $portableReadme, 'PORTABLE.txt') | Out-Null
     }
 
-    foreach ($file in @('HelixExplorer.exe', 'HelixExplorer.dll', 'HelixExplorer.runtimeconfig.json', 'coreclr.dll', 'helix.portable', 'PORTABLE.txt')) {
+    foreach ($file in @('HelixExplorer.exe', 'HelixExplorer.dll', 'HelixExplorer.runtimeconfig.json', 'coreclr.dll', 'helix-distribution.txt', 'PORTABLE.txt')) {
         if (-not $archive.GetEntry($file)) {
             throw "Portable archive is missing $file."
         }

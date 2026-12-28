@@ -1265,4 +1265,16 @@
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Modification de texte</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparaison du contenu… {0} sur {1} fichier</value></data>
   <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer ne peut pas enregistrer son profil</value></data>
+  <data name="UpdateReleaseNotes" xml:space="preserve"><value>Notes de version</value></data>
+  <data name="UpdateViewRelease" xml:space="preserve"><value>Voir la page de la version</value></data>
+  <data name="UpdateDistributionUnknown" xml:space="preserve"><value>Type de distribution inconnu. Choisissez le paquet correspondant à votre copie.</value></data>
+  <data name="UpdatePortablePackage" xml:space="preserve"><value>Archive portable</value></data>
+  <data name="UpdateInstallerPackage" xml:space="preserve"><value>Installateur</value></data>
+  <data name="UpdateDiskImagePackage" xml:space="preserve"><value>Image disque</value></data>
+  <data name="UpdateChoosePackage" xml:space="preserve"><value>Choisir le paquet de mise à jour</value></data>
+  <data name="UpdatePackageDetails" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="UpdateTransferDetails" xml:space="preserve"><value>{0} % · {1} · {2}</value></data>
+  <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>Estimation du débit…</value></data>
+  <data name="UpdateReview" xml:space="preserve"><value>Examiner la mise à jour</value></data>
+
 </root>

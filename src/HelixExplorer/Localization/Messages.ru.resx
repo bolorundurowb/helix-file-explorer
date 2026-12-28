@@ -1265,4 +1265,16 @@
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Редактирование текста</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Сравнение содержимого… {0} из {1} файла</value></data>
   <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer не может сохранить профиль</value></data>
+  <data name="UpdateReleaseNotes" xml:space="preserve"><value>Примечания к выпуску</value></data>
+  <data name="UpdateViewRelease" xml:space="preserve"><value>Открыть страницу выпуска</value></data>
+  <data name="UpdateDistributionUnknown" xml:space="preserve"><value>Тип распространения неизвестен. Выберите пакет, подходящий для вашей копии.</value></data>
+  <data name="UpdatePortablePackage" xml:space="preserve"><value>Портативный архив</value></data>
+  <data name="UpdateInstallerPackage" xml:space="preserve"><value>Установщик</value></data>
+  <data name="UpdateDiskImagePackage" xml:space="preserve"><value>Образ диска</value></data>
+  <data name="UpdateChoosePackage" xml:space="preserve"><value>Выберите пакет обновления</value></data>
+  <data name="UpdatePackageDetails" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="UpdateTransferDetails" xml:space="preserve"><value>{0}% · {1} · {2}</value></data>
+  <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>Оценка скорости…</value></data>
+  <data name="UpdateReview" xml:space="preserve"><value>Просмотреть обновление</value></data>
+
 </root>

@@ -15,6 +15,7 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 # configuration are resources. Relative links preserve .NET's application-base resolution.
 mkdir -p "$contents/Resources/runtime"
 ditto "$publish_dir" "$contents/Resources/runtime"
+printf "portable\n" > "$contents/Resources/runtime/helix-distribution.txt"
 for entry in "$contents/Resources/runtime"/*; do
     name=$(basename "$entry")
     if [[ -f "$entry" ]] && file -b "$entry" | grep -q 'Mach-O'; then
@@ -65,7 +66,10 @@ zip_path="$dist_dir/Helix-Explorer-${version}-osx-arm64-portable.zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$zip_path"
 unzip -tq "$zip_path"
 
-# The disk image contains the same signed app and the standard drag-to-Applications shortcut.
+# The disk image carries its own distribution marker, covered by the bundle signature.
+printf "installed\n" > "$contents/Resources/runtime/helix-distribution.txt"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
 ln -s /Applications "$work_dir/Applications"
 dmg_path="$dist_dir/Helix-Explorer-${version}-osx-arm64.dmg"
 hdiutil create -ov -volname "Helix Explorer" -srcfolder "$work_dir" -format UDZO -fs HFS+ "$dmg_path"

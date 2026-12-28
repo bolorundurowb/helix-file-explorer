@@ -4,7 +4,18 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Read release notes, see package size and live download speed, and download the package matching your distribution in the update dialogue.
+- Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
+
+### Changed
+
 - Keep browsing responsive by loading icons for visible items first, cancelling outdated folder and Git work, and releasing a closed tab's watchers and images.
+
+### Fixed
+
+- In Grid view, hold Shift and press Left or Right to extend the selection to the neighbouring file or folder. ([#190](https://github.com/bolorundurowb/helix-file-explorer/issues/190))
 
 ## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
 

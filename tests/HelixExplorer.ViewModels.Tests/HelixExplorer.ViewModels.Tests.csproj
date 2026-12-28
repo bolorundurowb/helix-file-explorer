@@ -31,7 +31,7 @@
   <ItemGroup Condition="'$(HelixTargetPlatform)' == 'MacOS'">
     <Compile Include="GlobalUsings.cs;HeadlessSession.cs;HeadlessWindowServices.cs;HeadlessScreenshot.cs;VirtualFileChangeWatcher.cs;
                      UiControlStyleTests.cs;UiSurfaceStyleTests.cs;StatusCentreTransferDetailsTests.cs;FolderSyncViewModelTests.cs;StorageAnalysisViewTests.cs;DuplicateFilesViewTests.cs;MacWindowChromeTests.cs;ArchivePreviewTests.cs;DocumentPreviewTests.cs;MediaPreviewTests.cs;MediaPreviewViewModelTests.cs;
-                     PortableCompositionTests.cs;PlatformGestureTests.cs;PaneRefreshLoadingTests.cs;ObsoleteListingWorkTests.cs;AvaloniaThemeServiceTests.cs;HighContrastThemeTests.cs;ThemeRevisionNameBrushTests.cs;
+                     SettingsPageViewModelTests.cs;SettingsPageUpdateChannelTests.cs;PortableCompositionTests.cs;PlatformGestureTests.cs;PaneRefreshLoadingTests.cs;ObsoleteListingWorkTests.cs;AvaloniaThemeServiceTests.cs;HighContrastThemeTests.cs;ThemeRevisionNameBrushTests.cs;
                      HeadlessUiTests.cs;ObservableCollectionDiffTests.cs;ObservableCollectionDiffEscapeHatchTests.cs" />
   </ItemGroup>
 

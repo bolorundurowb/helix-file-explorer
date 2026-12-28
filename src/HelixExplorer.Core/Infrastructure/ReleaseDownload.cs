@@ -3,6 +3,8 @@ using System.Text.Json;
 
 namespace HelixExplorer.Core.Infrastructure;
 
+public readonly record struct ReleaseDownloadProgress(long ReceivedBytes, int Percentage, double? BytesPerSecond);
+
 public sealed record ReleaseDownload(string Name, Uri Url, long Size, string? Digest)
 {
     public static ReleaseDownload? Select(JsonElement release, HelixVersion version, string packageSuffix)
@@ -33,7 +35,7 @@ public sealed record ReleaseDownload(string Name, Uri Url, long Size, string? Di
         return null;
     }
 
-    public async Task<string> SaveAsync(HttpClient client, string folder, IProgress<int> progress, CancellationToken cancellationToken)
+    public async Task<string> SaveAsync(HttpClient client, string folder, IProgress<ReleaseDownloadProgress> progress, CancellationToken cancellationToken, TimeProvider? timeProvider = null)
     {
         var destination = Path.Combine(folder, Name);
         if (File.Exists(destination))
@@ -49,7 +51,10 @@ public sealed record ReleaseDownload(string Name, Uri Url, long Size, string? Di
             {
                 var buffer = new byte[81920];
                 long received = 0;
-                var lastPercentage = -1;
+                var clock = timeProvider ?? TimeProvider.System;
+                var lastSample = clock.GetTimestamp();
+                long lastBytes = 0;
+                double? speed = null;
                 int read;
                 while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) != 0)
                 {
@@ -59,10 +64,15 @@ public sealed record ReleaseDownload(string Name, Uri Url, long Size, string? Di
                     hash.AppendData(buffer, 0, read);
                     await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                     var percentage = (int)(received * 100d / Size);
-                    if (percentage != lastPercentage)
+                    var now = clock.GetTimestamp();
+                    var elapsed = clock.GetElapsedTime(lastSample, now);
+                    if (elapsed >= TimeSpan.FromMilliseconds(250) || received == Size)
                     {
-                        progress.Report(percentage);
-                        lastPercentage = percentage;
+                        if (elapsed >= TimeSpan.FromMilliseconds(250))
+                            speed = (received - lastBytes) / elapsed.TotalSeconds;
+                        progress.Report(new ReleaseDownloadProgress(received, percentage, speed));
+                        lastBytes = received;
+                        lastSample = now;
                     }
                 }
                 if (received != Size)

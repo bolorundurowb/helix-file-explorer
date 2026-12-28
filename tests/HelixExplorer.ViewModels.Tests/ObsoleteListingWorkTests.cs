@@ -11,7 +11,6 @@ using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels.Pane;
 using HelixExplorer.Views;
-using HelixExplorer.Windows.FileSystem;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit.Abstractions;
@@ -128,7 +127,7 @@ public sealed class ObsoleteListingWorkTests(ITestOutputHelper output)
             HeadlessSession.RunOnUiThread(async () =>
             {
                 var services = HeadlessWindowServices.Create(profileDir);
-                services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>();
+                services.AddSingleton<IFileSystemProvider, LocalDiskFileSystem>();
                 using var root = services.BuildServiceProvider(validateScopes: true);
                 using var scope = root.CreateScope();
                 var vm = scope.ServiceProvider.GetRequiredService<MainWindowViewModel>();
@@ -188,7 +187,7 @@ public sealed class ObsoleteListingWorkTests(ITestOutputHelper output)
             HeadlessSession.RunOnUiThread(async () =>
             {
                 var services = HeadlessWindowServices.Create(profileDir);
-                services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>();
+                services.AddSingleton<IFileSystemProvider, LocalDiskFileSystem>();
                 services.AddSingleton<IFileVisualProvider>(visuals);
                 using var root = services.BuildServiceProvider(validateScopes: true);
                 using var scope = root.CreateScope();
@@ -247,7 +246,7 @@ public sealed class ObsoleteListingWorkTests(ITestOutputHelper output)
                 $"ObsoleteWork-{theme}-{width}",
                 new PixelSize(width, 680),
                 theme,
-                services => services.AddSingleton<IFileSystemProvider, WinFileSystemProvider>(),
+                services => services.AddSingleton<IFileSystemProvider, LocalDiskFileSystem>(),
                 async (window, vm) =>
                 {
                     var pane = vm.ActivePane!;
@@ -270,7 +269,8 @@ public sealed class ObsoleteListingWorkTests(ITestOutputHelper output)
                     var remaining = vm.Tabs[0];
                     vm.CloseTabCommand.Execute(vm.SelectedTab);
                     vm.SelectedTab = remaining;
-                    remaining.LeftPane.CurrentPath.TrimEnd('\\').Must().Be(secondDir.TrimEnd('\\'));
+                    Path.TrimEndingDirectorySeparator(remaining.LeftPane.CurrentPath)
+                        .Must().Be(Path.TrimEndingDirectorySeparator(secondDir));
                     remaining.LeftPane.Entries.Count.Must().Be(2);
                     output.WriteLine(HeadlessScreenshot.SaveFrame(window, $"ObsoleteWork-{theme}-{width}-after"));
                 });
@@ -349,6 +349,53 @@ public sealed class ObsoleteListingWorkTests(ITestOutputHelper output)
         public void StopWatcher() { }
         public void RestartWatcher() { }
         public void RequestRefresh() { }
+    }
+
+    private sealed class LocalDiskFileSystem : IFileSystemProvider
+    {
+        public ValueTask<DirectoryListing> GetDirectoryContentsAsync(string path, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+                return ValueTask.FromResult(new DirectoryListing(path, []));
+
+            var entries = new List<FileSystemEntry>();
+            foreach (var dir in Directory.EnumerateDirectories(path))
+            {
+                var info = new DirectoryInfo(dir);
+                entries.Add(new FileSystemEntry(
+                    info.FullName,
+                    info.Name,
+                    IsDirectory: true,
+                    SizeBytes: 0,
+                    ModifiedUtc: info.LastWriteTimeUtc,
+                    Extension: string.Empty));
+            }
+
+            foreach (var file in Directory.EnumerateFiles(path))
+            {
+                var info = new FileInfo(file);
+                entries.Add(new FileSystemEntry(
+                    info.FullName,
+                    info.Name,
+                    IsDirectory: false,
+                    SizeBytes: info.Length,
+                    ModifiedUtc: info.LastWriteTimeUtc,
+                    Extension: info.Extension));
+            }
+
+            return ValueTask.FromResult(new DirectoryListing(path, entries));
+        }
+
+        public ValueTask<SearchResult> SearchRecursiveAsync(
+            string path,
+            string query,
+            SearchOptions options,
+            CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(SearchResult.Empty);
+
+        public string ResolvePath(string path) => Path.GetFullPath(path);
+        public bool DirectoryExists(string path) => Directory.Exists(path);
+        public bool FileExists(string path) => File.Exists(path);
     }
 
     private sealed class DelayedFileSystem(Func<string, CancellationToken, Task<DirectoryListing>> list) : IFileSystemProvider

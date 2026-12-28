@@ -1264,4 +1264,15 @@
   <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>Navegación y edición</value></data>
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Edición de texto</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparando contenidos… {0} de {1} archivo</value></data>
+  <data name="UpdateReleaseNotes" xml:space="preserve"><value>Notas de la versión</value></data>
+  <data name="UpdateViewRelease" xml:space="preserve"><value>Ver página de la versión</value></data>
+  <data name="UpdateDistributionUnknown" xml:space="preserve"><value>Tipo de distribución desconocido. Elige el paquete que corresponde a tu copia.</value></data>
+  <data name="UpdatePortablePackage" xml:space="preserve"><value>Archivo portátil</value></data>
+  <data name="UpdateInstallerPackage" xml:space="preserve"><value>Instalador</value></data>
+  <data name="UpdateDiskImagePackage" xml:space="preserve"><value>Imagen de disco</value></data>
+  <data name="UpdateChoosePackage" xml:space="preserve"><value>Elegir paquete de actualización</value></data>
+  <data name="UpdatePackageDetails" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="UpdateTransferDetails" xml:space="preserve"><value>{0} % · {1} · {2}</value></data>
+  <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>Estimando velocidad…</value></data>
+  <data name="UpdateReview" xml:space="preserve"><value>Revisar actualización</value></data>
 </root>

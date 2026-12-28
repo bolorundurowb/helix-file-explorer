@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
+
 ### Added
 
 - Choose the system language, English (Nigeria), French, Spanish, Simplified Chinese or Russian in Settings under Appearance. Restart Helix Explorer to apply the change.

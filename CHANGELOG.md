@@ -6,7 +6,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Run the Windows portable ZIP from an extracted folder without changing an installed Helix Explorer profile. Settings, session, database and logs stay beside the application, and a read-only folder is reported instead of writing elsewhere.
+
 - Read release notes, see package size and live download speed, and download the package matching your distribution in the update dialogue.
+
 - Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
 
 ### Fixed

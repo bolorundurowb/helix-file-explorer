@@ -255,4 +255,5 @@
   <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} no admite este nivel de compresión.</value></data>
   <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>El archivo contiene carpetas anidadas con demasiada profundidad.</value></data>
   <data name="IndexedRootUnavailable" xml:space="preserve"><value>La raíz indexada no está disponible.</value></data>
+  <data name="ProfileLocationIsNotWritable" xml:space="preserve"><value>Helix Explorer no puede escribir en {0}. Mueva la aplicación a una carpeta con permiso de escritura e inténtelo de nuevo.</value></data>
 </root>

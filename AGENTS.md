@@ -91,9 +91,9 @@ On macOS, application data lives in `~/Library/Application Support/HelixExplorer
 | Settings / session | `%AppData%\HelixExplorer\` (`settings.json`, `session.json`) |
 | App database | `%AppData%\HelixExplorer\` (`helix.db` — per-folder view preferences and colors via `IAppDatabase`) |
 | Logs | `%TEMP%\HelixExplorer\logs\{version}\` (rolling, versioned) |
-| Archive/scratch temp | `%TEMP%\HelixExplorer\` (`AppPaths.TempRoot`; cleaned on shutdown) |
+| Archive/scratch temp | `%TEMP%\HelixExplorer\scratch\` (`AppPaths.TempRoot`; cleaned on shutdown) |
 
-Debug builds (F5 / `dotnet run`) and any process with `HELIX_DEV_PROFILE=1` use the sibling `HelixExplorer.Dev` folder for AppData, logs, and archive temp so they cannot overwrite an installed Release profile. Installed Release builds keep `%AppData%\HelixExplorer\`.
+Debug builds (F5 / `dotnet run`) and any process with `HELIX_DEV_PROFILE=1` use the sibling `HelixExplorer.Dev` folder for AppData, logs, and archive temp so they cannot overwrite an installed Release profile. Installed Release builds keep `%AppData%\HelixExplorer\`. A Windows portable extract is marked by `helix-distribution.txt` containing `portable` beside `HelixExplorer.exe`; that Release run keeps settings, session, database and logs in `data` and `logs` next to the executable, with scratch in `scratch`. Development profile detection wins over the portable marker.
 
 Use `AppPaths` / `AppVersion` instead of hard-coding paths. Do not write anything durable under `AppPaths.TempRoot` — it is wiped on shutdown.
 

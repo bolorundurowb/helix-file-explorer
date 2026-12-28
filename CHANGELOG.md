@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
+
 ### Fixed
 
 - In Grid view, hold Shift and press Left or Right to extend the selection to the neighbouring file or folder. ([#190](https://github.com/bolorundurowb/helix-file-explorer/issues/190))

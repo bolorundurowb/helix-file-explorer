@@ -51,7 +51,7 @@ The full solution includes Windows-native projects. For macOS packaging and addi
 
 ## Localising Helix Explorer
 
-Keep Nigerian English in the base catalogues. Use `src/HelixExplorer/Localization/Messages.resx` for Avalonia and ViewModel text, and `src/HelixExplorer.Core/Localization/Messages.resx` for messages shared by Core and the platform adapters. Use `UiStrings` or `DomainStrings` to resolve text. For Avalonia markup, expose a property on `UiStrings` and reference it with `{x:Static loc:UiStrings.MainSettings}`.
+All UI text must be localisable. Do not hard-code labels, menus, tooltips, automation names, dialogs, status text, errors, empty states, or command names in AXAML, code-behind, ViewModels, Core, or platform adapters. Keep Nigerian English in the base catalogues. Use `src/HelixExplorer/Localization/Messages.resx` for Avalonia and ViewModel text, and `src/HelixExplorer.Core/Localization/Messages.resx` for messages shared by Core and the platform adapters. Use `UiStrings` or `DomainStrings` to resolve text. For Avalonia markup, expose a property on `UiStrings` and reference it with `{x:Static loc:UiStrings.MainSettings}`. When you add a string, add the same key to every `Messages.<culture>.resx` catalogue. Product names, file extensions, keyboard gestures, command identifiers, and settings values stay untranslated.
 
 Keep command identifiers, keyboard gestures, file extensions and settings values stable. Translate complete messages, preserving the numbered placeholders and their format specifiers. Placeholders can move within a sentence. The current count helpers distinguish one from other counts. Extend those rules for languages with additional plural forms.
 

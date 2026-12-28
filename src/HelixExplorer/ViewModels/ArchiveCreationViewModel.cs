@@ -25,10 +25,10 @@ public sealed record ArchiveLevelChoice(ArchiveCompressionLevel Level)
 {
     public string Label => Level switch
     {
-        ArchiveCompressionLevel.Store => "None",
-        ArchiveCompressionLevel.Fastest => "Fastest",
-        ArchiveCompressionLevel.Smallest => "Smallest",
-        _ => "Balanced",
+        ArchiveCompressionLevel.Store => UiStrings.ArchiveCompressionNone,
+        ArchiveCompressionLevel.Fastest => UiStrings.ArchiveCompressionFastest,
+        ArchiveCompressionLevel.Smallest => UiStrings.ArchiveCompressionSmallest,
+        _ => UiStrings.ArchiveCompressionBalanced,
     };
 }
 
@@ -161,7 +161,9 @@ public sealed partial class ArchiveCreationViewModel : ObservableObject
         _refreshAsync = refreshAsync;
         SelectDefaults();
         Directory = directory;
-        SourceSummary = sources.Count == 1 ? Path.GetFileName(Path.TrimEndingDirectorySeparator(sources[0])) : $"{sources.Count} items";
+        SourceSummary = sources.Count == 1
+            ? Path.GetFileName(Path.TrimEndingDirectorySeparator(sources[0]))
+            : UiStrings.Format("Items", sources.Count);
         Name = await Task.Run(() => SuggestName(sources, directory, Extension)).ConfigureAwait(true);
     }
 

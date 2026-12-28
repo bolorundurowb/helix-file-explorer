@@ -80,14 +80,14 @@
                      Opened="OnEntryContextMenuOpened"
                      Closed="OnEntryContextMenuClosed">
             <MenuItem Tag="SelectionCount" IsEnabled="False" IsVisible="False" />
-            <MenuItem Header="Open"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpen}"
                       Command="{Binding OpenCommand}"
                       controls:CommandShortcut.CommandId="file.open">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Open containing folder"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenContainingFolder}"
                       IsVisible="{Binding CanOpenContainingFolder}"
                       Command="{Binding OpenContainingFolderCommand}">
                 <MenuItem.Icon>
@@ -95,7 +95,7 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Cut"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCut}"
                       Command="{Binding CutCommand}"
                       controls:CommandShortcut.CommandId="file.cut">
                 <MenuItem.Icon>
@@ -103,7 +103,7 @@
                               Foreground="{DynamicResource HelixIconCutBrush}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Copy"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCopy}"
                       Command="{Binding CopyCommand}"
                       controls:CommandShortcut.CommandId="file.copy">
                 <MenuItem.Icon>
@@ -111,7 +111,7 @@
                               Foreground="{DynamicResource HelixIconCopyBrush}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Paste"
+            <MenuItem Header="{x:Static loc:UiStrings.PanePaste}"
                       Command="{Binding PasteCommand}"
                       controls:CommandShortcut.CommandId="file.paste">
                 <MenuItem.Icon>
@@ -119,14 +119,14 @@
                               Foreground="{DynamicResource HelixIconPasteBrush}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Copy path"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCopyPath}"
                       Command="{Binding CopyPathCommand}"
                       controls:CommandShortcut.CommandId="file.copyPath">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Rename"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneRename}"
                       Command="{Binding BeginRenameCommand}"
                       controls:CommandShortcut.CommandId="file.rename">
                 <MenuItem.Icon>
@@ -134,7 +134,7 @@
                               Foreground="{DynamicResource HelixIconRenameBrush}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Delete"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneDelete}"
                       Command="{Binding DeleteCommand}"
                       controls:CommandShortcut.CommandId="file.delete">
                 <MenuItem.Icon>
@@ -143,39 +143,39 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Open in new tab" Command="{Binding OpenInNewTabCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenInNewTab}" Command="{Binding OpenInNewTabCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconTabAddGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Open in new window" Command="{Binding OpenInNewWindowCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenInNewWindow}" Command="{Binding OpenInNewWindowCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowNewGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Open in other pane" Command="{Binding OpenInOtherPaneCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenInOtherPane}" Command="{Binding OpenInOtherPaneCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Copy to other pane"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCopyToOtherPane}"
                       Command="{Binding CopyToOtherPaneCommand}"
                       controls:CommandShortcut.CommandId="file.copyToOtherPane">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Add to file shelf" Click="OnAddToShelf" IsVisible="{Binding HasSelectionForOps}" />
+            <MenuItem Header="{x:Static loc:UiStrings.PaneAddToFileShelf}" Click="OnAddToShelf" IsVisible="{Binding HasSelectionForOps}" />
             <MenuItem Header="{x:Static loc:UiStrings.MoveToNewFolder}"
                       Command="{Binding BeginMoveToNewFolderCommand}" IsVisible="{Binding CanMoveToNewFolder}" />
-            <MenuItem Header="Move to other pane"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneMoveToOtherPane}"
                       Command="{Binding MoveToOtherPaneCommand}"
                       controls:CommandShortcut.CommandId="file.moveToOtherPane">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Open in Terminal"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenInTerminal}"
                       Command="{Binding OpenInTerminalCommand}"
                       controls:CommandShortcut.CommandId="file.openInTerminal">
                 <MenuItem.Icon>
@@ -183,7 +183,7 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneRestore}" Command="{Binding RestoreFromRecycleBinCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
                 </MenuItem.Icon>
@@ -198,7 +198,7 @@
                     <PathIcon Data="{DynamicResource HelixIconPinOffGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Compress to ZIP" Command="{Binding CompressToZipCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCompressToZIP}" Command="{Binding CompressToZipCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconFolderZipGeometry}" />
                 </MenuItem.Icon>
@@ -208,7 +208,7 @@
                     <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Extract here" Command="{Binding ExtractHereCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneExtractHere}" Command="{Binding ExtractHereCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
                 </MenuItem.Icon>
@@ -218,44 +218,44 @@
                     <PathIcon Data="{DynamicResource HelixIconCheckmarkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Extract to…" Command="{Binding ExtractToCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.ExtractTo}" Command="{Binding ExtractToCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArchiveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Sort by" Tag="{x:Static vm:CommandRegistry.SortMenu}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneSortBy}" Tag="{x:Static vm:CommandRegistry.SortMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowSortGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Group by"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneGroupBy}"
                       Tag="{x:Static vm:CommandRegistry.GroupByMenu}"
                       IsEnabled="{Binding IsGridView}"
-                      ToolTip.Tip="Available in Grid view"
+                      ToolTip.Tip="{x:Static loc:UiStrings.PaneAvailableInGridView}"
                       ToolTip.ShowOnDisabled="True">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Layout" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneLayout}" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGridGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Folder colour" Tag="{x:Static settings:FolderColorPalette.All}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneFolderColour}" Tag="{x:Static settings:FolderColorPalette.All}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconColorGeometry}" />
                 </MenuItem.Icon>
-                <MenuItem Header="Clear colour" Command="{Binding ClearFolderColorCommand}" />
+                <MenuItem Header="{x:Static loc:UiStrings.PaneClearColour}" Command="{Binding ClearFolderColorCommand}" />
             </MenuItem>
-            <MenuItem Header="Change icon…" Command="{Binding SetFolderIconCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneChangeIcon}" Command="{Binding SetFolderIconCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconImageGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Clear icon" Command="{Binding ClearFolderIconCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneClearIcon}" Command="{Binding ClearFolderIconCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconImageOffGeometry}" />
                 </MenuItem.Icon>
@@ -268,14 +268,14 @@
                     <PathIcon Data="{DynamicResource HelixIconHardDriveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Properties"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneProperties}"
                       Command="{Binding ShowPropertiesCommand}"
                       controls:CommandShortcut.CommandId="file.properties">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Show more options"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneShowMoreOptions}"
                       Command="{Binding ShowMoreOptionsCommand}"
                       controls:CommandShortcut.CommandId="file.showMoreOptions">
                 <MenuItem.Icon>
@@ -288,14 +288,14 @@
                      Opening="OnEntryContextMenuOpening"
                      Opened="OnEntryContextMenuOpened"
                      Closed="OnEntryContextMenuClosed">
-            <MenuItem Header="New folder"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneNewFolder}"
                       Command="{Binding NewFolderCommand}"
                       controls:CommandShortcut.CommandId="file.newFolder">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Paste"
+            <MenuItem Header="{x:Static loc:UiStrings.PanePaste}"
                       Command="{Binding PasteCommand}"
                       controls:CommandShortcut.CommandId="file.paste">
                 <MenuItem.Icon>
@@ -303,14 +303,14 @@
                               Foreground="{DynamicResource HelixIconPasteBrush}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Copy path"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneCopyPath}"
                       Command="{Binding CopyPathCommand}"
                       controls:CommandShortcut.CommandId="file.copyPath">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Refresh"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneRefresh}"
                       Command="{Binding RefreshCommand}"
                       controls:CommandShortcut.CommandId="navigation.refresh">
                 <MenuItem.Icon>
@@ -318,7 +318,7 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneRestore}" Command="{Binding RestoreFromRecycleBinCommand}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" />
                 </MenuItem.Icon>
@@ -329,14 +329,14 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Open in Terminal"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneOpenInTerminal}"
                       Command="{Binding OpenInTerminalCommand}"
                       controls:CommandShortcut.CommandId="file.openInTerminal">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Find duplicate files…"
+            <MenuItem Header="{x:Static loc:UiStrings.FindDuplicateFilesMenu}"
                       IsVisible="{Binding IsFileSystem}"
                       controls:CommandShortcut.CommandId="file.findDuplicates"
                       Click="OnFindDuplicatesClick">
@@ -345,21 +345,21 @@
                 </MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Sort by" Tag="{x:Static vm:CommandRegistry.SortMenu}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneSortBy}" Tag="{x:Static vm:CommandRegistry.SortMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconArrowSortGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Group by"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneGroupBy}"
                       Tag="{x:Static vm:CommandRegistry.GroupByMenu}"
                       IsEnabled="{Binding IsGridView}"
-                      ToolTip.Tip="Available in Grid view"
+                      ToolTip.Tip="{x:Static loc:UiStrings.PaneAvailableInGridView}"
                       ToolTip.ShowOnDisabled="True">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Layout" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
+            <MenuItem Header="{x:Static loc:UiStrings.PaneLayout}" Tag="{x:Static vm:CommandRegistry.LayoutMenu}">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconGridGeometry}" />
                 </MenuItem.Icon>
@@ -372,14 +372,14 @@
                     <PathIcon Data="{DynamicResource HelixIconHardDriveGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Properties"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneProperties}"
                       Command="{Binding ShowPropertiesCommand}"
                       controls:CommandShortcut.CommandId="file.properties">
                 <MenuItem.Icon>
                     <PathIcon Data="{DynamicResource HelixIconInfoGeometry}" />
                 </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="Show more options"
+            <MenuItem Header="{x:Static loc:UiStrings.PaneShowMoreOptions}"
                       Command="{Binding ShowMoreOptionsCommand}"
                       controls:CommandShortcut.CommandId="file.showMoreOptions">
                 <MenuItem.Icon>
@@ -463,12 +463,12 @@
                             Spacing="6"
                             VerticalAlignment="Center">
                     <Button x:Name="ArchiveExtractToButton"
-                            Content="Extract to…"
+                            Content="{x:Static loc:UiStrings.ExtractTo}"
                             Command="{Binding ExtractToCommand}"
                             Padding="10,3"
                             FontSize="12" />
                     <Button x:Name="ArchiveExtractHereButton"
-                            Content="Extract here"
+                            Content="{x:Static loc:UiStrings.PaneExtractHere}"
                             Command="{Binding ExtractHereCommand}"
                             Padding="10,3"
                             FontSize="12" />
@@ -502,7 +502,7 @@
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
-                                <controls:SortColumnHeader Title="Name"
+                                <controls:SortColumnHeader Title="{x:Static loc:UiStrings.PaneName}"
                                                            Column="{x:Static models:SortColumn.Name}"
                                                            HorizontalAlignment="Stretch"
                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
@@ -610,7 +610,7 @@
                                                 Padding="6,0"
                                                 Margin="8,2,2,2"
                                                 VerticalAlignment="Center">
-                                            <TextBlock Text="Opening…"
+                                            <TextBlock Text="{x:Static loc:UiStrings.PaneOpening}"
                                                        FontSize="10.5"
                                                        Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                                        FontWeight="SemiBold" />
@@ -645,7 +645,7 @@
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
-                                <controls:SortColumnHeader Title="Date modified"
+                                <controls:SortColumnHeader Title="{x:Static loc:UiStrings.PaneDateModified}"
                                                            Column="{x:Static models:SortColumn.Modified}"
                                                            HorizontalAlignment="Stretch"
                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
@@ -669,7 +669,7 @@
                     <DataGridTextColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
-                                <controls:SortColumnHeader Title="Type"
+                                <controls:SortColumnHeader Title="{x:Static loc:UiStrings.PaneType}"
                                                            Column="{x:Static models:SortColumn.Type}"
                                                            HorizontalAlignment="Stretch"
                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
@@ -681,7 +681,7 @@
                     <DataGridTemplateColumn.HeaderTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Stretch">
-                                <controls:SortColumnHeader Classes="numeric" Title="Size"
+                                <controls:SortColumnHeader Classes="numeric" Title="{x:Static loc:UiStrings.PaneSize}"
                                                            Column="{x:Static models:SortColumn.Size}"
                                                            HorizontalAlignment="Stretch"
                                                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
@@ -781,7 +781,7 @@
                                     Padding="6,0"
                                     Margin="8,2,2,2"
                                     VerticalAlignment="Center">
-                                <TextBlock Text="Opening…"
+                                <TextBlock Text="{x:Static loc:UiStrings.PaneOpening}"
                                            FontSize="10.5"
                                            Foreground="{DynamicResource HelixEntryForegroundBrush}"
                                            FontWeight="SemiBold" />
@@ -913,7 +913,7 @@
                                         VerticalAlignment="Top"
                                         IsVisible="{Binding IsSpringLoading}"
                                         IsHitTestVisible="False">
-                                    <TextBlock Text="Opening…"
+                                    <TextBlock Text="{x:Static loc:UiStrings.PaneOpening}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource HelixEntryForegroundBrush}" />
@@ -1044,11 +1044,11 @@
                     Orientation="Horizontal"
                     Spacing="8"
                     ZIndex="41">
-            <Button Content="Clear filter"
+            <Button Content="{x:Static loc:UiStrings.PaneClearFilter}"
                     IsVisible="{Binding ShowClearFilterAction}"
                     Command="{Binding ClearActiveFilterCommand}"
                     Padding="12,6" />
-            <Button Content="Try again"
+            <Button Content="{x:Static loc:UiStrings.PaneTryAgain}"
                     IsVisible="{Binding ShowRetryAction}"
                     Command="{Binding RefreshCommand}"
                     Padding="12,6" />
@@ -1071,7 +1071,7 @@
                             <TextBlock Text="{x:Static loc:UiStrings.MoveToNewFolder}" FontWeight="SemiBold" />
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                 <TextBox x:Name="MoveFolderNameBox" Text="{Binding MoveFolderName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="New folder name"
+                                         AutomationProperties.Name="{x:Static loc:UiStrings.PaneNewFolderName}"
                                          IsReadOnly="{Binding ConfirmMoveToNewFolderCommand.IsRunning}"
                                          Loaded="OnRenameTextBoxLoaded">
                                     <TextBox.KeyBindings>
@@ -1079,8 +1079,8 @@
                                         <KeyBinding Gesture="Escape" Command="{Binding CancelMoveToNewFolderCommand}" />
                                     </TextBox.KeyBindings>
                                 </TextBox>
-                                <Button Classes="action primary" Grid.Column="1" Content="Move" Command="{Binding ConfirmMoveToNewFolderCommand}" />
-                                <Button Classes="action" Grid.Column="2" Content="Cancel" Command="{Binding CancelMoveToNewFolderCommand}"
+                                <Button Classes="action primary" Grid.Column="1" Content="{x:Static loc:UiStrings.PaneMove}" Command="{Binding ConfirmMoveToNewFolderCommand}" />
+                                <Button Classes="action" Grid.Column="2" Content="{x:Static loc:UiStrings.PaneCancel}" Command="{Binding CancelMoveToNewFolderCommand}"
                                         IsEnabled="{Binding !ConfirmMoveToNewFolderCommand.IsRunning}" />
                             </Grid>
                             <TextBlock Text="{Binding MoveFolderError}" IsVisible="{Binding MoveFolderError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
@@ -1099,7 +1099,7 @@
                      Minimum="0"
                      Maximum="100"
                      ZIndex="80" />
-        <Button Content="Stop"
+        <Button Content="{x:Static loc:UiStrings.PaneStop}"
                 Command="{Binding StopLoadingCommand}"
                 IsVisible="{Binding ShowStopLoading}"
                 HorizontalAlignment="Center"

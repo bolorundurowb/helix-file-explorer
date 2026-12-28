@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,8 +29,8 @@ public sealed partial class ArchivePreviewViewModel : ObservableObject, IDisposa
         _archiveBytes = archiveBytes;
         _archivePath = archivePath;
         Entries = listing.Entries;
-        Summary = $"{listing.EntryCount:N0} {(listing.EntryCount == 1 ? "entry" : "entries")} · {FileSizeFormatter.FormatBinary(listing.ExpandedBytes)} expanded";
-        StatusNote = listing.Entries.Count == 0 ? "This archive is empty." : "Select a file to preview its contents.";
+        Summary = UiStrings.Format(listing.EntryCount == 1 ? "EntriesExpandedOne" : "EntriesExpandedOther", listing.EntryCount, FileSizeFormatter.FormatBinary(listing.ExpandedBytes));
+        StatusNote = listing.Entries.Count == 0 ? UiStrings.Get("ThisArchiveIsEmpty") : UiStrings.Get("SelectAFileToPreviewItsContents");
     }
 
     public IReadOnlyList<ArchivePreviewNode> Entries { get; }
@@ -65,7 +66,7 @@ public sealed partial class ArchivePreviewViewModel : ObservableObject, IDisposa
     [NotifyPropertyChangedFor(nameof(HasImage))]
     private Bitmap? _image;
 
-    public string MemberHeading => SelectedMember is { IsDirectory: false } entry ? entry.Name : "Member preview";
+    public string MemberHeading => SelectedMember is { IsDirectory: false } entry ? entry.Name : UiStrings.Get("MemberPreview");
     public bool HasStatus => !string.IsNullOrEmpty(StatusNote);
     public bool HasDocument => Document is not null;
     public bool HasImage => Image is not null;
@@ -79,18 +80,18 @@ public sealed partial class ArchivePreviewViewModel : ObservableObject, IDisposa
         ClearContent();
         if (value is null or { IsDirectory: true })
         {
-            StatusNote = "Select a file to preview its contents.";
+            StatusNote = UiStrings.Get("SelectAFileToPreviewItsContents");
             return;
         }
 
         if (value.IsEncrypted)
         {
-            StatusNote = "This member is password protected. Use an archive tool with password support.";
+            StatusNote = UiStrings.Get("ThisMemberIsPasswordProtectedUseAnArchive");
             return;
         }
 
         IsLoading = true;
-        StatusNote = "Loading member…";
+        StatusNote = UiStrings.Get("LoadingMember");
         PendingLoad = LoadAsync(value, bytes, token);
         _provider.Run(PendingLoad);
     }
@@ -120,7 +121,7 @@ public sealed partial class ArchivePreviewViewModel : ObservableObject, IDisposa
             _memberPreview = content;
             Document = content?.Document;
             Image = content?.Image;
-            StatusNote = content is null ? notice ?? "Member preview unavailable." : string.Empty;
+            StatusNote = content is null ? notice ?? UiStrings.Get("MemberPreviewUnavailable") : string.Empty;
         }).ConfigureAwait(false);
     }
 

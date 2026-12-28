@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using HelixExplorer.Core.Search;
 
@@ -67,7 +68,7 @@ public sealed class CommandPaletteService
             if (score >= 0)
             {
                 var captured = path;
-                scored.Add((score, new CommandItem(path, "Recent", vm => vm.NavigateActive(captured))));
+                scored.Add((score, new CommandItem(path, UiStrings.Get("Recent"), vm => vm.NavigateActive(captured))));
             }
         }
 

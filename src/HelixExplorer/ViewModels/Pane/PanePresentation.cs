@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Globalization;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Git;
@@ -63,16 +64,16 @@ public static class PanePresentation
         switch (state)
         {
             case PaneContentState.Empty:
-                return new PaneContentCopy("This folder is empty", null, false, false);
+                return new PaneContentCopy(UiStrings.Get("ThisFolderIsEmpty"), null, false, false);
             case PaneContentState.NoMatches:
                 var title = string.IsNullOrWhiteSpace(filterText)
-                    ? "No items match …"
-                    : $"No items match \"{filterText.Trim()}\"";
+                    ? UiStrings.Get("NoItemsMatch2")
+                    : UiStrings.Format("NoItemsMatch", filterText.Trim());
                 return new PaneContentCopy(title, null, true, false);
             case PaneContentState.AccessDenied:
                 return new PaneContentCopy(
-                    "Access denied",
-                    DetailUnlessSame("Access denied", faultMessage),
+                    UiStrings.Get("AccessDenied"),
+                    DetailUnlessSame(UiStrings.Get("AccessDenied"), faultMessage),
                     false,
                     true);
             case PaneContentState.Unavailable:
@@ -84,7 +85,7 @@ public static class PanePresentation
                         : $"{detail} {Localization.UiStrings.NetworkOfflineNoCacheDetail}";
                 }
                 return new PaneContentCopy(
-                    "This location is unavailable",
+                    UiStrings.Get("ThisLocationIsUnavailable"),
                     detail,
                     false,
                     true);
@@ -94,7 +95,7 @@ public static class PanePresentation
     }
 
     public static string ItemCountText(int count)
-        => count == 1 ? "1 item" : $"{count} items";
+        => count == 1 ? UiStrings.Get("1Item") : UiStrings.Format("Items", count);
 
     /// <summary>
     /// Null when nothing is selected. Size is appended only when at least one file has a known length.
@@ -105,7 +106,7 @@ public static class PanePresentation
         if (selected.Count == 0)
             return null;
 
-        var label = selected.Count == 1 ? "1 selected" : $"{selected.Count} selected";
+        var label = selected.Count == 1 ? UiStrings.Get("1Selected") : UiStrings.Format("Selected", selected.Count);
         long bytes = 0;
         var anyKnown = false;
         foreach (var part in selected)
@@ -123,7 +124,7 @@ public static class PanePresentation
     public static string FormatAutomationName(string? displayName, string? typeLabel)
     {
         var name = displayName ?? string.Empty;
-        var type = string.IsNullOrWhiteSpace(typeLabel) ? "Item" : typeLabel;
+        var type = string.IsNullOrWhiteSpace(typeLabel) ? UiStrings.Get("Item") : typeLabel;
         return $"{name}, {type}";
     }
 
@@ -138,10 +139,10 @@ public static class PanePresentation
 
     public static string? GitTooltip(GitFileStatus status) => status switch
     {
-        GitFileStatus.Modified => "Modified, not staged",
-        GitFileStatus.AddedOrStaged => "Staged",
-        GitFileStatus.Untracked => "Untracked",
-        GitFileStatus.Conflict => "Conflict",
+        GitFileStatus.Modified => UiStrings.Get("ModifiedNotStaged"),
+        GitFileStatus.AddedOrStaged => UiStrings.Get("Staged"),
+        GitFileStatus.Untracked => UiStrings.Get("Untracked"),
+        GitFileStatus.Conflict => UiStrings.Get("Conflict"),
         _ => null
     };
 
@@ -157,7 +158,7 @@ public static class PanePresentation
         var now = ToZone(nowUtc, zone);
         var delta = now - local;
         if (delta <= TimeSpan.FromHours(24) && delta >= TimeSpan.FromHours(-24))
-            return $"Today {local.ToString("t", culture)}";
+            return UiStrings.Format("Today", local.ToString("t", culture));
 
         return local.ToString("g", culture);
     }

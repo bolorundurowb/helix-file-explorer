@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using HelixExplorer.Core.Formatting;
@@ -45,8 +46,8 @@ internal static class ArchivePreview
     private const int MaximumNodes = 1024;
     private const int MaximumMemberBytes = 2 * 1024 * 1024;
     private const long MaximumExpandedBytes = 64L * 1024 * 1024;
-    internal const string LimitNotice = "This archive exceeds the safe preview limits. Open the archive to inspect its contents.";
-    private const string UnsupportedNotice = "Safe preview is unavailable for this archive format. Open the archive.";
+    internal static string LimitNotice => DomainStrings.Get("ThisArchiveExceedsTheSafePreviewLimitsOpen");
+    private static string UnsupportedNotice => DomainStrings.Get("SafePreviewIsUnavailableForThisArchiveFormat");
 
     public static ArchivePreviewListing Inspect(byte[] bytes, string path, CancellationToken token)
     {
@@ -150,25 +151,25 @@ internal static class ArchivePreview
             return ReadSelectedEntry(archive, entry, maximumBytes, token);
         }
 
-        return new(null, "This member is no longer available.");
+        return new(null, DomainStrings.Get("ThisMemberIsNoLongerAvailable"));
     }
 
     private static ArchiveMemberPreview ReadSelectedEntry(IArchive archive, IArchiveEntry entry, int maximumBytes, CancellationToken token)
     {
         if (entry.IsEncrypted)
-            return new(null, "This member is password protected. Use an archive tool with password support.");
+            return new(null, DomainStrings.Get("ThisMemberIsPasswordProtectedUseAnArchive"));
         if (entry.IsDirectory || entry.LinkTarget is not null)
-            return new(null, "This member does not contain previewable file data.");
+            return new(null, DomainStrings.Get("ThisMemberDoesNotContainPreviewableFileData"));
         if (entry.Size > maximumBytes)
-            return new(null, "This member is too large to preview safely.");
+            return new(null, DomainStrings.Get("ThisMemberIsTooLargeToPreviewSafely"));
         if (archive.IsSolid)
-            return new(null, "Members of solid archives need to be opened in the archive.");
+            return new(null, DomainStrings.Get("MembersOfSolidArchivesNeedToBeOpened"));
 
         using var source = entry.OpenEntryStream();
         using var output = new MemoryStream((int)entry.Size);
         return CopyBounded(source, output, maximumBytes, token)
             ? new(output.ToArray())
-            : new(null, "This member exceeds the safe preview size.");
+            : new(null, DomainStrings.Get("ThisMemberExceedsTheSafePreviewSize"));
     }
 
     private static IArchive OpenPreparedArchive(Stream stream, string path)
@@ -182,9 +183,9 @@ internal static class ArchivePreview
         // Other archive families may decompress headers before reporting their declared sizes.
         var extension = Path.GetExtension(path);
         if (extension.Equals(".zip", StringComparison.OrdinalIgnoreCase))
-            return IsBoundedZip(bytes) ? new(bytes) : new(null, "The ZIP is invalid or exceeds the safe preview limits. Open the archive.");
+            return IsBoundedZip(bytes) ? new(bytes) : new(null, DomainStrings.Get("TheZIPIsInvalidOrExceedsTheSafe"));
         if (extension.Equals(".tar", StringComparison.OrdinalIgnoreCase))
-            return IsTarHeader(bytes) ? new(bytes) : new(null, "This TAR archive is invalid. Open the archive to inspect it.");
+            return IsTarHeader(bytes) ? new(bytes) : new(null, DomainStrings.Get("ThisTARArchiveIsInvalidOpenTheArchive"));
         if (extension.Equals(".tgz", StringComparison.OrdinalIgnoreCase)
             || path.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
         {
@@ -195,7 +196,7 @@ internal static class ArchivePreview
                 return new(null, LimitNotice);
 
             var tarBytes = output.ToArray();
-            return IsTarHeader(tarBytes) ? new(tarBytes) : new(null, "This compressed TAR archive is invalid.");
+            return IsTarHeader(tarBytes) ? new(tarBytes) : new(null, DomainStrings.Get("ThisCompressedTARArchiveIsInvalid"));
         }
 
         return new(null, UnsupportedNotice);

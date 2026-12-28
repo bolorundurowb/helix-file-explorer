@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ALongTimeAgo" xml:space="preserve"><value>Давно</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Доступ запрещен</value></data>
+  <data name="ActionRequired" xml:space="preserve"><value>Требуется действие</value></data>
+  <data name="AdministratorPermissionIsRequiredToDeleteThisItem" xml:space="preserve"><value>Требуется разрешение администратора для удаления этого элемента.</value></data>
+  <data name="ArchivePreviewIsUnavailable" xml:space="preserve"><value>Предпросмотр архива недоступен.</value></data>
+  <data name="Binary" xml:space="preserve"><value>Двоичный</value></data>
+  <data name="Blue" xml:space="preserve"><value>Синий</value></data>
+  <data name="BlueViolet" xml:space="preserve"><value>Сине-фиолетовый</value></data>
+  <data name="BothFoldersAreEmpty" xml:space="preserve"><value>Обе папки пустые.</value></data>
+  <data name="CSVPlainText" xml:space="preserve"><value>CSV (простой текст)</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Отменено: {0}</value></data>
+  <data name="CannotMoveThisFolderAcrossDrivesOrNetwork" xml:space="preserve"><value>Нельзя переместить эту папку между дисками или сетевыми расположениями</value></data>
+  <data name="Clipboard" xml:space="preserve"><value>Буфер обмена</value></data>
+  <data name="ConflictBothSidesDifferWithSameTimestampChoose" xml:space="preserve"><value>Конфликт: при одинаковом времени содержимое различается. Выберите направление</value></data>
+  <data name="ConflictLeftIsNewerThanRightSource" xml:space="preserve"><value>Конфликт: слева файл новее источника справа</value></data>
+  <data name="ConflictRightIsNewerThanLeftSource" xml:space="preserve"><value>Конфликт: справа файл новее источника слева</value></data>
+  <data name="ConflictsOne" xml:space="preserve"><value>Конфликтов: {0}</value></data>
+  <data name="ConflictsOther" xml:space="preserve"><value>Конфликтов: {0}</value></data>
+  <data name="ConnectToNetworkShare" xml:space="preserve"><value>Подключиться к сетевому ресурсу</value></data>
+  <data name="Content" xml:space="preserve"><value>содержимое: «{0}»</value></data>
+  <data name="ContentDiffersLeftIsNewer" xml:space="preserve"><value>Содержимое различается, слева новее</value></data>
+  <data name="ContentDiffersRightIsNewer" xml:space="preserve"><value>Содержимое различается, справа новее</value></data>
+  <data name="ContentDiffersWithEqualTimestampConfirmOverwrite" xml:space="preserve"><value>Время совпадает, содержимое различается. Подтвердите перезапись</value></data>
+  <data name="CouldNotOpenThisLocation" xml:space="preserve"><value>Не удалось открыть это место</value></data>
+  <data name="CouldNotParseTabularColumnsShowingPlainText" xml:space="preserve"><value>Не удалось разобрать столбцы. Показан простой текст.</value></data>
+  <data name="Crimson" xml:space="preserve"><value>Малиновый</value></data>
+  <data name="CurrentFolder" xml:space="preserve"><value>Текущая папка</value></data>
+  <data name="Cyan" xml:space="preserve"><value>Бирюзовый</value></data>
+  <data name="CycleSkipped" xml:space="preserve"><value>Пропущено циклов: {0}</value></data>
+  <data name="DarkGray" xml:space="preserve"><value>Темно-серый</value></data>
+  <data name="DarkOrange" xml:space="preserve"><value>Тёмно-оранжевый</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Рабочий стол</value></data>
+  <data name="DestinationAlreadyExists" xml:space="preserve"><value>Объект назначения уже существует</value></data>
+  <data name="DestinationFolderNoLongerExists" xml:space="preserve"><value>Папка назначения больше не существует.</value></data>
+  <data name="DifferencesOne" xml:space="preserve"><value>Различий: {0}</value></data>
+  <data name="DifferencesOther" xml:space="preserve"><value>Различий: {0}</value></data>
+  <data name="DirectoryCycleDetectedSkipped" xml:space="preserve"><value>Обнаружен и пропущен цикл каталогов</value></data>
+  <data name="DistinctNamesReferToTheSameDestinationOn" xml:space="preserve"><value>Разные имена указывают на одно место на этом томе. Переименуйте конфликтующие элементы до синхронизации.</value></data>
+  <data name="Documents" xml:space="preserve"><value>Документы</value></data>
+  <data name="DodgerBlue" xml:space="preserve"><value>Синий Доджер</value></data>
+  <data name="DoesNotExistInThePane" xml:space="preserve"><value>«{0}» отсутствует на панели «{1}».</value></data>
+  <data name="Downloads" xml:space="preserve"><value>Загрузки</value></data>
+  <data name="DuplicateDestination" xml:space="preserve"><value>Повторяющееся назначение</value></data>
+  <data name="EPUBBook" xml:space="preserve"><value>Книга EPUB</value></data>
+  <data name="EarlierThisMonth" xml:space="preserve"><value>Ранее в этом месяце</value></data>
+  <data name="EarlierThisWeek" xml:space="preserve"><value>Ранее на этой неделе</value></data>
+  <data name="EnterCredentialsFor" xml:space="preserve"><value>Введите учётные данные для {0}</value></data>
+  <data name="Equal" xml:space="preserve"><value>Совпадает</value></data>
+  <data name="EqualMetadataNotByteVerified" xml:space="preserve"><value>Метаданные совпадают (байты не проверены)</value></data>
+  <data name="EqualMetadataNotByteVerified2" xml:space="preserve"><value>Совпадений метаданных: {0} (байты не проверены)</value></data>
+  <data name="EqualSizeAndTimestampDifferentSHA256Content" xml:space="preserve"><value>Размер и время совпадают, хеши SHA-256 различаются</value></data>
+  <data name="Exclude" xml:space="preserve"><value>исключить: {0}</value></data>
+  <data name="ExcludeExt" xml:space="preserve"><value>исключить расширение: {0}</value></data>
+  <data name="ExistsOnlyOnLeft" xml:space="preserve"><value>Существует только слева</value></data>
+  <data name="ExistsOnlyOnRight" xml:space="preserve"><value>Существует только на правой стороне</value></data>
+  <data name="Ext" xml:space="preserve"><value>расширение: {0}</value></data>
+  <data name="ExtensionFile" xml:space="preserve"><value>Файл {0}</value></data>
+  <data name="Failed" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="File" xml:space="preserve"><value>Файл</value></data>
+  <data name="FileOnOneSideAndFolderOnThe" xml:space="preserve"><value>С одной стороны файл, с другой папка</value></data>
+  <data name="FilterExtNeedsAnExtensionForExampleExt" xml:space="preserve"><value>Укажите расширение для «ext:», например «ext:pdf».</value></data>
+  <data name="FilterNeedsAValueForExamplePdf" xml:space="preserve"><value>Укажите значение для «{0}:», например «{1}:pdf».</value></data>
+  <data name="Finishing" xml:space="preserve"><value>Завершение…</value></data>
+  <data name="Folder" xml:space="preserve"><value>Папка</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Папка не найдена</value></data>
+  <data name="Folders" xml:space="preserve"><value>Папки</value></data>
+  <data name="Gigantic" xml:space="preserve"><value>Гигантский</value></data>
+  <data name="Green" xml:space="preserve"><value>Зелёный</value></data>
+  <data name="HMRemaining" xml:space="preserve"><value>Осталось ~{0} ч {1} мин</value></data>
+  <data name="HexDump" xml:space="preserve"><value>Шестнадцатеричный дамп</value></data>
+  <data name="Home" xml:space="preserve"><value>Главная</value></data>
+  <data name="Huge" xml:space="preserve"><value>Огромный</value></data>
+  <data name="Image" xml:space="preserve"><value>Изображение</value></data>
+  <data name="Inaccessible" xml:space="preserve"><value>Недоступно: {0}</value></data>
+  <data name="InaccessiblePath" xml:space="preserve"><value>Путь недоступен</value></data>
+  <data name="Indexed" xml:space="preserve"><value>По индексу</value></data>
+  <data name="InvalidDateFilterTryTodayYesterdayWeekMonth" xml:space="preserve"><value>Неверный фильтр даты «{0}». Попробуйте today, yesterday, week, month, year или &gt;2026-01-01.</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>Недопустимое имя</value></data>
+  <data name="InvalidSizeFilterTryEGSize5mb" xml:space="preserve"><value>Неверный фильтр размера «{0}». Попробуйте size:&gt;5mb, size:&lt;500kb или size:1mb..50mb.</value></data>
+  <data name="JSONPlainText" xml:space="preserve"><value>JSON (простой текст)</value></data>
+  <data name="Jobs" xml:space="preserve"><value>Задач: {0}</value></data>
+  <data name="Large" xml:space="preserve"><value>Большой</value></data>
+  <data name="LastMonth" xml:space="preserve"><value>В прошлом месяце</value></data>
+  <data name="LastWeek" xml:space="preserve"><value>На прошлой неделе</value></data>
+  <data name="Left" xml:space="preserve"><value>Слева</value></data>
+  <data name="LeftFileIsNewer" xml:space="preserve"><value>Файл слева новее</value></data>
+  <data name="LeftIsNewerWithDifferentSize" xml:space="preserve"><value>Слева новее, размер отличается</value></data>
+  <data name="LeftOnly" xml:space="preserve"><value>Только слева</value></data>
+  <data name="LeftOnly2" xml:space="preserve"><value>Только слева: {0}</value></data>
+  <data name="LeftOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>Только слева, без изменений (нет автоматического удаления)</value></data>
+  <data name="LeftPaneSide" xml:space="preserve"><value>слева</value></data>
+  <data name="LeftTimestampIsNewer" xml:space="preserve"><value>Метка времени слева новее</value></data>
+  <data name="Lime" xml:space="preserve"><value>Лаймовый</value></data>
+  <data name="LimeGreen" xml:space="preserve"><value>Салатовый</value></data>
+  <data name="Line" xml:space="preserve"><value>Строка {0}: {1}</value></data>
+  <data name="Line2" xml:space="preserve"><value>строка {0}</value></data>
+  <data name="LinkedNavigationPausedBecauseThePaneLeftIts" xml:space="preserve"><value>Связанная навигация приостановлена: панель «{0}» вышла за пределы связанной папки.</value></data>
+  <data name="LinkedNavigationPausedMovedOutsideLinkedRoot" xml:space="preserve"><value>Навигация приостановлена: выход за пределы связанной папки «{0}».</value></data>
+  <data name="Locations" xml:space="preserve"><value>{0} · Расположений: {1}</value></data>
+  <data name="MSRemaining" xml:space="preserve"><value>Осталось ~{0} мин {1} с</value></data>
+  <data name="Magenta" xml:space="preserve"><value>Магента</value></data>
+  <data name="MalformedJSONShowingPlainText" xml:space="preserve"><value>Ошибка JSON ({0}). Показан простой текст.</value></data>
+  <data name="Medium" xml:space="preserve"><value>Средний</value></data>
+  <data name="MediumSeaGreen" xml:space="preserve"><value>Морской зелёный</value></data>
+  <data name="MediumVioletRed" xml:space="preserve"><value>Фиолетово-красный</value></data>
+  <data name="MemberPreviewIsUnavailable" xml:space="preserve"><value>Предпросмотр элемента недоступен.</value></data>
+  <data name="MembersOfSolidArchivesNeedToBeOpened" xml:space="preserve"><value>Откройте непрерывный архив для доступа к его элементам.</value></data>
+  <data name="MetadataMatchNotByteVerified" xml:space="preserve"><value>Метаданные совпадают (байты не проверены)</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOne" xml:space="preserve"><value>Совпадений метаданных: {0} (байты не проверены)</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOther" xml:space="preserve"><value>Совпадений метаданных: {0} (байты не проверены)</value></data>
+  <data name="Modified" xml:space="preserve"><value>изменено: {0}</value></data>
+  <data name="Modified2" xml:space="preserve"><value> · Изменено: {0}</value></data>
+  <data name="MoreItemsOmitted" xml:space="preserve"><value>остальные элементы пропущены</value></data>
+  <data name="MorePropertiesOmitted" xml:space="preserve"><value>остальные свойства пропущены</value></data>
+  <data name="Movies" xml:space="preserve"><value>Фильмы</value></data>
+  <data name="Music" xml:space="preserve"><value>Музыка</value></data>
+  <data name="NetworkLocationIsUnavailable" xml:space="preserve"><value>Сетевое расположение недоступно</value></data>
+  <data name="Newer" xml:space="preserve"><value>Новее</value></data>
+  <data name="Newer2" xml:space="preserve"><value>Более новых: {0}</value></data>
+  <data name="NewerTimestamp" xml:space="preserve"><value>Более поздняя метка времени</value></data>
+  <data name="NoMatchingEntriesFound" xml:space="preserve"><value>Совпадений нет.</value></data>
+  <data name="NotEnoughDiskSpace" xml:space="preserve"><value>Недостаточно места на диске</value></data>
+  <data name="Of" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="Orange" xml:space="preserve"><value>Оранжевый</value></data>
+  <data name="PathIsTooLong" xml:space="preserve"><value>Слишком длинный путь</value></data>
+  <data name="PathNotFound" xml:space="preserve"><value>Путь не найден</value></data>
+  <data name="Pattern" xml:space="preserve"><value>маска: {0}</value></data>
+  <data name="Pictures" xml:space="preserve"><value>Изображения</value></data>
+  <data name="Pink" xml:space="preserve"><value>Розовый</value></data>
+  <data name="PlainText" xml:space="preserve"><value>Простой текст</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Презентация</value></data>
+  <data name="Purple" xml:space="preserve"><value>Фиолетовый</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Корзина</value></data>
+  <data name="RecycleBinOperationFailed" xml:space="preserve"><value>Ошибка операции с корзиной.</value></data>
+  <data name="Red" xml:space="preserve"><value>Красный</value></data>
+  <data name="Right" xml:space="preserve"><value>Справа</value></data>
+  <data name="RightFileIsNewer" xml:space="preserve"><value>Файл справа новее</value></data>
+  <data name="RightIsNewerWithDifferentSize" xml:space="preserve"><value>Справа новее, размер отличается</value></data>
+  <data name="RightOnly" xml:space="preserve"><value>Только справа</value></data>
+  <data name="RightOnly2" xml:space="preserve"><value>Только справа: {0}</value></data>
+  <data name="RightOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>Только справа, без изменений (нет автоматического удаления)</value></data>
+  <data name="RightPaneSide" xml:space="preserve"><value>справа</value></data>
+  <data name="RightTimestampIsNewer" xml:space="preserve"><value>Метка времени справа новее</value></data>
+  <data name="S" xml:space="preserve"><value>{0}/с</value></data>
+  <data name="SMBServer" xml:space="preserve"><value>Сервер SMB</value></data>
+  <data name="SRemaining" xml:space="preserve"><value>Осталось ~{0} с</value></data>
+  <data name="SafePreviewIsUnavailableForThisArchiveFormat" xml:space="preserve"><value>Безопасный предпросмотр этого формата недоступен. Откройте архив.</value></data>
+  <data name="SameTimestampDifferentSize" xml:space="preserve"><value>Время совпадает, размер отличается</value></data>
+  <data name="SelectedLocations" xml:space="preserve"><value>Выбранные расположения</value></data>
+  <data name="Sheet" xml:space="preserve"><value>Лист {0}</value></data>
+  <data name="Size" xml:space="preserve"><value>Размер ≠</value></data>
+  <data name="Size2" xml:space="preserve"><value>размер: {0}</value></data>
+  <data name="SizeAndTimestampMatchNotByteVerified" xml:space="preserve"><value>Размер и время совпадают (байты не проверены)</value></data>
+  <data name="SizeMismatch" xml:space="preserve"><value>Размер не совпадает</value></data>
+  <data name="SizeMismatch2" xml:space="preserve"><value>Различий размера: {0}</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="Skipped2" xml:space="preserve"><value>Пропущено: {0}</value></data>
+  <data name="SkippedDuringRetry" xml:space="preserve"><value>Пропущено при повторе</value></data>
+  <data name="SkippedTraversalCycle" xml:space="preserve"><value>Цикл обхода пропущен</value></data>
+  <data name="SkyBlue" xml:space="preserve"><value>Небесно-голубой</value></data>
+  <data name="SlateBlue" xml:space="preserve"><value>Аспидно-синий</value></data>
+  <data name="Slide" xml:space="preserve"><value>Слайд {0}</value></data>
+  <data name="Small" xml:space="preserve"><value>Маленький</value></data>
+  <data name="SourceFileChangedOrDisappearedSinceComparisonRe" xml:space="preserve"><value>Исходный файл изменился или исчез. Повторите сравнение перед синхронизацией.</value></data>
+  <data name="SourceItemNoLongerExists" xml:space="preserve"><value>Исходный элемент больше не существует.</value></data>
+  <data name="SteelBlue" xml:space="preserve"><value>Стальной синий</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Подпапки</value></data>
+  <data name="Succeeded" xml:space="preserve"><value>Успешно: {0}</value></data>
+  <data name="SyncOf1Item" xml:space="preserve"><value>синхронизация одного элемента</value></data>
+  <data name="SyncOfItems" xml:space="preserve"><value>синхронизация (элементов: {0})</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Как в системе</value></data>
+  <data name="Tan" xml:space="preserve"><value>Светло-коричневый</value></data>
+  <data name="Teal" xml:space="preserve"><value>Сине-зелёный</value></data>
+  <data name="TheFileIsInUseByAnotherProgram" xml:space="preserve"><value>Файл используется другой программой.</value></data>
+  <data name="TheFileOperationFailed" xml:space="preserve"><value>Ошибка операции с файлом</value></data>
+  <data name="TheNameOrPathIsInvalid" xml:space="preserve"><value>Недопустимое имя или путь</value></data>
+  <data name="TheSourceAndDestinationAreOnDifferentVolumes" xml:space="preserve"><value>Источник и назначение находятся на разных томах</value></data>
+  <data name="TheZIPIsInvalidOrExceedsTheSafe" xml:space="preserve"><value>ZIP недействителен или превышает безопасные пределы предварительного просмотра. Откройте архив.</value></data>
+  <data name="ThisArchiveExceedsTheSafePreviewLimitsOpen" xml:space="preserve"><value>Этот архив превышает безопасные пределы предварительного просмотра. Откройте архив, чтобы проверить его содержимое.</value></data>
+  <data name="ThisArchiveIsInvalidProtectedOrUnreadableOpen" xml:space="preserve"><value>Этот архив недействителен, защищен или нечитаем. Откройте архив, чтобы проверить его содержимое.</value></data>
+  <data name="ThisCompressedTARArchiveIsInvalid" xml:space="preserve"><value>Этот сжатый архив TAR недействителен.</value></data>
+  <data name="ThisLocationIsNotSupported" xml:space="preserve"><value>Это место не поддерживается</value></data>
+  <data name="ThisMemberDoesNotContainPreviewableFileData" xml:space="preserve"><value>В этом элементе нет данных для предпросмотра.</value></data>
+  <data name="ThisMemberExceedsTheSafePreviewSize" xml:space="preserve"><value>Размер элемента превышает предел безопасного предпросмотра.</value></data>
+  <data name="ThisMemberIsNoLongerAvailable" xml:space="preserve"><value>Элемент больше недоступен.</value></data>
+  <data name="ThisMemberIsPasswordProtectedUseAnArchive" xml:space="preserve"><value>Элемент защищён паролем. Используйте архиватор с поддержкой паролей.</value></data>
+  <data name="ThisMemberIsProtectedOrUnreadableOpenThe" xml:space="preserve"><value>Элемент защищён или не читается. Откройте архив для просмотра.</value></data>
+  <data name="ThisMemberIsTooLargeToPreviewSafely" xml:space="preserve"><value>Элемент слишком велик для безопасного предпросмотра.</value></data>
+  <data name="ThisTARArchiveIsInvalidOpenTheArchive" xml:space="preserve"><value>Этот архив TAR недействителен. Откройте архив, чтобы проверить его.</value></data>
+  <data name="Tiny" xml:space="preserve"><value>Крошечный</value></data>
+  <data name="Today" xml:space="preserve"><value>Сегодня</value></data>
+  <data name="Transferred" xml:space="preserve"><value>Передано: {0}</value></data>
+  <data name="Trash" xml:space="preserve"><value>Корзина</value></data>
+  <data name="Truncated" xml:space="preserve"><value>… (обрезано)</value></data>
+  <data name="Type" xml:space="preserve"><value>тип: {0}</value></data>
+  <data name="TypeConflictBetweenLeftAndRight" xml:space="preserve"><value>Конфликт типов слева и справа</value></data>
+  <data name="Unknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="Unknown2" xml:space="preserve"><value>Неизвестно: {0}</value></data>
+  <data name="UnknownOrInaccessibleMetadata" xml:space="preserve"><value>Метаданные неизвестны или недоступны</value></data>
+  <data name="UnknownTypeTryFileFolderImageVideoAudio" xml:space="preserve"><value>Неизвестный тип «{0}». Попробуйте file, folder, image, video, audio, document, archive или code.</value></data>
+  <data name="UnterminatedQuoteStartingAtPosition" xml:space="preserve"><value>Незакрытая кавычка в позиции {0}.</value></data>
+  <data name="VerifiedByteForByteMatchSHA256" xml:space="preserve"><value>Подтверждено побайтовое совпадение (SHA-256)</value></data>
+  <data name="VerifiedMatchIdenticalContent" xml:space="preserve"><value>Совпадение подтверждено: содержимое идентично</value></data>
+  <data name="VerifiedMatchesOne" xml:space="preserve"><value>Подтверждено совпадений: {0}</value></data>
+  <data name="VerifiedMatchesOther" xml:space="preserve"><value>Подтверждено совпадений: {0}</value></data>
+  <data name="Videos" xml:space="preserve"><value>Видео</value></data>
+  <data name="WaitingForYourDecision" xml:space="preserve"><value>Ожидание вашего решения</value></data>
+  <data name="WordDocument" xml:space="preserve"><value>Документ Word</value></data>
+  <data name="Workbook" xml:space="preserve"><value>Книга</value></data>
+  <data name="XMLWarningLineShowingSafeText" xml:space="preserve"><value>Предупреждение XML (строка {0}): текст показан в безопасном режиме.</value></data>
+  <data name="Yellow" xml:space="preserve"><value>Жёлтый</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Вчера</value></data>
+  <data name="ArchiveCannotCreate7z" xml:space="preserve"><value>Helix Explorer может открывать архивы 7z, но не может их создавать.</value></data>
+  <data name="ArchiveCannotCreateRar" xml:space="preserve"><value>Helix Explorer может открывать архивы RAR, но не может их создавать.</value></data>
+  <data name="ArchiveCannotListExtension" xml:space="preserve"><value>Helix Explorer не может показать содержимое файлов {0}.</value></data>
+  <data name="ArchiveCannotTestExtension" xml:space="preserve"><value>Helix Explorer не может проверить файлы {0}.</value></data>
+  <data name="ArchiveDecompressionBudgetExceeded" xml:space="preserve"><value>Распаковка архива превысила безопасный лимит в {0:N0} байт.</value></data>
+  <data name="ArchiveEntryCountExceeded" xml:space="preserve"><value>Число записей архива превысило безопасный лимит в {0:N0} записей.</value></data>
+  <data name="ArchiveEntryNotFound" xml:space="preserve"><value>Запись архива не найдена.</value></data>
+  <data name="ArchiveGzipNoFolders" xml:space="preserve"><value>Файл .gz содержит один сжатый файл, поэтому сравнивать папки нельзя.</value></data>
+  <data name="ArchiveIncorrectPassword" xml:space="preserve"><value>Неверный пароль для архива «{0}».</value></data>
+  <data name="ArchiveIntegrityUnavailable" xml:space="preserve"><value>Проверки целостности недоступны.</value></data>
+  <data name="ArchiveMemberExceedsSizeLimit" xml:space="preserve"><value>Элемент архива превышает ограничение размера одного файла.</value></data>
+  <data name="ArchiveMemberRequiresPassword" xml:space="preserve"><value>Для элемента архива «{0}» требуется пароль.</value></data>
+  <data name="ArchiveNestingDepthExceeded" xml:space="preserve"><value>Глубина вложенности архива ({0}) превышает максимально допустимую глубину {1}.</value></data>
+  <data name="ArchiveRequiresPassword" xml:space="preserve"><value>Для архива «{0}» требуется пароль.</value></data>
+  <data name="ArchiveSearchBudgetReached" xml:space="preserve"><value>Во время поиска достигнут лимит распаковки архива.</value></data>
+  <data name="ArchiveSearchNestedBudgetReached" xml:space="preserve"><value>Во время поиска во вложенных архивах достигнут лимит распаковки.</value></data>
+  <data name="ArchiveTarNoChecksums" xml:space="preserve"><value>TAR не хранит контрольные суммы, поэтому содержимое файлов нельзя проверить.</value></data>
+  <data name="ArchiveTarNoCompression" xml:space="preserve"><value>TAR сохраняет файлы без сжатия.</value></data>
+  <data name="FolderComparisonUnavailable" xml:space="preserve"><value>Сравнение папок недоступно.</value></data>
+  <data name="IndexAwaitingFirstScan" xml:space="preserve"><value>Ожидание первого сканирования</value></data>
+  <data name="IndexLastUpdated" xml:space="preserve"><value>Последнее обновление {0}</value></data>
+  <data name="IndexNoPreviousScan" xml:space="preserve"><value>Нет предыдущего сканирования</value></data>
+  <data name="IndexStateBuilding" xml:space="preserve"><value>Построение</value></data>
+  <data name="IndexStateDirectSearch" xml:space="preserve"><value>Прямой поиск</value></data>
+  <data name="IndexStateDisabled" xml:space="preserve"><value>Отключено</value></data>
+  <data name="IndexStatePaused" xml:space="preserve"><value>Приостановлено</value></data>
+  <data name="IndexEntriesOne" xml:space="preserve"><value>{0} запись</value></data>
+  <data name="IndexEntriesOther" xml:space="preserve"><value>{0} записей</value></data>
+  <data name="IndexStateReady" xml:space="preserve"><value>Готово</value></data>
+  <data name="IndexStateUpdating" xml:space="preserve"><value>Обновление</value></data>
+  <data name="IndexUnavailable" xml:space="preserve"><value>Индекс недоступен</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOne" xml:space="preserve"><value>Пропущена {0} небезопасная запись архива.</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOther" xml:space="preserve"><value>Пропущено {0} небезопасных записей архива.</value></data>
+  <data name="ArchiveChooseAtLeastOneItem" xml:space="preserve"><value>Выберите хотя бы один элемент для архивации.</value></data>
+  <data name="ArchiveCannotReplaceSource" xml:space="preserve"><value>Архив не может заменить один из архивируемых элементов.</value></data>
+  <data name="ArchiveFolderNameExists" xml:space="preserve"><value>Папка с таким именем уже существует.</value></data>
+  <data name="ArchiveFileNameExists" xml:space="preserve"><value>Архив с таким именем уже существует.</value></data>
+  <data name="ArchiveSourceUnavailable" xml:space="preserve"><value>Источник архива недоступен.</value></data>
+  <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} не поддерживает этот уровень сжатия.</value></data>
+  <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>Архив содержит слишком глубоко вложенные папки.</value></data>
+  <data name="IndexedRootUnavailable" xml:space="preserve"><value>Индексированный корень недоступен.</value></data>
+</root>

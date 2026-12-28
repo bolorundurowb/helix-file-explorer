@@ -1,5 +1,6 @@
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
+using HelixExplorer.Localization;
 
 namespace HelixExplorer.Input;
 
@@ -46,8 +47,21 @@ public sealed class PlatformGestureExtension(string gesture) : MarkupExtension
         => KeyGesture.Parse(PlatformGestures.Default(gesture));
 }
 
-public sealed class PlatformShortcutTextExtension(string text) : MarkupExtension
+public sealed class PlatformShortcutTextExtension : MarkupExtension
 {
+    public PlatformShortcutTextExtension()
+    {
+    }
+
+    public PlatformShortcutTextExtension(string text) => Text = text;
+
+    public string? Text { get; set; }
+
+    public string? Key { get; set; }
+
     public override object ProvideValue(IServiceProvider serviceProvider)
-        => PlatformGestures.DefaultText(text);
+    {
+        var text = Key is { Length: > 0 } key ? UiStrings.Get(key) : Text ?? string.Empty;
+        return PlatformGestures.DefaultText(text);
+    }
 }

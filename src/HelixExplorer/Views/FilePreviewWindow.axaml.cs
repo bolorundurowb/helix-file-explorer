@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -48,13 +49,13 @@ public sealed partial class FilePreviewWindow : Window
         ClearPreview();
         var path = _paths[_index];
         FileName.Text = Path.GetFileName(path);
-        Title = $"{FileName.Text} - Quick preview";
+        Title = UiStrings.Format("QuickPreview", FileName.Text);
         FileDetail.Text = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
         FilePosition.Text = $"{_index + 1} / {_paths.Length}";
         PreviousFile.IsEnabled = _index > 0;
         NextFile.IsEnabled = _index + 1 < _paths.Length;
-        OpenFileButton.Content = ArchivePath.HasArchiveExtension(path) ? "Open archive" : "Open file";
-        SetNotice("Loading preview…", loading: true);
+        OpenFileButton.Content = ArchivePath.HasArchiveExtension(path) ? UiStrings.Get("OpenArchive") : UiStrings.Get("OpenFile");
+        SetNotice(UiStrings.Get("LoadingPreview"), loading: true);
         var result = await _provider.LoadAsync(path, token);
         if (token.IsCancellationRequested)
         {
@@ -65,7 +66,7 @@ public sealed partial class FilePreviewWindow : Window
         _preview = result;
         if (result is null)
         {
-            SetNotice("Preview unavailable", loading: false);
+            SetNotice(UiStrings.Get("PreviewUnavailable"), loading: false);
             return;
         }
 
@@ -101,7 +102,7 @@ public sealed partial class FilePreviewWindow : Window
         {
             PdfPreview.DataContext = pdf;
             PdfPreview.IsVisible = true;
-            FileDetail.Text = $"PDF · {pdf.PageCount:N0} pages";
+            FileDetail.Text = UiStrings.Format("PDFPages", pdf.PageCount);
             return;
         }
 
@@ -121,7 +122,7 @@ public sealed partial class FilePreviewWindow : Window
             });
             ArchivePreview.DataContext = archive;
             ArchivePreview.IsVisible = true;
-            FileDetail.Text = $"{Path.GetExtension(_paths[_index]).TrimStart('.').ToUpperInvariant()} archive";
+            FileDetail.Text = UiStrings.Format("Archive", Path.GetExtension(_paths[_index]).TrimStart('.').ToUpperInvariant());
             FileGlyph.IsVisible = false;
             ArchiveGlyph.IsVisible = true;
             return;
@@ -180,7 +181,7 @@ public sealed partial class FilePreviewWindow : Window
         ImageGlyph.IsVisible = true;
         FileDetail.Text = result.Caption ?? (!string.IsNullOrWhiteSpace(result.FontSummary)
             ? result.FontSummary
-            : $"{image.PixelSize.Width} × {image.PixelSize.Height} px");
+            : UiStrings.Format("Px", image.PixelSize.Width, image.PixelSize.Height));
         ApplyZoom();
     }
 
@@ -287,7 +288,7 @@ public sealed partial class FilePreviewWindow : Window
         var scale = Math.Min(1, Math.Min(fitWidth, fitHeight));
         PreviewImage.Width = image.Size.Width * scale * _zoom;
         PreviewImage.Height = image.Size.Height * scale * _zoom;
-        ZoomLevel.Content = _zoom == 1 ? "Fit" : $"{scale * _zoom:P0}";
+        ZoomLevel.Content = _zoom == 1 ? UiStrings.Get("Fit") : $"{scale * _zoom:P0}";
         ZoomOut.IsEnabled = _zoom > 0.1;
         ZoomIn.IsEnabled = _zoom < 4;
     }

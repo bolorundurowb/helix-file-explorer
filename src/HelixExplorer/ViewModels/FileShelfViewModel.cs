@@ -43,7 +43,7 @@ public sealed partial class FileShelfViewModel(
     public int Count => _items.Count;
     public bool HasItems => Count > 0;
     public bool HasCopyRetry => _copyRetry.Count > 0;
-    public string Summary => $"{_items.Count} {(_items.Count == 1 ? "item" : "items")} · {FileSizeFormatter.Format(_knownBytes, SizeDisplayMode.Binary, false)} known";
+    public string Summary => UiStrings.Format(_items.Count == 1 ? "ItemsKnownOne" : "ItemsKnownOther", _items.Count, FileSizeFormatter.Format(_knownBytes, SizeDisplayMode.Binary, false));
 
     private long _knownBytes;
 
@@ -127,7 +127,7 @@ public sealed partial class FileShelfViewModel(
                 var cancellationToken = reporter.CancellationToken;
                 await archives.CreateZipAsync(sources, temporary, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
-                var path = PaneFileOperationCoordinator.GetUniquePath(Path.Combine(directory, "Archive.zip"));
+                var path = PaneFileOperationCoordinator.GetUniquePath(Path.Combine(directory, UiStrings.DefaultArchiveName));
                 File.Move(temporary, path);
                 return path;
             });
@@ -190,7 +190,7 @@ public sealed partial class FileShelfViewModel(
                     else
                     {
                         _copyRetry.Add(item);
-                        item.TransferStatus = "Copy unfinished";
+                        item.TransferStatus = UiStrings.Get("CopyUnfinished");
                     }
                 }
                 _copyRetry.IntersectWith(_items);
@@ -203,7 +203,7 @@ public sealed partial class FileShelfViewModel(
                     if (completed.Contains(item.Path))
                         Remove(item);
                     else
-                        item.TransferStatus = "Move unfinished";
+                        item.TransferStatus = UiStrings.Get("MoveUnfinished");
                 }
             }
 

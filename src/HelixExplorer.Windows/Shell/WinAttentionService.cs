@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Runtime.InteropServices;
 using HelixExplorer.Core.Infrastructure;
 using Microsoft.Extensions.Logging;
@@ -252,7 +253,7 @@ public sealed class WinAttentionService : IAttentionService, IDisposable
             return EmptyScope.Instance;
 
         _interventionDepth++;
-        _interventionReason = string.IsNullOrWhiteSpace(reason) ? "Waiting for your decision" : reason;
+        _interventionReason = string.IsNullOrWhiteSpace(reason) ? DomainStrings.Get("WaitingForYourDecision") : reason;
 
         if (_interventionDepth == 1)
         {

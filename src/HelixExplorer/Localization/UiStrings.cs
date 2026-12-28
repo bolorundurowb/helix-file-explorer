@@ -1,329 +1,764 @@
+using System.Globalization;
+using System.Resources;
+using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Storage;
 
 namespace HelixExplorer.Localization;
 
-/// <summary>Single table of user-facing strings for localization review.</summary>
 public static class UiStrings
 {
-    public static string PreviewBuildLabel => "Preview";
+    private static readonly ResourceManager Resources = new("HelixExplorer.Localization.Messages", typeof(UiStrings).Assembly);
 
-    public static string ClipboardHasNoFiles => "No files, images or text to paste";
+    internal static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture)
+        ?? throw new MissingManifestResourceException($"Missing resource {key}.");
 
-    public static string PasteFailed => "Paste failed";
+    internal static string Format(string key, params ReadOnlySpan<object?> values) =>
+        string.Format(CultureInfo.CurrentCulture, Get(key), values);
 
-    public static string DropFailed => "Drop failed";
-
-    public static string DeleteFailed => "Delete failed";
-
-    public static string OperationCancelled => "Operation cancelled";
-
-    public static string OperationCompleteTitle => "Operation complete";
-
-    public static string OperationFailedTitle => "Operation failed";
-
-    public static string RenameFailed => "Rename failed";
-    public static string ChangeFileExtension => "Change file extension?";
-    public static string ConfirmRename => "Rename";
-    public static string FileHoverSize(string size) => $"Size: {size}";
-    public static string FileHoverModified(string modified) => $"Date modified: {modified}";
-    public static string ConfirmFileExtensionChange(string oldName, string newName)
-        => $"Renaming ‘{oldName}’ to ‘{newName}’ changes its file extension. The file may no longer open as expected.";
-
-    public static string NewFolderFailed => "Could not create folder";
-
-    public static string CompressToZipFailed => "Could not create archive";
-
-    public static string ExtractFailed => "Could not extract";
-
-    public static string OpenInTerminalFailed => "Could not open terminal";
-
-    public static string CopyPathFailed => "Could not copy path";
-
-    public static string ShowPropertiesFailed => "Could not open properties";
-
-    public static string ShowMoreOptionsFailed => "Could not show more options";
-    public static string FinderMoreOptions => "More options";
-    public static string RevealInFinder => "Reveal in Finder";
-    public static string QuickLook => "Quick Look";
-    public static string OpenWith => "Open with…";
-    public static string GetInfo => "Get Info";
-
-    public static string ListBranchesFailed => "Could not list branches";
-
-    public static string CheckoutBranchFailed(string branch) => $"Could not checkout {branch}";
-
-    public static string MovedItems(int count) => $"Moved {count} item{(count == 1 ? "" : "s")}";
-
-    public static string CopiedItems(int count) => $"Copied {count} item{(count == 1 ? "" : "s")}";
-
-    public static string MovingItems => "Moving items…";
-
-    public static string CopyingItems => "Copying items…";
-
-    public static string DeletingItems => "Deleting items…";
-
-    public static string DeletedItems(int count) => $"Deleted {count} item{(count == 1 ? "" : "s")}";
-
-    public static string NoItemsDeleted => "No items were deleted";
-
-    public static string PermanentlyDeleteTitle => "Permanently delete?";
-
-    public static string DeletePermanentlyButton => "Delete permanently";
-
-    public static string CancelButton => "Cancel";
-
-    /// <summary>
-    /// Names the one selected file, or the count when more than one item is selected.
-    /// </summary>
-    public static string PermanentlyDeleteMessage(string? singleName, int count)
-    {
-        if (count == 1 && !string.IsNullOrWhiteSpace(singleName))
-            return $"\"{singleName}\" will be permanently deleted and cannot be restored.";
-
-        var noun = count == 1 ? "item" : "items";
-        return $"{count} {noun} will be permanently deleted and cannot be restored.";
-    }
-
-    public static string RecycleBinName => OperatingSystem.IsMacOS() ? "Trash" : "Recycle Bin";
-
-    public static string EmptyRecycleBinTitle => $"Empty {RecycleBinName}?";
-
-    public static string EmptyRecycleBinButton => $"Empty {RecycleBinName}";
-
-    public static string EmptyRecycleBinMessage => $"All items in the {RecycleBinName} will be permanently deleted.";
-
-    public static string RecycleBinEmptied => $"{RecycleBinName} emptied";
-
-    public static string RestoredFromRecycleBin => "Restored selected item(s)";
-
-    public static string RestoreDestination => "Choose a folder to restore the item to";
-
-    public static string RestoreFailed => "Restore failed";
-
-    public static string EmptyRecycleBinFailed => $"Empty {RecycleBinName} failed";
-
-    public static string PathCopied => "Path copied";
-
-    public static string PathsCopied => "Paths copied";
-
-    public static string Extracted => "Extracted";
-
-    public static string Extracting => "Extracting…";
-
-    public static string CreatingArchive => "Creating archive…";
-
-    public static string CreateArchiveTitle => "Create archive";
-    public static string CreateArchiveMenu => "Create archive…";
-    public static string CheckArchiveMenu => "Check archive…";
-    public static string ArchiveDefaultName => "Archive";
-    public static string ArchiveChooseDestination => "Choose where to save the archive";
-    public static string ArchiveChooseComparisonFolder => "Choose a folder to compare";
-    public static string ArchiveNameRequired => "Enter a name for the archive.";
-    public static string ArchiveNameInvalid => "This name contains characters that cannot be used in a file name.";
-    public static string ArchiveNameIsSource => "The archive cannot replace one of the items being archived. Choose another name.";
-    public static string ArchiveNameIsFolder => "A folder with this name already exists. Choose another name.";
-    public static string ArchiveOperationBusy => "Another file operation is running. Wait for it to finish, then try again.";
-    public static string ArchiveReplaceTitle(string name) => $"Replace {name}?";
-    public static string ArchiveReplaceMessage => "The existing archive stays in place until the new one is complete. Once replaced, it cannot be restored with Undo.";
-    public static string CreatingNamedArchive(string name) => $"Creating {name}…";
-    public static string VerifyingNamedArchive(string name) => $"Checking {name}…";
+    public static string DefaultArchiveName => Get("ArchiveName") + ".zip";
+    public static string PreviewBuildLabel => Get(nameof(PreviewBuildLabel));
+    public static string ClipboardHasNoFiles => Get(nameof(ClipboardHasNoFiles));
+    public static string PasteFailed => Get(nameof(PasteFailed));
+    public static string DropFailed => Get(nameof(DropFailed));
+    public static string DeleteFailed => Get(nameof(DeleteFailed));
+    public static string OperationCancelled => Get(nameof(OperationCancelled));
+    public static string OperationCompleteTitle => Get(nameof(OperationCompleteTitle));
+    public static string OperationFailedTitle => Get(nameof(OperationFailedTitle));
+    public static string RenameFailed => Get(nameof(RenameFailed));
+    public static string ChangeFileExtension => Get(nameof(ChangeFileExtension));
+    public static string ConfirmRename => Get(nameof(ConfirmRename));
+    public static string FileHoverSize(string size) => Format(nameof(FileHoverSize), size);
+    public static string FileHoverModified(string modified) => Format(nameof(FileHoverModified), modified);
+    public static string ConfirmFileExtensionChange(string oldName, string newName) => Format(nameof(ConfirmFileExtensionChange), oldName, newName);
+    public static string NewFolderFailed => Get(nameof(NewFolderFailed));
+    public static string CompressToZipFailed => Get(nameof(CompressToZipFailed));
+    public static string ExtractFailed => Get(nameof(ExtractFailed));
+    public static string OpenInTerminalFailed => Get(nameof(OpenInTerminalFailed));
+    public static string CopyPathFailed => Get(nameof(CopyPathFailed));
+    public static string ShowPropertiesFailed => Get(nameof(ShowPropertiesFailed));
+    public static string ShowMoreOptionsFailed => Get(nameof(ShowMoreOptionsFailed));
+    public static string FinderMoreOptions => Get(nameof(FinderMoreOptions));
+    public static string RevealInFinder => Get(nameof(RevealInFinder));
+    public static string QuickLook => Get(nameof(QuickLook));
+    public static string OpenWith => Get(nameof(OpenWith));
+    public static string GetInfo => Get(nameof(GetInfo));
+    public static string ListBranchesFailed => Get(nameof(ListBranchesFailed));
+    public static string CheckoutBranchFailed(string branch) => Format(nameof(CheckoutBranchFailed), branch);
+    public static string MovedItems(int count) =>
+        Format(count == 1 ? "MovedItemsOne" : "MovedItemsOther", count);
+    public static string CopiedItems(int count) =>
+        Format(count == 1 ? "CopiedItemsOne" : "CopiedItemsOther", count);
+    public static string MovingItems => Get(nameof(MovingItems));
+    public static string CopyingItems => Get(nameof(CopyingItems));
+    public static string DeletingItems => Get(nameof(DeletingItems));
+    public static string DeletedItems(int count) =>
+        Format(count == 1 ? "DeletedItemsOne" : "DeletedItemsOther", count);
+    public static string NoItemsDeleted => Get(nameof(NoItemsDeleted));
+    public static string PermanentlyDeleteTitle => Get(nameof(PermanentlyDeleteTitle));
+    public static string DeletePermanentlyButton => Get(nameof(DeletePermanentlyButton));
+    public static string CancelButton => Get(nameof(CancelButton));
+    public static string Name => Get(nameof(Name));
+    public static string GoBack => Get(nameof(GoBack));
+    public static string DateModified => Get(nameof(DateModified));
+    public static string Pause => Get(nameof(Pause));
+    public static string PermanentlyDeleteMessage(string? singleName, int count) =>
+        count == 1 && !string.IsNullOrWhiteSpace(singleName)
+            ? Format("PermanentlyDeleteNamed", singleName)
+            : Format(count == 1 ? "PermanentlyDeleteOne" : "PermanentlyDeleteOther", count);
+    public static string RecycleBinName => Get(OperatingSystem.IsMacOS() ? "Trash" : "RecycleBinName");
+    public static string EmptyRecycleBinTitle => Format(nameof(EmptyRecycleBinTitle), RecycleBinName);
+    public static string EmptyRecycleBinButton => Format(nameof(EmptyRecycleBinButton), RecycleBinName);
+    public static string EmptyRecycleBinMessage => Format(nameof(EmptyRecycleBinMessage), RecycleBinName);
+    public static string RecycleBinEmptied => Format(nameof(RecycleBinEmptied), RecycleBinName);
+    public static string RestoredFromRecycleBin => Get(nameof(RestoredFromRecycleBin));
+    public static string RestoreDestination => Get(nameof(RestoreDestination));
+    public static string RestoreFailed => Get(nameof(RestoreFailed));
+    public static string EmptyRecycleBinFailed => Format(nameof(EmptyRecycleBinFailed), RecycleBinName);
+    public static string PathCopied => Get(nameof(PathCopied));
+    public static string PathsCopied => Get(nameof(PathsCopied));
+    public static string Extracted => Get(nameof(Extracted));
+    public static string Extracting => Get(nameof(Extracting));
+    public static string CreatingArchive => Get(nameof(CreatingArchive));
+    public static string CreateArchiveTitle => Get(nameof(CreateArchiveTitle));
+    public static string CreateArchiveMenu => Get(nameof(CreateArchiveMenu));
+    public static string CheckArchiveMenu => Get(nameof(CheckArchiveMenu));
+    public static string ArchiveDefaultName => Get(nameof(ArchiveDefaultName));
+    public static string ArchiveChooseDestination => Get(nameof(ArchiveChooseDestination));
+    public static string ArchiveChooseComparisonFolder => Get(nameof(ArchiveChooseComparisonFolder));
+    public static string ArchiveNameRequired => Get(nameof(ArchiveNameRequired));
+    public static string ArchiveNameInvalid => Get(nameof(ArchiveNameInvalid));
+    public static string ArchiveNameIsSource => Get(nameof(ArchiveNameIsSource));
+    public static string ArchiveNameIsFolder => Get(nameof(ArchiveNameIsFolder));
+    public static string ArchiveOperationBusy => Get(nameof(ArchiveOperationBusy));
+    public static string ArchiveReplaceTitle(string name) => Format(nameof(ArchiveReplaceTitle), name);
+    public static string ArchiveReplaceMessage => Get(nameof(ArchiveReplaceMessage));
+    public static string CreatingNamedArchive(string name) => Format(nameof(CreatingNamedArchive), name);
+    public static string VerifyingNamedArchive(string name) => Format(nameof(VerifyingNamedArchive), name);
     public static string CreatedNamedArchive(string name, int files, string size, bool verified)
-        => $"Created {name} ({Files(files)}, {size}){(verified ? " and verified its contents" : string.Empty)}";
-    public static string CreateNamedArchiveFailed(string name) => $"Could not create {name}";
-    public static string CreateNamedArchiveCancelled(string name) => $"Cancelled creating {name}";
-    public static string ExistingArchiveUnchanged => "The existing archive was not changed.";
-    public static string ArchiveFailedVerification => "The new archive did not pass its integrity check, so it was not saved.";
-
-    public static string ArchiveVerifiedTitle => "No problems found";
+    {
+        var key = verified
+            ? (files == 1 ? "CreatedNamedArchiveVerifiedOne" : "CreatedNamedArchiveVerifiedOther")
+            : (files == 1 ? "CreatedNamedArchiveOne" : "CreatedNamedArchiveOther");
+        return Format(key, name, files, size);
+    }
+    public static string CreateNamedArchiveFailed(string name) => Format(nameof(CreateNamedArchiveFailed), name);
+    public static string CreateNamedArchiveCancelled(string name) => Format(nameof(CreateNamedArchiveCancelled), name);
+    public static string ExistingArchiveUnchanged => Get(nameof(ExistingArchiveUnchanged));
+    public static string ArchiveFailedVerification => Get(nameof(ArchiveFailedVerification));
+    public static string ArchiveVerifiedTitle => Get(nameof(ArchiveVerifiedTitle));
     public static string ArchiveVerifiedDetail(int files) => files == 0
-        ? "The archive is readable and contains no files."
-        : $"{Files(files)} matched the {(files == 1 ? "checksum" : "checksums")} stored in the archive.";
-    public static string ArchiveIncompleteTitle => "Could not check everything";
-    public static string ArchiveDamagedTitle => "This archive is damaged";
+        ? Get("ArchiveVerifiedEmpty")
+        : Format(files == 1 ? "ArchiveVerifiedDetailOne" : "ArchiveVerifiedDetailOther", files);
+    public static string ArchiveIncompleteTitle => Get(nameof(ArchiveIncompleteTitle));
+    public static string ArchiveDamagedTitle => Get(nameof(ArchiveDamagedTitle));
     public static string ArchiveCounts(int verified, int damaged, int uncheckedFiles)
-        => $"{verified} verified · {damaged} damaged · {uncheckedFiles} not checked";
-    public static string ArchiveTestStoppedTitle => "Test stopped";
-    public static string ArchiveTestStoppedDetail => "The archive was not fully checked, so its condition is unknown.";
-    public static string ArchiveTestPassed(string name) => $"Checked {name}: no problems found";
-    public static string ArchiveTestIncomplete(string name) => $"Checked {name}: some contents could not be verified";
-    public static string ArchiveTestDamaged(string name) => $"Checked {name}: the archive is damaged";
-    public static string ArchiveTestStopped(string name) => $"Stopped checking {name}";
-    public static string WholeArchive => "Whole archive";
-
-    public static string ArchiveMatchesTitle => "Paths and sizes match";
-    public static string ArchiveMatchesDetail(int files) => $"{Files(files)} matched. File contents were not compared.";
-    public static string ArchiveDiffersTitle(int differences) => $"{differences} {(differences == 1 ? "difference" : "differences")} found";
+        => Format(nameof(ArchiveCounts), verified, damaged, uncheckedFiles);
+    public static string ArchiveTestStoppedTitle => Get(nameof(ArchiveTestStoppedTitle));
+    public static string ArchiveTestStoppedDetail => Get(nameof(ArchiveTestStoppedDetail));
+    public static string ArchiveTestPassed(string name) => Format(nameof(ArchiveTestPassed), name);
+    public static string ArchiveTestIncomplete(string name) => Format(nameof(ArchiveTestIncomplete), name);
+    public static string ArchiveTestDamaged(string name) => Format(nameof(ArchiveTestDamaged), name);
+    public static string ArchiveTestStopped(string name) => Format(nameof(ArchiveTestStopped), name);
+    public static string WholeArchive => Get(nameof(WholeArchive));
+    public static string ArchiveMatchesTitle => Get(nameof(ArchiveMatchesTitle));
+    public static string ArchiveMatchesDetail(int files) =>
+        Format(files == 1 ? "ArchiveMatchesDetailOne" : "ArchiveMatchesDetailOther", files);
+    public static string ArchiveDiffersTitle(int differences) =>
+        Format(differences == 1 ? "ArchiveDiffersTitleOne" : "ArchiveDiffersTitleOther", differences);
     public static string ArchiveComparisonCounts(int matching, int differentSize, int archiveOnly, int folderOnly)
-        => $"{matching} matching · {differentSize} different size · {archiveOnly} only in archive · {folderOnly} only in folder";
-    public static string ArchiveComparisonIncompleteTitle => "Comparison is incomplete";
-    public static string ArchiveComparisonUnread(int count) => $"{count} {(count == 1 ? "item" : "items")} could not be compared.";
-    public static string ArchiveNothingToCompareTitle => "Nothing to compare";
-    public static string ArchiveNothingToCompareDetail => "Neither the archive nor the folder contains any files.";
-    public static string ArchiveComparedInside(string folder) => $"Compared from inside “{folder}”, the archive’s top-level folder.";
-    public static string ArchiveComparisonFailedTitle => "Could not compare";
-    public static string ArchiveUnreadable => "The archive could not be read. It may be damaged. Test its integrity to find out more.";
-    public static string ArchiveComparisonStoppedTitle => "Comparison stopped";
-    public static string ArchiveComparisonStoppedDetail => "No result is available.";
-    public static string ArchiveStatusSame => "Same size";
-    public static string ArchiveStatusDifferent => "Different size";
-    public static string ArchiveStatusArchiveOnly => "Only in archive";
-    public static string ArchiveStatusFolderOnly => "Only in folder";
-    public static string ArchiveStatusConflict => "File and folder";
-    public static string ArchiveStatusUnread => "Not compared";
-    public static string ArchiveSizes(string archiveSize, string folderSize) => $"Archive {archiveSize} · Folder {folderSize}";
+        => Format(nameof(ArchiveComparisonCounts), matching, differentSize, archiveOnly, folderOnly);
+    public static string ArchiveComparisonIncompleteTitle => Get(nameof(ArchiveComparisonIncompleteTitle));
+    public static string ArchiveComparisonUnread(int count) =>
+        Format(count == 1 ? "ArchiveComparisonUnreadOne" : "ArchiveComparisonUnreadOther", count);
+    public static string ArchiveNothingToCompareTitle => Get(nameof(ArchiveNothingToCompareTitle));
+    public static string ArchiveNothingToCompareDetail => Get(nameof(ArchiveNothingToCompareDetail));
+    public static string ArchiveComparedInside(string folder) => Format(nameof(ArchiveComparedInside), folder);
+    public static string ArchiveComparisonFailedTitle => Get(nameof(ArchiveComparisonFailedTitle));
+    public static string ArchiveUnreadable => Get(nameof(ArchiveUnreadable));
+    public static string ArchiveComparisonStoppedTitle => Get(nameof(ArchiveComparisonStoppedTitle));
+    public static string ArchiveComparisonStoppedDetail => Get(nameof(ArchiveComparisonStoppedDetail));
+    public static string ArchiveStatusSame => Get(nameof(ArchiveStatusSame));
+    public static string ArchiveStatusDifferent => Get(nameof(ArchiveStatusDifferent));
+    public static string ArchiveStatusArchiveOnly => Get(nameof(ArchiveStatusArchiveOnly));
+    public static string ArchiveStatusFolderOnly => Get(nameof(ArchiveStatusFolderOnly));
+    public static string ArchiveStatusConflict => Get(nameof(ArchiveStatusConflict));
+    public static string ArchiveStatusUnread => Get(nameof(ArchiveStatusUnread));
+    public static string ArchiveSizes(string archiveSize, string folderSize) => Format(nameof(ArchiveSizes), archiveSize, folderSize);
+    public static string CreatedArchive(string name) => Format(nameof(CreatedArchive), name);
+    public static string FolderColored(string name) => Format(nameof(FolderColored), name);
+    public static string FolderColorCleared(string name) => Format(nameof(FolderColorCleared), name);
+    public static string PathIsNotADirectory => Get(nameof(PathIsNotADirectory));
+    public static string FolderNotFound => Get(nameof(FolderNotFound));
+    public static string FolderIconChanged(string name) => Format(nameof(FolderIconChanged), name);
+    public static string FolderIconCleared(string name) => Format(nameof(FolderIconCleared), name);
+    public static string SetFolderIconFailed => Get(nameof(SetFolderIconFailed));
+    public static string NoItemsCopied => Get(nameof(NoItemsCopied));
+    public static string NetworkDiscoveryBanner => Get(nameof(NetworkDiscoveryBanner));
+    public static string NetworkDiscoveryFailed => Get(nameof(NetworkDiscoveryFailed));
+    public static string PartialListing => Get(nameof(PartialListing));
+    public static string NetworkConnectionFailed => Get(nameof(NetworkConnectionFailed));
+    public static string NetworkOfflineCachedTitle => Get(nameof(NetworkOfflineCachedTitle));
+    public static string NetworkOfflineCachedTimestamp(string formattedTime) => Format(nameof(NetworkOfflineCachedTimestamp), formattedTime);
+    public static string NetworkOfflineNoCacheDetail => Get(nameof(NetworkOfflineNoCacheDetail));
+    public static string RetryButton => Get(nameof(RetryButton));
+    public static string MoveToNewFolder => Get(nameof(MoveToNewFolder));
+    public static string NewFolderDefaultName => Get(nameof(NewFolderDefaultName));
+    public static string ExtractLocationUnknown => Get(nameof(ExtractLocationUnknown));
+    public static string RestorePartiallyFailed(int failed) =>
+        Format(failed == 1 ? "RestorePartiallyFailedOne" : "RestorePartiallyFailedOther", failed);
+    public static string Undoing => Get(nameof(Undoing));
+    public static string Redoing => Get(nameof(Redoing));
+    public static string NothingToUndo => Get(nameof(NothingToUndo));
+    public static string NothingToRedo => Get(nameof(NothingToRedo));
+    public static string UndoFailed => Get(nameof(UndoFailed));
+    public static string RedoFailed => Get(nameof(RedoFailed));
+    public static string UndoBusy => Get(nameof(UndoBusy));
+    public static string UndoStale => Get(nameof(UndoStale));
+    public static string UndoStaleDetail => Get(nameof(UndoStaleDetail));
+    public static string UndidOperation(string description) => Format(nameof(UndidOperation), description);
+    public static string RedidOperation(string description) => Format(nameof(RedidOperation), description);
+    public static string UndoCopyDescription(int count) =>
+        Format(count == 1 ? "UndoCopyDescriptionOne" : "UndoCopyDescriptionOther", count);
+    public static string UndoMoveDescription(int count) =>
+        Format(count == 1 ? "UndoMoveDescriptionOne" : "UndoMoveDescriptionOther", count);
+    public static string UndoDeleteDescription(int count) =>
+        Format(count == 1 ? "UndoDeleteDescriptionOne" : "UndoDeleteDescriptionOther", count);
+    public static string UndoRenameDescription(string name) => Format(nameof(UndoRenameDescription), name);
+    public static string UndoNewFolderDescription => Get(nameof(UndoNewFolderDescription));
+    public static string UndoExtractDescription(int count) =>
+        Format(count == 1 ? "UndoExtractDescriptionOne" : "UndoExtractDescriptionOther", count);
+    public static string UndoCompressDescription(string name) => Format(nameof(UndoCompressDescription), name);
+    public static string FavouriteRemoved(string label) => Format(nameof(FavouriteRemoved), label);
+    public static string AddToFavourites => Get(nameof(AddToFavourites));
+    public static string RemoveFromFavourites => Get(nameof(RemoveFromFavourites));
+    public static string UndoRemoveFavourite(string label) => Format(nameof(UndoRemoveFavourite), label);
+    public static string MissingFavouriteTarget => Get(nameof(MissingFavouriteTarget));
 
-    private static string Files(int count) => $"{count} {(count == 1 ? "file" : "files")}";
-
-    public static string CreatedArchive(string name) => $"Created {name}";
-
-    public static string FolderColored(string name) => $"Coloured {name}";
-
-    public static string FolderColorCleared(string name) => $"Cleared colour for {name}";
-
-    public static string PathIsNotADirectory => "The path is not a directory";
-
-    public static string FolderNotFound => "The folder could not be found";
-
-    public static string FolderIconChanged(string name) => $"Set icon for {name}";
-
-    public static string FolderIconCleared(string name) => $"Cleared icon for {name}";
-
-    public static string SetFolderIconFailed => "Could not set folder icon";
-
-    public static string NoItemsCopied => "No items copied";
-
-    public static string NetworkDiscoveryBanner => "Discovering network shares…";
-
-    public static string NetworkDiscoveryFailed => "Network discovery unavailable";
-
-    public static string PartialListing => "Some locations or items could not be accessed; results may be incomplete.";
-
-    public static string NetworkConnectionFailed => "Could not connect to the network location";
-
-    public static string NetworkOfflineCachedTitle => "Offline · Showing cached items";
-
-    public static string NetworkOfflineCachedTimestamp(string formattedTime) => $"Last updated {formattedTime}";
-
-    public static string NetworkOfflineNoCacheDetail => "No cached data is available for this network location.";
-
-    public static string RetryButton => "Retry";
-
-    public const string MoveToNewFolder = "Move to new folder";
-    public static string NewFolderDefaultName => "New Folder";
-
-    public static string ExtractLocationUnknown => "Could not determine extract location";
-
-    public static string RestorePartiallyFailed(int failed)
-        => $"Could not restore {failed} item{(failed == 1 ? "" : "s")}";
-
-    public static string Undoing => "Undoing…";
-
-    public static string Redoing => "Redoing…";
-
-    public static string NothingToUndo => "Nothing to undo";
-
-    public static string NothingToRedo => "Nothing to redo";
-
-    public static string UndoFailed => "Undo failed";
-
-    public static string RedoFailed => "Redo failed";
-
-    public static string UndoBusy => "Wait for the current operation to finish";
-
-    public static string UndoStale => "The files have changed since then";
-
-    public static string UndoStaleDetail =>
-        "The items involved have been moved, renamed, or deleted since that operation, so it can no longer be reversed.";
-
-    public static string UndidOperation(string description) => $"Undid {description}";
-
-    public static string RedidOperation(string description) => $"Redid {description}";
-
-    public static string UndoCopyDescription(int count) => $"copy of {count} item{(count == 1 ? "" : "s")}";
-
-    public static string UndoMoveDescription(int count) => $"move of {count} item{(count == 1 ? "" : "s")}";
-
-    public static string UndoDeleteDescription(int count) => $"delete of {count} item{(count == 1 ? "" : "s")}";
-
-    public static string UndoRenameDescription(string name) => $"rename to {name}";
-
-    public static string UndoNewFolderDescription => "new folder";
-
-    public static string UndoExtractDescription(int count) => $"extract of {count} item{(count == 1 ? "" : "s")}";
-
-    public static string UndoCompressDescription(string name) => $"creating {name}";
-
-    public static string FavouriteRemoved(string label) => $"Removed \"{label}\"";
-
-    public const string AddToFavourites = "Add to favourites";
-    public const string RemoveFromFavourites = "Remove from favourites";
-
-    public static string UndoRemoveFavourite(string label) => $"Undo removing \"{label}\"";
-
-    public static string MissingFavouriteTarget => "Target not found";
-
-    public const string AnalyseStorage = "Analyse storage";
-    public static string StorageCalculateSize => "Calculate size";
-    public static string StorageScanAgain => "Scan again";
-    public static string StorageNotCalculated => "Not calculated";
-    public static string StorageSizeUnavailable => "Size unavailable";
-    public static string StorageAtLeast(string size) => $"At least {size}";
-    public static string StorageSoFar(string size) => $"{size} so far";
-    public static string StorageFileCount(int count) => $"{count:N0} file{(count == 1 ? "" : "s")}";
+    public static string ArchivePreviewArchiveContents => Get(nameof(ArchivePreviewArchiveContents));
+    public static string ArchivePreviewLocked => Get(nameof(ArchivePreviewLocked));
+    public static string ArchivePreviewOpenArchiveInHelix => Get(nameof(ArchivePreviewOpenArchiveInHelix));
+    public static string CommandPaletteOverlayTypeACommand => Get(nameof(CommandPaletteOverlayTypeACommand));
+    public static string DualPaneClear => Get(nameof(DualPaneClear));
+    public static string DualPaneCompareTreesSync => Get(nameof(DualPaneCompareTreesSync));
+    public static string DualPaneLinkedNavigationPaused => Get(nameof(DualPaneLinkedNavigationPaused));
+    public static string DualPaneNavigationLinked => Get(nameof(DualPaneNavigationLinked));
+    public static string DualPaneRelinkHere => Get(nameof(DualPaneRelinkHere));
+    public static string DualPaneReturnToRoots => Get(nameof(DualPaneReturnToRoots));
+    public static string DualPaneSelectLeftDifferences => Get(nameof(DualPaneSelectLeftDifferences));
+    public static string DualPaneSelectRightDifferences => Get(nameof(DualPaneSelectRightDifferences));
+    public static string DualPaneUnlink => Get(nameof(DualPaneUnlink));
+    public static string FilePreviewClosePreview => Get(nameof(FilePreviewClosePreview));
+    public static string FilePreviewClosePreviewEsc => Get(nameof(FilePreviewClosePreviewEsc));
+    public static string FilePreviewCopyPreviewText => Get(nameof(FilePreviewCopyPreviewText));
+    public static string FilePreviewCopyText => Get(nameof(FilePreviewCopyText));
+    public static string FilePreviewEscToClose => Get(nameof(FilePreviewEscToClose));
+    public static string FilePreviewFitImageToWindow => Get(nameof(FilePreviewFitImageToWindow));
+    public static string FilePreviewNextFile => Get(nameof(FilePreviewNextFile));
+    public static string FilePreviewNextFile2 => Get(nameof(FilePreviewNextFile2));
+    public static string FilePreviewOpenFile => Get(nameof(FilePreviewOpenFile));
+    public static string FilePreviewPreviousFile => Get(nameof(FilePreviewPreviousFile));
+    public static string FilePreviewPreviousFile2 => Get(nameof(FilePreviewPreviousFile2));
+    public static string FilePreviewQuickPreview => Get(nameof(FilePreviewQuickPreview));
+    public static string FilePreviewZoomIn => Get(nameof(FilePreviewZoomIn));
+    public static string FilePreviewZoomOut => Get(nameof(FilePreviewZoomOut));
+    public static string FileShelfPanelAddSelection => Get(nameof(FileShelfPanelAddSelection));
+    public static string FileShelfPanelClearShelf => Get(nameof(FileShelfPanelClearShelf));
+    public static string FileShelfPanelCompressHere => Get(nameof(FileShelfPanelCompressHere));
+    public static string FileShelfPanelCopyHere => Get(nameof(FileShelfPanelCopyHere));
+    public static string FileShelfPanelDestination => Get(nameof(FileShelfPanelDestination));
+    public static string FileShelfPanelFileShelf => Get(nameof(FileShelfPanelFileShelf));
+    public static string FileShelfPanelMoreTransferOptions => Get(nameof(FileShelfPanelMoreTransferOptions));
+    public static string FileShelfPanelMoveHere => Get(nameof(FileShelfPanelMoveHere));
+    public static string FileShelfPanelOpenAWritableFolderToTransferTheseItems => Get(nameof(FileShelfPanelOpenAWritableFolderToTransferTheseItems));
+    public static string FileShelfPanelRefreshSources => Get(nameof(FileShelfPanelRefreshSources));
+    public static string FileShelfPanelRemoveSelectedReference => Get(nameof(FileShelfPanelRemoveSelectedReference));
+    public static string FileShelfPanelRetryUnfinishedCopy => Get(nameof(FileShelfPanelRetryUnfinishedCopy));
+    public static string FileShelfPanelShelfActions => Get(nameof(FileShelfPanelShelfActions));
+    public static string FileShelfPanelSourceUnavailable => Get(nameof(FileShelfPanelSourceUnavailable));
+    public static string FileShelfPanelYourShelfIsEmpty => Get(nameof(FileShelfPanelYourShelfIsEmpty));
+    public static string FolderSyncApplySelected => Get(nameof(FolderSyncApplySelected));
+    public static string FolderSyncCancel => Get(nameof(FolderSyncCancel));
+    public static string FolderSyncCancelScan => Get(nameof(FolderSyncCancelScan));
+    public static string FolderSyncClear => Get(nameof(FolderSyncClear));
+    public static string FolderSyncCloseFolderTreeSync => Get(nameof(FolderSyncCloseFolderTreeSync));
+    public static string FolderSyncCloseWithoutWritingEsc => Get(nameof(FolderSyncCloseWithoutWritingEsc));
+    public static string FolderSyncCompare => Get(nameof(FolderSyncCompare));
+    public static string FolderSyncCompareSyncFolderTrees => Get(nameof(FolderSyncCompareSyncFolderTrees));
+    public static string FolderSyncFilterEGMd => Get(nameof(FolderSyncFilterEGMd));
+    public static string FolderSyncNoDifferencesToShowEnableShowMatchesTo => Get(nameof(FolderSyncNoDifferencesToShowEnableShowMatchesTo));
+    public static string FolderSyncPathFilter => Get(nameof(FolderSyncPathFilter));
+    public static string FolderSyncRecursive => Get(nameof(FolderSyncRecursive));
+    public static string FolderSyncSelectSafe => Get(nameof(FolderSyncSelectSafe));
+    public static string FolderSyncShowMatches => Get(nameof(FolderSyncShowMatches));
+    public static string FolderSyncSyncDirection => Get(nameof(FolderSyncSyncDirection));
+    public static string FolderSyncVerifyContentSHA256 => Get(nameof(FolderSyncVerifyContentSHA256));
+    public static string HomePageClearHistory => Get(nameof(HomePageClearHistory));
+    public static string HomePageCustomise => Get(nameof(HomePageCustomise));
+    public static string HomePageDown => Get(nameof(HomePageDown));
+    public static string HomePageListView => Get(nameof(HomePageListView));
+    public static string HomePageMoreOptions => Get(nameof(HomePageMoreOptions));
+    public static string HomePageMoveDown => Get(nameof(HomePageMoveDown));
+    public static string HomePageMoveDown2 => Get(nameof(HomePageMoveDown2));
+    public static string HomePageMoveUp => Get(nameof(HomePageMoveUp));
+    public static string HomePageMoveUp2 => Get(nameof(HomePageMoveUp2));
+    public static string HomePageNoItemsToShowUseCustomiseToChoose => Get(nameof(HomePageNoItemsToShowUseCustomiseToChoose));
+    public static string HomePageRenameFavouriteLabel => Get(nameof(HomePageRenameFavouriteLabel));
+    public static string HomePageRenameLabel => Get(nameof(HomePageRenameLabel));
+    public static string HomePageRestoreOriginalLabel => Get(nameof(HomePageRestoreOriginalLabel));
+    public static string HomePageUp => Get(nameof(HomePageUp));
+    public static string HomePageWorkspaces => Get(nameof(HomePageWorkspaces));
+    public static string Language => Get(nameof(Language));
+    public static string LanguageRestart => Get(nameof(LanguageRestart));
+    public static string MainAllTabs => Get(nameof(MainAllTabs));
+    public static string MainBack => Get(nameof(MainBack));
+    public static string MainBatchRename => Get(nameof(MainBatchRename));
+    public static string MainCancel => Get(nameof(MainCancel));
+    public static string MainChangeTabColour => Get(nameof(MainChangeTabColour));
+    public static string MainChooseAPreset => Get(nameof(MainChooseAPreset));
+    public static string MainClearSelection => Get(nameof(MainClearSelection));
+    public static string MainClearTabColour => Get(nameof(MainClearTabColour));
+    public static string MainClearTabSearch => Get(nameof(MainClearTabSearch));
+    public static string MainCloseEscape => Get(nameof(MainCloseEscape));
+    public static string MainCloseOtherTabs => Get(nameof(MainCloseOtherTabs));
+    public static string MainCloseTab => Get(nameof(MainCloseTab));
+    public static string MainCloseTabSearch => Get(nameof(MainCloseTabSearch));
+    public static string MainCloseTabsToTheLeft => Get(nameof(MainCloseTabsToTheLeft));
+    public static string MainCloseTabsToTheRight => Get(nameof(MainCloseTabsToTheRight));
+    public static string MainColumns => Get(nameof(MainColumns));
+    public static string MainCompareFolders => Get(nameof(MainCompareFolders));
+    public static string MainCopy => Get(nameof(MainCopy));
+    public static string MainCopyPath => Get(nameof(MainCopyPath));
+    public static string MainCut => Get(nameof(MainCut));
+    public static string MainDelete => Get(nameof(MainDelete));
+    public static string MainDetails => Get(nameof(MainDetails));
+    public static string MainDismiss => Get(nameof(MainDismiss));
+    public static string MainDismissUndo => Get(nameof(MainDismissUndo));
+    public static string MainDualPane => Get(nameof(MainDualPane));
+    public static string MainDuplicateTab => Get(nameof(MainDuplicateTab));
+    public static string MainEmpty => Get(nameof(MainEmpty));
+    public static string MainFileExtensions => Get(nameof(MainFileExtensions));
+    public static string MainFileShelf => Get(nameof(MainFileShelf));
+    public static string MainFilter => Get(nameof(MainFilter));
+    public static string MainFilterBranches => Get(nameof(MainFilterBranches));
+    public static string MainFindOrRegularExpression => Get(nameof(MainFindOrRegularExpression));
+    public static string MainFlipSplitOrientation => Get(nameof(MainFlipSplitOrientation));
+    public static string MainForward => Get(nameof(MainForward));
+    public static string MainGrid => Get(nameof(MainGrid));
+    public static string MainGroup => Get(nameof(MainGroup));
+    public static string MainHiddenItems => Get(nameof(MainHiddenItems));
+    public static string MainInvertSelection => Get(nameof(MainInvertSelection));
+    public static string MainLayout => Get(nameof(MainLayout));
+    public static string MainLinkNavigation => Get(nameof(MainLinkNavigation));
+    public static string MainList => Get(nameof(MainList));
+    public static string MainMoreCommands => Get(nameof(MainMoreCommands));
+    public static string MainMoveDown => Get(nameof(MainMoveDown));
+    public static string MainMoveUp => Get(nameof(MainMoveUp));
+    public static string MainNew => Get(nameof(MainNew));
+    public static string MainNewFolder => Get(nameof(MainNewFolder));
+    public static string MainNewTab => Get(nameof(MainNewTab));
+    public static string MainNewTabGroup => Get(nameof(MainNewTabGroup));
+    public static string MainOpenInTerminal => Get(nameof(MainOpenInTerminal));
+    public static string MainOpening => Get(nameof(MainOpening));
+    public static string MainOriginalName => Get(nameof(MainOriginalName));
+    public static string MainPaste => Get(nameof(MainPaste));
+    public static string MainPinTab => Get(nameof(MainPinTab));
+    public static string MainPinnedTab => Get(nameof(MainPinnedTab));
+    public static string MainPreserveExtension => Get(nameof(MainPreserveExtension));
+    public static string MainPresetName => Get(nameof(MainPresetName));
+    public static string MainPreviewPane => Get(nameof(MainPreviewPane));
+    public static string MainProposedName => Get(nameof(MainProposedName));
+    public static string MainRefresh => Get(nameof(MainRefresh));
+    public static string MainRemoveFromGroup => Get(nameof(MainRemoveFromGroup));
+    public static string MainRename => Get(nameof(MainRename));
+    public static string MainRenameFavouriteLabel => Get(nameof(MainRenameFavouriteLabel));
+    public static string MainRenameFiles => Get(nameof(MainRenameFiles));
+    public static string MainRenameLabel => Get(nameof(MainRenameLabel));
+    public static string MainRenameRule => Get(nameof(MainRenameRule));
+    public static string MainRenameTab => Get(nameof(MainRenameTab));
+    public static string MainReplacementOrValue => Get(nameof(MainReplacementOrValue));
+    public static string MainResetTabLabel => Get(nameof(MainResetTabLabel));
+    public static string MainResizePreviewPane => Get(nameof(MainResizePreviewPane));
+    public static string MainRestore => Get(nameof(MainRestore));
+    public static string MainRestoreHiddenSidebarSections => Get(nameof(MainRestoreHiddenSidebarSections));
+    public static string MainRestoreOriginalLabel => Get(nameof(MainRestoreOriginalLabel));
+    public static string MainRestoreSections => Get(nameof(MainRestoreSections));
+    public static string MainRestoreSidebarSections => Get(nameof(MainRestoreSidebarSections));
+    public static string MainSavePreset => Get(nameof(MainSavePreset));
+    public static string MainScrollTabsLeft => Get(nameof(MainScrollTabsLeft));
+    public static string MainScrollTabsRight => Get(nameof(MainScrollTabsRight));
+    public static string MainSearchTabs => Get(nameof(MainSearchTabs));
+    public static string MainSearchTabsByLabelGroupOrPath => Get(nameof(MainSearchTabsByLabelGroupOrPath));
+    public static string MainSearchTabsOrPaths => Get(nameof(MainSearchTabsOrPaths));
+    public static string MainSelectAll => Get(nameof(MainSelectAll));
+    public static string MainSelection => Get(nameof(MainSelection));
+    public static string MainSettings => Get(nameof(MainSettings));
+    public static string MainShelf => Get(nameof(MainShelf));
+    public static string MainSize => Get(nameof(MainSize));
+    public static string MainSort => Get(nameof(MainSort));
+    public static string MainStatus => Get(nameof(MainStatus));
+    public static string MainStatusCentre => Get(nameof(MainStatusCentre));
+    public static string MainSwapPanes => Get(nameof(MainSwapPanes));
+    public static string MainSwitchBranch => Get(nameof(MainSwitchBranch));
+    public static string MainTabLabel => Get(nameof(MainTabLabel));
+    public static string MainTabs => Get(nameof(MainTabs));
+    public static string MainToggleSidebarRail => Get(nameof(MainToggleSidebarRail));
+    public static string MainUndo => Get(nameof(MainUndo));
+    public static string MainUndoRemoveFavourite => Get(nameof(MainUndoRemoveFavourite));
+    public static string MainUngroup => Get(nameof(MainUngroup));
+    public static string MainUnpinTab => Get(nameof(MainUnpinTab));
+    public static string MainUp => Get(nameof(MainUp));
+    public static string MainVerticalTabsRail => Get(nameof(MainVerticalTabsRail));
+    public static string MainWorkspaces => Get(nameof(MainWorkspaces));
+    public static string MediaPreviewPlaybackPosition => Get(nameof(MediaPreviewPlaybackPosition));
+    public static string OmnibarHome => Get(nameof(OmnibarHome));
+    public static string OmnibarParentFolders => Get(nameof(OmnibarParentFolders));
+    public static string OmnibarTypeAPathAndPressEnter => Get(nameof(OmnibarTypeAPathAndPressEnter));
+    public static string PaneAddToFileShelf => Get(nameof(PaneAddToFileShelf));
+    public static string PaneAvailableInGridView => Get(nameof(PaneAvailableInGridView));
+    public static string PaneCancel => Get(nameof(PaneCancel));
+    public static string PaneChangeIcon => Get(nameof(PaneChangeIcon));
+    public static string PaneClearColour => Get(nameof(PaneClearColour));
+    public static string PaneClearFilter => Get(nameof(PaneClearFilter));
+    public static string PaneClearIcon => Get(nameof(PaneClearIcon));
+    public static string PaneCompressToZIP => Get(nameof(PaneCompressToZIP));
+    public static string PaneCopy => Get(nameof(PaneCopy));
+    public static string PaneCopyPath => Get(nameof(PaneCopyPath));
+    public static string PaneCopyToOtherPane => Get(nameof(PaneCopyToOtherPane));
+    public static string PaneCut => Get(nameof(PaneCut));
+    public static string PaneDateModified => Get(nameof(PaneDateModified));
+    public static string PaneDelete => Get(nameof(PaneDelete));
+    public static string PaneExtractHere => Get(nameof(PaneExtractHere));
+    public static string PaneFolderColour => Get(nameof(PaneFolderColour));
+    public static string PaneGroupBy => Get(nameof(PaneGroupBy));
+    public static string PaneLayout => Get(nameof(PaneLayout));
+    public static string PaneMove => Get(nameof(PaneMove));
+    public static string PaneMoveToOtherPane => Get(nameof(PaneMoveToOtherPane));
+    public static string PaneName => Get(nameof(PaneName));
+    public static string PaneNewFolder => Get(nameof(PaneNewFolder));
+    public static string PaneNewFolderName => Get(nameof(PaneNewFolderName));
+    public static string PaneOpen => Get(nameof(PaneOpen));
+    public static string PaneOpenContainingFolder => Get(nameof(PaneOpenContainingFolder));
+    public static string PaneOpenInNewTab => Get(nameof(PaneOpenInNewTab));
+    public static string PaneOpenInNewWindow => Get(nameof(PaneOpenInNewWindow));
+    public static string PaneOpenInOtherPane => Get(nameof(PaneOpenInOtherPane));
+    public static string PaneOpenInTerminal => Get(nameof(PaneOpenInTerminal));
+    public static string PaneOpening => Get(nameof(PaneOpening));
+    public static string PanePaste => Get(nameof(PanePaste));
+    public static string PaneProperties => Get(nameof(PaneProperties));
+    public static string PaneRefresh => Get(nameof(PaneRefresh));
+    public static string PaneRename => Get(nameof(PaneRename));
+    public static string PaneRestore => Get(nameof(PaneRestore));
+    public static string PaneShowMoreOptions => Get(nameof(PaneShowMoreOptions));
+    public static string PaneSize => Get(nameof(PaneSize));
+    public static string PaneSortBy => Get(nameof(PaneSortBy));
+    public static string PaneStop => Get(nameof(PaneStop));
+    public static string PaneTryAgain => Get(nameof(PaneTryAgain));
+    public static string PaneType => Get(nameof(PaneType));
+    public static string PdfPreviewFitPDFPage => Get(nameof(PdfPreviewFitPDFPage));
+    public static string PdfPreviewFitPage => Get(nameof(PdfPreviewFitPage));
+    public static string PdfPreviewNextPDFPage => Get(nameof(PdfPreviewNextPDFPage));
+    public static string PdfPreviewNextPagePageDown => Get(nameof(PdfPreviewNextPagePageDown));
+    public static string PdfPreviewPreviousPDFPage => Get(nameof(PdfPreviewPreviousPDFPage));
+    public static string PdfPreviewPreviousPagePageUp => Get(nameof(PdfPreviewPreviousPagePageUp));
+    public static string PdfPreviewRenderedPDFPage => Get(nameof(PdfPreviewRenderedPDFPage));
+    public static string PdfPreviewZoomIn => Get(nameof(PdfPreviewZoomIn));
+    public static string PdfPreviewZoomOut => Get(nameof(PdfPreviewZoomOut));
+    public static string PreviewPaneDimensions => Get(nameof(PreviewPaneDimensions));
+    public static string PreviewPaneDockPreviewPaneAtTheBottom => Get(nameof(PreviewPaneDockPreviewPaneAtTheBottom));
+    public static string PreviewPaneDockPreviewPaneOnTheRight => Get(nameof(PreviewPaneDockPreviewPaneOnTheRight));
+    public static string PreviewPaneFont => Get(nameof(PreviewPaneFont));
+    public static string PreviewPaneFormat => Get(nameof(PreviewPaneFormat));
+    public static string PreviewPaneHidePreviewPane => Get(nameof(PreviewPaneHidePreviewPane));
+    public static string PreviewPaneHidePreviewPaneAltP => Get(nameof(PreviewPaneHidePreviewPaneAltP));
+    public static string PreviewPaneLocation => Get(nameof(PreviewPaneLocation));
+    public static string PreviewPaneModified => Get(nameof(PreviewPaneModified));
+    public static string PreviewPaneOpenFile => Get(nameof(PreviewPaneOpenFile));
+    public static string PreviewPanePreview => Get(nameof(PreviewPanePreview));
+    public static string PreviewPaneSize => Get(nameof(PreviewPaneSize));
+    public static string PreviewPaneType => Get(nameof(PreviewPaneType));
+    public static string RichPreviewFind => Get(nameof(RichPreviewFind));
+    public static string RichPreviewSearchInPreview => Get(nameof(RichPreviewSearchInPreview));
+    public static string SearchBar1MiB => Get(nameof(SearchBar1MiB));
+    public static string SearchBarCancel => Get(nameof(SearchBarCancel));
+    public static string SearchBarClearHistory => Get(nameof(SearchBarClearHistory));
+    public static string SearchBarClearQueryAndResetSearchFilters => Get(nameof(SearchBarClearQueryAndResetSearchFilters));
+    public static string SearchBarCurrentFolder => Get(nameof(SearchBarCurrentFolder));
+    public static string SearchBarDelete => Get(nameof(SearchBarDelete));
+    public static string SearchBarDocuments => Get(nameof(SearchBarDocuments));
+    public static string SearchBarEdit => Get(nameof(SearchBarEdit));
+    public static string SearchBarFolders => Get(nameof(SearchBarFolders));
+    public static string SearchBarImages => Get(nameof(SearchBarImages));
+    public static string SearchBarIndexed => Get(nameof(SearchBarIndexed));
+    public static string SearchBarLocations => Get(nameof(SearchBarLocations));
+    public static string SearchBarModifiedToday => Get(nameof(SearchBarModifiedToday));
+    public static string SearchBarNavigateToTheFolderContainingTheSelectedSearch => Get(nameof(SearchBarNavigateToTheFolderContainingTheSelectedSearch));
+    public static string SearchBarNoSavedSearchesYetUseSaveSearchTo => Get(nameof(SearchBarNoSavedSearchesYetUseSaveSearchTo));
+    public static string SearchBarOpenContainingFolder => Get(nameof(SearchBarOpenContainingFolder));
+    public static string SearchBarPaused => Get(nameof(SearchBarPaused));
+    public static string SearchBarQueryAndFilters => Get(nameof(SearchBarQueryAndFilters));
+    public static string SearchBarRecentSearches => Get(nameof(SearchBarRecentSearches));
+    public static string SearchBarRemoveFilter => Get(nameof(SearchBarRemoveFilter));
+    public static string SearchBarReset => Get(nameof(SearchBarReset));
+    public static string SearchBarRun => Get(nameof(SearchBarRun));
+    public static string SearchBarSaveSearch => Get(nameof(SearchBarSaveSearch));
+    public static string SearchBarSaveThisQueryAndScopeToRunAgain => Get(nameof(SearchBarSaveThisQueryAndScopeToRunAgain));
+    public static string SearchBarSavedSearches => Get(nameof(SearchBarSavedSearches));
+    public static string SearchBarScope => Get(nameof(SearchBarScope));
+    public static string SearchBarSearchAcrossSelectedFolders => Get(nameof(SearchBarSearchAcrossSelectedFolders));
+    public static string SearchBarSearchName => Get(nameof(SearchBarSearchName));
+    public static string SearchBarSelectedLocations => Get(nameof(SearchBarSelectedLocations));
+    public static string SearchBarSubfolders => Get(nameof(SearchBarSubfolders));
+    public static string SearchBarViewSavedSearchesAndRecentSearchHistory => Get(nameof(SearchBarViewSavedSearchesAndRecentSearchHistory));
+    public static string SettingsPageAccentColour => Get(nameof(SettingsPageAccentColour));
+    public static string SettingsPageBinaryUsesKiBMiBDecimalUsesKBMB => Get(nameof(SettingsPageBinaryUsesKiBMiBDecimalUsesKBMB));
+    public static string SettingsPageBlue => Get(nameof(SettingsPageBlue));
+    public static string SettingsPageBurntOrange => Get(nameof(SettingsPageBurntOrange));
+    public static string SettingsPageCheckForUpdates => Get(nameof(SettingsPageCheckForUpdates));
+    public static string SettingsPageCheckForUpdatesAutomatically => Get(nameof(SettingsPageCheckForUpdatesAutomatically));
+    public static string SettingsPageChooseWhetherFoldersAppearBeforeFilesAfterFiles => Get(nameof(SettingsPageChooseWhetherFoldersAppearBeforeFilesAfterFiles));
+    public static string SettingsPageColumns => Get(nameof(SettingsPageColumns));
+    public static string SettingsPageDataLogs => Get(nameof(SettingsPageDataLogs));
+    public static string SettingsPageDefault => Get(nameof(SettingsPageDefault));
+    public static string SettingsPageDefaultSplitDirection => Get(nameof(SettingsPageDefaultSplitDirection));
+    public static string SettingsPageDefaultThumbnailSizeGridView => Get(nameof(SettingsPageDefaultThumbnailSizeGridView));
+    public static string SettingsPageDefaultViewMode => Get(nameof(SettingsPageDefaultViewMode));
+    public static string SettingsPageDetails => Get(nameof(SettingsPageDetails));
+    public static string SettingsPageDownloadUpdate => Get(nameof(SettingsPageDownloadUpdate));
+    public static string SettingsPageDragToReorder => Get(nameof(SettingsPageDragToReorder));
+    public static string SettingsPageFileDisplay => Get(nameof(SettingsPageFileDisplay));
+    public static string SettingsPageFileSizeUnits => Get(nameof(SettingsPageFileSizeUnits));
+    public static string SettingsPageFilesFirst => Get(nameof(SettingsPageFilesFirst));
+    public static string SettingsPageFocusTheFieldAndPressAKeyCombination => Get(nameof(SettingsPageFocusTheFieldAndPressAKeyCombination));
+    public static string SettingsPageFolderSortOrder => Get(nameof(SettingsPageFolderSortOrder));
+    public static string SettingsPageFolderViews => Get(nameof(SettingsPageFolderViews));
+    public static string SettingsPageFoldersFirst => Get(nameof(SettingsPageFoldersFirst));
+    public static string SettingsPageFont => Get(nameof(SettingsPageFont));
+    public static string SettingsPageGreen => Get(nameof(SettingsPageGreen));
+    public static string SettingsPageGrid => Get(nameof(SettingsPageGrid));
+    public static string SettingsPageInterfaceScale => Get(nameof(SettingsPageInterfaceScale));
+    public static string SettingsPageLayoutDensity => Get(nameof(SettingsPageLayoutDensity));
+    public static string SettingsPageList => Get(nameof(SettingsPageList));
+    public static string SettingsPageLogsAreWrittenToYourTempFolderVersioned => Get(nameof(SettingsPageLogsAreWrittenToYourTempFolderVersioned));
+    public static string SettingsPageMixed => Get(nameof(SettingsPageMixed));
+    public static string SettingsPageMoveDownAltDown => Get(nameof(SettingsPageMoveDownAltDown));
+    public static string SettingsPageMoveUpAltUp => Get(nameof(SettingsPageMoveUpAltUp));
+    public static string SettingsPageOffKeepsYouOnTheCurrentTabWhen => Get(nameof(SettingsPageOffKeepsYouOnTheCurrentTabWhen));
+    public static string SettingsPageOnStartup => Get(nameof(SettingsPageOnStartup));
+    public static string SettingsPageOpenInTerminalShortcut => Get(nameof(SettingsPageOpenInTerminalShortcut));
+    public static string SettingsPageOpenLogsFolder => Get(nameof(SettingsPageOpenLogsFolder));
+    public static string SettingsPageOpenTabsInDualPaneMode => Get(nameof(SettingsPageOpenTabsInDualPaneMode));
+    public static string SettingsPagePink => Get(nameof(SettingsPagePink));
+    public static string SettingsPagePressAKeyCombinationTheStoredValueIs => Get(nameof(SettingsPagePressAKeyCombinationTheStoredValueIs));
+    public static string SettingsPagePurple => Get(nameof(SettingsPagePurple));
+    public static string SettingsPageReclaimInactiveTabResources => Get(nameof(SettingsPageReclaimInactiveTabResources));
+    public static string SettingsPageReleaseThumbnailsListingsAndWatchersForIdleBackground => Get(nameof(SettingsPageReleaseThumbnailsListingsAndWatchersForIdleBackground));
+    public static string SettingsPageReset => Get(nameof(SettingsPageReset));
+    public static string SettingsPageResetAppearance => Get(nameof(SettingsPageResetAppearance));
+    public static string SettingsPageResetSidebar => Get(nameof(SettingsPageResetSidebar));
+    public static string SettingsPageResetToolbar => Get(nameof(SettingsPageResetToolbar));
+    public static string SettingsPageSettings => Get(nameof(SettingsPageSettings));
+    public static string SettingsPageShowALightweightSummaryOfPathsAndItems => Get(nameof(SettingsPageShowALightweightSummaryOfPathsAndItems));
+    public static string SettingsPageShowFileNameExtensions => Get(nameof(SettingsPageShowFileNameExtensions));
+    public static string SettingsPageShowHiddenItems => Get(nameof(SettingsPageShowHiddenItems));
+    public static string SettingsPageShowTabPreviewSummaries => Get(nameof(SettingsPageShowTabPreviewSummaries));
+    public static string SettingsPageSideBySide => Get(nameof(SettingsPageSideBySide));
+    public static string SettingsPageSidebarSections => Get(nameof(SettingsPageSidebarSections));
+    public static string SettingsPageSplitPanes => Get(nameof(SettingsPageSplitPanes));
+    public static string SettingsPageStableOnlyOffersANewerStableReleaseSo => Get(nameof(SettingsPageStableOnlyOffersANewerStableReleaseSo));
+    public static string SettingsPageStacked => Get(nameof(SettingsPageStacked));
+    public static string SettingsPageSwitchToNewTabsWhenOpening => Get(nameof(SettingsPageSwitchToNewTabsWhenOpening));
+    public static string SettingsPageSystemUsesThePlatformDefaultUIFont => Get(nameof(SettingsPageSystemUsesThePlatformDefaultUIFont));
+    public static string SettingsPageTabOrientation => Get(nameof(SettingsPageTabOrientation));
+    public static string SettingsPageTabs => Get(nameof(SettingsPageTabs));
+    public static string SettingsPageTeal => Get(nameof(SettingsPageTeal));
+    public static string SettingsPageTheme => Get(nameof(SettingsPageTheme));
+    public static string SettingsPageToolbar => Get(nameof(SettingsPageToolbar));
+    public static string SettingsPageUpdateChannel => Get(nameof(SettingsPageUpdateChannel));
+    public static string SettingsPageUpdates => Get(nameof(SettingsPageUpdates));
+    public static string SettingsPageVersion => Get(nameof(SettingsPageVersion));
+    public static string StatusCentreFlyoutActive => Get(nameof(StatusCentreFlyoutActive));
+    public static string StatusCentreFlyoutCancelOperation => Get(nameof(StatusCentreFlyoutCancelOperation));
+    public static string StatusCentreFlyoutCancelQueuedOperation => Get(nameof(StatusCentreFlyoutCancelQueuedOperation));
+    public static string StatusCentreFlyoutClearHistory => Get(nameof(StatusCentreFlyoutClearHistory));
+    public static string StatusCentreFlyoutClearRecentOperationHistory => Get(nameof(StatusCentreFlyoutClearRecentOperationHistory));
+    public static string StatusCentreFlyoutCloseStatusCentre => Get(nameof(StatusCentreFlyoutCloseStatusCentre));
+    public static string StatusCentreFlyoutKeepTheStatusCentreOpen => Get(nameof(StatusCentreFlyoutKeepTheStatusCentreOpen));
+    public static string StatusCentreFlyoutMoveEarlierInQueue => Get(nameof(StatusCentreFlyoutMoveEarlierInQueue));
+    public static string StatusCentreFlyoutMoveLaterInQueue => Get(nameof(StatusCentreFlyoutMoveLaterInQueue));
+    public static string StatusCentreFlyoutNoFileOperationsYet => Get(nameof(StatusCentreFlyoutNoFileOperationsYet));
+    public static string StatusCentreFlyoutOpenDestination => Get(nameof(StatusCentreFlyoutOpenDestination));
+    public static string StatusCentreFlyoutPauseAll => Get(nameof(StatusCentreFlyoutPauseAll));
+    public static string StatusCentreFlyoutPauseOperation => Get(nameof(StatusCentreFlyoutPauseOperation));
+    public static string StatusCentreFlyoutPinStatusCentre => Get(nameof(StatusCentreFlyoutPinStatusCentre));
+    public static string StatusCentreFlyoutRecent => Get(nameof(StatusCentreFlyoutRecent));
+    public static string StatusCentreFlyoutResumeAll => Get(nameof(StatusCentreFlyoutResumeAll));
+    public static string StatusCentreFlyoutResumeOperation => Get(nameof(StatusCentreFlyoutResumeOperation));
+    public static string StatusCentreFlyoutStatusCentre => Get(nameof(StatusCentreFlyoutStatusCentre));
+    public static string StatusCentreFlyoutUndo => Get(nameof(StatusCentreFlyoutUndo));
+    public static string SystemDefault => Get(nameof(SystemDefault));
+    public static string TabPreviewCardInactiveResourcesReleasedOpeningRefreshesThisFolderAnd => Get(nameof(TabPreviewCardInactiveResourcesReleasedOpeningRefreshesThisFolderAnd));
+    public static string TabPreviewCardSleeping => Get(nameof(TabPreviewCardSleeping));
+    public static string TabPreviewCardSplit => Get(nameof(TabPreviewCardSplit));
+    public static string WorkspaceSwitcherCancel => Get(nameof(WorkspaceSwitcherCancel));
+    public static string WorkspaceSwitcherCloseEsc => Get(nameof(WorkspaceSwitcherCloseEsc));
+    public static string WorkspaceSwitcherCloseWorkspaces => Get(nameof(WorkspaceSwitcherCloseWorkspaces));
+    public static string WorkspaceSwitcherDelete => Get(nameof(WorkspaceSwitcherDelete));
+    public static string WorkspaceSwitcherNoSavedWorkspaces => Get(nameof(WorkspaceSwitcherNoSavedWorkspaces));
+    public static string WorkspaceSwitcherOpenInNewWindow => Get(nameof(WorkspaceSwitcherOpenInNewWindow));
+    public static string WorkspaceSwitcherOpenWorkspace => Get(nameof(WorkspaceSwitcherOpenWorkspace));
+    public static string WorkspaceSwitcherOpensAtStartup => Get(nameof(WorkspaceSwitcherOpensAtStartup));
+    public static string WorkspaceSwitcherRename => Get(nameof(WorkspaceSwitcherRename));
+    public static string WorkspaceSwitcherReplaceWithCurrentLayout => Get(nameof(WorkspaceSwitcherReplaceWithCurrentLayout));
+    public static string WorkspaceSwitcherSaveAndReturnToASetOfTabs => Get(nameof(WorkspaceSwitcherSaveAndReturnToASetOfTabs));
+    public static string WorkspaceSwitcherSaveThisWindow => Get(nameof(WorkspaceSwitcherSaveThisWindow));
+    public static string WorkspaceSwitcherSaveThisWindowToReopenItsTabsAnd => Get(nameof(WorkspaceSwitcherSaveThisWindowToReopenItsTabsAnd));
+    public static string WorkspaceSwitcherTabs => Get(nameof(WorkspaceSwitcherTabs));
+    public static string WorkspaceSwitcherWorkspaceActions => Get(nameof(WorkspaceSwitcherWorkspaceActions));
+    public static string WorkspaceSwitcherWorkspaceName => Get(nameof(WorkspaceSwitcherWorkspaceName));
+    public static string WorkspaceSwitcherWorkspaces => Get(nameof(WorkspaceSwitcherWorkspaces));
+    public static string AnalyseStorage => Get(nameof(AnalyseStorage));
+    public static string CheckArchive => Get(nameof(CheckArchive));
+    public static string CreateArchive => Get(nameof(CreateArchive));
+    public static string FindDuplicateFiles => Get(nameof(FindDuplicateFiles));
+    public static string FindDuplicateFilesMenu => Get(nameof(FindDuplicateFilesMenu));
+    public static string SearchIndexing => Get(nameof(SearchIndexing));
+    public static string SearchIndexedTooltip => Get(nameof(SearchIndexedTooltip));
+    public static string FilenameIndex => Get(nameof(FilenameIndex));
+    public static string FilenameIndexDescription => Get(nameof(FilenameIndexDescription));
+    public static string RebuildIndex => Get(nameof(RebuildIndex));
+    public static string UpdatePackage => Get(nameof(UpdatePackage));
+    public static string NoCompatibleDownloadFound => Get(nameof(NoCompatibleDownloadFound));
+    public static string ExtractTo => Get(nameof(ExtractTo));
+    public static string Close => Get(nameof(Close));
+    public static string CloseEsc => Get(nameof(CloseEsc));
+    public static string CancelScan => Get(nameof(CancelScan));
+    public static string ResumeScan => Get(nameof(ResumeScan));
+    public static string Resume => Get(nameof(Resume));
+    public static string Remove => Get(nameof(Remove));
+    public static string Reset => Get(nameof(Reset));
+    public static string Clear => Get(nameof(Clear));
+    public static string Scan => Get(nameof(Scan));
+    public static string ArchiveFormatLabel => Get("Format");
+    public static string HiddenFiles => Get(nameof(HiddenFiles));
+    public static string ChooseFolder => Get(nameof(ChooseFolder));
+    public static string Compare => Get(nameof(Compare));
+    public static string CompareWith => Get(nameof(CompareWith));
+    public static string StorageCalculateSize => Get(nameof(StorageCalculateSize));
+    public static string StorageScanAgain => Get(nameof(StorageScanAgain));
+    public static string StorageNotCalculated => Get(nameof(StorageNotCalculated));
+    public static string StorageSizeUnavailable => Get(nameof(StorageSizeUnavailable));
+    public static string StorageAtLeast(string size) => Format(nameof(StorageAtLeast), size);
+    public static string StorageSoFar(string size) => Format(nameof(StorageSoFar), size);
+    public static string StorageFileCount(int count) =>
+        Format(count == 1 ? "StorageFileCountOne" : "StorageFileCountOther", count);
+    public static string StorageFolderCount(int count) =>
+        Format(count == 1 ? "StorageFolderCountOne" : "StorageFolderCountOther", count);
     public static string StorageCounts(int files, int folders)
-        => $"{StorageFileCount(files)} · {folders:N0} folder{(folders == 1 ? "" : "s")}";
-    public static string StorageStopping => "Stopping the scan…";
-    public static string StorageCancelledNotice => "Scan cancelled. The total is incomplete.";
-    public static string StorageFailedNotice => "This folder could not be read. Check that it is available and that you have permission to open it.";
+        => Format(nameof(StorageCounts), StorageFileCount(files), StorageFolderCount(folders));
+    public static string StorageStopping => Get(nameof(StorageStopping));
+    public static string StorageCancelledNotice => Get(nameof(StorageCancelledNotice));
+    public static string StorageFailedNotice => Get(nameof(StorageFailedNotice));
     public static string StorageUnreadableNotice(int count)
-        => $"{count:N0} folder{(count == 1 ? "" : "s")} could not be read. The total is incomplete.";
-    public static string StorageIncomplete => "Incomplete";
-    public static string StorageWaiting => "The breakdown appears when the scan finishes or is cancelled.";
-    public static string StorageNothingRead => "The contents of this folder have not been read.";
-
-    public static string StorageViewFolders => "Folders";
-    public static string StorageViewLargestFiles => "Largest files";
-    public static string StorageViewTypes => "File types";
-    public static string StorageViewBuildOutputs => "Build outputs";
-    public static string StorageViewEmptyFolders => "Empty folders";
-    public static string StorageViewGrowth => "Growth";
-    public static string StorageViewSkipped => "Skipped";
-
-    public static string StorageRowLimit(int shown, int total) => $"Showing {shown:N0} of {total:N0}.";
-    public static string StorageLooseFiles => "Files directly in this folder";
-    public static string StorageNoExtension => "No extension";
-    public static string StorageNoFiles => "No files with content were found.";
-    public static string StorageFolderEmpty => "This folder is empty.";
-    public static string StorageFoldersCaption => "Open a folder to see what is inside it.";
-    public static string StorageLargestFilesCaption(int limit) => $"Up to {limit:N0} of the largest files, including subfolders.";
-    public static string StorageTypesCaption => "Files grouped by extension, including subfolders.";
-    public static string StorageBuildOutputsCaption => "Folders that development tools usually create again. Check each one before you delete it.";
-    public static string StorageNoBuildOutputs => "No build outputs, dependencies or tool caches were recognised.";
+        => Format(count == 1 ? "StorageUnreadableNoticeOne" : "StorageUnreadableNoticeOther", count);
+    public static string StorageIncomplete => Get(nameof(StorageIncomplete));
+    public static string StorageWaiting => Get(nameof(StorageWaiting));
+    public static string StorageNothingRead => Get(nameof(StorageNothingRead));
+    public static string StorageViewFolders => Get(nameof(StorageViewFolders));
+    public static string StorageViewLargestFiles => Get(nameof(StorageViewLargestFiles));
+    public static string StorageViewTypes => Get(nameof(StorageViewTypes));
+    public static string StorageViewBuildOutputs => Get(nameof(StorageViewBuildOutputs));
+    public static string StorageViewEmptyFolders => Get(nameof(StorageViewEmptyFolders));
+    public static string StorageViewGrowth => Get(nameof(StorageViewGrowth));
+    public static string StorageViewSkipped => Get(nameof(StorageViewSkipped));
+    public static string StorageRowLimit(int shown, int total) => Format(nameof(StorageRowLimit), shown, total);
+    public static string StorageLooseFiles => Get(nameof(StorageLooseFiles));
+    public static string StorageNoExtension => Get(nameof(StorageNoExtension));
+    public static string StorageNoFiles => Get(nameof(StorageNoFiles));
+    public static string StorageFolderEmpty => Get(nameof(StorageFolderEmpty));
+    public static string StorageFoldersCaption => Get(nameof(StorageFoldersCaption));
+    public static string StorageLargestFilesCaption(int limit) => Format(nameof(StorageLargestFilesCaption), limit);
+    public static string StorageTypesCaption => Get(nameof(StorageTypesCaption));
+    public static string StorageBuildOutputsCaption => Get(nameof(StorageBuildOutputsCaption));
+    public static string StorageNoBuildOutputs => Get(nameof(StorageNoBuildOutputs));
     public static string StorageOutputKind(DeveloperOutputKind kind) => kind switch
     {
-        DeveloperOutputKind.Dependencies => "Dependencies",
-        DeveloperOutputKind.ToolCache => "Tool cache",
-        _ => "Build output",
+        DeveloperOutputKind.Dependencies => Get("StorageOutputDependencies"),
+        DeveloperOutputKind.ToolCache => Get("StorageOutputToolCache"),
+        _ => Get("StorageOutputBuild"),
     };
-    public static string StorageEmptyFoldersCaption => "Folders that hold no files, even in their subfolders.";
-    public static string StorageEmptySubfolders(int count) => $"{count:N0} empty subfolder{(count == 1 ? "" : "s")}";
-    public static string StorageNoEmptyFolders => "No empty folders were found.";
-    public static string StorageNoEmptyFoldersSoFar => "No empty folders were found in the part that was read.";
-    public static string StorageGrowthCaption => $"Keeps sizes from the last {Core.Persistence.IStorageSnapshotStore.MaxSnapshotsPerFolder} finished scans of a folder.";
-    public static string StorageGrowthSummary(string change) => $"Total change: {change}.";
-    public static string StorageGrowthPartial => "One of these scans was incomplete, so the change is approximate.";
-    public static string StorageGrowthNeedsFullScan => "Finish the scan to compare it with an earlier one.";
-    public static string StorageGrowthNeedsSnapshot => "There is no earlier scan to compare with. Analyse this folder again later to see what has grown.";
-    public static string StorageNoGrowth => "No folder sizes have changed since that scan.";
-    public static string StorageChangeDetail(string before, string after) => $"{before} → {after}";
-    public static string StorageIncompleteSnapshot(string taken) => $"{taken} (incomplete)";
-    public static string StorageSkippedCaption => "Items left out of the total.";
-    public static string StorageNothingSkipped => "Nothing was skipped.";
-    public static string StorageNothingSkippedSoFar => "Nothing has been skipped so far.";
-    public static string StorageSkipReason(StorageSkipReason reason) => reason switch
+    public static string StorageEmptyFoldersCaption => Get(nameof(StorageEmptyFoldersCaption));
+    public static string StorageEmptySubfolders(int count) =>
+        Format(count == 1 ? "StorageEmptySubfoldersOne" : "StorageEmptySubfoldersOther", count);
+    public static string StorageNoEmptyFolders => Get(nameof(StorageNoEmptyFolders));
+    public static string StorageNoEmptyFoldersSoFar => Get(nameof(StorageNoEmptyFoldersSoFar));
+    public static string StorageGrowthCaption => Format(nameof(StorageGrowthCaption), IStorageSnapshotStore.MaxSnapshotsPerFolder);
+    public static string StorageGrowthSummary(string change) => Format(nameof(StorageGrowthSummary), change);
+    public static string StorageGrowthPartial => Get(nameof(StorageGrowthPartial));
+    public static string StorageGrowthNeedsFullScan => Get(nameof(StorageGrowthNeedsFullScan));
+    public static string StorageGrowthNeedsSnapshot => Get(nameof(StorageGrowthNeedsSnapshot));
+    public static string StorageNoGrowth => Get(nameof(StorageNoGrowth));
+    public static string StorageChangeDetail(string before, string after) => Format(nameof(StorageChangeDetail), before, after);
+    public static string StorageIncompleteSnapshot(string taken) => Format(nameof(StorageIncompleteSnapshot), taken);
+    public static string StorageSkippedCaption => Get(nameof(StorageSkippedCaption));
+    public static string StorageNothingSkipped => Get(nameof(StorageNothingSkipped));
+    public static string StorageNothingSkippedSoFar => Get(nameof(StorageNothingSkippedSoFar));
+    public static string StorageSkipReason(Core.Storage.StorageSkipReason reason) => reason switch
     {
-        Core.Storage.StorageSkipReason.Unreadable => "Could not be read",
-        Core.Storage.StorageSkipReason.Link => "Link, not followed",
-        _ => "Same item, already counted",
+        Core.Storage.StorageSkipReason.Unreadable => Get("StorageSkipUnreadable"),
+        Core.Storage.StorageSkipReason.Link => Get("StorageSkipLink"),
+        _ => Get("StorageSkipAlreadyCounted"),
     };
+    public static string ArchiveSaveIn => Get(nameof(ArchiveSaveIn));
+    public static string ArchiveNameField => Get(nameof(ArchiveNameField));
+    public static string ArchiveFormat => Get(nameof(ArchiveFormat));
+    public static string ArchiveCompression => Get(nameof(ArchiveCompression));
+    public static string ArchiveCompressionLevel => Get(nameof(ArchiveCompressionLevel));
+    public static string ArchiveCompressionNone => Get(nameof(ArchiveCompressionNone));
+    public static string ArchiveCompressionFastest => Get(nameof(ArchiveCompressionFastest));
+    public static string ArchiveCompressionBalanced => Get(nameof(ArchiveCompressionBalanced));
+    public static string ArchiveCompressionSmallest => Get(nameof(ArchiveCompressionSmallest));
+    public static string CheckIntegrityBeforeSaving => Get(nameof(CheckIntegrityBeforeSaving));
+    public static string ArchiveReplaceArchive => Get(nameof(ArchiveReplaceArchive));
+    public static string ArchiveIntegrity => Get(nameof(ArchiveIntegrity));
+    public static string ArchiveIntegrityHint => Get(nameof(ArchiveIntegrityHint));
+    public static string TestIntegrity => Get(nameof(TestIntegrity));
+    public static string StopTest => Get(nameof(StopTest));
+    public static string ArchiveIntegrityProgress => Get(nameof(ArchiveIntegrityProgress));
+    public static string ArchiveIntegrityProblems => Get(nameof(ArchiveIntegrityProblems));
+    public static string CompareWithFolder => Get(nameof(CompareWithFolder));
+    public static string CompareWithFolderHint => Get(nameof(CompareWithFolderHint));
+    public static string StopComparing => Get(nameof(StopComparing));
+    public static string ShowMatchingFiles => Get(nameof(ShowMatchingFiles));
+    public static string ComparisonProgress => Get(nameof(ComparisonProgress));
+    public static string ComparedFiles => Get(nameof(ComparedFiles));
+    public static string CloseArchiveCheck => Get(nameof(CloseArchiveCheck));
+    public static string CloseStorageAnalysis => Get(nameof(CloseStorageAnalysis));
+    public static string StorageTotalHint => Get(nameof(StorageTotalHint));
+    public static string ScanningFolder => Get(nameof(ScanningFolder));
+    public static string StorageBreakdown => Get(nameof(StorageBreakdown));
+    public static string GoToParentFolderInBreakdown => Get(nameof(GoToParentFolderInBreakdown));
+    public static string UpOneFolderShortcut => Get(nameof(UpOneFolderShortcut));
+    public static string EarlierScanToCompareWith => Get(nameof(EarlierScanToCompareWith));
+    public static string ClearScanHistory => Get(nameof(ClearScanHistory));
+    public static string RemoveScanHistoryHint => Get(nameof(RemoveScanHistoryHint));
+    public static string ShowInFileList => Get(nameof(ShowInFileList));
+    public static string ShowInFileListHint => Get(nameof(ShowInFileListHint));
+    public static string CalculatingFolderSize => Get(nameof(CalculatingFolderSize));
+    public static string CancelFolderSizeCalculation => Get(nameof(CancelFolderSizeCalculation));
+    public static string ResumeFolderSizeCalculation => Get(nameof(ResumeFolderSizeCalculation));
+    public static string DuplicateAddFolder => Get(nameof(DuplicateAddFolder));
+    public static string DuplicateNoFoldersChosen => Get(nameof(DuplicateNoFoldersChosen));
+    public static string DuplicateExclude => Get(nameof(DuplicateExclude));
+    public static string DuplicateExcludePlaceholder => Get(nameof(DuplicateExcludePlaceholder));
+    public static string DuplicateExcludeNames => Get(nameof(DuplicateExcludeNames));
+    public static string DuplicateExcludeHint => Get(nameof(DuplicateExcludeHint));
+    public static string DuplicateFileProgress => Get(nameof(DuplicateFileProgress));
+    public static string DuplicateFiles => Get(nameof(DuplicateFiles));
+    public static string DuplicateHelpText => Get(nameof(DuplicateHelpText));
+    public static string DuplicateHardLink => Get(nameof(DuplicateHardLink));
+    public static string DuplicateHardLinkHint => Get(nameof(DuplicateHardLinkHint));
+    public static string DuplicateKept => Get(nameof(DuplicateKept));
+    public static string DuplicateKeptHint => Get(nameof(DuplicateKeptHint));
+    public static string DuplicateOpenFileLocation => Get(nameof(DuplicateOpenFileLocation));
+    public static string DuplicateSelectExtraCopies => Get(nameof(DuplicateSelectExtraCopies));
+    public static string DuplicateSelectExtraCopiesHint => Get(nameof(DuplicateSelectExtraCopiesHint));
+    public static string DuplicateRemoveRoot(string path) => Format("DuplicateRemoveRoot", path);
+    public static string SearchCommands => Get(nameof(SearchCommands));
+    public static string RestoreAllDefaults => Get(nameof(RestoreAllDefaults));
+    public static string SelectShortcutHint => Get(nameof(SelectShortcutHint));
+    public static string Reassign => Get(nameof(Reassign));
+    public static string IncludedFolders => Get(nameof(IncludedFolders));
+    public static string IndexAddFolder => Get(nameof(IndexAddFolder));
+    public static string IndexExcludedFolders => Get(nameof(IndexExcludedFolders));
+    public static string IndexExcludedFoldersHint => Get(nameof(IndexExcludedFoldersHint));
+    public static string IndexAddExclusion => Get(nameof(IndexAddExclusion));
+    public static string IndexFallbackHint => Get(nameof(IndexFallbackHint));
+    public static string IndexRemoveFolder(string path) => Format("IndexRemoveFolder", path);
+    public static string IndexRemoveExclusion(string path) => Format("IndexRemoveExclusion", path);
+    public static string CancelDownload => Get(nameof(CancelDownload));
+    public static string ThumbnailSizeShortcut => Get(nameof(ThumbnailSizeShortcut));
+    public static string StatusCentreShortcut => Get(nameof(StatusCentreShortcut));
+    public static string ToolbarLayoutHint => Get(nameof(ToolbarLayoutHint));
+    public static string FilterItemsShortcut => Get(nameof(FilterItemsShortcut));
+    public static string SearchFolderShortcut => Get(nameof(SearchFolderShortcut));
+    public static string AddSelectionShortcut => Get(nameof(AddSelectionShortcut));
+    public static string FileShelfCollectHint => Get(nameof(FileShelfCollectHint));
+    public static string CommandPaletteTitle => Get(nameof(CommandPaletteTitle));
+    public static string CloseWindowTitle => Get(nameof(CloseWindowTitle));
+    public static string AnalyseStorageCommand => Get(nameof(AnalyseStorageCommand));
+    public static string FindDuplicateFilesCommand => Get(nameof(FindDuplicateFilesCommand));
+    public static string CreateArchiveCommand => Get(nameof(CreateArchiveCommand));
+    public static string CheckArchiveCommand => Get(nameof(CheckArchiveCommand));
+    public static string NestedArchiveDepth(int depth, int maxDepth) => Format(nameof(NestedArchiveDepth), depth, maxDepth);
+    public static string BrowsingArchive => Get(nameof(BrowsingArchive));
+    public static string ArchiveBannerSelected(int count) => Format(nameof(ArchiveBannerSelected), count);
+    public static string SelectFilesToExtractOrDragOut => Get(nameof(SelectFilesToExtractOrDragOut));
+    public static string IncorrectPasswordForArchive(string archiveName) => Format(nameof(IncorrectPasswordForArchive), archiveName);
+    public static string EnterPasswordToUnlockArchive(string archiveName) => Format(nameof(EnterPasswordToUnlockArchive), archiveName);
+    public static string PasswordRequired => Get(nameof(PasswordRequired));
+    public static string Unlock => Get(nameof(Unlock));
+    public static string Password => Get(nameof(Password));
+    public static string ExtractionCancelled => Get(nameof(ExtractionCancelled));
+    public static string ExtractSelectedItemsTo => Get(nameof(ExtractSelectedItemsTo));
+    public static string StatusCentre => Get(nameof(StatusCentre));
 }

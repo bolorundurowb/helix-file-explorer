@@ -1,0 +1,1267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="0FilesSelectedNoImplicitDeletes" xml:space="preserve"><value>已选择 0 个文件 · 不会自动删除</value></data>
+  <data name="0ItemsRemaining" xml:space="preserve"><value>剩余 0 项</value></data>
+  <data name="1File" xml:space="preserve"><value>1 个文件</value></data>
+  <data name="1Folder" xml:space="preserve"><value>1 个文件夹</value></data>
+  <data name="1Item" xml:space="preserve"><value>1 项</value></data>
+  <data name="1ItemInFolder" xml:space="preserve"><value>文件夹中有 1 项</value></data>
+  <data name="1ItemRemaining" xml:space="preserve"><value>剩余 1 项</value></data>
+  <data name="1Line" xml:space="preserve"><value>1 行</value></data>
+  <data name="1SearchResult" xml:space="preserve"><value>1 个搜索结果</value></data>
+  <data name="1Selected" xml:space="preserve"><value>已选择 1 项</value></data>
+  <data name="AFileOrFolderNamedAlreadyExistsAt" xml:space="preserve"><value>目标位置已存在名为“{0}”的文件或文件夹。</value></data>
+  <data name="AFolderNamedAlreadyExistsAtTheDestination" xml:space="preserve"><value>目标位置已存在名为“{0}”的文件夹。“合并”会合并两个目录树。“替换”会覆盖现有文件夹。</value></data>
+  <data name="ANewVersionOfHelixExplorerIsAvailable" xml:space="preserve"><value>Helix Explorer 有新版本可用。&#10;&#10;{0}&#10;&#10;是否立即下载？</value></data>
+  <data name="AWorkspaceWithThatNameAlreadyExists" xml:space="preserve"><value>已经存在这个名称的工作区。</value></data>
+  <data name="About" xml:space="preserve"><value>关于</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>拒绝访问</value></data>
+  <data name="AddCurrentFolderToFavourites" xml:space="preserve"><value>将当前文件夹添加到收藏夹</value></data>
+  <data name="AddSelectionToFileShelf" xml:space="preserve"><value>将所选项添加到文件架</value></data>
+  <data name="AddToFavourites" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="After15Minutes" xml:space="preserve"><value>15分钟后</value></data>
+  <data name="After30Minutes" xml:space="preserve"><value>30分钟后</value></data>
+  <data name="After5Minutes" xml:space="preserve"><value>5分钟后</value></data>
+  <data name="AlreadyUsedBy" xml:space="preserve"><value>已由“{0}”使用。</value></data>
+  <data name="AnItemWithThatNameAlreadyExists" xml:space="preserve"><value>已存在同名项目。</value></data>
+  <data name="AndMore" xml:space="preserve"><value>…另有 {0} 项。</value></data>
+  <data name="Appearance" xml:space="preserve"><value>外观</value></data>
+  <data name="ApplicationPreferences" xml:space="preserve"><value>应用偏好设置</value></data>
+  <data name="ApplyToAll" xml:space="preserve"><value>全部应用</value></data>
+  <data name="Archive" xml:space="preserve"><value>{0} 压缩包</value></data>
+  <data name="ArchiveName" xml:space="preserve"><value>压缩包</value></data>
+  <data name="ArchivePreviewArchiveContents" xml:space="preserve"><value>压缩包内容</value></data>
+  <data name="ArchivePreviewIsUnavailableOrExceedsTheSafe" xml:space="preserve"><value>压缩包预览不可用或超出安全预览大小限制。请打开压缩包查看。</value></data>
+  <data name="ArchivePreviewLocked" xml:space="preserve"><value>已锁定</value></data>
+  <data name="ArchivePreviewOpenArchiveInHelix" xml:space="preserve"><value>在 Helix 中打开压缩包</value></data>
+  <data name="Ascending" xml:space="preserve"><value>升序</value></data>
+  <data name="AudioRecording" xml:space="preserve"><value>录音</value></data>
+  <data name="AvailableInGridView" xml:space="preserve"><value>在网格视图中可用</value></data>
+  <data name="BatchRename" xml:space="preserve"><value>批量重命名</value></data>
+  <data name="CanTListThisFolder" xml:space="preserve"><value>无法列出此文件夹的内容</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="CancellingOperation" xml:space="preserve"><value>正在取消操作…</value></data>
+  <data name="CapacityUnknown" xml:space="preserve"><value>容量未知</value></data>
+  <data name="ChangeFileExtension" xml:space="preserve"><value>更改文件扩展名？</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="CheckoutBranchFailed" xml:space="preserve"><value>无法切换到分支 {0}</value></data>
+  <data name="ChooseAFileFormatForTheClipboardText" xml:space="preserve"><value>选择剪贴板文本的文件格式。</value></data>
+  <data name="ChooseAFolderIcon" xml:space="preserve"><value>选择文件夹图标</value></data>
+  <data name="ChooseAPasteFormatToContinue" xml:space="preserve"><value>选择粘贴格式以继续</value></data>
+  <data name="ChooseReplacementFolderFor" xml:space="preserve"><value>选择替代“{0}”的文件夹</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>取消选择</value></data>
+  <data name="ClearSelection2" xml:space="preserve"><value>取消选择</value></data>
+  <data name="ClipboardHasNoFiles" xml:space="preserve"><value>没有可粘贴的文件、图像或文本</value></data>
+  <data name="CloseTab" xml:space="preserve"><value>关闭标签页</value></data>
+  <data name="CloseTab2" xml:space="preserve"><value>关闭标签页</value></data>
+  <data name="CloseWindow" xml:space="preserve"><value>关闭窗口</value></data>
+  <data name="Columns" xml:space="preserve"><value>列</value></data>
+  <data name="ColumnsView" xml:space="preserve"><value>列视图</value></data>
+  <data name="CommandPalette" xml:space="preserve"><value>命令面板</value></data>
+  <data name="CommandPaletteOverlayTypeACommand" xml:space="preserve"><value>输入命令…</value></data>
+  <data name="CompareFolderTreesAndSync" xml:space="preserve"><value>比较并同步文件夹树</value></data>
+  <data name="CompareOpenFolders" xml:space="preserve"><value>比较打开的文件夹</value></data>
+  <data name="CompareTwoOpenFoldersRecursivelyAndReviewEvery" xml:space="preserve"><value>递归比较两个已打开的文件夹，并在写入前检查每项复制操作。</value></data>
+  <data name="ComparisonCancelled" xml:space="preserve"><value>比较已取消。</value></data>
+  <data name="CompletedFailed" xml:space="preserve"><value>已完成 {0} 项，失败 {1} 项。</value></data>
+  <data name="CompletedItemS" xml:space="preserve"><value>{0}已完成（{1} 项）</value></data>
+  <data name="CompressToZipFailed" xml:space="preserve"><value>无法创建压缩包</value></data>
+  <data name="ConfirmFileExtensionChange" xml:space="preserve"><value>将“{0}”重命名为“{1}”会更改文件扩展名，文件可能无法正常打开。</value></data>
+  <data name="ConfirmRename" xml:space="preserve"><value>重命名</value></data>
+  <data name="ConfirmationRequired" xml:space="preserve"><value>需要确认: {0}</value></data>
+  <data name="Conflict" xml:space="preserve"><value>冲突</value></data>
+  <data name="ConflictCount" xml:space="preserve"><value>{0} 个冲突</value></data>
+  <data name="ContentDiffers" xml:space="preserve"><value>内容不同</value></data>
+  <data name="Copied" xml:space="preserve"><value>已复制 {0} 项</value></data>
+  <data name="CopiedItemsOne" xml:space="preserve"><value>已复制 {0} 项</value></data>
+  <data name="CopiedItemsOther" xml:space="preserve"><value>已复制 {0} 项</value></data>
+  <data name="Copy" xml:space="preserve"><value>复制</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>复制路径</value></data>
+  <data name="CopyPath2" xml:space="preserve"><value>复制路径</value></data>
+  <data name="CopyPathFailed" xml:space="preserve"><value>无法复制路径</value></data>
+  <data name="CopyToOtherPane" xml:space="preserve"><value>复制到另一窗格</value></data>
+  <data name="CopyToTheOtherPane" xml:space="preserve"><value>复制到另一窗格</value></data>
+  <data name="CopyUnfinished" xml:space="preserve"><value>复制未完成</value></data>
+  <data name="CopyingFilesOne" xml:space="preserve"><value>正在复制 {0} 个文件…</value></data>
+  <data name="CopyingFilesOther" xml:space="preserve"><value>正在复制 {0} 个文件…</value></data>
+  <data name="CopyingItems" xml:space="preserve"><value>正在复制项目…</value></data>
+  <data name="CopyingOfItems" xml:space="preserve"><value>正在复制第 {0} 项，共 {1} 项…</value></data>
+  <data name="Copyright2026" xml:space="preserve"><value>版权所有 © 2026</value></data>
+  <data name="CouldNotCheckForUpdatesRateLimitedTry" xml:space="preserve"><value>请求过于频繁，无法检查更新。请稍后重试。</value></data>
+  <data name="CouldNotCheckForUpdatesTimedOutTry" xml:space="preserve"><value>检查更新超时。请稍后重试。</value></data>
+  <data name="CouldNotCheckForUpdatesTryAgainLater" xml:space="preserve"><value>无法检查更新。请稍后重试。</value></data>
+  <data name="CouldNotDetermineTheCurrentVersion" xml:space="preserve"><value>无法确定当前版本。</value></data>
+  <data name="CouldNotExtract" xml:space="preserve"><value>无法解压 {0}</value></data>
+  <data name="CouldNotMove" xml:space="preserve"><value>无法移动：</value></data>
+  <data name="CouldNotOpen" xml:space="preserve"><value>无法打开 {0}</value></data>
+  <data name="CreatedArchive" xml:space="preserve"><value>创建了 {0}</value></data>
+  <data name="CreatingArchive" xml:space="preserve"><value>正在创建压缩包…</value></data>
+  <data name="CreationOf" xml:space="preserve"><value>创建 {0}</value></data>
+  <data name="Cut" xml:space="preserve"><value>剪切</value></data>
+  <data name="CycleFocus" xml:space="preserve"><value>循环切换焦点</value></data>
+  <data name="CycleSkipped" xml:space="preserve"><value>已跳过循环</value></data>
+  <data name="Date" xml:space="preserve"><value>日期</value></data>
+  <data name="DateModified" xml:space="preserve"><value>修改日期</value></data>
+  <data name="Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>删除失败</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>永久删除</value></data>
+  <data name="DeletePermanently2" xml:space="preserve"><value>永久删除</value></data>
+  <data name="DeletePermanentlyButton" xml:space="preserve"><value>永久删除</value></data>
+  <data name="DeleteWorkspace" xml:space="preserve"><value>删除工作区</value></data>
+  <data name="DeleteWorkspace2" xml:space="preserve"><value>删除工作区吗？</value></data>
+  <data name="DeletedItemsOne" xml:space="preserve"><value>已删除 {0} 项</value></data>
+  <data name="DeletedItemsOther" xml:space="preserve"><value>已删除 {0} 项</value></data>
+  <data name="DeletingItems" xml:space="preserve"><value>正在删除项目…</value></data>
+  <data name="DeletingOfItems" xml:space="preserve"><value>正在删除第 {0} 项，共 {1} 项…</value></data>
+  <data name="Descending" xml:space="preserve"><value>降序</value></data>
+  <data name="Destination" xml:space="preserve"><value>目标:{0}</value></data>
+  <data name="Destination2" xml:space="preserve"><value>目标</value></data>
+  <data name="Details" xml:space="preserve"><value>详细信息</value></data>
+  <data name="DetailsView" xml:space="preserve"><value>详细信息视图</value></data>
+  <data name="DisableHistory" xml:space="preserve"><value>禁用历史记录</value></data>
+  <data name="Drives" xml:space="preserve"><value>驱动器</value></data>
+  <data name="DropFailed" xml:space="preserve"><value>放置失败</value></data>
+  <data name="DualPane" xml:space="preserve"><value>双窗格</value></data>
+  <data name="DualPaneClear" xml:space="preserve"><value>清除</value></data>
+  <data name="DualPaneCompareTreesSync" xml:space="preserve"><value>比较并同步…</value></data>
+  <data name="DualPaneLinkedNavigationPaused" xml:space="preserve"><value>关联导航已暂停</value></data>
+  <data name="DualPaneNavigationLinked" xml:space="preserve"><value>已关联导航</value></data>
+  <data name="DualPaneRelinkHere" xml:space="preserve"><value>在此重新关联</value></data>
+  <data name="DualPaneReturnToRoots" xml:space="preserve"><value>返回根目录</value></data>
+  <data name="DualPaneSelectLeftDifferences" xml:space="preserve"><value>选择左侧差异</value></data>
+  <data name="DualPaneSelectRightDifferences" xml:space="preserve"><value>选择右侧差异</value></data>
+  <data name="DualPaneUnlink" xml:space="preserve"><value>取消关联</value></data>
+  <data name="EditPath" xml:space="preserve"><value>编辑路径</value></data>
+  <data name="EditSavedSearch" xml:space="preserve"><value>编辑已保存的搜索</value></data>
+  <data name="EmptyRecycleBinButton" xml:space="preserve"><value>清空“{0}”</value></data>
+  <data name="EmptyRecycleBinFailed" xml:space="preserve"><value>无法清空“{0}”</value></data>
+  <data name="EmptyRecycleBinMessage" xml:space="preserve"><value>将永久删除“{0}”中的所有项目。</value></data>
+  <data name="EmptyRecycleBinTitle" xml:space="preserve"><value>清空“{0}”？</value></data>
+  <data name="EnableHistory" xml:space="preserve"><value>启用历史记录</value></data>
+  <data name="EnterAPresetName" xml:space="preserve"><value>输入预设名称。</value></data>
+  <data name="EnterAValidFolderName" xml:space="preserve"><value>输入有效的文件夹名称。</value></data>
+  <data name="EnterAWorkspaceName" xml:space="preserve"><value>输入工作区名称。</value></data>
+  <data name="EntriesExpandedOne" xml:space="preserve"><value>{0:N0} 个条目 · 解压后 {1}</value></data>
+  <data name="EntriesExpandedOther" xml:space="preserve"><value>{0:N0} 个条目 · 解压后 {1}</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>错误细节 ({0})</value></data>
+  <data name="ExtractFailed" xml:space="preserve"><value>无法解压</value></data>
+  <data name="ExtractLocationUnknown" xml:space="preserve"><value>无法确定解压位置</value></data>
+  <data name="Extracted" xml:space="preserve"><value>已解压</value></data>
+  <data name="ExtractedText" xml:space="preserve"><value>提取的文本</value></data>
+  <data name="Extracting" xml:space="preserve"><value>正在解压…</value></data>
+  <data name="Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Failed2" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} 个失败项</value></data>
+  <data name="FavouriteRemoved" xml:space="preserve"><value>已移除“{0}”</value></data>
+  <data name="Favourites" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="File" xml:space="preserve"><value>文件</value></data>
+  <data name="FileHoverModified" xml:space="preserve"><value>修改日期：{0}</value></data>
+  <data name="FileHoverSize" xml:space="preserve"><value>大小：{0}</value></data>
+  <data name="FilePreviewClosePreview" xml:space="preserve"><value>关闭预览</value></data>
+  <data name="FilePreviewClosePreviewEsc" xml:space="preserve"><value>关闭预览 (Esc)</value></data>
+  <data name="FilePreviewCopyPreviewText" xml:space="preserve"><value>复制预览文本</value></data>
+  <data name="FilePreviewCopyText" xml:space="preserve"><value>复制文本</value></data>
+  <data name="FilePreviewEscToClose" xml:space="preserve"><value>按 Esc 关闭</value></data>
+  <data name="FilePreviewFitImageToWindow" xml:space="preserve"><value>使图像适应窗口</value></data>
+  <data name="FilePreviewNextFile" xml:space="preserve"><value>下一个文件 (→)</value></data>
+  <data name="FilePreviewNextFile2" xml:space="preserve"><value>下一个文件</value></data>
+  <data name="FilePreviewOpenFile" xml:space="preserve"><value>打开文件</value></data>
+  <data name="FilePreviewPreviousFile" xml:space="preserve"><value>上一个文件 (←)</value></data>
+  <data name="FilePreviewPreviousFile2" xml:space="preserve"><value>上一个文件</value></data>
+  <data name="FilePreviewQuickPreview" xml:space="preserve"><value>快速预览</value></data>
+  <data name="FilePreviewZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="FilePreviewZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="FileShelfPanelAddSelection" xml:space="preserve"><value>添加所选项</value></data>
+  <data name="FileShelfPanelClearShelf" xml:space="preserve"><value>清空文件架</value></data>
+  <data name="FileShelfPanelCompressHere" xml:space="preserve"><value>压缩到此处</value></data>
+  <data name="FileShelfPanelCopyHere" xml:space="preserve"><value>复制到此处</value></data>
+  <data name="FileShelfPanelDestination" xml:space="preserve"><value>目标</value></data>
+  <data name="FileShelfPanelFileShelf" xml:space="preserve"><value>文件架</value></data>
+  <data name="FileShelfPanelMoreTransferOptions" xml:space="preserve"><value>更多传输选项</value></data>
+  <data name="FileShelfPanelMoveHere" xml:space="preserve"><value>移动到此处</value></data>
+  <data name="FileShelfPanelOpenAWritableFolderToTransferTheseItems" xml:space="preserve"><value>请打开可写入的文件夹以传输这些项目。</value></data>
+  <data name="FileShelfPanelRefreshSources" xml:space="preserve"><value>刷新源</value></data>
+  <data name="FileShelfPanelRemoveSelectedReference" xml:space="preserve"><value>移除所选引用</value></data>
+  <data name="FileShelfPanelRetryUnfinishedCopy" xml:space="preserve"><value>重试未完成的复制</value></data>
+  <data name="FileShelfPanelShelfActions" xml:space="preserve"><value>文件架操作</value></data>
+  <data name="FileShelfPanelSourceUnavailable" xml:space="preserve"><value>源不可用</value></data>
+  <data name="FileShelfPanelYourShelfIsEmpty" xml:space="preserve"><value>文件架为空</value></data>
+  <data name="Files" xml:space="preserve"><value>{0:N0} 个文件</value></data>
+  <data name="FilesFolders" xml:space="preserve"><value>文件和文件夹</value></data>
+  <data name="Filter" xml:space="preserve"><value>筛选</value></data>
+  <data name="FilterThisFolderGlobsOk" xml:space="preserve"><value>筛选此文件夹…（支持通配符）</value></data>
+  <data name="FilteredOf" xml:space="preserve"><value>已筛选 {0} 项，共 {1} 项</value></data>
+  <data name="FinderMoreOptions" xml:space="preserve"><value>更多选项</value></data>
+  <data name="Finished" xml:space="preserve"><value>已完成</value></data>
+  <data name="Fit" xml:space="preserve"><value>适应窗口</value></data>
+  <data name="Folder" xml:space="preserve"><value>文件夹</value></data>
+  <data name="FolderAlreadyExists" xml:space="preserve"><value>文件夹已存在</value></data>
+  <data name="FolderColorCleared" xml:space="preserve"><value>已清除 {0} 的颜色</value></data>
+  <data name="FolderColored" xml:space="preserve"><value>已为 {0} 设置颜色</value></data>
+  <data name="FolderIconChanged" xml:space="preserve"><value>已为 {0} 设置图标</value></data>
+  <data name="FolderIconCleared" xml:space="preserve"><value>已清除 {0} 的图标</value></data>
+  <data name="FolderModified" xml:space="preserve"><value>{0}：{1}{2}文件夹{3}修改时间：{4:g}</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>找不到文件夹</value></data>
+  <data name="FolderSelected" xml:space="preserve"><value>已选择文件夹</value></data>
+  <data name="FolderSyncApplySelected" xml:space="preserve"><value>应用所选项</value></data>
+  <data name="FolderSyncCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="FolderSyncCancelScan" xml:space="preserve"><value>取消扫描</value></data>
+  <data name="FolderSyncClear" xml:space="preserve"><value>清除</value></data>
+  <data name="FolderSyncCloseFolderTreeSync" xml:space="preserve"><value>关闭文件夹树同步</value></data>
+  <data name="FolderSyncCloseWithoutWritingEsc" xml:space="preserve"><value>关闭且不写入 (Esc)</value></data>
+  <data name="FolderSyncCompare" xml:space="preserve"><value>比较</value></data>
+  <data name="FolderSyncCompareSyncFolderTrees" xml:space="preserve"><value>比较并同步文件夹树</value></data>
+  <data name="FolderSyncFilterEGMd" xml:space="preserve"><value>筛选（例如 *.md）</value></data>
+  <data name="FolderSyncNoDifferencesToShowEnableShowMatchesTo" xml:space="preserve"><value>没有差异。启用“显示匹配项”可查看已验证的匹配项或元数据匹配项。</value></data>
+  <data name="FolderSyncPathFilter" xml:space="preserve"><value>路径筛选</value></data>
+  <data name="FolderSyncRecursive" xml:space="preserve"><value>递归</value></data>
+  <data name="FolderSyncSelectSafe" xml:space="preserve"><value>选择安全操作</value></data>
+  <data name="FolderSyncShowMatches" xml:space="preserve"><value>显示匹配项</value></data>
+  <data name="FolderSyncSyncDirection" xml:space="preserve"><value>同步方向</value></data>
+  <data name="FolderSyncVerifyContentSHA256" xml:space="preserve"><value>验证内容 (SHA-256)</value></data>
+  <data name="Folders" xml:space="preserve"><value>{0:N0} 个文件夹</value></data>
+  <data name="Font" xml:space="preserve"><value>字体</value></data>
+  <data name="FontSpecimen" xml:space="preserve"><value>字体示例</value></data>
+  <data name="FreeOf" xml:space="preserve"><value>可用 {0}，共 {1}</value></data>
+  <data name="FromToDropToTransferHereOrPress" xml:space="preserve"><value>从 {0} 到 {1}。松开以传输到此处，或按 Esc 返回。</value></data>
+  <data name="GetInfo" xml:space="preserve"><value>显示简介</value></data>
+  <data name="Git" xml:space="preserve"><value>Git</value></data>
+  <data name="GitSwitchBranch" xml:space="preserve"><value>Git：切换分支</value></data>
+  <data name="Glyphs" xml:space="preserve"><value>{0} · {1} · {2:N0} 个字形</value></data>
+  <data name="GoBack" xml:space="preserve"><value>后退</value></data>
+  <data name="GoBack2" xml:space="preserve"><value>后退</value></data>
+  <data name="GoForward" xml:space="preserve"><value>前进</value></data>
+  <data name="GoForward2" xml:space="preserve"><value>前进</value></data>
+  <data name="GoToFolder" xml:space="preserve"><value>前往文件夹</value></data>
+  <data name="GoUp" xml:space="preserve"><value>上一级</value></data>
+  <data name="GoUp2" xml:space="preserve"><value>上一级</value></data>
+  <data name="Grid" xml:space="preserve"><value>网格</value></data>
+  <data name="GridView" xml:space="preserve"><value>网格视图</value></data>
+  <data name="Group" xml:space="preserve"><value>组 {0}</value></data>
+  <data name="Group2" xml:space="preserve"><value>分组</value></data>
+  <data name="GroupBy" xml:space="preserve"><value>分组依据</value></data>
+  <data name="HideDetails" xml:space="preserve"><value>隐藏详细信息 ({0})</value></data>
+  <data name="Home" xml:space="preserve"><value>主页</value></data>
+  <data name="HomePageClearHistory" xml:space="preserve"><value>清除历史记录</value></data>
+  <data name="HomePageCustomise" xml:space="preserve"><value>自定义</value></data>
+  <data name="HomePageDown" xml:space="preserve"><value>向下</value></data>
+  <data name="HomePageListView" xml:space="preserve"><value>列表视图</value></data>
+  <data name="HomePageMoreOptions" xml:space="preserve"><value>更多选项</value></data>
+  <data name="HomePageMoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="HomePageMoveDown2" xml:space="preserve"><value>下移 {0}</value></data>
+  <data name="HomePageMoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="HomePageMoveUp2" xml:space="preserve"><value>上移 {0}</value></data>
+  <data name="HomePageNoItemsToShowUseCustomiseToChoose" xml:space="preserve"><value>没有可显示的项目。使用“自定义”选择分区。</value></data>
+  <data name="HomePageRenameFavouriteLabel" xml:space="preserve"><value>重命名收藏项标签</value></data>
+  <data name="HomePageRenameLabel" xml:space="preserve"><value>重命名标签</value></data>
+  <data name="HomePageRestoreOriginalLabel" xml:space="preserve"><value>还原原始标签</value></data>
+  <data name="HomePageUp" xml:space="preserve"><value>向上</value></data>
+  <data name="HomePageWorkspaces" xml:space="preserve"><value>工作区</value></data>
+  <data name="Images" xml:space="preserve"><value>图像</value></data>
+  <data name="Inaccessible" xml:space="preserve"><value>不可访问</value></data>
+  <data name="IndexedSystemSearchIsUnavailableUntilASearch" xml:space="preserve"><value>安装搜索索引提供程序后才能使用系统索引搜索。</value></data>
+  <data name="InvertSelection" xml:space="preserve"><value>反向选择</value></data>
+  <data name="InvertSelection2" xml:space="preserve"><value>反向选择</value></data>
+  <data name="Item" xml:space="preserve"><value>项目</value></data>
+  <data name="ItemSCompleted" xml:space="preserve"><value>已完成 {0} 项。</value></data>
+  <data name="ItemSFailed" xml:space="preserve"><value>失败 {0} 项。</value></data>
+  <data name="ItemSSkipped" xml:space="preserve"><value>已跳过 {0} 项。</value></data>
+  <data name="ItemUnavailable" xml:space="preserve"><value>项目不可用</value></data>
+  <data name="Items" xml:space="preserve"><value>{0} 项</value></data>
+  <data name="ItemsFailedOne" xml:space="preserve"><value>{0} 项失败。</value></data>
+  <data name="ItemsFailedOther" xml:space="preserve"><value>{0} 项失败。</value></data>
+  <data name="ItemsInFolder" xml:space="preserve"><value>文件夹中有 {0:N0} 项</value></data>
+  <data name="ItemsKnownOne" xml:space="preserve"><value>{0} 项 · 已知大小 {1}</value></data>
+  <data name="ItemsKnownOther" xml:space="preserve"><value>{0} 项 · 已知大小 {1}</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>{0} 项 | {1}</value></data>
+  <data name="ItemsOther" xml:space="preserve"><value>{0} 项 | {1}</value></data>
+  <data name="ItemsRemaining" xml:space="preserve"><value>剩余 {0} 项</value></data>
+  <data name="ItemsSelected" xml:space="preserve"><value>已选择 {0:N0} 项</value></data>
+  <data name="KeepBoth" xml:space="preserve"><value>两者都保留</value></data>
+  <data name="KeepHoldingOverThisTargetToOpenIt" xml:space="preserve"><value>继续悬停以打开，或移开以取消。</value></data>
+  <data name="KeyboardTerminal" xml:space="preserve"><value>键盘和终端</value></data>
+  <data name="Language" xml:space="preserve"><value>语言</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>重启 Helix Explorer 以应用语言更改。</value></data>
+  <data name="LastSession" xml:space="preserve"><value>上次会话</value></data>
+  <data name="Layout" xml:space="preserve"><value>布局</value></data>
+  <data name="LeftNewer" xml:space="preserve"><value>左侧较新</value></data>
+  <data name="LeftOnly" xml:space="preserve"><value>仅左侧</value></data>
+  <data name="LeftRight" xml:space="preserve"><value>左 → 右</value></data>
+  <data name="LeftRightCopyNewNewer" xml:space="preserve"><value>左 → 右（复制新增和较新的文件）</value></data>
+  <data name="Lines" xml:space="preserve"><value>{0} 行</value></data>
+  <data name="LinkSplitPaneNavigation" xml:space="preserve"><value>关联双窗格导航</value></data>
+  <data name="LinkedNavigationActiveMatchingSubfoldersOpenTogether" xml:space="preserve"><value>已启用关联导航，将同时打开对应的子文件夹。</value></data>
+  <data name="List" xml:space="preserve"><value>列表</value></data>
+  <data name="ListBranchesFailed" xml:space="preserve"><value>无法列出分支</value></data>
+  <data name="ListView" xml:space="preserve"><value>列表视图</value></data>
+  <data name="LoadingMember" xml:space="preserve"><value>正在加载压缩包项目…</value></data>
+  <data name="LoadingPreview" xml:space="preserve"><value>正在加载预览…</value></data>
+  <data name="Locations" xml:space="preserve"><value>{0} 个位置</value></data>
+  <data name="LowSpace" xml:space="preserve"><value>空间不足 · {0}</value></data>
+  <data name="MainAllTabs" xml:space="preserve"><value>所有标签页</value></data>
+  <data name="MainBack" xml:space="preserve"><value>后退</value></data>
+  <data name="MainBatchRename" xml:space="preserve"><value>批量重命名</value></data>
+  <data name="MainCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="MainChangeTabColour" xml:space="preserve"><value>更改标签页颜色</value></data>
+  <data name="MainChooseAPreset" xml:space="preserve"><value>选择预设</value></data>
+  <data name="MainClearSelection" xml:space="preserve"><value>取消选择</value></data>
+  <data name="MainClearTabColour" xml:space="preserve"><value>清除标签页颜色</value></data>
+  <data name="MainClearTabSearch" xml:space="preserve"><value>清除标签页搜索</value></data>
+  <data name="MainCloseEscape" xml:space="preserve"><value>关闭 (Esc)</value></data>
+  <data name="MainCloseOtherTabs" xml:space="preserve"><value>关闭其他标签页</value></data>
+  <data name="MainCloseTab" xml:space="preserve"><value>关闭标签页</value></data>
+  <data name="MainCloseTabSearch" xml:space="preserve"><value>关闭标签页搜索</value></data>
+  <data name="MainCloseTabsToTheLeft" xml:space="preserve"><value>关闭左侧标签页</value></data>
+  <data name="MainCloseTabsToTheRight" xml:space="preserve"><value>关闭右侧标签页</value></data>
+  <data name="MainColumns" xml:space="preserve"><value>列</value></data>
+  <data name="MainCompareFolders" xml:space="preserve"><value>比较文件夹</value></data>
+  <data name="MainCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="MainCopyPath" xml:space="preserve"><value>复制路径</value></data>
+  <data name="MainCut" xml:space="preserve"><value>剪切</value></data>
+  <data name="MainDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="MainDetails" xml:space="preserve"><value>详细信息</value></data>
+  <data name="MainDismiss" xml:space="preserve"><value>关闭</value></data>
+  <data name="MainDismissUndo" xml:space="preserve"><value>隐藏撤销选项</value></data>
+  <data name="MainDualPane" xml:space="preserve"><value>双窗格</value></data>
+  <data name="MainDuplicateTab" xml:space="preserve"><value>复制标签页</value></data>
+  <data name="MainEmpty" xml:space="preserve"><value>清空</value></data>
+  <data name="MainFileExtensions" xml:space="preserve"><value>文件扩展名</value></data>
+  <data name="MainFileShelf" xml:space="preserve"><value>文件架</value></data>
+  <data name="MainFilter" xml:space="preserve"><value>筛选</value></data>
+  <data name="MainFilterBranches" xml:space="preserve"><value>筛选分支</value></data>
+  <data name="MainFindOrRegularExpression" xml:space="preserve"><value>查找文本或正则表达式</value></data>
+  <data name="MainFlipSplitOrientation" xml:space="preserve"><value>切换拆分方向</value></data>
+  <data name="MainForward" xml:space="preserve"><value>前进</value></data>
+  <data name="MainGrid" xml:space="preserve"><value>网格</value></data>
+  <data name="MainGroup" xml:space="preserve"><value>分组</value></data>
+  <data name="MainHiddenItems" xml:space="preserve"><value>隐藏的项目</value></data>
+  <data name="MainInvertSelection" xml:space="preserve"><value>反向选择</value></data>
+  <data name="MainLayout" xml:space="preserve"><value>布局</value></data>
+  <data name="MainLinkNavigation" xml:space="preserve"><value>关联导航</value></data>
+  <data name="MainList" xml:space="preserve"><value>列表</value></data>
+  <data name="MainMoreCommands" xml:space="preserve"><value>更多命令</value></data>
+  <data name="MainMoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="MainMoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MainNew" xml:space="preserve"><value>新建</value></data>
+  <data name="MainNewFolder" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="MainNewTab" xml:space="preserve"><value>新建标签页</value></data>
+  <data name="MainNewTabGroup" xml:space="preserve"><value>新建标签页组</value></data>
+  <data name="MainOpenInTerminal" xml:space="preserve"><value>在终端中打开</value></data>
+  <data name="MainOpening" xml:space="preserve"><value>正在打开…</value></data>
+  <data name="MainOriginalName" xml:space="preserve"><value>原始名称</value></data>
+  <data name="MainPaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="MainPinTab" xml:space="preserve"><value>固定标签页</value></data>
+  <data name="MainPinnedTab" xml:space="preserve"><value>已固定的标签页</value></data>
+  <data name="MainPreserveExtension" xml:space="preserve"><value>保留扩展名</value></data>
+  <data name="MainPresetName" xml:space="preserve"><value>预设名称</value></data>
+  <data name="MainPreviewPane" xml:space="preserve"><value>预览窗格</value></data>
+  <data name="MainProposedName" xml:space="preserve"><value>建议名称</value></data>
+  <data name="MainRefresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="MainRemoveFromGroup" xml:space="preserve"><value>从组中移除</value></data>
+  <data name="MainRename" xml:space="preserve"><value>重命名</value></data>
+  <data name="MainRenameFavouriteLabel" xml:space="preserve"><value>重命名收藏项标签</value></data>
+  <data name="MainRenameFiles" xml:space="preserve"><value>重命名文件</value></data>
+  <data name="MainRenameLabel" xml:space="preserve"><value>重命名标签</value></data>
+  <data name="MainRenameRule" xml:space="preserve"><value>重命名规则</value></data>
+  <data name="MainRenameTab" xml:space="preserve"><value>重命名标签页</value></data>
+  <data name="MainReplacementOrValue" xml:space="preserve"><value>替换内容或值</value></data>
+  <data name="MainResetTabLabel" xml:space="preserve"><value>重置标签页名称</value></data>
+  <data name="MainResizePreviewPane" xml:space="preserve"><value>调整预览窗格大小</value></data>
+  <data name="MainRestore" xml:space="preserve"><value>还原</value></data>
+  <data name="MainRestoreHiddenSidebarSections" xml:space="preserve"><value>还原隐藏的侧边栏分区</value></data>
+  <data name="MainRestoreOriginalLabel" xml:space="preserve"><value>还原原始标签</value></data>
+  <data name="MainRestoreSections" xml:space="preserve"><value>还原分区</value></data>
+  <data name="MainRestoreSidebarSections" xml:space="preserve"><value>还原侧边栏分区</value></data>
+  <data name="MainSavePreset" xml:space="preserve"><value>保存预设</value></data>
+  <data name="MainScrollTabsLeft" xml:space="preserve"><value>向左滚动标签页</value></data>
+  <data name="MainScrollTabsRight" xml:space="preserve"><value>向右滚动标签页</value></data>
+  <data name="MainSearchTabs" xml:space="preserve"><value>搜索标签页</value></data>
+  <data name="MainSearchTabsByLabelGroupOrPath" xml:space="preserve"><value>按标签、组或路径搜索标签页…</value></data>
+  <data name="MainSearchTabsOrPaths" xml:space="preserve"><value>搜索标签页或路径…</value></data>
+  <data name="MainSelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="MainSelection" xml:space="preserve"><value>选择</value></data>
+  <data name="MainSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="MainShelf" xml:space="preserve"><value>文件架</value></data>
+  <data name="MainSize" xml:space="preserve"><value>大小</value></data>
+  <data name="MainSort" xml:space="preserve"><value>排序</value></data>
+  <data name="MainStatus" xml:space="preserve"><value>状态</value></data>
+  <data name="MainStatusCentre" xml:space="preserve"><value>状态中心</value></data>
+  <data name="MainSwapPanes" xml:space="preserve"><value>交换窗格</value></data>
+  <data name="MainSwitchBranch" xml:space="preserve"><value>切换分支</value></data>
+  <data name="MainTabLabel" xml:space="preserve"><value>标签页名称</value></data>
+  <data name="MainTabs" xml:space="preserve"><value>标签页</value></data>
+  <data name="MainToggleSidebarRail" xml:space="preserve"><value>折叠或展开侧边栏</value></data>
+  <data name="MainUndo" xml:space="preserve"><value>撤销</value></data>
+  <data name="MainUndoRemoveFavourite" xml:space="preserve"><value>撤销移除收藏项</value></data>
+  <data name="MainUngroup" xml:space="preserve"><value>取消分组</value></data>
+  <data name="MainUnpinTab" xml:space="preserve"><value>取消固定标签页</value></data>
+  <data name="MainUp" xml:space="preserve"><value>向上</value></data>
+  <data name="MainVerticalTabsRail" xml:space="preserve"><value>垂直标签栏</value></data>
+  <data name="MainWorkspaces" xml:space="preserve"><value>工作区</value></data>
+  <data name="MatchesOne" xml:space="preserve"><value>{0} 个匹配项</value></data>
+  <data name="MatchesOther" xml:space="preserve"><value>{0} 个匹配项</value></data>
+  <data name="MediaPreviewPlaybackPosition" xml:space="preserve"><value>播放位置</value></data>
+  <data name="MemberPreview" xml:space="preserve"><value>压缩包项目预览</value></data>
+  <data name="MemberPreviewUnavailable" xml:space="preserve"><value>无法预览此项目。</value></data>
+  <data name="Merge" xml:space="preserve"><value>合并</value></data>
+  <data name="MetadataMatch" xml:space="preserve"><value>元数据匹配</value></data>
+  <data name="MissingFavouriteTarget" xml:space="preserve"><value>找不到目标</value></data>
+  <data name="Modified" xml:space="preserve"><value>{0}：{1}{2}{3}{4}修改时间：{5:g}</value></data>
+  <data name="ModifiedNotStaged" xml:space="preserve"><value>已修改，未暂存</value></data>
+  <data name="Move" xml:space="preserve"><value>移动</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移 {0}</value></data>
+  <data name="MoveTabEarlier" xml:space="preserve"><value>前移标签页</value></data>
+  <data name="MoveTabLater" xml:space="preserve"><value>后移标签页</value></data>
+  <data name="MoveToNewFolder" xml:space="preserve"><value>移动到新文件夹</value></data>
+  <data name="MoveToOtherPane" xml:space="preserve"><value>移动到另一窗格</value></data>
+  <data name="MoveToTheOtherPane" xml:space="preserve"><value>移动到另一窗格</value></data>
+  <data name="MoveUnfinished" xml:space="preserve"><value>移动未完成</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移 {0}</value></data>
+  <data name="Moved" xml:space="preserve"><value>已移动：</value></data>
+  <data name="MovedItemsOne" xml:space="preserve"><value>已移动 {0} 项</value></data>
+  <data name="MovedItemsOther" xml:space="preserve"><value>已移动 {0} 项</value></data>
+  <data name="MovedOfItems" xml:space="preserve"><value>已移动 {0} 项，共 {1} 项</value></data>
+  <data name="MovingItems" xml:space="preserve"><value>正在移动项目…</value></data>
+  <data name="MovingOfItems" xml:space="preserve"><value>正在移动第 {0} 项，共 {1} 项…</value></data>
+  <data name="Name" xml:space="preserve"><value>名称</value></data>
+  <data name="NamesWillChange" xml:space="preserve"><value>将更改 {0} 个名称。</value></data>
+  <data name="NavigatedDuringDrag" xml:space="preserve"><value>拖动期间已切换位置</value></data>
+  <data name="Navigation" xml:space="preserve"><value>导航</value></data>
+  <data name="NestedArchivesNeedToBeOpenedSeparately" xml:space="preserve"><value>嵌套压缩包需要单独打开。</value></data>
+  <data name="Network" xml:space="preserve"><value>网络</value></data>
+  <data name="NetworkConnectionFailed" xml:space="preserve"><value>无法连接到网络位置</value></data>
+  <data name="NetworkDiscoveryBanner" xml:space="preserve"><value>正在查找网络共享…</value></data>
+  <data name="NetworkDiscoveryFailed" xml:space="preserve"><value>网络发现不可用</value></data>
+  <data name="NetworkLocations" xml:space="preserve"><value>网络位置</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="NewFolder2" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="NewFolderDefaultName" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="NewFolderFailed" xml:space="preserve"><value>无法创建文件夹</value></data>
+  <data name="NewTab" xml:space="preserve"><value>新建标签页</value></data>
+  <data name="NewTab2" xml:space="preserve"><value>新建标签页</value></data>
+  <data name="NewTabGroup" xml:space="preserve"><value>新建标签页组</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>新建窗口</value></data>
+  <data name="NewWindow2" xml:space="preserve"><value>新建窗口</value></data>
+  <data name="NextTab" xml:space="preserve"><value>下一个标签页</value></data>
+  <data name="NextTab2" xml:space="preserve"><value>下一个标签页</value></data>
+  <data name="NoFailedItemsCouldBeRetried" xml:space="preserve"><value>没有可重试的失败项目。</value></data>
+  <data name="NoFilesWereWritten" xml:space="preserve"><value>未写入任何文件。</value></data>
+  <data name="NoItemSelected" xml:space="preserve"><value>未选择任何项目</value></data>
+  <data name="NoItemsCopied" xml:space="preserve"><value>未复制任何项目</value></data>
+  <data name="NoItemsDeleted" xml:space="preserve"><value>未删除任何项目</value></data>
+  <data name="NoItemsMatch" xml:space="preserve"><value>没有与“{0}”匹配的项目</value></data>
+  <data name="NoItemsMatch2" xml:space="preserve"><value>没有匹配项…</value></data>
+  <data name="NoItemsMoved" xml:space="preserve"><value>未移动任何项目。</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>无位置</value></data>
+  <data name="NoRecentSearchesYet" xml:space="preserve"><value>暂无最近搜索。</value></data>
+  <data name="NoReleaseInformationFound" xml:space="preserve"><value>未找到版本信息。</value></data>
+  <data name="NoSubfolders" xml:space="preserve"><value>无子文件夹</value></data>
+  <data name="None" xml:space="preserve"><value>无</value></data>
+  <data name="NotReady" xml:space="preserve"><value>未就绪</value></data>
+  <data name="NothingToRedo" xml:space="preserve"><value>没有可重做的操作</value></data>
+  <data name="NothingToUndo" xml:space="preserve"><value>没有可撤销的操作</value></data>
+  <data name="OK" xml:space="preserve"><value>确定</value></data>
+  <data name="Off" xml:space="preserve"><value>关闭</value></data>
+  <data name="OmnibarHome" xml:space="preserve"><value>主页</value></data>
+  <data name="OmnibarParentFolders" xml:space="preserve"><value>父文件夹</value></data>
+  <data name="OmnibarTypeAPathAndPressEnter" xml:space="preserve"><value>输入路径并按 Enter…</value></data>
+  <data name="OpenAFolderAndSelectAFileOr" xml:space="preserve"><value>打开文件夹，选择文件或文件夹以查看详细信息。</value></data>
+  <data name="OpenArchive" xml:space="preserve"><value>打开压缩包</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>打开文件</value></data>
+  <data name="OpenInTerminal" xml:space="preserve"><value>在终端中打开</value></data>
+  <data name="OpenInTerminalFailed" xml:space="preserve"><value>无法打开终端</value></data>
+  <data name="OpenTheSelectedItem" xml:space="preserve"><value>打开所选项</value></data>
+  <data name="OpenThisOlderOfficeDocumentInItsUsual" xml:space="preserve"><value>请在常用应用中打开此旧版 Office 文档。</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>打开视频</value></data>
+  <data name="OpenWith" xml:space="preserve"><value>打开方式…</value></data>
+  <data name="Opening" xml:space="preserve"><value>正在打开“{0}”…</value></data>
+  <data name="OpensInHelixExplorer" xml:space="preserve"><value>在 Helix Explorer 中打开 {0}</value></data>
+  <data name="OperationCancelled" xml:space="preserve"><value>操作已取消</value></data>
+  <data name="OperationCompleteTitle" xml:space="preserve"><value>操作已完成</value></data>
+  <data name="OperationFailedTitle" xml:space="preserve"><value>操作失败</value></data>
+  <data name="OptionBinary" xml:space="preserve"><value>二进制</value></data>
+  <data name="OptionCompact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="OptionCounter" xml:space="preserve"><value>计数器</value></data>
+  <data name="OptionDark" xml:space="preserve"><value>深色</value></data>
+  <data name="OptionDecimal" xml:space="preserve"><value>十进制</value></data>
+  <data name="OptionDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="OptionExtension" xml:space="preserve"><value>扩展名</value></data>
+  <data name="OptionHorizontal" xml:space="preserve"><value>水平</value></data>
+  <data name="OptionLight" xml:space="preserve"><value>浅色</value></data>
+  <data name="OptionLowercase" xml:space="preserve"><value>小写</value></data>
+  <data name="OptionMetadata" xml:space="preserve"><value>元数据</value></data>
+  <data name="OptionModifiedDate" xml:space="preserve"><value>修改日期</value></data>
+  <data name="OptionPrefix" xml:space="preserve"><value>前缀</value></data>
+  <data name="OptionPreview" xml:space="preserve"><value>预览版</value></data>
+  <data name="OptionRegex" xml:space="preserve"><value>正则表达式</value></data>
+  <data name="OptionReplace" xml:space="preserve"><value>替换</value></data>
+  <data name="OptionSpacious" xml:space="preserve"><value>宽松</value></data>
+  <data name="OptionStable" xml:space="preserve"><value>稳定版</value></data>
+  <data name="OptionSuffix" xml:space="preserve"><value>后缀</value></data>
+  <data name="OptionSystem" xml:space="preserve"><value>系统</value></data>
+  <data name="OptionUppercase" xml:space="preserve"><value>大写</value></data>
+  <data name="OptionVertical" xml:space="preserve"><value>垂直</value></data>
+  <data name="PDFPages" xml:space="preserve"><value>PDF · {0:N0} 页</value></data>
+  <data name="Page" xml:space="preserve"><value>第 {0} 页，共 {1} 页</value></data>
+  <data name="PaneAddToFileShelf" xml:space="preserve"><value>添加到文件架</value></data>
+  <data name="PaneAvailableInGridView" xml:space="preserve"><value>在网格视图中可用</value></data>
+  <data name="PaneCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="PaneChangeIcon" xml:space="preserve"><value>更改图标…</value></data>
+  <data name="PaneClearColour" xml:space="preserve"><value>清除颜色</value></data>
+  <data name="PaneClearFilter" xml:space="preserve"><value>清除筛选条件</value></data>
+  <data name="PaneClearIcon" xml:space="preserve"><value>清除图标</value></data>
+  <data name="PaneCompressToZIP" xml:space="preserve"><value>压缩为 ZIP</value></data>
+  <data name="PaneCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="PaneCopyPath" xml:space="preserve"><value>复制路径</value></data>
+  <data name="PaneCopyToOtherPane" xml:space="preserve"><value>复制到另一窗格</value></data>
+  <data name="PaneCut" xml:space="preserve"><value>剪切</value></data>
+  <data name="PaneDateModified" xml:space="preserve"><value>修改日期</value></data>
+  <data name="PaneDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="PaneExtractHere" xml:space="preserve"><value>解压到此处</value></data>
+  <data name="PaneFolderColour" xml:space="preserve"><value>文件夹颜色</value></data>
+  <data name="PaneGroupBy" xml:space="preserve"><value>分组依据</value></data>
+  <data name="PaneLayout" xml:space="preserve"><value>布局</value></data>
+  <data name="PaneMove" xml:space="preserve"><value>移动</value></data>
+  <data name="PaneMoveToOtherPane" xml:space="preserve"><value>移动到另一窗格</value></data>
+  <data name="PaneName" xml:space="preserve"><value>名称</value></data>
+  <data name="PaneNewFolder" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="PaneNewFolderName" xml:space="preserve"><value>新文件夹名称</value></data>
+  <data name="PaneOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="PaneOpenContainingFolder" xml:space="preserve"><value>打开所在文件夹</value></data>
+  <data name="PaneOpenInNewTab" xml:space="preserve"><value>在新标签页中打开</value></data>
+  <data name="PaneOpenInNewWindow" xml:space="preserve"><value>在新窗口中打开</value></data>
+  <data name="PaneOpenInOtherPane" xml:space="preserve"><value>在另一窗格中打开</value></data>
+  <data name="PaneOpenInTerminal" xml:space="preserve"><value>在终端中打开</value></data>
+  <data name="PaneOpening" xml:space="preserve"><value>正在打开…</value></data>
+  <data name="PanePaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="PaneProperties" xml:space="preserve"><value>属性</value></data>
+  <data name="PaneRefresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="PaneRename" xml:space="preserve"><value>重命名</value></data>
+  <data name="PaneRestore" xml:space="preserve"><value>还原</value></data>
+  <data name="PaneShowMoreOptions" xml:space="preserve"><value>显示更多选项</value></data>
+  <data name="PaneSize" xml:space="preserve"><value>大小</value></data>
+  <data name="PaneSortBy" xml:space="preserve"><value>排序依据</value></data>
+  <data name="PaneStop" xml:space="preserve"><value>停止</value></data>
+  <data name="PaneTryAgain" xml:space="preserve"><value>重试</value></data>
+  <data name="PaneType" xml:space="preserve"><value>类型</value></data>
+  <data name="PartialListing" xml:space="preserve"><value>无法访问某些位置或项目，结果可能不完整。</value></data>
+  <data name="Paste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="PasteAsFile" xml:space="preserve"><value>粘贴为文件</value></data>
+  <data name="PasteFailed" xml:space="preserve"><value>粘贴失败</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>已复制路径</value></data>
+  <data name="PathIsNotADirectory" xml:space="preserve"><value>路径不是目录</value></data>
+  <data name="PathsCopied" xml:space="preserve"><value>已复制多个路径</value></data>
+  <data name="Pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="Paused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="Paused2" xml:space="preserve"><value>{0}（已暂停）</value></data>
+  <data name="PdfPreviewFitPDFPage" xml:space="preserve"><value>调整 PDF 页面以适应窗口</value></data>
+  <data name="PdfPreviewFitPage" xml:space="preserve"><value>适应页面</value></data>
+  <data name="PdfPreviewNextPDFPage" xml:space="preserve"><value>下一页 PDF</value></data>
+  <data name="PdfPreviewNextPagePageDown" xml:space="preserve"><value>下一页 (Page Down)</value></data>
+  <data name="PdfPreviewPreviousPDFPage" xml:space="preserve"><value>上一页 PDF</value></data>
+  <data name="PdfPreviewPreviousPagePageUp" xml:space="preserve"><value>上一页 (Page Up)</value></data>
+  <data name="PdfPreviewRenderedPDFPage" xml:space="preserve"><value>已渲染的 PDF 页面</value></data>
+  <data name="PdfPreviewZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="PdfPreviewZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="PermanentlyDeleteNamed" xml:space="preserve"><value>将永久删除“{0}”，且无法恢复。</value></data>
+  <data name="PermanentlyDeleteOne" xml:space="preserve"><value>将永久删除 {0} 项，且无法恢复。</value></data>
+  <data name="PermanentlyDeleteOther" xml:space="preserve"><value>将永久删除 {0} 项，且无法恢复。</value></data>
+  <data name="PermanentlyDeleteTitle" xml:space="preserve"><value>永久删除？</value></data>
+  <data name="PlainTextTxt" xml:space="preserve"><value>纯文本 (.txt)</value></data>
+  <data name="Play" xml:space="preserve"><value>播放</value></data>
+  <data name="PlaySoundtrack" xml:space="preserve"><value>播放音轨</value></data>
+  <data name="PlaybackIsUnavailableTryOpeningTheFileIn" xml:space="preserve"><value>无法播放。请尝试在媒体播放器中打开该文件。</value></data>
+  <data name="PlaybackUnavailableOpenTheFileInYourMedia" xml:space="preserve"><value>无法播放。请尝试在媒体播放器中打开该文件。</value></data>
+  <data name="Playing" xml:space="preserve"><value>正在播放</value></data>
+  <data name="PlayingAudio" xml:space="preserve"><value>正在播放音频</value></data>
+  <data name="PresetSaved" xml:space="preserve"><value>预设已保存。</value></data>
+  <data name="PreviewActiveTabSummary" xml:space="preserve"><value>预览当前标签页摘要</value></data>
+  <data name="PreviewBuildLabel" xml:space="preserve"><value>预览版</value></data>
+  <data name="PreviewIsNotAvailableForThisFile" xml:space="preserve"><value>此文件无法预览。</value></data>
+  <data name="PreviewPane" xml:space="preserve"><value>预览窗格</value></data>
+  <data name="PreviewPaneDimensions" xml:space="preserve"><value>尺寸</value></data>
+  <data name="PreviewPaneDockPreviewPaneAtTheBottom" xml:space="preserve"><value>将预览窗格停靠在底部</value></data>
+  <data name="PreviewPaneDockPreviewPaneOnTheRight" xml:space="preserve"><value>将预览窗格停靠在右侧</value></data>
+  <data name="PreviewPaneFont" xml:space="preserve"><value>字体</value></data>
+  <data name="PreviewPaneFormat" xml:space="preserve"><value>格式</value></data>
+  <data name="PreviewPaneHidePreviewPane" xml:space="preserve"><value>隐藏预览窗格</value></data>
+  <data name="PreviewPaneHidePreviewPaneAltP" xml:space="preserve"><value>隐藏预览窗格 (Alt+P)</value></data>
+  <data name="PreviewPaneLocation" xml:space="preserve"><value>位置</value></data>
+  <data name="PreviewPaneModified" xml:space="preserve"><value>已修改</value></data>
+  <data name="PreviewPaneOpenFile" xml:space="preserve"><value>打开文件</value></data>
+  <data name="PreviewPanePreview" xml:space="preserve"><value>预览</value></data>
+  <data name="PreviewPaneSize" xml:space="preserve"><value>大小</value></data>
+  <data name="PreviewPaneType" xml:space="preserve"><value>类型</value></data>
+  <data name="PreviewTheCurrentRuleBeforeApplyingIt" xml:space="preserve"><value>请先预览当前规则再应用。</value></data>
+  <data name="PreviewUnavailable" xml:space="preserve"><value>无法预览</value></data>
+  <data name="PreviousFolder" xml:space="preserve"><value>上一文件夹</value></data>
+  <data name="PreviousTab" xml:space="preserve"><value>上一个标签页</value></data>
+  <data name="PreviousTab2" xml:space="preserve"><value>上一个标签页</value></data>
+  <data name="ProgressUnknownEstimating" xml:space="preserve"><value>进度未知，正在估算…</value></data>
+  <data name="Properties" xml:space="preserve"><value>属性</value></data>
+  <data name="Px" xml:space="preserve"><value>{0} × {1} 像素</value></data>
+  <data name="Px2" xml:space="preserve"><value>{0:N0} × {1:N0} 像素</value></data>
+  <data name="Queued" xml:space="preserve"><value>排队中 ({0})</value></data>
+  <data name="QuickLook" xml:space="preserve"><value>快速查看</value></data>
+  <data name="QuickPreview" xml:space="preserve"><value>{0} - 快速预览</value></data>
+  <data name="Raw" xml:space="preserve"><value>原始数据</value></data>
+  <data name="ReadyToPlay" xml:space="preserve"><value>准备播放</value></data>
+  <data name="Recent" xml:space="preserve"><value>最近使用</value></data>
+  <data name="RecentFiles" xml:space="preserve"><value>最近的文件</value></data>
+  <data name="RecentFolders" xml:space="preserve"><value>最近的文件夹</value></data>
+  <data name="RecycleBinEmptied" xml:space="preserve"><value>已清空“{0}”</value></data>
+  <data name="RecycleBinName" xml:space="preserve"><value>回收站</value></data>
+  <data name="RedidOperation" xml:space="preserve"><value>已重做：{0}</value></data>
+  <data name="Redo" xml:space="preserve"><value>重做</value></data>
+  <data name="RedoFailed" xml:space="preserve"><value>重做失败</value></data>
+  <data name="Redoing" xml:space="preserve"><value>正在重做…</value></data>
+  <data name="Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="RemoveFromFavourites" xml:space="preserve"><value>从收藏夹移除</value></data>
+  <data name="RemoveFromWorkspacesYourFilesAndOpenTabs" xml:space="preserve"><value>从工作区移除“{0}”？文件和已打开的标签页将保持不变。</value></data>
+  <data name="Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="RenameFailed" xml:space="preserve"><value>重命名失败</value></data>
+  <data name="RenameWorkspace" xml:space="preserve"><value>重命名工作区</value></data>
+  <data name="RenamedItems" xml:space="preserve"><value>已重命名 {0} 项。</value></data>
+  <data name="RenamingFiles" xml:space="preserve"><value>正在重命名文件</value></data>
+  <data name="Rendered" xml:space="preserve"><value>渲染结果</value></data>
+  <data name="ReopenClosedTab" xml:space="preserve"><value>重新打开关闭的标签页</value></data>
+  <data name="ReopenClosedTab2" xml:space="preserve"><value>重新打开关闭的标签页</value></data>
+  <data name="Replace" xml:space="preserve"><value>替换</value></data>
+  <data name="ReplaceLayout" xml:space="preserve"><value>替换布局</value></data>
+  <data name="ReplaceOrSkipFiles" xml:space="preserve"><value>替换或跳过文件</value></data>
+  <data name="ReplaceSavedLayout" xml:space="preserve"><value>替换已保存的布局？</value></data>
+  <data name="ReplaceTheSavedTabsAndLayoutOfWith" xml:space="preserve"><value>用此窗口的当前布局替换“{0}”中保存的标签页和布局？</value></data>
+  <data name="ResetToolbarLayout" xml:space="preserve"><value>重置工具栏布局</value></data>
+  <data name="ResolveTheErrorsBeforeApplyingThisRule" xml:space="preserve"><value>请先解决错误再应用此规则。</value></data>
+  <data name="RestoreDestination" xml:space="preserve"><value>选择要将项目还原到的文件夹</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>还原失败</value></data>
+  <data name="RestorePartiallyFailedOne" xml:space="preserve"><value>无法还原 {0} 项</value></data>
+  <data name="RestorePartiallyFailedOther" xml:space="preserve"><value>无法还原 {0} 项</value></data>
+  <data name="RestoredFromRecycleBin" xml:space="preserve"><value>已还原所选项</value></data>
+  <data name="RetryCompleteSucceeded" xml:space="preserve"><value>重试完成：成功 {0} 项。</value></data>
+  <data name="RetryCompleteSucceededSkipped" xml:space="preserve"><value>重试完成：成功 {0} 项，跳过 {1} 项。</value></data>
+  <data name="RetryFailed" xml:space="preserve"><value>重试失败：{0}</value></data>
+  <data name="RetryFailed2" xml:space="preserve"><value>重试失败项</value></data>
+  <data name="RetryFailed3" xml:space="preserve"><value>重试失败项 ({0})</value></data>
+  <data name="RetryFailedForItemsOne" xml:space="preserve"><value>有 {0} 项重试失败。</value></data>
+  <data name="RetryFailedForItemsOther" xml:space="preserve"><value>有 {0} 项重试失败。</value></data>
+  <data name="RetryFinishedSucceededFailed" xml:space="preserve"><value>重试结束：成功 {0} 项，失败 {1} 项。</value></data>
+  <data name="RetryingFailedItemsOne" xml:space="preserve"><value>正在重试 {0} 个失败项…</value></data>
+  <data name="RetryingFailedItemsOther" xml:space="preserve"><value>正在重试 {0} 个失败项…</value></data>
+  <data name="ReturnTo" xml:space="preserve"><value>返回 {0}</value></data>
+  <data name="ReturnToPreDragFolder" xml:space="preserve"><value>返回拖动前的文件夹</value></data>
+  <data name="ReturnToPreviousFolder" xml:space="preserve"><value>返回上一文件夹</value></data>
+  <data name="RevealInFinder" xml:space="preserve"><value>在访达中显示</value></data>
+  <data name="RichPreviewFind" xml:space="preserve"><value>查找…</value></data>
+  <data name="RichPreviewSearchInPreview" xml:space="preserve"><value>在预览中搜索</value></data>
+  <data name="RightLeft" xml:space="preserve"><value>右 → 左</value></data>
+  <data name="RightLeftCopyNewNewer" xml:space="preserve"><value>右 → 左（复制新增和较新的文件）</value></data>
+  <data name="RightNewer" xml:space="preserve"><value>右侧较新</value></data>
+  <data name="RightOnly" xml:space="preserve"><value>仅右侧</value></data>
+  <data name="RunAComparisonToPreviewProposedCopiesConflicts" xml:space="preserve"><value>运行比较以预览建议的复制操作、冲突和跳过的路径。</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>另存为 {0}</value></data>
+  <data name="SaveSearch" xml:space="preserve"><value>保存搜索</value></data>
+  <data name="SaveThisWindow" xml:space="preserve"><value>保存此窗口</value></data>
+  <data name="SaveWorkspace" xml:space="preserve"><value>保存工作区</value></data>
+  <data name="Saved" xml:space="preserve"><value>已保存 ({0})</value></data>
+  <data name="SavedRecent" xml:space="preserve"><value>已保存和最近使用</value></data>
+  <data name="ScanningFolders" xml:space="preserve"><value>正在扫描文件夹…</value></data>
+  <data name="ScanningFoldersAndVerifyingSHA256Hashes" xml:space="preserve"><value>正在扫描文件夹并验证 SHA-256 哈希值…</value></data>
+  <data name="ScanningItems" xml:space="preserve"><value>正在扫描（{0} 项）· {1}</value></data>
+  <data name="Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="SearchBar1MiB" xml:space="preserve"><value>+ &gt; 1 MiB</value></data>
+  <data name="SearchBarCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SearchBarClearHistory" xml:space="preserve"><value>清除历史记录</value></data>
+  <data name="SearchBarClearQueryAndResetSearchFilters" xml:space="preserve"><value>清除查询并重置筛选条件</value></data>
+  <data name="SearchBarCurrentFolder" xml:space="preserve"><value>当前文件夹</value></data>
+  <data name="SearchBarDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="SearchBarDocuments" xml:space="preserve"><value>+ 文档</value></data>
+  <data name="SearchBarEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="SearchBarFolders" xml:space="preserve"><value>+ 文件夹</value></data>
+  <data name="SearchBarImages" xml:space="preserve"><value>+ 图像</value></data>
+  <data name="SearchBarIndexed" xml:space="preserve"><value>索引搜索</value></data>
+  <data name="SearchBarLocations" xml:space="preserve"><value>位置：</value></data>
+  <data name="SearchBarModifiedToday" xml:space="preserve"><value>+ 今天修改</value></data>
+  <data name="SearchBarNavigateToTheFolderContainingTheSelectedSearch" xml:space="preserve"><value>前往所选搜索结果所在的文件夹</value></data>
+  <data name="SearchBarNoSavedSearchesYetUseSaveSearchTo" xml:space="preserve"><value>暂无已保存的搜索。使用“保存搜索”保留查询及其范围。</value></data>
+  <data name="SearchBarOpenContainingFolder" xml:space="preserve"><value>打开所在文件夹</value></data>
+  <data name="SearchBarPaused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="SearchBarQueryAndFilters" xml:space="preserve"><value>查询和筛选条件</value></data>
+  <data name="SearchBarRecentSearches" xml:space="preserve"><value>最近搜索</value></data>
+  <data name="SearchBarRemoveFilter" xml:space="preserve"><value>移除筛选条件</value></data>
+  <data name="SearchBarReset" xml:space="preserve"><value>重置</value></data>
+  <data name="SearchBarRun" xml:space="preserve"><value>运行</value></data>
+  <data name="SearchBarSaveSearch" xml:space="preserve"><value>保存搜索</value></data>
+  <data name="SearchBarSaveThisQueryAndScopeToRunAgain" xml:space="preserve"><value>保存此查询和范围以便稍后再次运行</value></data>
+  <data name="SearchBarSavedSearches" xml:space="preserve"><value>已保存的搜索</value></data>
+  <data name="SearchBarScope" xml:space="preserve"><value>范围</value></data>
+  <data name="SearchBarSearchAcrossSelectedFolders" xml:space="preserve"><value>在所选文件夹中搜索</value></data>
+  <data name="SearchBarSearchName" xml:space="preserve"><value>搜索名称</value></data>
+  <data name="SearchBarSelectedLocations" xml:space="preserve"><value>所选位置</value></data>
+  <data name="SearchBarSubfolders" xml:space="preserve"><value>子文件夹</value></data>
+  <data name="SearchBarViewSavedSearchesAndRecentSearchHistory" xml:space="preserve"><value>查看已保存的搜索和最近的搜索记录</value></data>
+  <data name="SearchFilesAndContent" xml:space="preserve"><value>搜索文件和内容…</value></data>
+  <data name="SearchHistoryIsDisabledQueriesAreNotRecorded" xml:space="preserve"><value>搜索历史记录已禁用。不会记录查询。</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>{0} 个搜索结果</value></data>
+  <data name="SearchTabs" xml:space="preserve"><value>搜索标签页</value></data>
+  <data name="SearchingMatchesScannedOne" xml:space="preserve"><value>正在搜索… 匹配 {0} 项（已扫描 {1} 项）</value></data>
+  <data name="SearchingMatchesScannedOther" xml:space="preserve"><value>正在搜索… 匹配 {0} 项（已扫描 {1} 项）</value></data>
+  <data name="SelectAFileOrFolderToInspectIts" xml:space="preserve"><value>选择文件或文件夹以查看预览和元数据。</value></data>
+  <data name="SelectAFileOrFolderToInspectIts2" xml:space="preserve"><value>选择文件或文件夹以查看详细信息。</value></data>
+  <data name="SelectAFileToPreviewItsContents" xml:space="preserve"><value>选择文件以预览内容。</value></data>
+  <data name="SelectASingleFileToViewItsContent" xml:space="preserve"><value>请选择单个文件以预览内容。</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="SelectAll2" xml:space="preserve"><value>全选</value></data>
+  <data name="Selected" xml:space="preserve"><value>已选择 {0} 项</value></data>
+  <data name="Selection" xml:space="preserve"><value>选择</value></data>
+  <data name="SetFolderIconFailed" xml:space="preserve"><value>无法设置文件夹图标</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsPageAccentColour" xml:space="preserve"><value>强调色</value></data>
+  <data name="SettingsPageBinaryUsesKiBMiBDecimalUsesKBMB" xml:space="preserve"><value>二进制使用 KiB/MiB，十进制使用 KB/MB。</value></data>
+  <data name="SettingsPageBlue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="SettingsPageBurntOrange" xml:space="preserve"><value>焦橙色</value></data>
+  <data name="SettingsPageCheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="SettingsPageCheckForUpdatesAutomatically" xml:space="preserve"><value>自动检查更新</value></data>
+  <data name="SettingsPageChooseWhetherFoldersAppearBeforeFilesAfterFiles" xml:space="preserve"><value>选择文件夹排在文件之前、之后，或与文件混合排序。</value></data>
+  <data name="SettingsPageColumns" xml:space="preserve"><value>列</value></data>
+  <data name="SettingsPageDataLogs" xml:space="preserve"><value>数据和日志</value></data>
+  <data name="SettingsPageDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="SettingsPageDefaultSplitDirection" xml:space="preserve"><value>默认拆分方向</value></data>
+  <data name="SettingsPageDefaultThumbnailSizeGridView" xml:space="preserve"><value>默认缩略图大小（网格视图）</value></data>
+  <data name="SettingsPageDefaultViewMode" xml:space="preserve"><value>默认视图模式</value></data>
+  <data name="SettingsPageDetails" xml:space="preserve"><value>详细信息</value></data>
+  <data name="SettingsPageDownloadUpdate" xml:space="preserve"><value>下载更新</value></data>
+  <data name="SettingsPageDragToReorder" xml:space="preserve"><value>拖动以重新排序</value></data>
+  <data name="SettingsPageFileDisplay" xml:space="preserve"><value>文件显示</value></data>
+  <data name="SettingsPageFileSizeUnits" xml:space="preserve"><value>文件大小单位</value></data>
+  <data name="SettingsPageFilesFirst" xml:space="preserve"><value>文件优先</value></data>
+  <data name="SettingsPageFocusTheFieldAndPressAKeyCombination" xml:space="preserve"><value>选中输入框并按下组合键。</value></data>
+  <data name="SettingsPageFolderSortOrder" xml:space="preserve"><value>文件夹排序方式</value></data>
+  <data name="SettingsPageFolderViews" xml:space="preserve"><value>文件夹视图</value></data>
+  <data name="SettingsPageFoldersFirst" xml:space="preserve"><value>文件夹优先</value></data>
+  <data name="SettingsPageFont" xml:space="preserve"><value>字体</value></data>
+  <data name="SettingsPageGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="SettingsPageGrid" xml:space="preserve"><value>网格</value></data>
+  <data name="SettingsPageInterfaceScale" xml:space="preserve"><value>界面缩放 (%)</value></data>
+  <data name="SettingsPageLayoutDensity" xml:space="preserve"><value>布局密度</value></data>
+  <data name="SettingsPageList" xml:space="preserve"><value>列表</value></data>
+  <data name="SettingsPageLogsAreWrittenToYourTempFolderVersioned" xml:space="preserve"><value>日志按版本保存在临时文件夹中。</value></data>
+  <data name="SettingsPageMixed" xml:space="preserve"><value>混合</value></data>
+  <data name="SettingsPageMoveDownAltDown" xml:space="preserve"><value>下移 (Alt+↓)</value></data>
+  <data name="SettingsPageMoveUpAltUp" xml:space="preserve"><value>上移 (Alt+↑)</value></data>
+  <data name="SettingsPageOffKeepsYouOnTheCurrentTabWhen" xml:space="preserve"><value>关闭后，使用“在新标签页中打开”时仍停留在当前标签页。</value></data>
+  <data name="SettingsPageOnStartup" xml:space="preserve"><value>启动时</value></data>
+  <data name="SettingsPageOpenInTerminalShortcut" xml:space="preserve"><value>“在终端中打开”快捷键</value></data>
+  <data name="SettingsPageOpenLogsFolder" xml:space="preserve"><value>打开日志文件夹</value></data>
+  <data name="SettingsPageOpenTabsInDualPaneMode" xml:space="preserve"><value>以双窗格模式打开标签页</value></data>
+  <data name="SettingsPagePink" xml:space="preserve"><value>粉色</value></data>
+  <data name="SettingsPagePressAKeyCombinationTheStoredValueIs" xml:space="preserve"><value>按下组合键。将按 Avalonia 快捷键格式保存。</value></data>
+  <data name="SettingsPagePurple" xml:space="preserve"><value>紫色</value></data>
+  <data name="SettingsPageReclaimInactiveTabResources" xml:space="preserve"><value>释放闲置标签页的资源</value></data>
+  <data name="SettingsPageReleaseThumbnailsListingsAndWatchersForIdleBackground" xml:space="preserve"><value>释放闲置后台标签页的缩略图、列表和监视器，保留选择和滚动位置。</value></data>
+  <data name="SettingsPageReset" xml:space="preserve"><value>重置</value></data>
+  <data name="SettingsPageResetAppearance" xml:space="preserve"><value>重置外观</value></data>
+  <data name="SettingsPageResetSidebar" xml:space="preserve"><value>重置侧边栏</value></data>
+  <data name="SettingsPageResetToolbar" xml:space="preserve"><value>重置工具栏</value></data>
+  <data name="SettingsPageSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsPageShowALightweightSummaryOfPathsAndItems" xml:space="preserve"><value>悬停或聚焦标签页时显示路径和项目摘要。</value></data>
+  <data name="SettingsPageShowFileNameExtensions" xml:space="preserve"><value>显示文件扩展名</value></data>
+  <data name="SettingsPageShowHiddenItems" xml:space="preserve"><value>显示隐藏的项目</value></data>
+  <data name="SettingsPageShowTabPreviewSummaries" xml:space="preserve"><value>显示标签页预览摘要</value></data>
+  <data name="SettingsPageSideBySide" xml:space="preserve"><value>左右并排</value></data>
+  <data name="SettingsPageSidebarSections" xml:space="preserve"><value>侧边栏分区</value></data>
+  <data name="SettingsPageSplitPanes" xml:space="preserve"><value>拆分窗格</value></data>
+  <data name="SettingsPageStableOnlyOffersANewerStableReleaseSo" xml:space="preserve"><value>稳定版渠道仅提供更新的稳定版本。使用预览版时，下一个稳定版发布前不会收到通知。</value></data>
+  <data name="SettingsPageStacked" xml:space="preserve"><value>上下堆叠</value></data>
+  <data name="SettingsPageSwitchToNewTabsWhenOpening" xml:space="preserve"><value>打开新标签页时切换到该页</value></data>
+  <data name="SettingsPageSystemUsesThePlatformDefaultUIFont" xml:space="preserve"><value>“系统”使用平台默认界面字体。</value></data>
+  <data name="SettingsPageTabOrientation" xml:space="preserve"><value>标签页方向</value></data>
+  <data name="SettingsPageTabs" xml:space="preserve"><value>标签页</value></data>
+  <data name="SettingsPageTeal" xml:space="preserve"><value>蓝绿色</value></data>
+  <data name="SettingsPageTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="SettingsPageToolbar" xml:space="preserve"><value>工具栏</value></data>
+  <data name="SettingsPageUpdateChannel" xml:space="preserve"><value>更新渠道</value></data>
+  <data name="SettingsPageUpdates" xml:space="preserve"><value>更新</value></data>
+  <data name="SettingsPageVersion" xml:space="preserve"><value>版本 </value></data>
+  <data name="ShowFileExtensions" xml:space="preserve"><value>显示文件扩展名</value></data>
+  <data name="ShowHiddenItems" xml:space="preserve"><value>显示隐藏的项目</value></data>
+  <data name="ShowInSidebar" xml:space="preserve"><value>在侧边栏显示 {0}</value></data>
+  <data name="ShowMoreOptionsFailed" xml:space="preserve"><value>无法显示更多选项</value></data>
+  <data name="ShowOnToolbar" xml:space="preserve"><value>在工具栏显示 {0}</value></data>
+  <data name="ShowPropertiesFailed" xml:space="preserve"><value>无法打开属性</value></data>
+  <data name="ShowSubfolders" xml:space="preserve"><value>显示子文件夹</value></data>
+  <data name="ShowingFirstMatches" xml:space="preserve"><value>显示前 {0} 个匹配项</value></data>
+  <data name="ShowingFirstMatchesResultsCappedNarrowYourQuery" xml:space="preserve"><value>显示前 {0} 个匹配项（已达上限，请缩小查询范围）</value></data>
+  <data name="ShowingTheFirstPartOfThisDocument" xml:space="preserve"><value>仅显示此文档的开头部分。</value></data>
+  <data name="SingleConflict" xml:space="preserve"><value>1 个冲突</value></data>
+  <data name="Size" xml:space="preserve"><value>大小</value></data>
+  <data name="SizeAndModifiedTimeAreUnavailable" xml:space="preserve"><value>{0}：{1}{2}大小和修改时间不可用。</value></data>
+  <data name="SizeDiffers" xml:space="preserve"><value>大小不同</value></data>
+  <data name="Skip" xml:space="preserve"><value>跳过</value></data>
+  <data name="SkippedSourceChangedReCompare" xml:space="preserve"><value>已跳过 {0} 项（源已更改，请重新比较）</value></data>
+  <data name="Sort" xml:space="preserve"><value>排序</value></data>
+  <data name="SortFilesAndFoldersTogether" xml:space="preserve"><value>文件和文件夹一起排序</value></data>
+  <data name="SortFilesFirst" xml:space="preserve"><value>文件排在前面</value></data>
+  <data name="SortFoldersFirst" xml:space="preserve"><value>文件夹排在前面</value></data>
+  <data name="SoundtrackReady" xml:space="preserve"><value>音轨已就绪</value></data>
+  <data name="Source" xml:space="preserve"><value>源</value></data>
+  <data name="Staged" xml:space="preserve"><value>已暂存</value></data>
+  <data name="StartedInKeepHoldingToOpenMoveAway" xml:space="preserve"><value>起始位置：{0}。继续悬停以打开，移开以取消，或按 Esc 返回。</value></data>
+  <data name="StatusCentre" xml:space="preserve"><value>状态中心</value></data>
+  <data name="StatusCentreFlyoutActive" xml:space="preserve"><value>活动中</value></data>
+  <data name="StatusCentreFlyoutCancelOperation" xml:space="preserve"><value>取消操作</value></data>
+  <data name="StatusCentreFlyoutCancelQueuedOperation" xml:space="preserve"><value>取消排队的操作</value></data>
+  <data name="StatusCentreFlyoutClearHistory" xml:space="preserve"><value>清除历史记录</value></data>
+  <data name="StatusCentreFlyoutClearRecentOperationHistory" xml:space="preserve"><value>清除最近的操作记录</value></data>
+  <data name="StatusCentreFlyoutCloseStatusCentre" xml:space="preserve"><value>关闭状态中心</value></data>
+  <data name="StatusCentreFlyoutKeepTheStatusCentreOpen" xml:space="preserve"><value>保持状态中心打开</value></data>
+  <data name="StatusCentreFlyoutMoveEarlierInQueue" xml:space="preserve"><value>在队列中前移</value></data>
+  <data name="StatusCentreFlyoutMoveLaterInQueue" xml:space="preserve"><value>在队列中后移</value></data>
+  <data name="StatusCentreFlyoutNoFileOperationsYet" xml:space="preserve"><value>暂无文件操作。</value></data>
+  <data name="StatusCentreFlyoutOpenDestination" xml:space="preserve"><value>打开目标位置</value></data>
+  <data name="StatusCentreFlyoutPauseAll" xml:space="preserve"><value>全部暂停</value></data>
+  <data name="StatusCentreFlyoutPauseOperation" xml:space="preserve"><value>暂停操作</value></data>
+  <data name="StatusCentreFlyoutPinStatusCentre" xml:space="preserve"><value>固定状态中心</value></data>
+  <data name="StatusCentreFlyoutRecent" xml:space="preserve"><value>最近使用</value></data>
+  <data name="StatusCentreFlyoutResumeAll" xml:space="preserve"><value>全部继续</value></data>
+  <data name="StatusCentreFlyoutResumeOperation" xml:space="preserve"><value>继续操作</value></data>
+  <data name="StatusCentreFlyoutStatusCentre" xml:space="preserve"><value>状态中心</value></data>
+  <data name="StatusCentreFlyoutUndo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Summary" xml:space="preserve"><value>{0}摘要</value></data>
+  <data name="SwitchPreviewPanePlacement" xml:space="preserve"><value>切换预览窗格位置</value></data>
+  <data name="SwitchTabOrientation" xml:space="preserve"><value>切换标签页方向</value></data>
+  <data name="SyncCancelled" xml:space="preserve"><value>同步已取消。</value></data>
+  <data name="SyncComplete" xml:space="preserve"><value>同步完成：{0}。</value></data>
+  <data name="SyncPlanOne" xml:space="preserve"><value>待复制 {0} 个文件{1} · {2} · 跳过 {3} 项 · 删除 0 项</value></data>
+  <data name="SyncPlanOther" xml:space="preserve"><value>待复制 {0} 个文件{1} · {2} · 跳过 {3} 项 · 删除 0 项</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>系统默认</value></data>
+  <data name="TabPreviewCardInactiveResourcesReleasedOpeningRefreshesThisFolderAnd" xml:space="preserve"><value>已释放闲置资源。打开时将刷新此文件夹并恢复选择。</value></data>
+  <data name="TabPreviewCardSleeping" xml:space="preserve"><value>休眠中</value></data>
+  <data name="TabPreviewCardSplit" xml:space="preserve"><value>拆分</value></data>
+  <data name="Table" xml:space="preserve"><value>表格</value></data>
+  <data name="TabsStartup" xml:space="preserve"><value>标签页和启动</value></data>
+  <data name="TheDocumentHasNoSupportedPreviewContent" xml:space="preserve"><value>文档没有支持的预览内容。</value></data>
+  <data name="TheFolderForIsNoLongerAvailable" xml:space="preserve"><value>"{0}"的文件夹已无法使用。</value></data>
+  <data name="TheOriginalSearchFolderIsNoLongerAvailable" xml:space="preserve"><value>原始搜索文件夹已无法使用。</value></data>
+  <data name="ThePDFExceedsThePageLimitOrHas" xml:space="preserve"><value>PDF 超过页数限制或没有可读页。</value></data>
+  <data name="ThePDFHasInvalidPageDimensions" xml:space="preserve"><value>PDF 页面尺寸无效。</value></data>
+  <data name="ThePDFIsEncrypted" xml:space="preserve"><value>PDF已加密。</value></data>
+  <data name="ThePDFIsProtectedOrCouldNotBe" xml:space="preserve"><value>PDF 受保护或无法读取。</value></data>
+  <data name="ThePDFPageBackgroundCouldNotBeRendered" xml:space="preserve"><value>无法渲染 PDF 页面背景。</value></data>
+  <data name="ThePDFPageCouldNotBeRead" xml:space="preserve"><value>无法读取 PDF 页面。</value></data>
+  <data name="ThePDFPageCouldNotBeRendered" xml:space="preserve"><value>无法渲染 PDF 页面。</value></data>
+  <data name="ThePresetCouldNotBeSaved" xml:space="preserve"><value>无法保存预设。</value></data>
+  <data name="TheQuickBrownFoxJumpsOverTheLazy" xml:space="preserve"><value>天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。</value></data>
+  <data name="TheRenameWasInterruptedAndTheOriginalNames" xml:space="preserve"><value>重命名已中断，已还原原始名称。</value></data>
+  <data name="TheRenameWasInterruptedUndoCanRecoverThe" xml:space="preserve"><value>重命名已中断。可使用“撤销”恢复其余更改。</value></data>
+  <data name="ThisArchiveIsEmpty" xml:space="preserve"><value>此压缩包为空。</value></data>
+  <data name="ThisDocumentIsProtectedDamagedOrExceedsPreview" xml:space="preserve"><value>此文档被保护，损坏或超过预览限制。</value></data>
+  <data name="ThisDocumentIsUnavailableLocallyOrTooLarge" xml:space="preserve"><value>文档在本地不可用或过大，无法预览。</value></data>
+  <data name="ThisFolderIsEmpty" xml:space="preserve"><value>此文件夹为空</value></data>
+  <data name="ThisImageCannotBeDecoded" xml:space="preserve"><value>此图像无法解码。</value></data>
+  <data name="ThisLocationIsUnavailable" xml:space="preserve"><value>此位置不可用</value></data>
+  <data name="ThisMemberCannotBePreviewedOpenTheArchive" xml:space="preserve"><value>无法预览此项目。请打开压缩包查看。</value></data>
+  <data name="ThisMemberIsPasswordProtectedUseAnArchive" xml:space="preserve"><value>此项目受密码保护。请使用支持密码的压缩工具。</value></data>
+  <data name="ThisPageCouldNotBeRenderedTryAnother" xml:space="preserve"><value>此页面无法渲染。请尝试另一页或打开 PDF。</value></data>
+  <data name="ThisRenameRuleIsInvalidOrTooComplex" xml:space="preserve"><value>此重命名规则无效或过于复杂。</value></data>
+  <data name="ThisWorkspaceWasRemovedFromAnotherWindow" xml:space="preserve"><value>这个工作区被从另一个窗口中移除了。</value></data>
+  <data name="Today" xml:space="preserve"><value>今天 {0}</value></data>
+  <data name="ToggleDualPane" xml:space="preserve"><value>切换双窗格</value></data>
+  <data name="TogglePreviewPane" xml:space="preserve"><value>切换预览窗格</value></data>
+  <data name="ToggleSidebar" xml:space="preserve"><value>切换侧边栏</value></data>
+  <data name="ToggleStatusCentre" xml:space="preserve"><value>切换状态中心</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>切换主题</value></data>
+  <data name="ToolbarSidebar" xml:space="preserve"><value>工具栏和侧边栏</value></data>
+  <data name="Trash" xml:space="preserve"><value>废纸篓</value></data>
+  <data name="Tree" xml:space="preserve"><value>树形视图</value></data>
+  <data name="TwoWayNewerWinsNoDeletes" xml:space="preserve"><value>双向（保留较新版本，不删除）</value></data>
+  <data name="Type" xml:space="preserve"><value>类型</value></data>
+  <data name="UndidOperation" xml:space="preserve"><value>已撤销：{0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="UndoBusy" xml:space="preserve"><value>请等待当前操作完成</value></data>
+  <data name="UndoCompressDescription" xml:space="preserve"><value>创建 {0}</value></data>
+  <data name="UndoCopyDescriptionOne" xml:space="preserve"><value>复制 {0} 项</value></data>
+  <data name="UndoCopyDescriptionOther" xml:space="preserve"><value>复制 {0} 项</value></data>
+  <data name="UndoDeleteDescriptionOne" xml:space="preserve"><value>删除 {0} 项</value></data>
+  <data name="UndoDeleteDescriptionOther" xml:space="preserve"><value>删除 {0} 项</value></data>
+  <data name="UndoExtractDescriptionOne" xml:space="preserve"><value>解压 {0} 项</value></data>
+  <data name="UndoExtractDescriptionOther" xml:space="preserve"><value>解压 {0} 项</value></data>
+  <data name="UndoFailed" xml:space="preserve"><value>撤销失败</value></data>
+  <data name="UndoMoveDescriptionOne" xml:space="preserve"><value>移动 {0} 项</value></data>
+  <data name="UndoMoveDescriptionOther" xml:space="preserve"><value>移动 {0} 项</value></data>
+  <data name="UndoNewFolderDescription" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="UndoRemoveFavourite" xml:space="preserve"><value>撤销移除“{0}”</value></data>
+  <data name="UndoRenameDescription" xml:space="preserve"><value>重命名为 {0}</value></data>
+  <data name="UndoStale" xml:space="preserve"><value>此后文件已发生更改</value></data>
+  <data name="UndoStaleDetail" xml:space="preserve"><value>操作后相关项目已被移动、重命名或删除，无法撤销此操作。</value></data>
+  <data name="Undoing" xml:space="preserve"><value>正在撤销…</value></data>
+  <data name="UnreadableItemsSkippedOne" xml:space="preserve"><value>已跳过 {0} 个无法读取的项目</value></data>
+  <data name="UnreadableItemsSkippedOther" xml:space="preserve"><value>已跳过 {0} 个无法读取的项目</value></data>
+  <data name="Untracked" xml:space="preserve"><value>未跟踪</value></data>
+  <data name="Update" xml:space="preserve"><value>更新</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>有可用更新</value></data>
+  <data name="UpdateAvailableVCurrentV" xml:space="preserve"><value>有可用更新：v{0}（当前版本：v{1}）</value></data>
+  <data name="UpdatedToSearchTheReplacementFolder" xml:space="preserve"><value>已更新“{0}”，将在替代文件夹中搜索。</value></data>
+  <data name="UpdatingPreview" xml:space="preserve"><value>正在更新预览…</value></data>
+  <data name="VerifiedMatch" xml:space="preserve"><value>已验证匹配</value></data>
+  <data name="VerifyingContentHashed" xml:space="preserve"><value>正在验证内容（已计算 {0} 个哈希值）· {1}</value></data>
+  <data name="Video" xml:space="preserve"><value>视频</value></data>
+  <data name="View" xml:space="preserve"><value>视图</value></data>
+  <data name="WaitingOnFileConflict" xml:space="preserve"><value>等待解决文件冲突：{0}</value></data>
+  <data name="Workspace" xml:space="preserve"><value>工作区：{0}</value></data>
+  <data name="WorkspaceSwitcherCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="WorkspaceSwitcherCloseEsc" xml:space="preserve"><value>关闭 (Esc)</value></data>
+  <data name="WorkspaceSwitcherCloseWorkspaces" xml:space="preserve"><value>关闭工作区</value></data>
+  <data name="WorkspaceSwitcherDelete" xml:space="preserve"><value>删除…</value></data>
+  <data name="WorkspaceSwitcherNoSavedWorkspaces" xml:space="preserve"><value>没有已保存的工作区</value></data>
+  <data name="WorkspaceSwitcherOpenInNewWindow" xml:space="preserve"><value>在新窗口中打开</value></data>
+  <data name="WorkspaceSwitcherOpenWorkspace" xml:space="preserve"><value>打开工作区</value></data>
+  <data name="WorkspaceSwitcherOpensAtStartup" xml:space="preserve"><value>启动时打开</value></data>
+  <data name="WorkspaceSwitcherRename" xml:space="preserve"><value>重命名…</value></data>
+  <data name="WorkspaceSwitcherReplaceWithCurrentLayout" xml:space="preserve"><value>替换为当前布局…</value></data>
+  <data name="WorkspaceSwitcherSaveAndReturnToASetOfTabs" xml:space="preserve"><value>保存并重新打开一组标签页和窗格</value></data>
+  <data name="WorkspaceSwitcherSaveThisWindow" xml:space="preserve"><value>保存此窗口</value></data>
+  <data name="WorkspaceSwitcherSaveThisWindowToReopenItsTabsAnd" xml:space="preserve"><value>保存此窗口，以便稍后重新打开其标签页和布局。</value></data>
+  <data name="WorkspaceSwitcherTabs" xml:space="preserve"><value>标签页：{0}</value></data>
+  <data name="WorkspaceSwitcherWorkspaceActions" xml:space="preserve"><value>工作区操作</value></data>
+  <data name="WorkspaceSwitcherWorkspaceName" xml:space="preserve"><value>工作区名称</value></data>
+  <data name="WorkspaceSwitcherWorkspaces" xml:space="preserve"><value>工作区</value></data>
+  <data name="Workspaces" xml:space="preserve"><value>工作区</value></data>
+  <data name="WorkspacesCouldNotBeLoaded" xml:space="preserve"><value>无法加载工作区。</value></data>
+  <data name="WorkspacesCouldNotBeSaved" xml:space="preserve"><value>无法保存工作区。</value></data>
+  <data name="YouAreUpToDateV" xml:space="preserve"><value>已是最新版本 (v{0})</value></data>
+  <data name="AnalyseStorage" xml:space="preserve"><value>分析存储</value></data>
+  <data name="ArchiveChooseComparisonFolder" xml:space="preserve"><value>选择要比较的文件夹</value></data>
+  <data name="ArchiveChooseDestination" xml:space="preserve"><value>选择压缩包的保存位置</value></data>
+  <data name="ArchiveComparedInside" xml:space="preserve"><value>已从压缩包顶层文件夹“{0}”内部进行比较。</value></data>
+  <data name="ArchiveComparisonCounts" xml:space="preserve"><value>{0} 个匹配 · {1} 个大小不同 · {2} 个仅在压缩包中 · {3} 个仅在文件夹中</value></data>
+  <data name="ArchiveComparisonFailedTitle" xml:space="preserve"><value>无法比较</value></data>
+  <data name="ArchiveComparisonIncompleteTitle" xml:space="preserve"><value>比较未完成</value></data>
+  <data name="ArchiveComparisonStoppedDetail" xml:space="preserve"><value>没有可用的结果。</value></data>
+  <data name="ArchiveComparisonStoppedTitle" xml:space="preserve"><value>比较已停止</value></data>
+  <data name="ArchiveComparisonUnreadOne" xml:space="preserve"><value>有 {0} 个项目无法比较。</value></data>
+  <data name="ArchiveComparisonUnreadOther" xml:space="preserve"><value>有 {0} 个项目无法比较。</value></data>
+  <data name="ArchiveCompression" xml:space="preserve"><value>压缩</value></data>
+  <data name="ArchiveCompressionBalanced" xml:space="preserve"><value>平衡</value></data>
+  <data name="ArchiveCompressionFastest" xml:space="preserve"><value>最快</value></data>
+  <data name="ArchiveCompressionLevel" xml:space="preserve"><value>压缩级别</value></data>
+  <data name="ArchiveCompressionNone" xml:space="preserve"><value>无</value></data>
+  <data name="ArchiveCompressionSmallest" xml:space="preserve"><value>最小</value></data>
+  <data name="ArchiveCounts" xml:space="preserve"><value>已验证 {0} 个 · 已损坏 {1} 个 · 未检查 {2} 个</value></data>
+  <data name="ArchiveDamagedTitle" xml:space="preserve"><value>此压缩包已损坏</value></data>
+  <data name="ArchiveDefaultName" xml:space="preserve"><value>压缩包</value></data>
+  <data name="ArchiveDiffersTitleOne" xml:space="preserve"><value>发现 {0} 处差异</value></data>
+  <data name="ArchiveDiffersTitleOther" xml:space="preserve"><value>发现 {0} 处差异</value></data>
+  <data name="ArchiveFailedVerification" xml:space="preserve"><value>新压缩包未通过完整性检查，因此未保存。</value></data>
+  <data name="ArchiveFilesOne" xml:space="preserve"><value>{0} 个文件</value></data>
+  <data name="ArchiveFilesOther" xml:space="preserve"><value>{0} 个文件</value></data>
+  <data name="ArchiveFormat" xml:space="preserve"><value>压缩包格式</value></data>
+  <data name="ArchiveIncompleteTitle" xml:space="preserve"><value>无法检查全部内容</value></data>
+  <data name="ArchiveIntegrity" xml:space="preserve"><value>完整性</value></data>
+  <data name="ArchiveIntegrityHint" xml:space="preserve"><value>读取每个文件，并与压缩包中存储的校验和进行比较。</value></data>
+  <data name="ArchiveIntegrityProblems" xml:space="preserve"><value>完整性问题</value></data>
+  <data name="ArchiveIntegrityProgress" xml:space="preserve"><value>完整性测试进度</value></data>
+  <data name="ArchiveMatchesDetailOne" xml:space="preserve"><value>有 {0} 个文件匹配。未比较文件内容。</value></data>
+  <data name="ArchiveMatchesDetailOther" xml:space="preserve"><value>有 {0} 个文件匹配。未比较文件内容。</value></data>
+  <data name="ArchiveMatchesTitle" xml:space="preserve"><value>路径和大小均匹配</value></data>
+  <data name="ArchiveNameField" xml:space="preserve"><value>压缩包名称</value></data>
+  <data name="ArchiveNameInvalid" xml:space="preserve"><value>此名称包含不能用于文件名的字符。</value></data>
+  <data name="ArchiveNameIsFolder" xml:space="preserve"><value>已存在同名文件夹。请选择其他名称。</value></data>
+  <data name="ArchiveNameIsSource" xml:space="preserve"><value>压缩包不能替换正在归档的项目之一。请选择其他名称。</value></data>
+  <data name="ArchiveNameRequired" xml:space="preserve"><value>请输入压缩包名称。</value></data>
+  <data name="ArchiveNothingToCompareDetail" xml:space="preserve"><value>压缩包和文件夹都不包含任何文件。</value></data>
+  <data name="ArchiveNothingToCompareTitle" xml:space="preserve"><value>没有可比较的内容</value></data>
+  <data name="ArchiveOperationBusy" xml:space="preserve"><value>另一项文件操作正在进行。请等待其完成后再试。</value></data>
+  <data name="ArchiveReplaceArchive" xml:space="preserve"><value>替换压缩包</value></data>
+  <data name="ArchiveReplaceMessage" xml:space="preserve"><value>现有压缩包会保留到新压缩包完成为止。替换后无法通过撤销恢复。</value></data>
+  <data name="ArchiveReplaceTitle" xml:space="preserve"><value>要替换 {0} 吗？</value></data>
+  <data name="ArchiveSaveIn" xml:space="preserve"><value>保存到</value></data>
+  <data name="ArchiveSizes" xml:space="preserve"><value>压缩包 {0} · 文件夹 {1}</value></data>
+  <data name="ArchiveStatusArchiveOnly" xml:space="preserve"><value>仅在压缩包中</value></data>
+  <data name="ArchiveStatusConflict" xml:space="preserve"><value>文件和文件夹</value></data>
+  <data name="ArchiveStatusDifferent" xml:space="preserve"><value>大小不同</value></data>
+  <data name="ArchiveStatusFolderOnly" xml:space="preserve"><value>仅在文件夹中</value></data>
+  <data name="ArchiveStatusSame" xml:space="preserve"><value>大小相同</value></data>
+  <data name="ArchiveStatusUnread" xml:space="preserve"><value>未比较</value></data>
+  <data name="ArchiveTestDamaged" xml:space="preserve"><value>已检查 {0}：压缩包已损坏</value></data>
+  <data name="ArchiveTestIncomplete" xml:space="preserve"><value>已检查 {0}：部分内容无法验证</value></data>
+  <data name="ArchiveTestPassed" xml:space="preserve"><value>已检查 {0}：未发现问题</value></data>
+  <data name="ArchiveTestStopped" xml:space="preserve"><value>已停止检查 {0}</value></data>
+  <data name="ArchiveTestStoppedDetail" xml:space="preserve"><value>压缩包未完全检查，因此其状况未知。</value></data>
+  <data name="ArchiveTestStoppedTitle" xml:space="preserve"><value>测试已停止</value></data>
+  <data name="ArchiveUnreadable" xml:space="preserve"><value>无法读取该压缩包。它可能已损坏。请测试其完整性以了解更多信息。</value></data>
+  <data name="ArchiveVerifiedDetailOne" xml:space="preserve"><value>有 {0} 个文件与压缩包中存储的校验和匹配。</value></data>
+  <data name="ArchiveVerifiedDetailOther" xml:space="preserve"><value>有 {0} 个文件与压缩包中存储的校验和匹配。</value></data>
+  <data name="ArchiveVerifiedEmpty" xml:space="preserve"><value>该压缩包可读取，且不包含任何文件。</value></data>
+  <data name="ArchiveVerifiedTitle" xml:space="preserve"><value>未发现问题</value></data>
+  <data name="CancelDownload" xml:space="preserve"><value>取消下载</value></data>
+  <data name="CancelFolderSizeCalculation" xml:space="preserve"><value>取消文件夹大小计算</value></data>
+  <data name="CancelScan" xml:space="preserve"><value>取消扫描</value></data>
+  <data name="CheckArchive" xml:space="preserve"><value>检查压缩包</value></data>
+  <data name="CheckArchiveMenu" xml:space="preserve"><value>检查压缩包…</value></data>
+  <data name="CheckIntegrityBeforeSaving" xml:space="preserve"><value>保存前检查完整性</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>选择文件夹…</value></data>
+  <data name="ChooseUpdateDownloadFolder" xml:space="preserve"><value>选择更新下载文件夹</value></data>
+  <data name="Clear" xml:space="preserve"><value>清除</value></data>
+  <data name="ClearScanHistory" xml:space="preserve"><value>清除扫描历史</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="CloseArchiveCheck" xml:space="preserve"><value>关闭压缩包检查</value></data>
+  <data name="CloseEsc" xml:space="preserve"><value>关闭 (Esc)</value></data>
+  <data name="CloseStorageAnalysis" xml:space="preserve"><value>关闭存储分析</value></data>
+  <data name="Compare" xml:space="preserve"><value>比较</value></data>
+  <data name="CompareWith" xml:space="preserve"><value>比较对象</value></data>
+  <data name="CompareWithFolder" xml:space="preserve"><value>与文件夹比较</value></data>
+  <data name="CompareWithFolderHint" xml:space="preserve"><value>比较文件路径和大小，无需解压任何内容。</value></data>
+  <data name="ComparedFiles" xml:space="preserve"><value>已比较的文件</value></data>
+  <data name="ComparisonProgress" xml:space="preserve"><value>比较进度</value></data>
+  <data name="CreateArchive" xml:space="preserve"><value>创建压缩包</value></data>
+  <data name="CreateArchiveMenu" xml:space="preserve"><value>创建压缩包…</value></data>
+  <data name="CreateArchiveTitle" xml:space="preserve"><value>创建压缩包</value></data>
+  <data name="CreatedNamedArchiveOne" xml:space="preserve"><value>已创建 {0}（{1} 个文件，{2}）</value></data>
+  <data name="CreatedNamedArchiveOther" xml:space="preserve"><value>已创建 {0}（{1} 个文件，{2}）</value></data>
+  <data name="CreatedNamedArchiveVerifiedOne" xml:space="preserve"><value>已创建 {0}（{1} 个文件，{2}）并验证了其内容</value></data>
+  <data name="CreatedNamedArchiveVerifiedOther" xml:space="preserve"><value>已创建 {0}（{1} 个文件，{2}）并验证了其内容</value></data>
+  <data name="CreateNamedArchiveCancelled" xml:space="preserve"><value>已取消创建 {0}</value></data>
+  <data name="CreateNamedArchiveFailed" xml:space="preserve"><value>无法创建 {0}</value></data>
+  <data name="CreatingNamedArchive" xml:space="preserve"><value>正在创建 {0}…</value></data>
+  <data name="DownloadCancelled" xml:space="preserve"><value>下载已取消。</value></data>
+  <data name="DownloadTimedOut" xml:space="preserve"><value>下载超时。请重试。</value></data>
+  <data name="DownloadingUpdate" xml:space="preserve"><value>正在下载更新…</value></data>
+  <data name="DuplicateAddFolder" xml:space="preserve"><value>添加文件夹…</value></data>
+  <data name="DuplicateCancelledMove" xml:space="preserve"><value>已取消。没有移动任何文件。</value></data>
+  <data name="DuplicateChangedDuringScan" xml:space="preserve"><value>在扫描过程中被更改或移动</value></data>
+  <data name="DuplicateCheckingAgainOne" xml:space="preserve"><value>正在再次检查 {0} 个文件…</value></data>
+  <data name="DuplicateCheckingAgainOther" xml:space="preserve"><value>正在再次检查 {0} 个文件…</value></data>
+  <data name="DuplicateChooseFolder" xml:space="preserve"><value>选择要扫描的文件夹</value></data>
+  <data name="DuplicateChooseFoldersThenScan" xml:space="preserve"><value>请选择文件夹，然后扫描。扫描期间只会读取文件，不会更改文件。</value></data>
+  <data name="DuplicateComparingContents" xml:space="preserve"><value>正在比较内容… {1} 个文件中的 {0} 个</value></data>
+  <data name="DuplicateCopiesInLocations" xml:space="preserve"><value>{1} 个位置中有 {0} 个副本</value></data>
+  <data name="DuplicateCopiesOne" xml:space="preserve"><value>{0} 个副本</value></data>
+  <data name="DuplicateCopiesOther" xml:space="preserve"><value>{0} 个副本</value></data>
+  <data name="DuplicateCouldNotBeRead" xml:space="preserve"><value>无法读取。它可能正在使用中，或需要权限</value></data>
+  <data name="DuplicateCouldNotCheck" xml:space="preserve"><value>无法检查这些文件。请重新扫描后再移动。</value></data>
+  <data name="DuplicateCouldNotFinish" xml:space="preserve"><value>扫描未能完成。没有更改任何文件。</value></data>
+  <data name="DuplicateExclude" xml:space="preserve"><value>排除</value></data>
+  <data name="DuplicateExcludeHint" xml:space="preserve"><value>名称、模式或文件夹路径，用分号分隔</value></data>
+  <data name="DuplicateExcludeNames" xml:space="preserve"><value>排除名称、模式或文件夹</value></data>
+  <data name="DuplicateExcludePlaceholder" xml:space="preserve"><value>例如：node_modules; *.tmp</value></data>
+  <data name="DuplicateFileProgress" xml:space="preserve"><value>重复文件扫描进度</value></data>
+  <data name="DuplicateFiles" xml:space="preserve"><value>重复文件</value></data>
+  <data name="DuplicateGroupTitle" xml:space="preserve"><value>{0} · 每个 {1}</value></data>
+  <data name="DuplicateGroupsOne" xml:space="preserve"><value>{0} 组</value></data>
+  <data name="DuplicateGroupsOther" xml:space="preserve"><value>{0} 组</value></data>
+  <data name="DuplicateHardLink" xml:space="preserve"><value>硬链接</value></data>
+  <data name="DuplicateHardLinkHint" xml:space="preserve"><value>它与另一路径共享存储。只有删除所有链接后才会释放空间。</value></data>
+  <data name="DuplicateHelpText" xml:space="preserve"><value>按空格键选择文件，或按 Enter 打开其所在位置。</value></data>
+  <data name="DuplicateIssueCouldNotCheckHardLinks" xml:space="preserve"><value>无法检查此位置是否存在硬链接</value></data>
+  <data name="DuplicateKept" xml:space="preserve"><value>保留</value></data>
+  <data name="DuplicateKeptHint" xml:space="preserve"><value>始终会保留一份副本。请先取消选择另一个文件，才能选择此文件。</value></data>
+  <data name="DuplicateLeftBecauseChangedOne" xml:space="preserve"><value>有 {0} 个文件因内容或剩余副本已更改而留在原处。</value></data>
+  <data name="DuplicateLeftBecauseChangedOther" xml:space="preserve"><value>有 {0} 个文件因内容或剩余副本已更改而留在原处。</value></data>
+  <data name="DuplicateLeftBecauseNoBinOne" xml:space="preserve"><value>有 {0} 个文件因该位置没有{1}而留在原处。</value></data>
+  <data name="DuplicateLeftBecauseNoBinOther" xml:space="preserve"><value>有 {0} 个文件因该位置没有{1}而留在原处。</value></data>
+  <data name="DuplicateLocationAccessible" xml:space="preserve"><value>{0}，位于 {1}，修改于 {2}{3}，{4}</value></data>
+  <data name="DuplicateLocationHardLink" xml:space="preserve"><value>，硬链接</value></data>
+  <data name="DuplicateLookingForFiles" xml:space="preserve"><value>正在查找文件…</value></data>
+  <data name="DuplicateLookingForFilesFound" xml:space="preserve"><value>正在查找文件… 已找到 {0} 个</value></data>
+  <data name="DuplicateMoveConfirmMessage" xml:space="preserve"><value>每组至少保留一份副本。系统会先再次检查文件，已更改的文件会留在原处。清空{0}后才会释放空间。</value></data>
+  <data name="DuplicateMoveConfirmTitleOne" xml:space="preserve"><value>要将 {0} 个文件移到{1}吗？</value></data>
+  <data name="DuplicateMoveConfirmTitleOther" xml:space="preserve"><value>要将 {0} 个文件移到{1}吗？</value></data>
+  <data name="DuplicateMoveCouldNotOne" xml:space="preserve"><value>有 {0} 个文件无法移动。</value></data>
+  <data name="DuplicateMoveCouldNotOther" xml:space="preserve"><value>有 {0} 个文件无法移动。</value></data>
+  <data name="DuplicateMoveToBin" xml:space="preserve"><value>移到{0}</value></data>
+  <data name="DuplicateMoveToBinOne" xml:space="preserve"><value>将 {0} 个文件移到{1}</value></data>
+  <data name="DuplicateMoveToBinOther" xml:space="preserve"><value>将 {0} 个文件移到{1}</value></data>
+  <data name="DuplicateMovedToBinOne" xml:space="preserve"><value>已将 {0} 个文件移到{1}。</value></data>
+  <data name="DuplicateMovedToBinOther" xml:space="preserve"><value>已将 {0} 个文件移到{1}。</value></data>
+  <data name="DuplicateNoDuplicates" xml:space="preserve"><value>未找到重复文件。</value></data>
+  <data name="DuplicateNoDuplicatesChecked" xml:space="preserve"><value>在可检查的文件中未找到重复项。</value></data>
+  <data name="DuplicateNoFilesMoved" xml:space="preserve"><value>没有移动任何文件。</value></data>
+  <data name="DuplicateNoFilesSelected" xml:space="preserve"><value>未选择文件</value></data>
+  <data name="DuplicateNoFoldersChosen" xml:space="preserve"><value>未选择文件夹</value></data>
+  <data name="DuplicateNoSpaceToReclaim" xml:space="preserve"><value>没有可回收的空间</value></data>
+  <data name="DuplicateOnlineOnly" xml:space="preserve"><value>仅在线可用。已跳过，以免下载</value></data>
+  <data name="DuplicateOpenFileLocation" xml:space="preserve"><value>打开文件位置</value></data>
+  <data name="DuplicateRemoveRoot" xml:space="preserve"><value>移除 {0}</value></data>
+  <data name="DuplicateScanCancelled" xml:space="preserve"><value>扫描已取消。没有更改任何文件。</value></data>
+  <data name="DuplicateScannedOne" xml:space="preserve"><value>已扫描 {0} 个文件</value></data>
+  <data name="DuplicateScannedOther" xml:space="preserve"><value>已扫描 {0} 个文件</value></data>
+  <data name="DuplicateSelectExtraCopies" xml:space="preserve"><value>选择多余副本</value></data>
+  <data name="DuplicateSelectExtraCopiesHint" xml:space="preserve"><value>每组保留最旧的副本</value></data>
+  <data name="DuplicateSelectedReclaimableOne" xml:space="preserve"><value>已选择 {0} 个文件 · 大约可回收 {1}</value></data>
+  <data name="DuplicateSelectedReclaimableOther" xml:space="preserve"><value>已选择 {0} 个文件 · 大约可回收 {1}</value></data>
+  <data name="DuplicateShowDuplicates" xml:space="preserve"><value>显示重复文件</value></data>
+  <data name="DuplicateShowSkippedOne" xml:space="preserve"><value>显示 {0} 个已跳过的项目</value></data>
+  <data name="DuplicateShowSkippedOther" xml:space="preserve"><value>显示 {0} 个已跳过的项目</value></data>
+  <data name="DuplicateStateKept" xml:space="preserve"><value>已保留</value></data>
+  <data name="DuplicateStateNotSelected" xml:space="preserve"><value>未选择</value></data>
+  <data name="DuplicateStateSelected" xml:space="preserve"><value>已选择</value></data>
+  <data name="DuplicateSummary" xml:space="preserve"><value>{0} 组相同文件 · 最多可回收 {1} · {2}</value></data>
+  <data name="DuplicateUpToReclaimable" xml:space="preserve"><value>最多可回收 {0}</value></data>
+  <data name="EarlierScanToCompareWith" xml:space="preserve"><value>用于比较的较早扫描</value></data>
+  <data name="EnableIndexing" xml:space="preserve"><value>启用索引</value></data>
+  <data name="DisableIndexing" xml:space="preserve"><value>停用索引</value></data>
+  <data name="ExistingArchiveUnchanged" xml:space="preserve"><value>现有压缩包未被更改。</value></data>
+  <data name="ExtractTo" xml:space="preserve"><value>解压到…</value></data>
+  <data name="FilenameIndex" xml:space="preserve"><value>文件名索引</value></data>
+  <data name="FilenameIndexDescription" xml:space="preserve"><value>在所选文件夹中搜索文件名，无需每次查询都扫描磁盘。文件内容从不建立索引。</value></data>
+  <data name="FindDuplicateFiles" xml:space="preserve"><value>查找重复文件</value></data>
+  <data name="FindDuplicateFilesMenu" xml:space="preserve"><value>查找重复文件…</value></data>
+  <data name="Format" xml:space="preserve"><value>格式</value></data>
+  <data name="GoToParentFolderInBreakdown" xml:space="preserve"><value>转到此明细中的上级文件夹</value></data>
+  <data name="HiddenFiles" xml:space="preserve"><value>隐藏文件</value></data>
+  <data name="IncludedFolders" xml:space="preserve"><value>包含的文件夹</value></data>
+  <data name="IndexAddExclusion" xml:space="preserve"><value>添加排除项</value></data>
+  <data name="IndexAddFolder" xml:space="preserve"><value>添加文件夹</value></data>
+  <data name="IndexChooseExclusion" xml:space="preserve"><value>选择要排除的文件夹</value></data>
+  <data name="IndexChooseFolder" xml:space="preserve"><value>选择要建立索引的文件夹</value></data>
+  <data name="IndexCoverage" xml:space="preserve"><value>{1} 个文件夹中有 {0} 个已就绪 · {2} 个条目</value></data>
+  <data name="IndexEntriesOne" xml:space="preserve"><value>{0} 个条目</value></data>
+  <data name="IndexEntriesOther" xml:space="preserve"><value>{0} 个条目</value></data>
+  <data name="IndexExcludedFolders" xml:space="preserve"><value>排除的文件夹</value></data>
+  <data name="IndexExcludedFoldersHint" xml:space="preserve"><value>跳过这些文件夹及其子文件夹。</value></data>
+  <data name="IndexFallbackHint" xml:space="preserve"><value>索引暂停或不可用时，搜索会直接扫描文件名。恢复后会刷新索引。</value></data>
+  <data name="IndexNoFoldersSelected" xml:space="preserve"><value>未选择文件夹</value></data>
+  <data name="IndexRemoveExclusion" xml:space="preserve"><value>移除排除项 {0}</value></data>
+  <data name="IndexRemoveFolder" xml:space="preserve"><value>移除文件夹 {0}</value></data>
+  <data name="IndexSaveFailed" xml:space="preserve"><value>无法保存索引设置。请重试。</value></data>
+  <data name="NetworkOfflineCachedTimestamp" xml:space="preserve"><value>上次更新 {0}</value></data>
+  <data name="NetworkOfflineCachedTitle" xml:space="preserve"><value>离线 · 正在显示缓存项目</value></data>
+  <data name="NetworkOfflineNoCacheDetail" xml:space="preserve"><value>此网络位置没有可用的缓存数据。</value></data>
+  <data name="NoCompatibleDownloadFound" xml:space="preserve"><value>— 未找到兼容的下载。</value></data>
+  <data name="PressShortcut" xml:space="preserve"><value>请按下快捷键</value></data>
+  <data name="Reassign" xml:space="preserve"><value>重新分配</value></data>
+  <data name="RebuildIndex" xml:space="preserve"><value>重建</value></data>
+  <data name="Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="RemoveScanHistoryHint" xml:space="preserve"><value>移除为此文件夹保存的大小</value></data>
+  <data name="Reset" xml:space="preserve"><value>重置</value></data>
+  <data name="RestoreAllDefaults" xml:space="preserve"><value>恢复全部默认值</value></data>
+  <data name="Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="ResumeFolderSizeCalculation" xml:space="preserve"><value>继续计算文件夹大小</value></data>
+  <data name="ResumeScan" xml:space="preserve"><value>继续扫描</value></data>
+  <data name="RetryButton" xml:space="preserve"><value>重试</value></data>
+  <data name="SaveUpdateFailed" xml:space="preserve"><value>无法保存更新。请检查目标位置后重试。</value></data>
+  <data name="Scan" xml:space="preserve"><value>扫描</value></data>
+  <data name="ScanningFolder" xml:space="preserve"><value>正在扫描文件夹</value></data>
+  <data name="SearchCommands" xml:space="preserve"><value>搜索命令</value></data>
+  <data name="SearchIndexedTooltip" xml:space="preserve"><value>在“设置 → 搜索和索引”中配置的根目录中搜索文件名</value></data>
+  <data name="SearchIndexing" xml:space="preserve"><value>搜索和索引</value></data>
+  <data name="SelectShortcutHint" xml:space="preserve"><value>选择一个快捷键并按下组合键。按 Esc 取消。</value></data>
+  <data name="ShortcutAlreadyAssigned" xml:space="preserve"><value>{0} 已分配给 {1}。按 Enter 重新分配，或按 Esc 取消。</value></data>
+  <data name="ShortcutChangeFor" xml:space="preserve"><value>更改 {0} 的快捷键</value></data>
+  <data name="ShortcutFilePane" xml:space="preserve"><value>文件窗格</value></data>
+  <data name="ShortcutFilePaneSuffix" xml:space="preserve"><value>{0}（文件窗格）</value></data>
+  <data name="ShortcutRemoveFor" xml:space="preserve"><value>移除 {0} 的快捷键</value></data>
+  <data name="ShortcutReservedFor" xml:space="preserve"><value>此快捷键保留给{0}。</value></data>
+  <data name="ShortcutResetFor" xml:space="preserve"><value>重置 {0} 的快捷键</value></data>
+  <data name="ShortcutScope" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ShortcutUnassigned" xml:space="preserve"><value>未分配</value></data>
+  <data name="ShortcutWindow" xml:space="preserve"><value>窗口</value></data>
+  <data name="ShortcutWindowSuffix" xml:space="preserve"><value>{0}（窗口）</value></data>
+  <data name="ShowInFileList" xml:space="preserve"><value>在文件列表中显示</value></data>
+  <data name="ShowInFileListHint" xml:space="preserve"><value>关闭此面板并在当前窗格中选择该项目</value></data>
+  <data name="ShowMatchingFiles" xml:space="preserve"><value>显示匹配的文件</value></data>
+  <data name="StatusCentreShortcut" xml:space="preserve"><value>状态中心 (Ctrl+Shift+J)</value></data>
+  <data name="StopComparing" xml:space="preserve"><value>停止比较</value></data>
+  <data name="StopTest" xml:space="preserve"><value>停止测试</value></data>
+  <data name="StorageAtLeast" xml:space="preserve"><value>至少 {0}</value></data>
+  <data name="StorageBreakdown" xml:space="preserve"><value>存储明细</value></data>
+  <data name="StorageBuildOutputsCaption" xml:space="preserve"><value>开发工具通常会重新创建这些文件夹。删除前请逐一检查。</value></data>
+  <data name="StorageCalculateSize" xml:space="preserve"><value>计算大小</value></data>
+  <data name="StorageCancelledNotice" xml:space="preserve"><value>扫描已取消。总计不完整。</value></data>
+  <data name="StorageChangeDetail" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="StorageCounts" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="StorageEmptyFoldersCaption" xml:space="preserve"><value>即使在子文件夹中也不包含任何文件的文件夹。</value></data>
+  <data name="StorageEmptySubfoldersOne" xml:space="preserve"><value>{0} 个空子文件夹</value></data>
+  <data name="StorageEmptySubfoldersOther" xml:space="preserve"><value>{0} 个空子文件夹</value></data>
+  <data name="StorageFailedNotice" xml:space="preserve"><value>无法读取此文件夹。请确认它可用，并且您有权打开它。</value></data>
+  <data name="StorageFileCountOne" xml:space="preserve"><value>{0:N0} 个文件</value></data>
+  <data name="StorageFileCountOther" xml:space="preserve"><value>{0:N0} 个文件</value></data>
+  <data name="StorageFolderCountOne" xml:space="preserve"><value>{0:N0} 个文件夹</value></data>
+  <data name="StorageFolderCountOther" xml:space="preserve"><value>{0:N0} 个文件夹</value></data>
+  <data name="StorageFolderEmpty" xml:space="preserve"><value>此文件夹为空。</value></data>
+  <data name="StorageFoldersCaption" xml:space="preserve"><value>打开文件夹以查看其中的内容。</value></data>
+  <data name="StorageGrowthCaption" xml:space="preserve"><value>保留文件夹最近 {0} 次已完成扫描的大小。</value></data>
+  <data name="StorageGrowthNeedsFullScan" xml:space="preserve"><value>请完成扫描，以便与较早的扫描进行比较。</value></data>
+  <data name="StorageGrowthNeedsSnapshot" xml:space="preserve"><value>没有可比较的较早扫描。请稍后再次分析此文件夹，以查看哪些内容增大了。</value></data>
+  <data name="StorageGrowthPartial" xml:space="preserve"><value>其中一次扫描不完整，因此变化量是近似值。</value></data>
+  <data name="StorageGrowthSummary" xml:space="preserve"><value>总变化：{0}。</value></data>
+  <data name="StorageIncomplete" xml:space="preserve"><value>不完整</value></data>
+  <data name="StorageIncompleteSnapshot" xml:space="preserve"><value>{0}（不完整）</value></data>
+  <data name="StorageLargestFilesCaption" xml:space="preserve"><value>最多显示 {0:N0} 个最大的文件，包括子文件夹。</value></data>
+  <data name="StorageLooseFiles" xml:space="preserve"><value>直接位于此文件夹中的文件</value></data>
+  <data name="StorageNoBuildOutputs" xml:space="preserve"><value>未识别到生成输出、依赖项或工具缓存。</value></data>
+  <data name="StorageNoEmptyFolders" xml:space="preserve"><value>未找到空文件夹。</value></data>
+  <data name="StorageNoEmptyFoldersSoFar" xml:space="preserve"><value>在已读取的部分中未找到空文件夹。</value></data>
+  <data name="StorageNoExtension" xml:space="preserve"><value>无扩展名</value></data>
+  <data name="StorageNoFiles" xml:space="preserve"><value>未找到包含内容的文件。</value></data>
+  <data name="StorageNoGrowth" xml:space="preserve"><value>自那次扫描以来，文件夹大小没有变化。</value></data>
+  <data name="StorageNotCalculated" xml:space="preserve"><value>未计算</value></data>
+  <data name="StorageNothingRead" xml:space="preserve"><value>尚未读取此文件夹的内容。</value></data>
+  <data name="StorageNothingSkipped" xml:space="preserve"><value>没有跳过任何内容。</value></data>
+  <data name="StorageNothingSkippedSoFar" xml:space="preserve"><value>目前尚未跳过任何内容。</value></data>
+  <data name="StorageOutputBuild" xml:space="preserve"><value>生成输出</value></data>
+  <data name="StorageOutputDependencies" xml:space="preserve"><value>依赖项</value></data>
+  <data name="StorageOutputToolCache" xml:space="preserve"><value>工具缓存</value></data>
+  <data name="StorageRowLimit" xml:space="preserve"><value>正在显示 {1:N0} 项中的 {0:N0} 项。</value></data>
+  <data name="StorageScanAgain" xml:space="preserve"><value>重新扫描</value></data>
+  <data name="StorageSizeUnavailable" xml:space="preserve"><value>大小不可用</value></data>
+  <data name="StorageSkipAlreadyCounted" xml:space="preserve"><value>同一项目，已计入</value></data>
+  <data name="StorageSkipLink" xml:space="preserve"><value>链接，未跟随</value></data>
+  <data name="StorageSkipUnreadable" xml:space="preserve"><value>无法读取</value></data>
+  <data name="StorageSkippedCaption" xml:space="preserve"><value>未计入总计的项目。</value></data>
+  <data name="StorageSoFar" xml:space="preserve"><value>目前 {0}</value></data>
+  <data name="StorageStopping" xml:space="preserve"><value>正在停止扫描…</value></data>
+  <data name="StorageTotalHint" xml:space="preserve"><value>文件大小之和。驱动器上占用的空间可能不同。</value></data>
+  <data name="StorageTypesCaption" xml:space="preserve"><value>按扩展名分组的文件，包括子文件夹。</value></data>
+  <data name="StorageUnreadableNoticeOne" xml:space="preserve"><value>有 {0:N0} 个文件夹无法读取。总计不完整。</value></data>
+  <data name="StorageUnreadableNoticeOther" xml:space="preserve"><value>有 {0:N0} 个文件夹无法读取。总计不完整。</value></data>
+  <data name="StorageViewBuildOutputs" xml:space="preserve"><value>生成输出</value></data>
+  <data name="StorageViewEmptyFolders" xml:space="preserve"><value>空文件夹</value></data>
+  <data name="StorageViewFolders" xml:space="preserve"><value>文件夹</value></data>
+  <data name="StorageViewGrowth" xml:space="preserve"><value>增长</value></data>
+  <data name="StorageViewLargestFiles" xml:space="preserve"><value>最大的文件</value></data>
+  <data name="StorageViewSkipped" xml:space="preserve"><value>已跳过</value></data>
+  <data name="StorageViewTypes" xml:space="preserve"><value>文件类型</value></data>
+  <data name="StorageWaiting" xml:space="preserve"><value>扫描完成或取消后会显示明细。</value></data>
+  <data name="TestIntegrity" xml:space="preserve"><value>测试完整性</value></data>
+  <data name="ThumbnailSizeShortcut" xml:space="preserve"><value>缩略图大小（网格视图中按 Ctrl+滚轮）</value></data>
+  <data name="ToolbarLayoutHint" xml:space="preserve"><value>显示、隐藏或重新排列文件工具栏操作。隐藏的操作仍可从命令面板使用。</value></data>
+  <data name="CalculatingFolderSize" xml:space="preserve"><value>正在计算文件夹大小</value></data>
+  <data name="FilterItemsShortcut" xml:space="preserve"><value>筛选此文件夹中的项目 (Ctrl+F)</value></data>
+  <data name="SearchFolderShortcut" xml:space="preserve"><value>搜索此文件夹及所有子文件夹 (Ctrl+Shift+F)</value></data>
+  <data name="AddSelectionShortcut" xml:space="preserve"><value>添加所选内容 (Ctrl+Shift+S)</value></data>
+  <data name="FileShelfCollectHint" xml:space="preserve"><value>选择文件或文件夹，然后按 Ctrl+Shift+S 将它们收集到此处。</value></data>
+  <data name="UpOneFolderShortcut" xml:space="preserve"><value>向上一级文件夹 (Backspace)</value></data>
+  <data name="UpdatePackage" xml:space="preserve"><value>更新包</value></data>
+  <data name="UpdateSavedTo" xml:space="preserve"><value>更新已保存到 {0}</value></data>
+  <data name="VerifyingNamedArchive" xml:space="preserve"><value>正在检查 {0}…</value></data>
+  <data name="WholeArchive" xml:space="preserve"><value>整个压缩包</value></data>
+  <data name="CommandPaletteTitle" xml:space="preserve"><value>命令面板</value></data>
+  <data name="CloseWindowTitle" xml:space="preserve"><value>关闭窗口</value></data>
+  <data name="AnalyseStorageCommand" xml:space="preserve"><value>分析存储</value></data>
+  <data name="FindDuplicateFilesCommand" xml:space="preserve"><value>查找重复文件</value></data>
+  <data name="CreateArchiveCommand" xml:space="preserve"><value>创建压缩包</value></data>
+  <data name="CheckArchiveCommand" xml:space="preserve"><value>检查压缩包</value></data>
+  <data name="NestedArchiveDepth" xml:space="preserve"><value>嵌套压缩包（深度 {0} / {1}）</value></data>
+  <data name="BrowsingArchive" xml:space="preserve"><value>正在浏览压缩包</value></data>
+  <data name="ArchiveBannerSelected" xml:space="preserve"><value>已选择 {0} 项 · 解压或拖出</value></data>
+  <data name="SelectFilesToExtractOrDragOut" xml:space="preserve"><value>选择要解压或拖出的文件</value></data>
+  <data name="IncorrectPasswordForArchive" xml:space="preserve"><value>{0} 的密码不正确。请重试。</value></data>
+  <data name="EnterPasswordToUnlockArchive" xml:space="preserve"><value>输入密码以解锁 {0}。密码不会被保存。</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>需要密码</value></data>
+  <data name="Unlock" xml:space="preserve"><value>解锁</value></data>
+  <data name="Password" xml:space="preserve"><value>密码</value></data>
+  <data name="ExtractionCancelled" xml:space="preserve"><value>已取消解压</value></data>
+  <data name="ExtractSelectedItemsTo" xml:space="preserve"><value>将所选项目解压到</value></data>
+  <data name="ShortcutScopeFocusNavigation" xml:space="preserve"><value>焦点导航</value></data>
+  <data name="ShortcutScopeContextMenu" xml:space="preserve"><value>上下文菜单</value></data>
+  <data name="ShortcutScopeSystem" xml:space="preserve"><value>系统</value></data>
+  <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>导航和编辑</value></data>
+  <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>文本编辑</value></data>
+  <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>正在比较内容… {1} 个文件中的 {0} 个</value></data>
+</root>

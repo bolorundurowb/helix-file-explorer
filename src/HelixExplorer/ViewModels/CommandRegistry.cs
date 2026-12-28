@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Input;
 using Avalonia.Input;
 using HelixExplorer.Core.Models;
@@ -22,115 +23,115 @@ public static class CommandRegistry
 
     public static IReadOnlyList<CommandDefinition<MainWindowViewModel>> Palette { get; } =
     [
-        Window("window.commandPalette", "Command Palette", "View", vm => vm.ToggleCommandPaletteCommand.Execute(null), "Ctrl+Shift+P"),
-        Window("file.properties", "Properties", "File", vm => vm.ShowPropertiesCommand.Execute(null), "Alt+Enter", vm => vm.ShowPropertiesCommand.CanExecute(null)),
-        Window("window.close", "Close Window", "File", vm => vm.CloseWindowCommand.Execute(null), "Ctrl+Shift+W"),
-        Window("file.newTab", "New Tab", "File", vm => vm.NewTabCommand.Execute(null), "Ctrl+T"),
-        Window("settings.resetToolbarLayout", "Reset Toolbar Layout", "Settings", vm => vm.ResetToolbarLayoutCommand.Execute(null), ""),
-        Window("file.closeTab", "Close Tab", "File", vm => vm.CloseSelectedTabCommand.Execute(null), "Ctrl+W"),
-        Window("appearance.toggleTheme", "Toggle Theme", "Appearance", vm => vm.ToggleThemeCommand.Execute(null)),
-        Window("file.newWindow", "New Window", "File", vm => vm.NewWindowCommand.Execute(null), "Ctrl+N"),
-        Window("file.reopenClosedTab", "Reopen Closed Tab", "File", vm => vm.ReopenClosedTabCommand.Execute(null), "Ctrl+Shift+T", CanReopenClosedTab),
-        Window("view.workspaces", "Workspaces", "View", vm => vm.ShowWorkspacesCommand.Execute(null)),
-        Window("view.toggleSidebar", "Toggle Sidebar", "View", vm => vm.ToggleSidebarCommand.Execute(null)),
-        Window("view.toggleDualPane", "Toggle Dual Pane", "View", vm => vm.ToggleDualPaneCommand.Execute(null), "Ctrl+D"),
-        Window("view.toggleLinkedNavigation", "Link Split Pane Navigation", "View", vm => vm.SelectedTab?.ToggleLinkedNavigationCommand.Execute(null), canExecute: vm => vm.IsDualPaneActive),
-        Window("view.compareFolders", "Compare Open Folders", "View", vm => _ = vm.SelectedTab?.CompareFoldersCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
-        Window("view.compareFolderTrees", "Compare Folder Trees and Sync", "View", vm => _ = vm.OpenFolderSyncCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
-        Window(AnalyzeStorageId, "Analyse Storage", "View", vm => vm.ActivePane?.AnalyzeStorageCommand.Execute(null), canExecute: vm => vm.ActivePane?.AnalyzeStorageCommand.CanExecute(null) == true),
-        Window("file.findDuplicates", "Find Duplicate Files", "File", vm => vm.ShowDuplicateFilesCommand.Execute(null)),
-        Window("view.togglePreviewPane", "Toggle Preview Pane", "View", vm => vm.TogglePreviewPaneCommand.Execute(null), "Alt+P"),
-        Window("view.previewPanePlacement", "Switch Preview Pane Placement", "View", vm => vm.TogglePreviewPanePlacementCommand.Execute(null)),
-        Window("view.filter", "Filter", "View", vm => vm.FocusFilterCommand.Execute(null), "Ctrl+F"),
-        Window("view.search", "Search", "View", vm => vm.FocusSearchCommand.Execute(null), "Ctrl+Shift+F"),
-        Window("view.settings", "Settings", "View", vm => vm.OpenSettingsCommand.Execute(null)),
-        Window("view.toggleStatusCentre", "Toggle Status Centre", "View", vm => vm.ToggleStatusCentreCommand.Execute(null), "Ctrl+Shift+J"),
-        Window("navigation.back", "Go Back", "Navigation", vm => vm.ActivePane?.GoBackCommand.Execute(null), "Alt+Left", CanGoBack),
-        Window("navigation.forward", "Go Forward", "Navigation", vm => vm.ActivePane?.GoForwardCommand.Execute(null), "Alt+Right", CanGoForward),
-        Window("navigation.up", "Go Up", "Navigation", vm => vm.ActivePane?.GoUpCommand.Execute(null), "Alt+Up", CanGoUp),
-        Window("navigation.goToFolder", "Go to Folder", "Navigation", vm => vm.EditPathCommand.Execute(null), "Ctrl+L", CanEditPath),
-        Window("navigation.refresh", "Refresh", "Navigation", vm => vm.ActivePane?.RefreshCommand.Execute(null), "F5"),
-        Window("file.newFolder", "New Folder", "File", vm => vm.NewFolderCommand.Execute(null), "Ctrl+Shift+N", CanCreateFolder),
-        Window("view.layout.details", "Details View", "View", vm => vm.SetViewModeCommand.Execute(LayoutMode.Details)),
-        Window("view.layout.list", "List View", "View", vm => vm.SetViewModeCommand.Execute(LayoutMode.List)),
-        Window("view.layout.grid", "Grid View", "View", vm => vm.SetViewModeCommand.Execute(LayoutMode.Grid)),
-        Window("view.layout.miller", "Columns View", "View", vm => vm.SetViewModeCommand.Execute(LayoutMode.Miller)),
-        Window("view.showHidden", "Show Hidden Items", "View", vm => vm.ToggleShowHiddenFilesCommand.Execute(null)),
-        Window("view.showExtensions", "Show File Extensions", "View", vm => vm.ToggleShowFileExtensionsCommand.Execute(null)),
-        Window("selection.all", "Select All", "Selection", vm => vm.SelectAllCommand.Execute(null), "Ctrl+A", CanSelectAll),
-        Window("selection.clear", "Clear Selection", "Selection", vm => vm.ClearSelectionCommand.Execute(null), "Escape", CanClearSelection),
-        Window("selection.invert", "Invert Selection", "Selection", vm => vm.InvertSelectionCommand.Execute(null), "Ctrl+Shift+A", CanInvertSelection),
-        Window("file.copyPath", "Copy Path", "File", vm => vm.CopyPathCommand.Execute(null), "Ctrl+Shift+C", CanCopyPath),
-        Window("view.pinCurrentFolder", "Add Current Folder to Favourites", "View", vm => vm.PinCurrentFolderCommand.Execute(null), canExecute: CanPinCurrentFolder),
-        Window("file.undo", "Undo", "File", vm => _ = vm.UndoCommand.ExecuteAsync(null), "Ctrl+Z", CanUndo),
-        Window("file.redo", "Redo", "File", vm => _ = vm.RedoCommand.ExecuteAsync(null), "Ctrl+Y", CanRedo),
-        Window("file.cut", "Cut", "File", vm => vm.CutCommand.Execute(null), "Ctrl+X", CanCut),
-        Window("file.copy", "Copy", "File", vm => vm.CopyCommand.Execute(null), "Ctrl+C", CanCopy),
-        Window("file.copyToOtherPane", "Copy to Other Pane", "File", vm => _ = vm.CopyToOtherPaneCommand.ExecuteAsync(null), "Alt+F5", CanCopyToOtherPane),
-        Window("file.moveToOtherPane", "Move to Other Pane", "File", vm => _ = vm.MoveToOtherPaneCommand.ExecuteAsync(null), "Alt+F6", CanMoveToOtherPane),
-        Window("file.stageToShelf", "Add Selection to File Shelf", "File", vm => vm.AddSelectionToShelfCommand.Execute(null), "Ctrl+Shift+S", vm => vm.ActivePane?.HasSelectionForOps == true),
-        Window("file.createArchive", "Create Archive", "File", vm => vm.OpenArchiveCreationCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCreateArchive == true),
-        Window("file.checkArchive", "Check Archive", "File", vm => vm.OpenArchiveCheckCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCheckArchive == true),
-        Window("navigation.restorePreDragLocation", "Return to Pre-Drag Folder", "Navigation", vm => vm.SpringLoadedDrag.RestoreOriginCommand.Execute(null), canExecute: vm => vm.SpringLoadedDrag.HasNavigated),
-        Window("file.paste", "Paste", "File", vm => vm.PasteCommand.Execute(null), "Ctrl+V", CanPaste),
-        Window("file.delete", "Delete", "File", vm => vm.DeleteCommand.Execute(null), "Delete", CanDelete),
-        Window("file.deletePermanently", "Delete Permanently", "File", vm => vm.DeletePermanentlyCommand.Execute(null), "Shift+Delete", CanDeletePermanently),
-        Window("view.nextTab", "Next Tab", "View", vm => vm.SelectNextTabCommand.Execute(null), "Ctrl+Tab"),
-        Window("view.previousTab", "Previous Tab", "View", vm => vm.SelectPreviousTabCommand.Execute(null), "Ctrl+Shift+Tab"),
-        Window("view.toggleTabOrientation", "Switch Tab Orientation", "View", vm => vm.ToggleTabOrientationCommand.Execute(null)),
-        Window("view.previewTabSummary", "Preview Active Tab Summary", "View", vm => vm.ToggleActiveTabPreviewCommand.Execute(null), "Alt+Shift+P"),
-        Window("view.searchTabs", "Search Tabs", "View", vm => vm.OpenTabSearchCommand.Execute(null), "Ctrl+Shift+O"),
-        Window("view.newTabGroup", "New Tab Group", "View", vm => vm.CreateTabGroupForSelectedTabCommand.Execute(null)),
-        Window("view.moveTabEarlier", "Move Tab Earlier", "View", vm => vm.MoveSelectedTabEarlierCommand.Execute(null), "Ctrl+Shift+PageUp"),
-        Window("view.moveTabLater", "Move Tab Later", "View", vm => vm.MoveSelectedTabLaterCommand.Execute(null), "Ctrl+Shift+PageDown"),
-        Window("file.rename", "Rename", "File", vm => vm.RenameCommand.Execute(null), "F2", CanRename),
+        Window("window.commandPalette", UiStrings.Get("CommandPaletteTitle"), UiStrings.Get("View"), vm => vm.ToggleCommandPaletteCommand.Execute(null), "Ctrl+Shift+P"),
+        Window("file.properties", UiStrings.Get("Properties"), UiStrings.Get("File"), vm => vm.ShowPropertiesCommand.Execute(null), "Alt+Enter", vm => vm.ShowPropertiesCommand.CanExecute(null)),
+        Window("window.close", UiStrings.Get("CloseWindowTitle"), UiStrings.Get("File"), vm => vm.CloseWindowCommand.Execute(null), "Ctrl+Shift+W"),
+        Window("file.newTab", UiStrings.Get("NewTab2"), UiStrings.Get("File"), vm => vm.NewTabCommand.Execute(null), "Ctrl+T"),
+        Window("settings.resetToolbarLayout", UiStrings.Get("ResetToolbarLayout"), UiStrings.Get("Settings"), vm => vm.ResetToolbarLayoutCommand.Execute(null), ""),
+        Window("file.closeTab", UiStrings.Get("CloseTab2"), UiStrings.Get("File"), vm => vm.CloseSelectedTabCommand.Execute(null), "Ctrl+W"),
+        Window("appearance.toggleTheme", UiStrings.Get("ToggleTheme"), UiStrings.Get("Appearance"), vm => vm.ToggleThemeCommand.Execute(null)),
+        Window("file.newWindow", UiStrings.Get("NewWindow2"), UiStrings.Get("File"), vm => vm.NewWindowCommand.Execute(null), "Ctrl+N"),
+        Window("file.reopenClosedTab", UiStrings.Get("ReopenClosedTab2"), UiStrings.Get("File"), vm => vm.ReopenClosedTabCommand.Execute(null), "Ctrl+Shift+T", CanReopenClosedTab),
+        Window("view.workspaces", UiStrings.Get("Workspaces"), UiStrings.Get("View"), vm => vm.ShowWorkspacesCommand.Execute(null)),
+        Window("view.toggleSidebar", UiStrings.Get("ToggleSidebar"), UiStrings.Get("View"), vm => vm.ToggleSidebarCommand.Execute(null)),
+        Window("view.toggleDualPane", UiStrings.Get("ToggleDualPane"), UiStrings.Get("View"), vm => vm.ToggleDualPaneCommand.Execute(null), "Ctrl+D"),
+        Window("view.toggleLinkedNavigation", UiStrings.Get("LinkSplitPaneNavigation"), UiStrings.Get("View"), vm => vm.SelectedTab?.ToggleLinkedNavigationCommand.Execute(null), canExecute: vm => vm.IsDualPaneActive),
+        Window("view.compareFolders", UiStrings.Get("CompareOpenFolders"), UiStrings.Get("View"), vm => _ = vm.SelectedTab?.CompareFoldersCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
+        Window("view.compareFolderTrees", UiStrings.Get("CompareFolderTreesAndSync"), UiStrings.Get("View"), vm => _ = vm.OpenFolderSyncCommand.ExecuteAsync(null), canExecute: vm => vm.IsDualPaneActive),
+        Window(AnalyzeStorageId, UiStrings.Get("AnalyseStorageCommand"), UiStrings.Get("View"), vm => vm.ActivePane?.AnalyzeStorageCommand.Execute(null), canExecute: vm => vm.ActivePane?.AnalyzeStorageCommand.CanExecute(null) == true),
+        Window("file.findDuplicates", UiStrings.Get("FindDuplicateFilesCommand"), UiStrings.Get("File"), vm => vm.ShowDuplicateFilesCommand.Execute(null)),
+        Window("view.togglePreviewPane", UiStrings.Get("TogglePreviewPane"), UiStrings.Get("View"), vm => vm.TogglePreviewPaneCommand.Execute(null), "Alt+P"),
+        Window("view.previewPanePlacement", UiStrings.Get("SwitchPreviewPanePlacement"), UiStrings.Get("View"), vm => vm.TogglePreviewPanePlacementCommand.Execute(null)),
+        Window("view.filter", UiStrings.Get("Filter"), UiStrings.Get("View"), vm => vm.FocusFilterCommand.Execute(null), "Ctrl+F"),
+        Window("view.search", UiStrings.Get("Search"), UiStrings.Get("View"), vm => vm.FocusSearchCommand.Execute(null), "Ctrl+Shift+F"),
+        Window("view.settings", UiStrings.Get("Settings"), UiStrings.Get("View"), vm => vm.OpenSettingsCommand.Execute(null)),
+        Window("view.toggleStatusCentre", UiStrings.Get("ToggleStatusCentre"), UiStrings.Get("View"), vm => vm.ToggleStatusCentreCommand.Execute(null), "Ctrl+Shift+J"),
+        Window("navigation.back", UiStrings.Get("GoBack2"), UiStrings.Get("Navigation"), vm => vm.ActivePane?.GoBackCommand.Execute(null), "Alt+Left", CanGoBack),
+        Window("navigation.forward", UiStrings.Get("GoForward2"), UiStrings.Get("Navigation"), vm => vm.ActivePane?.GoForwardCommand.Execute(null), "Alt+Right", CanGoForward),
+        Window("navigation.up", UiStrings.Get("GoUp2"), UiStrings.Get("Navigation"), vm => vm.ActivePane?.GoUpCommand.Execute(null), "Alt+Up", CanGoUp),
+        Window("navigation.goToFolder", UiStrings.Get("GoToFolder"), UiStrings.Get("Navigation"), vm => vm.EditPathCommand.Execute(null), "Ctrl+L", CanEditPath),
+        Window("navigation.refresh", UiStrings.Get("Refresh"), UiStrings.Get("Navigation"), vm => vm.ActivePane?.RefreshCommand.Execute(null), "F5"),
+        Window("file.newFolder", UiStrings.Get("NewFolder2"), UiStrings.Get("File"), vm => vm.NewFolderCommand.Execute(null), "Ctrl+Shift+N", CanCreateFolder),
+        Window("view.layout.details", UiStrings.Get("DetailsView"), UiStrings.Get("View"), vm => vm.SetViewModeCommand.Execute(LayoutMode.Details)),
+        Window("view.layout.list", UiStrings.Get("ListView"), UiStrings.Get("View"), vm => vm.SetViewModeCommand.Execute(LayoutMode.List)),
+        Window("view.layout.grid", UiStrings.Get("GridView"), UiStrings.Get("View"), vm => vm.SetViewModeCommand.Execute(LayoutMode.Grid)),
+        Window("view.layout.miller", UiStrings.Get("ColumnsView"), UiStrings.Get("View"), vm => vm.SetViewModeCommand.Execute(LayoutMode.Miller)),
+        Window("view.showHidden", UiStrings.Get("ShowHiddenItems"), UiStrings.Get("View"), vm => vm.ToggleShowHiddenFilesCommand.Execute(null)),
+        Window("view.showExtensions", UiStrings.Get("ShowFileExtensions"), UiStrings.Get("View"), vm => vm.ToggleShowFileExtensionsCommand.Execute(null)),
+        Window("selection.all", UiStrings.Get("SelectAll2"), UiStrings.Get("Selection"), vm => vm.SelectAllCommand.Execute(null), "Ctrl+A", CanSelectAll),
+        Window("selection.clear", UiStrings.Get("ClearSelection2"), UiStrings.Get("Selection"), vm => vm.ClearSelectionCommand.Execute(null), "Escape", CanClearSelection),
+        Window("selection.invert", UiStrings.Get("InvertSelection2"), UiStrings.Get("Selection"), vm => vm.InvertSelectionCommand.Execute(null), "Ctrl+Shift+A", CanInvertSelection),
+        Window("file.copyPath", UiStrings.Get("CopyPath2"), UiStrings.Get("File"), vm => vm.CopyPathCommand.Execute(null), "Ctrl+Shift+C", CanCopyPath),
+        Window("view.pinCurrentFolder", UiStrings.Get("AddCurrentFolderToFavourites"), UiStrings.Get("View"), vm => vm.PinCurrentFolderCommand.Execute(null), canExecute: CanPinCurrentFolder),
+        Window("file.undo", UiStrings.Get("Undo"), UiStrings.Get("File"), vm => _ = vm.UndoCommand.ExecuteAsync(null), "Ctrl+Z", CanUndo),
+        Window("file.redo", UiStrings.Get("Redo"), UiStrings.Get("File"), vm => _ = vm.RedoCommand.ExecuteAsync(null), "Ctrl+Y", CanRedo),
+        Window("file.cut", UiStrings.Get("Cut"), UiStrings.Get("File"), vm => vm.CutCommand.Execute(null), "Ctrl+X", CanCut),
+        Window("file.copy", UiStrings.Get("Copy"), UiStrings.Get("File"), vm => vm.CopyCommand.Execute(null), "Ctrl+C", CanCopy),
+        Window("file.copyToOtherPane", UiStrings.Get("CopyToOtherPane"), UiStrings.Get("File"), vm => _ = vm.CopyToOtherPaneCommand.ExecuteAsync(null), "Alt+F5", CanCopyToOtherPane),
+        Window("file.moveToOtherPane", UiStrings.Get("MoveToOtherPane"), UiStrings.Get("File"), vm => _ = vm.MoveToOtherPaneCommand.ExecuteAsync(null), "Alt+F6", CanMoveToOtherPane),
+        Window("file.stageToShelf", UiStrings.Get("AddSelectionToFileShelf"), UiStrings.Get("File"), vm => vm.AddSelectionToShelfCommand.Execute(null), "Ctrl+Shift+S", vm => vm.ActivePane?.HasSelectionForOps == true),
+        Window("file.createArchive", UiStrings.Get("CreateArchiveCommand"), UiStrings.Get("File"), vm => vm.OpenArchiveCreationCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCreateArchive == true),
+        Window("file.checkArchive", UiStrings.Get("CheckArchiveCommand"), UiStrings.Get("File"), vm => vm.OpenArchiveCheckCommand.Execute(vm.ActivePane), canExecute: vm => vm.ActivePane?.CanCheckArchive == true),
+        Window("navigation.restorePreDragLocation", UiStrings.Get("ReturnToPreDragFolder"), UiStrings.Get("Navigation"), vm => vm.SpringLoadedDrag.RestoreOriginCommand.Execute(null), canExecute: vm => vm.SpringLoadedDrag.HasNavigated),
+        Window("file.paste", UiStrings.Get("Paste"), UiStrings.Get("File"), vm => vm.PasteCommand.Execute(null), "Ctrl+V", CanPaste),
+        Window("file.delete", UiStrings.Get("Delete"), UiStrings.Get("File"), vm => vm.DeleteCommand.Execute(null), "Delete", CanDelete),
+        Window("file.deletePermanently", UiStrings.Get("DeletePermanently2"), UiStrings.Get("File"), vm => vm.DeletePermanentlyCommand.Execute(null), "Shift+Delete", CanDeletePermanently),
+        Window("view.nextTab", UiStrings.Get("NextTab2"), UiStrings.Get("View"), vm => vm.SelectNextTabCommand.Execute(null), "Ctrl+Tab"),
+        Window("view.previousTab", UiStrings.Get("PreviousTab2"), UiStrings.Get("View"), vm => vm.SelectPreviousTabCommand.Execute(null), "Ctrl+Shift+Tab"),
+        Window("view.toggleTabOrientation", UiStrings.Get("SwitchTabOrientation"), UiStrings.Get("View"), vm => vm.ToggleTabOrientationCommand.Execute(null)),
+        Window("view.previewTabSummary", UiStrings.Get("PreviewActiveTabSummary"), UiStrings.Get("View"), vm => vm.ToggleActiveTabPreviewCommand.Execute(null), "Alt+Shift+P"),
+        Window("view.searchTabs", UiStrings.Get("SearchTabs"), UiStrings.Get("View"), vm => vm.OpenTabSearchCommand.Execute(null), "Ctrl+Shift+O"),
+        Window("view.newTabGroup", UiStrings.Get("NewTabGroup"), UiStrings.Get("View"), vm => vm.CreateTabGroupForSelectedTabCommand.Execute(null)),
+        Window("view.moveTabEarlier", UiStrings.Get("MoveTabEarlier"), UiStrings.Get("View"), vm => vm.MoveSelectedTabEarlierCommand.Execute(null), "Ctrl+Shift+PageUp"),
+        Window("view.moveTabLater", UiStrings.Get("MoveTabLater"), UiStrings.Get("View"), vm => vm.MoveSelectedTabLaterCommand.Execute(null), "Ctrl+Shift+PageDown"),
+        Window("file.rename", UiStrings.Get("Rename"), UiStrings.Get("File"), vm => vm.RenameCommand.Execute(null), "F2", CanRename),
         Window(
             OpenInTerminalId,
-            "Open in Terminal",
-            "File",
+            UiStrings.Get("OpenInTerminal"),
+            UiStrings.Get("File"),
             vm => vm.OpenInTerminalCommand.Execute(null),
             MainWindowViewModel.AppDefaultTerminalGesture,
             CanOpenInTerminal),
-        Window("git.switchBranch", "Git: Switch Branch", "Git", vm => _ = vm.ActivePane?.OpenBranchFlyoutCommand.ExecuteAsync(null)),
+        Window("git.switchBranch", UiStrings.Get("GitSwitchBranch"), UiStrings.Get("Git"), vm => _ = vm.ActivePane?.OpenBranchFlyoutCommand.ExecuteAsync(null)),
     ];
 
     public static IReadOnlyList<IReadOnlyList<CommandDefinition<PaneViewModel>>> SortMenu { get; } =
     [
         [
-            Option("sort.column.name", "Name", "Sort", p => p.SortColumn = SortColumn.Name, p => p.SortColumn == SortColumn.Name),
-            Option("sort.column.modified", "Date", "Sort", p => p.SortColumn = SortColumn.Modified, p => p.SortColumn == SortColumn.Modified),
-            Option("sort.column.type", "Type", "Sort", p => p.SortColumn = SortColumn.Type, p => p.SortColumn == SortColumn.Type),
-            Option("sort.column.size", "Size", "Sort", p => p.SortColumn = SortColumn.Size, p => p.SortColumn == SortColumn.Size),
+            Option("sort.column.name", UiStrings.Get("Name"), UiStrings.Get("Sort"), p => p.SortColumn = SortColumn.Name, p => p.SortColumn == SortColumn.Name),
+            Option("sort.column.modified", UiStrings.Get("Date"), UiStrings.Get("Sort"), p => p.SortColumn = SortColumn.Modified, p => p.SortColumn == SortColumn.Modified),
+            Option("sort.column.type", UiStrings.Get("Type"), UiStrings.Get("Sort"), p => p.SortColumn = SortColumn.Type, p => p.SortColumn == SortColumn.Type),
+            Option("sort.column.size", UiStrings.Get("Size"), UiStrings.Get("Sort"), p => p.SortColumn = SortColumn.Size, p => p.SortColumn == SortColumn.Size),
         ],
         [
-            Option("sort.ascending", "Ascending", "Sort", p => p.SortDescending = false, p => !p.SortDescending),
-            Option("sort.descending", "Descending", "Sort", p => p.SortDescending = true, p => p.SortDescending),
+            Option("sort.ascending", UiStrings.Get("Ascending"), UiStrings.Get("Sort"), p => p.SortDescending = false, p => !p.SortDescending),
+            Option("sort.descending", UiStrings.Get("Descending"), UiStrings.Get("Sort"), p => p.SortDescending = true, p => p.SortDescending),
         ],
         [
-            DirectorySortOption("sort.foldersFirst", "Sort folders first", DirectorySortMode.FoldersFirst),
-            DirectorySortOption("sort.filesFirst", "Sort files first", DirectorySortMode.FilesFirst),
-            DirectorySortOption("sort.mixed", "Sort files and folders together", DirectorySortMode.MixedWithFiles),
+            DirectorySortOption("sort.foldersFirst", UiStrings.Get("SortFoldersFirst"), DirectorySortMode.FoldersFirst),
+            DirectorySortOption("sort.filesFirst", UiStrings.Get("SortFilesFirst"), DirectorySortMode.FilesFirst),
+            DirectorySortOption("sort.mixed", UiStrings.Get("SortFilesAndFoldersTogether"), DirectorySortMode.MixedWithFiles),
         ],
     ];
 
     public static IReadOnlyList<IReadOnlyList<CommandDefinition<PaneViewModel>>> GroupByMenu { get; } =
     [
-        [GroupOption("group.none", "None", GroupByMode.None)],
+        [GroupOption("group.none", UiStrings.Get("None"), GroupByMode.None)],
         [
-            GroupOption("group.name", "Name", GroupByMode.Name),
-            GroupOption("group.modified", "Date modified", GroupByMode.Modified),
-            GroupOption("group.type", "Type", GroupByMode.Type),
-            GroupOption("group.size", "Size", GroupByMode.Size),
+            GroupOption("group.name", UiStrings.Get("Name"), GroupByMode.Name),
+            GroupOption("group.modified", UiStrings.Get("DateModified"), GroupByMode.Modified),
+            GroupOption("group.type", UiStrings.Get("Type"), GroupByMode.Type),
+            GroupOption("group.size", UiStrings.Get("Size"), GroupByMode.Size),
         ],
     ];
 
     public static IReadOnlyList<IReadOnlyList<CommandDefinition<PaneViewModel>>> LayoutMenu { get; } =
     [
         [
-            LayoutOption("layout.details", "Details", LayoutMode.Details, "HelixIconTableGeometry"),
-            LayoutOption("layout.list", "List", LayoutMode.List, "HelixIconListGeometry"),
-            LayoutOption("layout.grid", "Grid", LayoutMode.Grid, "HelixIconGridGeometry"),
-            LayoutOption("layout.miller", "Columns", LayoutMode.Miller, "HelixIconLayoutColumnThreeGeometry"),
+            LayoutOption("layout.details", UiStrings.Get("Details"), LayoutMode.Details, "HelixIconTableGeometry"),
+            LayoutOption("layout.list", UiStrings.Get("List"), LayoutMode.List, "HelixIconListGeometry"),
+            LayoutOption("layout.grid", UiStrings.Get("Grid"), LayoutMode.Grid, "HelixIconGridGeometry"),
+            LayoutOption("layout.miller", UiStrings.Get("Columns"), LayoutMode.Miller, "HelixIconLayoutColumnThreeGeometry"),
         ],
     ];
 
@@ -190,10 +191,10 @@ public static class CommandRegistry
 
         return (gesture.Key, gesture.KeyModifiers) switch
         {
-            (Key.Tab, KeyModifiers.Shift) => "Focus navigation",
-            (Key.F10, KeyModifiers.Shift) => "Context menu",
-            (Key.F4, KeyModifiers.Alt) => "System",
-            (Key.Tab, var modifiers) when modifiers.HasFlag(KeyModifiers.Meta) || modifiers.HasFlag(KeyModifiers.Alt) => "System",
+            (Key.Tab, KeyModifiers.Shift) => UiStrings.Get("ShortcutScopeFocusNavigation"),
+            (Key.F10, KeyModifiers.Shift) => UiStrings.Get("ShortcutScopeContextMenu"),
+            (Key.F4, KeyModifiers.Alt) => UiStrings.Get("ShortcutScopeSystem"),
+            (Key.Tab, var modifiers) when modifiers.HasFlag(KeyModifiers.Meta) || modifiers.HasFlag(KeyModifiers.Alt) => UiStrings.Get("ShortcutScopeSystem"),
             _ => null
         };
     }
@@ -201,10 +202,10 @@ public static class CommandRegistry
     private static string? ReservedUnmodifiedScope(Key key)
     {
         if (ReservedNavigationKeys.Contains(key))
-            return "Navigation and editing";
+            return UiStrings.Get("ShortcutScopeNavigationAndEditing");
         if (key is >= Key.F1 and <= Key.F24 || key == Key.Delete)
             return null;
-        return "Text editing";
+        return UiStrings.Get("ShortcutScopeTextEditing");
     }
 
     public static IEnumerable<string> ResolveGestures(CommandDefinition<MainWindowViewModel> definition, MainWindowViewModel window)
@@ -284,13 +285,13 @@ public static class CommandRegistry
         => new(id, label, category, icon, string.Empty, execute, IsChecked: isChecked);
 
     private static CommandDefinition<PaneViewModel> DirectorySortOption(string id, string label, DirectorySortMode mode)
-        => Option(id, label, "Sort", p => p.DirectorySort = mode, p => p.DirectorySort == mode);
+        => Option(id, label, UiStrings.Get("Sort"), p => p.DirectorySort = mode, p => p.DirectorySort == mode);
 
     private static CommandDefinition<PaneViewModel> GroupOption(string id, string label, GroupByMode mode)
-        => Option(id, label, "Group by", p => p.GroupBy = mode, p => p.GroupBy == mode);
+        => Option(id, label, UiStrings.Get("GroupBy"), p => p.GroupBy = mode, p => p.GroupBy == mode);
 
     private static CommandDefinition<PaneViewModel> LayoutOption(string id, string label, LayoutMode mode, string icon)
-        => Option(id, label, "Layout", p => p.SetViewMode(mode), p => p.ViewMode == mode, icon);
+        => Option(id, label, UiStrings.Get("Layout"), p => p.SetViewMode(mode), p => p.ViewMode == mode, icon);
 
     // Window file commands report CanExecute false while the palette query box is focused.
     // These predicates keep that text-focus gate out so a row is dimmed only when the operation itself cannot run.

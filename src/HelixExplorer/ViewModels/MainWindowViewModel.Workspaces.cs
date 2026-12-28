@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.Session;
@@ -9,8 +10,8 @@ public partial class MainWindowViewModel
 {
     private readonly ISettingsStore _workspaceSettings;
     private bool _savingWorkspace;
-    private static readonly StartupChoice HomeStartup = new("Home");
-    private static readonly StartupChoice SessionStartup = new("Last session", RestoreSession: true);
+    private static readonly StartupChoice HomeStartup = new(UiStrings.Get("Home"));
+    private static readonly StartupChoice SessionStartup = new(UiStrings.Get("LastSession"), RestoreSession: true);
     private StartupChoice _startupSelection = SessionStartup;
 
     [ObservableProperty]
@@ -67,22 +68,22 @@ public partial class MainWindowViewModel
     public bool IsSelectedWorkspaceAtStartup => SelectedWorkspace is { } selected && selected.Id == StartupWorkspaceId;
     public string WorkspaceEditorTitle => WorkspaceEditor switch
     {
-        WorkspaceEditorMode.Create => "Save this window",
-        WorkspaceEditorMode.Rename => "Rename workspace",
-        WorkspaceEditorMode.Replace => "Replace saved layout?",
-        WorkspaceEditorMode.Delete => "Delete workspace?",
+        WorkspaceEditorMode.Create => UiStrings.Get("SaveThisWindow"),
+        WorkspaceEditorMode.Rename => UiStrings.Get("RenameWorkspace"),
+        WorkspaceEditorMode.Replace => UiStrings.Get("ReplaceSavedLayout"),
+        WorkspaceEditorMode.Delete => UiStrings.Get("DeleteWorkspace2"),
         _ => string.Empty
     };
     public string WorkspaceEditorAction => WorkspaceEditor switch
     {
-        WorkspaceEditorMode.Rename => "Rename",
-        WorkspaceEditorMode.Replace => "Replace layout",
-        WorkspaceEditorMode.Delete => "Delete workspace",
-        _ => "Save workspace"
+        WorkspaceEditorMode.Rename => UiStrings.Get("Rename"),
+        WorkspaceEditorMode.Replace => UiStrings.Get("ReplaceLayout"),
+        WorkspaceEditorMode.Delete => UiStrings.Get("DeleteWorkspace"),
+        _ => UiStrings.Get("SaveWorkspace")
     };
     public string WorkspaceConfirmation => WorkspaceEditor == WorkspaceEditorMode.Replace
-        ? $"Replace the saved tabs and layout of ‘{SelectedWorkspace?.Name}’ with this window’s current layout?"
-        : $"Remove ‘{SelectedWorkspace?.Name}’ from Workspaces? Your files and open tabs will stay in place.";
+        ? UiStrings.Format("ReplaceTheSavedTabsAndLayoutOfWith", SelectedWorkspace?.Name)
+        : UiStrings.Format("RemoveFromWorkspacesYourFilesAndOpenTabs", SelectedWorkspace?.Name);
 
     partial void OnWorkspacesChanged(IReadOnlyList<SavedWorkspace> value) => OnPropertyChanged(nameof(HasWorkspaces));
     partial void OnStartupWorkspaceIdChanged(Guid? value) => OnPropertyChanged(nameof(IsSelectedWorkspaceAtStartup));
@@ -105,7 +106,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            WorkspaceMessage = "Workspaces could not be loaded.";
+            WorkspaceMessage = UiStrings.Get("WorkspacesCouldNotBeLoaded");
         }
     }
 
@@ -173,7 +174,7 @@ public partial class MainWindowViewModel
     {
         Workspaces = settings.Workspaces.OrderBy(workspace => workspace.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
         StartupChoices = [HomeStartup, SessionStartup,
-            .. Workspaces.Select(workspace => new StartupChoice($"Workspace: {workspace.Name}", workspace.Id))];
+            .. Workspaces.Select(workspace => new StartupChoice(UiStrings.Format("Workspace", workspace.Name), workspace.Id))];
         var selection = StartupChoices.FirstOrDefault(choice =>
             choice.WorkspaceId is not null && choice.WorkspaceId == settings.StartupWorkspaceId)
             ?? (settings.RestoreSessionOnStartup ? SessionStartup : HomeStartup);
@@ -324,7 +325,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            WorkspaceMessage = "Workspaces could not be saved.";
+            WorkspaceMessage = UiStrings.Get("WorkspacesCouldNotBeSaved");
         }
         finally
         {
@@ -335,17 +336,17 @@ public partial class MainWindowViewModel
     private static int FindWorkspace(AppSettings settings, Guid id)
     {
         var index = settings.Workspaces.FindIndex(workspace => workspace.Id == id);
-        return index >= 0 ? index : throw new InvalidOperationException("This workspace was removed from another window.");
+        return index >= 0 ? index : throw new InvalidOperationException(UiStrings.Get("ThisWorkspaceWasRemovedFromAnotherWindow"));
     }
 
     private static void EnsureUniqueName(AppSettings settings, string name, Guid id)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new InvalidOperationException("Enter a workspace name.");
+            throw new InvalidOperationException(UiStrings.Get("EnterAWorkspaceName"));
 
         if (settings.Workspaces.Any(workspace => workspace.Id != id &&
             string.Equals(workspace.Name, name, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException("A workspace with that name already exists.");
+            throw new InvalidOperationException(UiStrings.Get("AWorkspaceWithThatNameAlreadyExists"));
     }
 }
 

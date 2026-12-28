@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              x:Class="HelixExplorer.Views.TabPreviewCard"
@@ -53,7 +54,7 @@
                             BorderThickness="1"
                             CornerRadius="4"
                             Padding="5,1">
-                        <TextBlock Text="Split"
+                        <TextBlock Text="{x:Static loc:UiStrings.TabPreviewCardSplit}"
                                    FontSize="10"
                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                     </Border>
@@ -63,7 +64,7 @@
                             BorderThickness="1"
                             CornerRadius="4"
                             Padding="5,1">
-                        <TextBlock Text="Sleeping"
+                        <TextBlock Text="{x:Static loc:UiStrings.TabPreviewCardSleeping}"
                                    FontSize="10"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource HelixEntryForegroundBrush}" />
@@ -103,7 +104,7 @@
                                FontSize="11"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="Inactive resources released — opening refreshes this folder and restores selection."
+                    <TextBlock Text="{x:Static loc:UiStrings.TabPreviewCardInactiveResourcesReleasedOpeningRefreshesThisFolderAnd}"
                                IsVisible="{Binding IsSuspended}"
                                FontSize="10.5"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}"

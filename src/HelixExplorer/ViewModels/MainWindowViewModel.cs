@@ -125,6 +125,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         ShowFileExtensions = settings.ShowFileExtensions;
         DirectorySort = settings.DirectorySort;
         Theme = settings.Theme;
+        _selectedLanguage = UiLanguage.Resolve(settings.UiLanguage);
         Density = settings.Density;
         InterfaceScale = settings.InterfaceScale;
         UiFont = settings.UiFont;
@@ -373,8 +374,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         if (!_disposed && _settingsPage.HasUpdate)
         {
             var wantsDownload = await _dialogs.ConfirmAsync(
-                "Update Available",
-                $"A new version of Helix Explorer is available.\n\n{_settingsPage.UpdateStatus}\n\nWould you like to download it now?");
+                UiStrings.Get("UpdateAvailable"),
+                UiStrings.Format("ANewVersionOfHelixExplorerIsAvailable", _settingsPage.UpdateStatus));
             if (!_disposed && wantsDownload)
             {
                 OpenSettings();
@@ -621,6 +622,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private ThemeMode _theme = ThemeMode.System;
 
     [ObservableProperty]
+    private UiLanguage _selectedLanguage = UiLanguage.Choices[0];
+
+    partial void OnSelectedLanguageChanged(UiLanguage value)
+        => _settingsCoordinator.ScheduleSave(settings => settings.UiLanguage = value.CultureName);
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedUiFontOption))]
     private UiFontFamily _uiFont = UiFontFamily.System;
 
@@ -682,6 +689,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
     private void ResetAppearance()
     {
         Theme = ThemeMode.System;
+        SelectedLanguage = UiLanguage.Choices[0];
         Density = LayoutDensity.Default;
         InterfaceScale = 100;
         UiFont = UiFontFamily.System;
@@ -1252,7 +1260,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             var preflightReconciled = FileOperationRetryPlanner.ReconcileOutcome(original, plan, FileOperationResult.Empty);
             OperationReporter.RemoveCompleted(entry);
             OperationReporter.Fail(
-                "No failed items could be retried.",
+                UiStrings.Get("NoFailedItemsCouldBeRetried"),
                 preflightErrors,
                 original.DestinationDirectory,
                 preflightReconciled);
@@ -1264,10 +1272,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         OperationReporter.Begin(
             kind,
             plan.EligibleSources.Count,
-            $"Retrying {plan.EligibleSources.Count} failed item{(plan.EligibleSources.Count == 1 ? string.Empty : "s")}…",
+            UiStrings.Format(plan.EligibleSources.Count == 1 ? "RetryingFailedItemsOne" : "RetryingFailedItemsOther", plan.EligibleSources.Count),
             sourceSummary: plan.EligibleSources.Count == 1
                 ? Path.GetFileName(plan.EligibleSources[0])
-                : $"{plan.EligibleSources.Count} failed items",
+                : UiStrings.Format("FailedItems", plan.EligibleSources.Count),
             destinationPath: destination);
 
         FileOperationResult retryResult;
@@ -1295,7 +1303,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         }
         catch (Exception ex)
         {
-            OperationReporter.Fail($"Retry failed: {ex.Message}", [ex.Message], destination, original);
+            OperationReporter.Fail(UiStrings.Format("RetryFailed", ex.Message), [ex.Message], destination, original);
             return original;
         }
 
@@ -1316,7 +1324,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         {
             var remainingErrors = reconciled.Outcomes
                 .Where(o => o.Status == FileOperationItemStatus.Failed)
-                .Select(o => $"{o.DisplayName}: {o.Reason ?? "Failed"}")
+                .Select(o => $"{o.DisplayName}: {o.Reason ?? UiStrings.Get("Failed")}")
                 .ToList();
             if (reconciled.SucceededCount > 0)
             {
@@ -1324,7 +1332,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
                     kind,
                     reconciled.SucceededCount,
                     reconciled.FailedCount,
-                    $"Retry finished: {reconciled.SucceededCount} succeeded, {reconciled.FailedCount} failed.",
+                    UiStrings.Format("RetryFinishedSucceededFailed", reconciled.SucceededCount, reconciled.FailedCount),
                     remainingErrors,
                     destination,
                     canUndo: retryResult.Changes.Count > 0,
@@ -1333,7 +1341,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             else
             {
                 OperationReporter.Fail(
-                    $"Retry failed for {reconciled.FailedCount} item{(reconciled.FailedCount == 1 ? string.Empty : "s")}.",
+                    UiStrings.Format(reconciled.FailedCount == 1 ? "RetryFailedForItemsOne" : "RetryFailedForItemsOther", reconciled.FailedCount),
                     remainingErrors,
                     destination,
                     retryRequest: reconciled);
@@ -1342,8 +1350,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         else
         {
             var summaryMessage = reconciled.SkippedCount > 0
-                ? $"Retry complete: {reconciled.SucceededCount} succeeded, {reconciled.SkippedCount} skipped."
-                : $"Retry complete: {reconciled.SucceededCount} succeeded.";
+                ? UiStrings.Format("RetryCompleteSucceededSkipped", reconciled.SucceededCount, reconciled.SkippedCount)
+                : UiStrings.Format("RetryCompleteSucceeded", reconciled.SucceededCount);
             OperationReporter.Complete(
                 kind,
                 reconciled.SucceededCount,
@@ -1442,7 +1450,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
         OnPropertyChanged(nameof(GroupButtonToolTip));
     }
 
-    public string GroupButtonToolTip => IsGridViewActive ? "Group" : "Available in Grid view";
+    public string GroupButtonToolTip => IsGridViewActive ? UiStrings.Get("Group2") : UiStrings.Get("AvailableInGridView");
 
     private void RefreshHomeDashboard()
         => RefreshHomeDashboard(_networkCoordinator.Locations);

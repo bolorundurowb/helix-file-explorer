@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -49,7 +50,7 @@ public sealed class BreadcrumbItem : StackPanel
         _separator.MinWidth = 16;
         _separator.Padding = new Thickness(1, 0);
         _separator.Content = CreateChevron();
-        ToolTip.SetTip(_separator, "Show subfolders");
+        ToolTip.SetTip(_separator, UiStrings.Get("ShowSubfolders"));
         _separator.Click += (_, e) =>
         {
             // The chevron is not the segment itself; a click must open children, not navigate.

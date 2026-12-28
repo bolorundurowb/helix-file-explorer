@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -115,7 +116,7 @@ public partial class MainWindowViewModel
         var name = BatchPresetName.Trim();
         if (name.Length == 0)
         {
-            BatchRenameMessage = "Enter a preset name.";
+            BatchRenameMessage = UiStrings.Get("EnterAPresetName");
             return;
         }
 
@@ -128,11 +129,11 @@ public partial class MainWindowViewModel
                 settings.BatchRenamePresets.Add(preset);
             }));
             await LoadBatchPresetsAsync();
-            BatchRenameMessage = "Preset saved.";
+            BatchRenameMessage = UiStrings.Get("PresetSaved");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            BatchRenameMessage = "The preset could not be saved.";
+            BatchRenameMessage = UiStrings.Get("ThePresetCouldNotBeSaved");
         }
     }
 
@@ -162,7 +163,7 @@ public partial class MainWindowViewModel
         var rule = CurrentBatchRule();
         _previewedRule = null;
         CanApplyBatchPreview = false;
-        BatchRenameMessage = "Updating preview…";
+        BatchRenameMessage = UiStrings.Get("UpdatingPreview");
         try
         {
             if (debounce)
@@ -178,8 +179,8 @@ public partial class MainWindowViewModel
             var changeCount = rows.Count(row => row.OriginalName != row.ProposedName);
             CanApplyBatchPreview = !hasErrors && changeCount > 0;
             BatchRenameMessage = hasErrors
-                ? "Resolve the errors before applying this rule."
-                : $"{changeCount} names will change.";
+                ? UiStrings.Get("ResolveTheErrorsBeforeApplyingThisRule")
+                : UiStrings.Format("NamesWillChange", changeCount);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or RegexMatchTimeoutException)
         {
@@ -187,7 +188,7 @@ public partial class MainWindowViewModel
                 return;
 
             BatchRows = [];
-            BatchRenameMessage = "This rename rule is invalid or too complex.";
+            BatchRenameMessage = UiStrings.Get("ThisRenameRuleIsInvalidOrTooComplex");
         }
     }
 
@@ -197,7 +198,7 @@ public partial class MainWindowViewModel
         var rule = CurrentBatchRule();
         if (_batchPane is not { } pane || _previewedRule != rule || _operationReporter.HasActive)
         {
-            BatchRenameMessage = "Preview the current rule before applying it.";
+            BatchRenameMessage = UiStrings.Get("PreviewTheCurrentRuleBeforeApplyingIt");
             return;
         }
 
@@ -218,7 +219,7 @@ public partial class MainWindowViewModel
         var steps = stages.Concat(changed.Select((row, index) =>
             new FileOperationChange(stages[index].DestinationPath, row.Change.DestinationPath))).ToArray();
 
-        _operationReporter.Begin(FileOperationKind.Move, totalItems: 0, "Renaming files");
+        _operationReporter.Begin(FileOperationKind.Move, totalItems: 0, UiStrings.Get("RenamingFiles"));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _operationReporter.CancellationToken);
         var completed = await BatchRenameExecutor.RunStepsAsync(_batchOperations, steps, linked.Token);
         ReportBatchRename(completed, steps.Length, changed.Length);
@@ -228,18 +229,18 @@ public partial class MainWindowViewModel
     private void ReportBatchRename(IReadOnlyList<FileOperationChange> completed, int stepCount, int changedCount)
     {
         if (completed.Count > 0)
-            _batchHistory.Push(new FileOperationBatch(UndoableOperationKind.BatchRename, "batch rename", completed));
+            _batchHistory.Push(new FileOperationBatch(UndoableOperationKind.BatchRename, UiStrings.Get("BatchRename"), completed));
 
         if (completed.Count == stepCount)
         {
-            _operationReporter.Complete(FileOperationKind.Move, changedCount, $"Renamed {changedCount} items.");
+            _operationReporter.Complete(FileOperationKind.Move, changedCount, UiStrings.Format("RenamedItems", changedCount));
             IsBatchRenameOpen = false;
         }
         else
         {
             BatchRenameMessage = completed.Count > 0
-                ? "The rename was interrupted. Undo can recover the remaining changes."
-                : "The rename was interrupted and the original names were restored.";
+                ? UiStrings.Get("TheRenameWasInterruptedUndoCanRecoverThe")
+                : UiStrings.Get("TheRenameWasInterruptedAndTheOriginalNames");
             _operationReporter.Fail(BatchRenameMessage);
         }
     }

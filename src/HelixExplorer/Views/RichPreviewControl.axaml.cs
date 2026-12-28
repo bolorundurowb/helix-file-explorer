@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -108,22 +109,22 @@ public sealed partial class RichPreviewControl : UserControl
         if (doc.Kind == PreviewContentKind.Markdown)
         {
             ModeSwitcher.IsVisible = true;
-            StructuredModeButton.Content = "Rendered";
-            SourceModeButton.Content = "Source";
+            StructuredModeButton.Content = UiStrings.Get("Rendered");
+            SourceModeButton.Content = UiStrings.Get("Source");
             UpdateModePills();
         }
         else if (doc.Kind == PreviewContentKind.Json)
         {
             ModeSwitcher.IsVisible = true;
-            StructuredModeButton.Content = "Tree";
-            SourceModeButton.Content = "Raw";
+            StructuredModeButton.Content = UiStrings.Get("Tree");
+            SourceModeButton.Content = UiStrings.Get("Raw");
             UpdateModePills();
         }
         else if (doc.Kind == PreviewContentKind.Csv)
         {
             ModeSwitcher.IsVisible = true;
-            StructuredModeButton.Content = "Table";
-            SourceModeButton.Content = "Raw";
+            StructuredModeButton.Content = UiStrings.Get("Table");
+            SourceModeButton.Content = UiStrings.Get("Raw");
             UpdateModePills();
         }
 
@@ -339,7 +340,7 @@ public sealed partial class RichPreviewControl : UserControl
         if (!string.IsNullOrWhiteSpace(query))
         {
             SearchStatus.IsVisible = true;
-            SearchStatus.Text = matchingLines.Count == 1 ? "1 line" : $"{matchingLines.Count} lines";
+            SearchStatus.Text = matchingLines.Count == 1 ? UiStrings.Get("1Line") : UiStrings.Format("Lines", matchingLines.Count);
         }
         else
         {

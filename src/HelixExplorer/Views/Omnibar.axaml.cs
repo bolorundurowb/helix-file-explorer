@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -237,7 +238,7 @@ public sealed partial class Omnibar : UserControl
         }
         catch (Exception)
         {
-            rows = [new ChildFolderRow("Can't list this folder", null)];
+            rows = [new ChildFolderRow(UiStrings.Get("CanTListThisFolder"), null)];
         }
 
         if (generation != _flyoutGeneration || !item.IsAttachedToVisualTree())
@@ -639,12 +640,12 @@ public sealed partial class Omnibar : UserControl
     private static IReadOnlyList<ChildFolderRow> LoadChildFolders(string path)
     {
         if (string.IsNullOrEmpty(path) || ShellPath.IsShellPath(path) || ArchivePath.IsVirtual(path))
-            return [new ChildFolderRow("No subfolders", null)];
+            return [new ChildFolderRow(UiStrings.Get("NoSubfolders"), null)];
 
         try
         {
             if (!Directory.Exists(path))
-                return [new ChildFolderRow("No subfolders", null)];
+                return [new ChildFolderRow(UiStrings.Get("NoSubfolders"), null)];
 
             var rows = new List<ChildFolderRow>(32);
             foreach (var child in Directory.EnumerateDirectories(path))
@@ -659,14 +660,14 @@ public sealed partial class Omnibar : UserControl
             }
 
             if (rows.Count == 0)
-                return [new ChildFolderRow("No subfolders", null)];
+                return [new ChildFolderRow(UiStrings.Get("NoSubfolders"), null)];
 
             rows.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
             return rows;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return [new ChildFolderRow("Can't list this folder", null)];
+            return [new ChildFolderRow(UiStrings.Get("CanTListThisFolder"), null)];
         }
     }
 

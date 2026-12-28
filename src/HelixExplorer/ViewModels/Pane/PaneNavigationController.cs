@@ -292,7 +292,7 @@ public sealed class PaneNavigationController(IFileSystemProvider fileSystem, IAr
         var normalized = NetworkPath.Normalize(path);
         var breadcrumbs = new List<BreadcrumbSegment>
         {
-            new("Network", NetworkPath.Root, NetworkPath.IsNetworkRoot(normalized))
+            new(UiStrings.Get("Network"), NetworkPath.Root, NetworkPath.IsNetworkRoot(normalized))
         };
 
         var server = NetworkPath.GetServer(normalized);

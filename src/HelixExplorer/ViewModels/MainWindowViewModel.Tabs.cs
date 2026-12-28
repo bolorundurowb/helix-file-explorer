@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,10 +26,10 @@ public partial class MainWindowViewModel
 
     private static readonly InactiveTabReclamationChoice[] AllReclamationChoices =
     [
-        new("Off", InactiveTabReclamationMode.Off),
-        new("After 5 minutes", InactiveTabReclamationMode.After5Minutes),
-        new("After 15 minutes", InactiveTabReclamationMode.After15Minutes),
-        new("After 30 minutes", InactiveTabReclamationMode.After30Minutes),
+        new(UiStrings.Get("Off"), InactiveTabReclamationMode.Off),
+        new(UiStrings.Get("After5Minutes"), InactiveTabReclamationMode.After5Minutes),
+        new(UiStrings.Get("After15Minutes"), InactiveTabReclamationMode.After15Minutes),
+        new(UiStrings.Get("After30Minutes"), InactiveTabReclamationMode.After30Minutes),
     ];
 
     public IReadOnlyList<InactiveTabReclamationChoice> InactiveTabReclamationChoices => AllReclamationChoices;
@@ -226,7 +227,7 @@ public partial class MainWindowViewModel
     public TabGroupViewModel CreateTabGroup(string name, params TabViewModel[] tabs)
     {
         var trimmed = string.IsNullOrWhiteSpace(name)
-            ? $"Group {TabGroups.Count + 1}"
+            ? UiStrings.Format("Group", TabGroups.Count + 1)
             : name.Trim();
 
         var group = new TabGroupViewModel(Guid.NewGuid().ToString("N"), trimmed);
@@ -248,7 +249,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private void CreateTabGroupForSelectedTab()
     {
-        var groupName = $"Group {TabGroups.Count + 1}";
+        var groupName = UiStrings.Format("Group", TabGroups.Count + 1);
         if (SelectedTab is not null)
             CreateTabGroup(groupName, SelectedTab);
         else

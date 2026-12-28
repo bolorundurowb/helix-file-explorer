@@ -29,11 +29,11 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     private readonly AppSettingsCoordinator? _settings;
     private readonly FileOpenCoordinator? _fileOpen;
     private readonly ILogger _logger;
-    private readonly HomeSection _files = new("files", "Recent files");
-    private readonly HomeSection _folders = new("folders", "Recent folders");
-    private readonly HomeSection _pins = new("pins", "Favourites");
-    private readonly HomeSection _drives = new("drives", "Drives");
-    private readonly HomeSection _network = new("network", "Network locations");
+    private readonly HomeSection _files = new("files", UiStrings.Get("RecentFiles"));
+    private readonly HomeSection _folders = new("folders", UiStrings.Get("RecentFolders"));
+    private readonly HomeSection _pins = new("pins", UiStrings.Get("Favourites"));
+    private readonly HomeSection _drives = new("drives", UiStrings.Get("Drives"));
+    private readonly HomeSection _network = new("network", UiStrings.Get("NetworkLocations"));
     private readonly List<string> _recentFiles = [];
     private bool _disposed;
 
@@ -84,7 +84,7 @@ public sealed partial class HomePageViewModel : ObservableObject, IDisposable
     }
 
     public ObservableCollection<HomeSection> Sections { get; } = [];
-    public HomeSection Workspaces { get; } = new("workspaces", "Workspaces");
+    public HomeSection Workspaces { get; } = new("workspaces", UiStrings.Get("Workspaces"));
     public IReadOnlyList<VolumeInfo> Volumes { get; private set; } = [];
     public IReadOnlyList<string> RecentFilePaths => _recentFiles;
     public bool IsEmpty => !Sections.Any(s => s.IsVisible);
@@ -422,10 +422,10 @@ public sealed record HomeDriveItem(string Label, string RootPath, string UsageTe
         var hasUsage = volume.IsReady && volume.TotalBytes > 0;
         var fraction = hasUsage ? Math.Clamp(1 - volume.FreeBytes / (double)volume.TotalBytes, 0, 1) : 0;
         var usage = hasUsage
-            ? $"{FileSizeFormatter.FormatBinary(volume.FreeBytes)} free of {FileSizeFormatter.FormatBinary(volume.TotalBytes)}"
-            : volume.IsReady ? "Capacity unknown" : "Not ready";
+            ? UiStrings.Format("FreeOf", FileSizeFormatter.FormatBinary(volume.FreeBytes), FileSizeFormatter.FormatBinary(volume.TotalBytes))
+            : volume.IsReady ? UiStrings.Get("CapacityUnknown") : UiStrings.Get("NotReady");
         if (fraction >= LowSpaceThreshold)
-            usage = $"Low space · {usage}";
+            usage = UiStrings.Format("LowSpace", usage);
         return new(volume.DisplayName, volume.RootPath, usage, fraction, volume.IsReady, hasUsage);
     }
 }

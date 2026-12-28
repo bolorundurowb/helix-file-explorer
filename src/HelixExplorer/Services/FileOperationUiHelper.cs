@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 
@@ -18,7 +19,7 @@ public static class FileOperationUiHelper
         {
             var first = result.Failures[0];
             await dialogs.ShowErrorAsync(
-                $"{operationName} failed",
+                UiStrings.Format("Failed2", operationName),
                 $"{Path.GetFileName(first.Path)}: {first.Message}").ConfigureAwait(true);
         }
 
@@ -26,8 +27,8 @@ public static class FileOperationUiHelper
             await dialogs.ShowOperationSummaryAsync(result, operationName).ConfigureAwait(true);
 
         if (result.Succeeded > 0 && !result.HasIssues)
-            setStatusText($"{operationName} completed ({result.Succeeded} item(s))");
+            setStatusText(UiStrings.Format("CompletedItemS", operationName, result.Succeeded));
         else if (result.Failed > 0 && result.Succeeded == 0)
-            setStatusText($"{operationName} failed");
+            setStatusText(UiStrings.Format("Failed2", operationName));
     }
 }

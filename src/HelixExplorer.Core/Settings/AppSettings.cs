@@ -7,6 +7,7 @@ namespace HelixExplorer.Core.Settings;
 public sealed class AppSettings
 {
     public FilenameIndexConfiguration? FilenameIndex { get; set; }
+    public string? UiLanguage { get; set; }
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public LayoutDensity Density { get; set; }
     public int InterfaceScale { get; set; } = 100;

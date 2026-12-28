@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              x:Class="HelixExplorer.Views.FolderSyncView"
@@ -40,7 +41,7 @@
                               Foreground="{DynamicResource HelixAccentBrush}" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Compare &amp; Sync Folder Trees"
+                    <TextBlock Text="{x:Static loc:UiStrings.FolderSyncCompareSyncFolderTrees}"
                                FontSize="{DynamicResource HelixDialogFontSize}"
                                FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Subtitle}"
@@ -53,8 +54,8 @@
                         x:Name="CloseFolderSyncButton"
                         Classes="syncTool"
                         VerticalAlignment="Top"
-                        AutomationProperties.Name="Close folder tree sync"
-                        ToolTip.Tip="Close without writing (Esc)"
+                        AutomationProperties.Name="{x:Static loc:UiStrings.FolderSyncCloseFolderTreeSync}"
+                        ToolTip.Tip="{x:Static loc:UiStrings.FolderSyncCloseWithoutWritingEsc}"
                         Command="{Binding CancelAndCloseCommand}">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="15" Height="15" />
                 </Button>
@@ -70,7 +71,7 @@
                 <WrapPanel ItemSpacing="10" LineSpacing="8" VerticalAlignment="Center">
                     <ComboBox x:Name="SyncDirectionBox"
                               MinWidth="230"
-                              AutomationProperties.Name="Sync direction"
+                              AutomationProperties.Name="{x:Static loc:UiStrings.FolderSyncSyncDirection}"
                               ItemsSource="{Binding DirectionChoices}"
                               SelectedItem="{Binding SelectedDirection, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
@@ -81,27 +82,27 @@
                     </ComboBox>
                     <TextBox x:Name="SyncFilterBox"
                              Width="180"
-                             PlaceholderText="Filter (e.g. *.md)"
-                             AutomationProperties.Name="Path filter"
+                             PlaceholderText="{x:Static loc:UiStrings.FolderSyncFilterEGMd}"
+                             AutomationProperties.Name="{x:Static loc:UiStrings.FolderSyncPathFilter}"
                              Text="{Binding NameFilter, Mode=TwoWay}" />
-                    <CheckBox Content="Recursive"
+                    <CheckBox Content="{x:Static loc:UiStrings.FolderSyncRecursive}"
                               IsChecked="{Binding Recursive, Mode=TwoWay}"
                               VerticalAlignment="Center" />
                     <CheckBox x:Name="VerifyContentCheckBox"
-                              Content="Verify content (SHA-256)"
+                              Content="{x:Static loc:UiStrings.FolderSyncVerifyContentSHA256}"
                               IsChecked="{Binding VerifyContent, Mode=TwoWay}"
                               VerticalAlignment="Center" />
-                    <CheckBox Content="Show matches"
+                    <CheckBox Content="{x:Static loc:UiStrings.FolderSyncShowMatches}"
                               IsChecked="{Binding ShowUnchanged, Mode=TwoWay}"
                               VerticalAlignment="Center" />
                     <Button x:Name="RunTreeCompareButton"
                             Classes="action"
-                            Content="Compare"
+                            Content="{x:Static loc:UiStrings.FolderSyncCompare}"
                             Command="{Binding CompareCommand}"
                             IsVisible="{Binding !IsBusy}" />
                     <Button x:Name="CancelTreeCompareButton"
                             Classes="syncTool"
-                            Content="Cancel scan"
+                            Content="{x:Static loc:UiStrings.FolderSyncCancelScan}"
                             Command="{Binding CancelCompareCommand}"
                             IsVisible="{Binding IsBusy}" />
                 </WrapPanel>
@@ -125,9 +126,9 @@
                                FontWeight="SemiBold"
                                TextWrapping="Wrap" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                        <Button Classes="syncTool" Content="Select safe" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
+                        <Button Classes="syncTool" Content="{x:Static loc:UiStrings.FolderSyncSelectSafe}" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
                                 Command="{Binding SelectAllActionableCommand}" />
-                        <Button Classes="syncTool" Content="Clear" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
+                        <Button Classes="syncTool" Content="{x:Static loc:UiStrings.FolderSyncClear}" FontSize="{DynamicResource HelixCaptionFontSize}" Padding="6,2"
                                 Command="{Binding ClearSelectionCommand}" />
                     </StackPanel>
                 </Grid>
@@ -203,7 +204,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Text="No differences to show. Enable 'Show matches' to inspect verified or metadata matches."
+                    <TextBlock Text="{x:Static loc:UiStrings.FolderSyncNoDifferencesToShowEnableShowMatchesTo}"
                                IsVisible="{Binding !HasRows}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
@@ -229,11 +230,11 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="CancelFolderSyncButton"
                                 Classes="action"
-                                Content="Cancel"
+                                Content="{x:Static loc:UiStrings.FolderSyncCancel}"
                                 Command="{Binding CancelAndCloseCommand}" />
                         <Button x:Name="ApplyFolderSyncButton"
                                 Classes="action primary"
-                                Content="Apply selected"
+                                Content="{x:Static loc:UiStrings.FolderSyncApplySelected}"
                                 Command="{Binding ApplyPlanCommand}" />
                     </StackPanel>
                 </Grid>

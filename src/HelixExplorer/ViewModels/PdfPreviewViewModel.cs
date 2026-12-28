@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -47,10 +48,10 @@ public sealed partial class PdfPreviewViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(CanZoomIn))]
     private double _zoom = 1;
 
-    public string PageLabel => $"Page {PageIndex + 1} / {PageCount}";
+    public string PageLabel => UiStrings.Format("Page", PageIndex + 1, PageCount);
     public bool CanGoBack => !IsRendering && PageIndex > 0;
     public bool CanGoForward => !IsRendering && PageIndex + 1 < PageCount;
-    public string ZoomLabel => Zoom == 1 ? "Fit" : $"{Zoom:P0}";
+    public string ZoomLabel => Zoom == 1 ? UiStrings.Get("Fit") : $"{Zoom:P0}";
     public bool CanZoomOut => Zoom > 0.5;
     public bool CanZoomIn => Zoom < 4;
 
@@ -97,7 +98,7 @@ public sealed partial class PdfPreviewViewModel : ObservableObject, IDisposable
                 Image = null;
                 PageIndex = index;
                 previous?.Dispose();
-                PageError = "This page could not be rendered. Try another page or open the PDF.";
+                PageError = UiStrings.Get("ThisPageCouldNotBeRenderedTryAnother");
             }
         }
         finally

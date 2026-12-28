@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -118,7 +119,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
 
     public bool HasQueued => Queued.Count > 0;
 
-    public string QueuedHeaderText => $"Queued ({Queued.Count})";
+    public string QueuedHeaderText => UiStrings.Format("Queued", Queued.Count);
 
     public bool HasActiveDetail => !string.IsNullOrEmpty(ActiveDetail);
 
@@ -131,7 +132,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             if (!string.IsNullOrWhiteSpace(ActiveSourceSummary) && !string.IsNullOrWhiteSpace(ActiveDestinationPath))
                 return $"{ActiveSourceSummary} → {ActiveDestinationPath}";
             if (!string.IsNullOrWhiteSpace(ActiveDestinationPath))
-                return $"Destination: {ActiveDestinationPath}";
+                return UiStrings.Format("Destination", ActiveDestinationPath);
             return ActiveSourceSummary ?? string.Empty;
         }
     }
@@ -156,7 +157,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
     }
 
     public string IndeterminateStatusLabel => HasActive && IsIndeterminate
-        ? "Progress unknown — estimating…"
+        ? UiStrings.Get("ProgressUnknownEstimating")
         : string.Empty;
 
     public bool HasCompleted => Completed.Count > 0;
@@ -169,7 +170,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
 
     public string ActiveDisplayTitle =>
         IsPaused && !IsCancelling && !string.IsNullOrEmpty(ActiveTitle)
-            ? $"{ActiveTitle} (Paused)"
+            ? UiStrings.Format("Paused2", ActiveTitle)
             : ActiveTitle;
 
     public string ProgressPercentText => ShowDeterminateProgress
@@ -271,9 +272,9 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             RemainingItemsText = FormatRemainingItems(remaining);
             ActiveTitle = progress.Kind switch
             {
-                FileOperationKind.Copy => $"Copying {progress.CompletedItems} of {totalItems} items…",
-                FileOperationKind.Move => $"Moving {progress.CompletedItems} of {totalItems} items…",
-                FileOperationKind.Delete => $"Deleting {progress.CompletedItems} of {totalItems} items…",
+                FileOperationKind.Copy => UiStrings.Format("CopyingOfItems", progress.CompletedItems, totalItems),
+                FileOperationKind.Move => UiStrings.Format("MovingOfItems", progress.CompletedItems, totalItems),
+                FileOperationKind.Delete => UiStrings.Format("DeletingOfItems", progress.CompletedItems, totalItems),
                 _ => ActiveTitle
             };
         }
@@ -537,7 +538,7 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
             return;
 
         IsCancelling = true;
-        ActiveTitle = "Cancelling operation…";
+        ActiveTitle = UiStrings.Get("CancellingOperation");
         _pauseGate.Set();
         IsPaused = false;
         _activeCts?.Cancel();
@@ -576,9 +577,9 @@ public sealed partial class FileOperationReporter : ObservableObject, IFileOpera
 
     private static string FormatRemainingItems(int remaining) => remaining switch
     {
-        0 => "0 items remaining",
-        1 => "1 item remaining",
-        _ => $"{remaining} items remaining"
+        0 => UiStrings.Get("0ItemsRemaining"),
+        1 => UiStrings.Get("1ItemRemaining"),
+        _ => UiStrings.Format("ItemsRemaining", remaining)
     };
 
     public void Dispose()
@@ -649,8 +650,8 @@ public sealed partial class OperationEntry : ObservableObject
     public bool CanRetryFailed => RetryRequest is { HasRetryableFailures: true };
 
     public string RetryLabel => RetryRequest is { FailedCount: > 0 } req
-        ? $"Retry failed ({req.FailedCount})"
-        : "Retry failed";
+        ? UiStrings.Format("RetryFailed3", req.FailedCount)
+        : UiStrings.Get("RetryFailed2");
 
     public string OutcomeSummaryText => RetryRequest?.SummaryLine ?? string.Empty;
 
@@ -659,8 +660,8 @@ public sealed partial class OperationEntry : ObservableObject
     public bool HasActionRow => HasDestination || CanUndo || HasErrorDetails || CanRetryFailed;
 
     public string ErrorToggleLabel => IsErrorExpanded
-        ? $"Hide details ({ErrorDetails.Count})"
-        : $"Error details ({ErrorDetails.Count})";
+        ? UiStrings.Format("HideDetails", ErrorDetails.Count)
+        : UiStrings.Format("ErrorDetails", ErrorDetails.Count);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ErrorToggleLabel))]

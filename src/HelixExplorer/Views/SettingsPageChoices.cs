@@ -1,22 +1,9 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Input;
-using System.Globalization;
-using Avalonia.Data.Converters;
 using Avalonia.Input;
 using HelixExplorer.Core.Theming;
 
 namespace HelixExplorer.Views;
-
-/// <summary>
-/// Null accent is the default/OS swatch. A stored colour selects only the matching swatch.
-/// </summary>
-public sealed class AccentSwatchSelectedConverter : IValueConverter
-{
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => AccentSwatchSelection.Matches(value, parameter as string);
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotSupportedException();
-}
 
 public static class AccentSwatchSelection
 {
@@ -80,45 +67,45 @@ public static class BuiltInGestureConflict
 {
     private static readonly (string Gesture, string Command)[] Bindings =
     [
-        ("Ctrl+Shift+P", "Command palette"),
-        ("Ctrl+Shift+T", "Reopen closed tab"),
-        ("Ctrl+N", "New window"),
-        ("Ctrl+Shift+W", "Close window"),
-        ("Ctrl+T", "New tab"),
-        ("Ctrl+W", "Close tab"),
-        ("Alt+Left", "Go back"),
-        ("Alt+Right", "Go forward"),
-        ("Alt+D", "Edit path"),
-        ("Ctrl+L", "Edit path"),
-        ("F4", "Edit path"),
-        ("Alt+Enter", "Properties"),
-        ("F6", "Cycle focus"),
-        ("Ctrl+D", "Dual pane"),
-        ("Ctrl+F", "Filter"),
-        ("Ctrl+Shift+F", "Search"),
-        ("Ctrl+Z", "Undo"),
-        ("Ctrl+Y", "Redo"),
-        ("Ctrl+Shift+Z", "Redo"),
-        ("Ctrl+X", "Cut"),
-        ("Ctrl+C", "Copy"),
-        ("Ctrl+V", "Paste"),
-        ("Delete", "Delete"),
-        ("Shift+Delete", "Delete permanently"),
-        ("Ctrl+Tab", "Next tab"),
-        ("Ctrl+Shift+Tab", "Previous tab"),
-        ("F2", "Rename"),
-        ("Alt+Up", "Go up"),
-        ("Ctrl+Shift+N", "New folder"),
-        ("Ctrl+Shift+C", "Copy path"),
-        ("Ctrl+A", "Select all"),
-        ("Ctrl+Shift+A", "Invert selection"),
-        ("Alt+F5", "Copy to the other pane"),
-        ("Alt+F6", "Move to the other pane"),
-        ("Ctrl+Shift+J", "Status centre"),
-        ("Enter", "Open the selected item"),
-        ("Back", "Go up"),
-        ("F5", "Refresh"),
-        ("Escape", "Clear selection"),
+        ("Ctrl+Shift+P", UiStrings.Get("CommandPalette")),
+        ("Ctrl+Shift+T", UiStrings.Get("ReopenClosedTab")),
+        ("Ctrl+N", UiStrings.Get("NewWindow")),
+        ("Ctrl+Shift+W", UiStrings.Get("CloseWindow")),
+        ("Ctrl+T", UiStrings.Get("NewTab")),
+        ("Ctrl+W", UiStrings.Get("CloseTab")),
+        ("Alt+Left", UiStrings.Get("GoBack")),
+        ("Alt+Right", UiStrings.Get("GoForward")),
+        ("Alt+D", UiStrings.Get("EditPath")),
+        ("Ctrl+L", UiStrings.Get("EditPath")),
+        ("F4", UiStrings.Get("EditPath")),
+        ("Alt+Enter", UiStrings.Get("Properties")),
+        ("F6", UiStrings.Get("CycleFocus")),
+        ("Ctrl+D", UiStrings.Get("DualPane")),
+        ("Ctrl+F", UiStrings.Get("Filter")),
+        ("Ctrl+Shift+F", UiStrings.Get("Search")),
+        ("Ctrl+Z", UiStrings.Get("Undo")),
+        ("Ctrl+Y", UiStrings.Get("Redo")),
+        ("Ctrl+Shift+Z", UiStrings.Get("Redo")),
+        ("Ctrl+X", UiStrings.Get("Cut")),
+        ("Ctrl+C", UiStrings.Get("Copy")),
+        ("Ctrl+V", UiStrings.Get("Paste")),
+        ("Delete", UiStrings.Get("Delete")),
+        ("Shift+Delete", UiStrings.Get("DeletePermanently")),
+        ("Ctrl+Tab", UiStrings.Get("NextTab")),
+        ("Ctrl+Shift+Tab", UiStrings.Get("PreviousTab")),
+        ("F2", UiStrings.Get("Rename")),
+        ("Alt+Up", UiStrings.Get("GoUp")),
+        ("Ctrl+Shift+N", UiStrings.Get("NewFolder")),
+        ("Ctrl+Shift+C", UiStrings.Get("CopyPath")),
+        ("Ctrl+A", UiStrings.Get("SelectAll")),
+        ("Ctrl+Shift+A", UiStrings.Get("InvertSelection")),
+        ("Alt+F5", UiStrings.Get("CopyToTheOtherPane")),
+        ("Alt+F6", UiStrings.Get("MoveToTheOtherPane")),
+        ("Ctrl+Shift+J", UiStrings.Get("StatusCentre")),
+        ("Enter", UiStrings.Get("OpenTheSelectedItem")),
+        ("Back", UiStrings.Get("GoUp")),
+        ("F5", UiStrings.Get("Refresh")),
+        ("Escape", UiStrings.Get("ClearSelection")),
     ];
 
     public static string? Describe(string? gesture)
@@ -129,7 +116,7 @@ public static class BuiltInGestureConflict
         foreach (var (candidate, command) in Bindings)
         {
             if (TryParse(PlatformGestures.Default(candidate), out var other) && parsed == other)
-                return $"Already used by {command}.";
+                return UiStrings.Format("AlreadyUsedBy", command);
         }
 
         return null;
@@ -155,19 +142,4 @@ public static class BuiltInGestureConflict
             return false;
         }
     }
-}
-
-public sealed class TerminalGestureConflictConverter : IValueConverter
-{
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        var message = BuiltInGestureConflict.Describe(value as string);
-        if (parameter is "visible")
-            return message is not null;
-
-        return message ?? string.Empty;
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => throw new NotSupportedException();
 }

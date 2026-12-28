@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using HelixExplorer.Core.FileSystem;
@@ -84,7 +85,12 @@ internal sealed class MacQuickAccessProvider : IQuickAccessProvider
     };
     public IReadOnlyList<(KnownFolderKind Kind, string Path, string DisplayName)> GetPinnedDefaults()
         => Enum.GetValues<KnownFolderKind>().Select(kind => (kind, GetPath(kind)!,
-            kind == KnownFolderKind.RecycleBin ? "Trash" : kind == KnownFolderKind.Videos ? "Movies" : kind.ToString())).ToArray();
+            kind switch
+            {
+                KnownFolderKind.RecycleBin => DomainStrings.Get("Trash"),
+                KnownFolderKind.Videos => DomainStrings.Get("Movies"),
+                _ => DomainStrings.Get(kind.ToString())
+            })).ToArray();
 }
 
 internal sealed class MacShellContextMenuService : IShellContextMenuService

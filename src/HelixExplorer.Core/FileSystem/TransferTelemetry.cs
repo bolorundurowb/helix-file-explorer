@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Settings;
 
@@ -109,7 +110,7 @@ public sealed class TransferRateCalculator
         if (bytesPerSecond is not { } rate || rate <= 0)
             return string.Empty;
 
-        return $"{FileSizeFormatter.Format((long)Math.Round(rate), SizeDisplayMode.Binary, isDirectory: false)}/s";
+        return DomainStrings.Format("S", FileSizeFormatter.Format((long)Math.Round(rate), SizeDisplayMode.Binary, isDirectory: false));
     }
 
     public static string FormatEta(TimeSpan? remaining)
@@ -118,13 +119,13 @@ public sealed class TransferRateCalculator
             return string.Empty;
 
         if (eta.TotalSeconds <= 0)
-            return "Finishing…";
+            return DomainStrings.Get("Finishing");
         if (eta.TotalSeconds < 60)
-            return $"~{Math.Max(1, (int)Math.Ceiling(eta.TotalSeconds))}s remaining";
+            return DomainStrings.Format("SRemaining", Math.Max(1, (int)Math.Ceiling(eta.TotalSeconds)));
         if (eta.TotalHours < 1)
-            return $"~{(int)eta.TotalMinutes}m {eta.Seconds}s remaining";
+            return DomainStrings.Format("MSRemaining", (int)eta.TotalMinutes, eta.Seconds);
 
-        return $"~{(int)eta.TotalHours}h {eta.Minutes}m remaining";
+        return DomainStrings.Format("HMRemaining", (int)eta.TotalHours, eta.Minutes);
     }
 
     public static string FormatBytesProgress(long transferredBytes, long totalBytes)
@@ -136,11 +137,11 @@ public sealed class TransferRateCalculator
         {
             var done = FileSizeFormatter.Format(transferredBytes, SizeDisplayMode.Binary, isDirectory: false);
             var total = FileSizeFormatter.Format(totalBytes, SizeDisplayMode.Binary, isDirectory: false);
-            return $"{done} of {total}";
+            return DomainStrings.Format("Of", done, total);
         }
 
         if (transferredBytes > 0)
-            return $"{FileSizeFormatter.Format(transferredBytes, SizeDisplayMode.Binary, isDirectory: false)} transferred";
+            return DomainStrings.Format("Transferred", FileSizeFormatter.Format(transferredBytes, SizeDisplayMode.Binary, isDirectory: false));
 
         return string.Empty;
     }

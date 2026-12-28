@@ -1,4 +1,5 @@
 using HelixExplorer.Core.FileSystem;
+using HelixExplorer.Core.Localization;
 
 namespace HelixExplorer.Core.Archives;
 
@@ -94,7 +95,7 @@ public sealed class ArchiveFolderComparer(IArchiveProvider archives)
         {
             // Folders are visited recursively, so a crafted path must not be able to exhaust the stack.
             if (member.Path.AsSpan().Count('/') > MaximumDepth)
-                throw new InvalidDataException("The archive contains folders that are nested too deeply.");
+                throw new InvalidDataException(DomainStrings.Get("ArchiveFoldersNestedTooDeeply"));
 
             var slash = member.Path.LastIndexOf('/');
             var parent = slash < 0 ? string.Empty : member.Path[..slash];

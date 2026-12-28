@@ -20,6 +20,7 @@ using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Input;
+using HelixExplorer.Localization;
 using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
@@ -398,7 +399,7 @@ public partial class MainWindow : Window
     {
         KeyBindings.Clear();
         var statusGesture = CommandRegistry.ResolveGesture("view.toggleStatusCentre", vm);
-        ToolTip.SetTip(StatusCentreChip, CommandRegistry.FormatTooltip("Status centre", statusGesture));
+        ToolTip.SetTip(StatusCentreChip, CommandRegistry.FormatTooltip(UiStrings.Get("StatusCentre"), statusGesture));
         Avalonia.Automation.AutomationProperties.SetAcceleratorKey(StatusCentreChip, PlatformGestures.Display(statusGesture));
         var assigned = new HashSet<KeyGesture>();
         foreach (var definition in CommandRegistry.Palette)
@@ -1966,24 +1967,24 @@ public partial class MainWindow : Window
             if (entry is not MenuItem menuItem)
                 continue;
 
-            switch (menuItem.Header?.ToString())
+            switch (menuItem.Tag)
             {
-                case "Rename label":
+                case "RenameLabel":
                     menuItem.IsVisible = item is { CanRename: true };
                     break;
-                case "Restore original label":
+                case "RestoreOriginalLabel":
                     menuItem.IsVisible = isPinned && item is { HasCustomAlias: true };
                     break;
-                case "Move up":
+                case "MoveUp":
                     menuItem.IsVisible = isPinned && vm.CanMovePinnedItem(item, -1);
                     break;
-                case "Move down":
+                case "MoveDown":
                     menuItem.IsVisible = isPinned && vm.CanMovePinnedItem(item, 1);
                     break;
-                case HelixExplorer.Localization.UiStrings.AddToFavourites:
+                case "AddToFavourites":
                     menuItem.IsVisible = item is not null && vm.CanPinSidebarItem(item);
                     break;
-                case HelixExplorer.Localization.UiStrings.RemoveFromFavourites:
+                case "RemoveFromFavourites":
                     menuItem.IsVisible = item is not null && vm.CanUnpinSidebarItem(item);
                     break;
             }

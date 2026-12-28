@@ -76,9 +76,10 @@ public partial class App : Application
 
         desktop.ShutdownRequested += OnShutdownRequested;
 
+        var startupSettings = _host.Services.GetRequiredService<ISettingsStore>().Load();
+        Localization.UiLanguage.Apply(startupSettings.UiLanguage);
         var windowHost = _host.Services.GetRequiredService<IWindowHostService>();
         var initialPath = ParseInitialPath(Program.StartupArgs);
-        var startupSettings = _host.Services.GetRequiredService<ISettingsStore>().Load();
         var workspace = initialPath is null
             ? startupSettings.Workspaces.FirstOrDefault(item => item.Id == startupSettings.StartupWorkspaceId)
             : null;

@@ -248,8 +248,8 @@ public sealed partial class PaneViewModel :
 
     public string OmnibarQueryPlaceholder => OmnibarMode switch
     {
-        OmnibarMode.Filter => "Filter this folder… (globs ok)",
-        OmnibarMode.Search => "Search files and content…",
+        OmnibarMode.Filter => UiStrings.Get("FilterThisFolderGlobsOk"),
+        OmnibarMode.Search => UiStrings.Get("SearchFilesAndContent"),
         _ => string.Empty
     };
 
@@ -368,8 +368,8 @@ public sealed partial class PaneViewModel :
 
             var depth = ArchivePath.GetNestingDepth(CurrentPath);
             return depth > 0
-                ? $"Nested archive (depth {depth} of {ArchiveBudgets.Default.MaxNestingDepth})"
-                : "Browsing archive";
+                ? UiStrings.Format("NestedArchiveDepth", depth, ArchiveBudgets.Default.MaxNestingDepth)
+                : UiStrings.Get("BrowsingArchive");
         }
     }
 
@@ -381,8 +381,8 @@ public sealed partial class PaneViewModel :
                 return string.Empty;
 
             return SelectedEntries.Count > 0
-                ? $"{SelectedEntries.Count} selected · extract or drag out"
-                : "Select files to extract or drag out";
+                ? UiStrings.Format("ArchiveBannerSelected", SelectedEntries.Count)
+                : UiStrings.Get("SelectFilesToExtractOrDragOut");
         }
     }
 
@@ -395,12 +395,12 @@ public sealed partial class PaneViewModel :
     private async ValueTask<string?> PromptArchivePasswordAsync(ArchivePasswordRequest request, CancellationToken token)
     {
         var message = request.IsRetry
-            ? $"Incorrect password for {request.ArchiveName}. Try again."
-            : $"Enter the password to unlock {request.ArchiveName}. Passwords are not saved.";
+            ? UiStrings.Format("IncorrectPasswordForArchive", request.ArchiveName)
+            : UiStrings.Format("EnterPasswordToUnlockArchive", request.ArchiveName);
         return await _dialogs.PromptPasswordAsync(
-            "Password required",
+            UiStrings.Get("PasswordRequired"),
             message,
-            confirmLabel: "Unlock",
+            confirmLabel: UiStrings.Get("Unlock"),
             cancellationToken: token).ConfigureAwait(true);
     }
     public bool IsHome => LocationKind == PaneLocationKind.Home;
@@ -1011,7 +1011,7 @@ public sealed partial class PaneViewModel :
         ? StatusText
         : !string.IsNullOrEmpty(_cachedSummaryStatus)
             ? _cachedSummaryStatus
-            : IsHome ? "Home" : string.Empty;
+            : IsHome ? UiStrings.Get("Home") : string.Empty;
 
     public string PreviewSampleEntries
     {
@@ -1464,24 +1464,24 @@ public sealed partial class PaneViewModel :
     {
         if (IsSearchActive && _searchCoordinator.ResultsCapped)
         {
-            StatusText = $"Showing first {DefaultSearchOptions.MaxResults} matches";
+            StatusText = UiStrings.Format("ShowingFirstMatches", DefaultSearchOptions.MaxResults);
             return;
         }
 
         if (IsFilterActive)
         {
-            StatusText = $"Filtered {ItemCount} of {TotalCount}";
+            StatusText = UiStrings.Format("FilteredOf", ItemCount, TotalCount);
             return;
         }
 
         if (IsSearchActive)
         {
-            StatusText = ItemCount == 1 ? "1 search result" : $"{ItemCount} search results";
+            StatusText = ItemCount == 1 ? UiStrings.Get("1SearchResult") : UiStrings.Format("SearchResults", ItemCount);
             return;
         }
 
         var size = FileSizeFormatter.FormatBinary(ListingSizeBytes);
-        StatusText = $"{ItemCount} item{(ItemCount == 1 ? "" : "s")} | {size}";
+        StatusText = UiStrings.Format(ItemCount == 1 ? "ItemsOne" : "ItemsOther", ItemCount, size);
     }
 
     public void ActivateSelected()
@@ -2049,7 +2049,7 @@ public sealed partial class PaneViewModel :
 
         var zipName = sources.Count == 1
             ? Path.GetFileNameWithoutExtension(sources[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) + ".zip"
-            : "Archive.zip";
+            : UiStrings.DefaultArchiveName;
         var destination = PaneFileOperationCoordinator.GetUniquePath(Path.Combine(hostDir, zipName));
 
         var created = false;
@@ -2128,7 +2128,7 @@ public sealed partial class PaneViewModel :
         }
         catch (OperationCanceledException)
         {
-            _reporter.Fail("Extraction cancelled");
+            _reporter.Fail(UiStrings.Get("ExtractionCancelled"));
         }
         catch (Exception ex)
         {
@@ -2227,7 +2227,7 @@ public sealed partial class PaneViewModel :
             return;
 
         var initialDir = PaneFileOperationCoordinator.GetPhysicalHostDirectory(CurrentPath, IsArchive);
-        var destinationDir = await _dialogs.PickFolderAsync("Extract selected items to", initialDir).ConfigureAwait(true);
+        var destinationDir = await _dialogs.PickFolderAsync(UiStrings.Get("ExtractSelectedItemsTo"), initialDir).ConfigureAwait(true);
         if (string.IsNullOrWhiteSpace(destinationDir))
             return;
 
@@ -2273,7 +2273,7 @@ public sealed partial class PaneViewModel :
         }
         catch (OperationCanceledException)
         {
-            _reporter.Fail("Extraction cancelled");
+            _reporter.Fail(UiStrings.Get("ExtractionCancelled"));
         }
         catch (Exception ex)
         {

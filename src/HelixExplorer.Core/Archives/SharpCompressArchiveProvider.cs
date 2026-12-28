@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using HelixExplorer.Core.Localization;
 using System.Security.Cryptography;
 using System.Text;
 using HelixExplorer.Core.Collections;
@@ -26,7 +27,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
             logger.LogDebug(ex, "Archive preview failed");
-            return new([], 0, 0, "This archive is invalid, protected or unreadable. Open the archive to inspect its contents.");
+            return new([], 0, 0, DomainStrings.Get("ThisArchiveIsInvalidProtectedOrUnreadableOpen"));
         }
     }
 
@@ -39,7 +40,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
             logger.LogDebug(ex, "Archive member preview failed");
-            return new(null, "This member is protected or unreadable. Open the archive to inspect it.");
+            return new(null, DomainStrings.Get("ThisMemberIsProtectedOrUnreadableOpenThe"));
         }
     }
 
@@ -127,7 +128,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         var budgets = (options ?? new ArchiveOperationOptions()).EffectiveBudgets;
         if (nestedArchives.Count > budgets.MaxNestingDepth)
             throw new ArchiveBudgetExceededException(
-                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+                DomainStrings.Format("ArchiveNestingDepthExceeded", nestedArchives.Count, budgets.MaxNestingDepth));
 
         token.ThrowIfCancellationRequested();
         return await Task.Run(async () =>
@@ -167,7 +168,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         var budgets = (options ?? new ArchiveOperationOptions()).EffectiveBudgets;
         if (nestedArchives.Count > budgets.MaxNestingDepth)
             throw new ArchiveBudgetExceededException(
-                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+                DomainStrings.Format("ArchiveNestingDepthExceeded", nestedArchives.Count, budgets.MaxNestingDepth));
 
         return await Task.Run(async () =>
         {
@@ -454,7 +455,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 }
 
                 var notice = skippedUnsafeCount > 0
-                    ? $"Skipped {skippedUnsafeCount} unsafe archive {(skippedUnsafeCount == 1 ? "entry" : "entries")}."
+                    ? DomainStrings.Format(skippedUnsafeCount == 1 ? "SkippedUnsafeArchiveEntriesOne" : "SkippedUnsafeArchiveEntriesOther", skippedUnsafeCount)
                     : null;
 
                 return new ArchiveExtractionResult(extractedPaths, skippedUnsafeCount, skippedCount, notice);
@@ -487,7 +488,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
             if (layers.Count > budgets.MaxNestingDepth)
                 throw new ArchiveBudgetExceededException(
-                    $"Archive nesting depth ({layers.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+                    DomainStrings.Format("ArchiveNestingDepthExceeded", layers.Count, budgets.MaxNestingDepth));
 
             var normalizedInner = string.Empty;
             if (!string.IsNullOrEmpty(inner))
@@ -662,7 +663,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         var budgets = effectiveOptions.EffectiveBudgets;
         if (nestedArchives.Count > budgets.MaxNestingDepth)
             throw new ArchiveBudgetExceededException(
-                $"Archive nesting depth ({nestedArchives.Count}) exceeds the maximum allowed depth of {budgets.MaxNestingDepth}.");
+                DomainStrings.Format("ArchiveNestingDepthExceeded", nestedArchives.Count, budgets.MaxNestingDepth));
 
         var parsed = SearchQueryParser.Parse(query);
         var searchTerm = query.Trim();
@@ -842,7 +843,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         catch (ArchiveBudgetExceededException)
         {
             state.Capped = true;
-            state.Notice = "Archive decompression budget reached while searching.";
+            state.Notice = DomainStrings.Get("ArchiveSearchBudgetReached");
             return null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -960,7 +961,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         catch (ArchiveBudgetExceededException)
         {
             state.Capped = true;
-            state.Notice = "Archive decompression budget reached while searching nested archives.";
+            state.Notice = DomainStrings.Get("ArchiveSearchNestedBudgetReached");
             return false;
         }
         catch (OperationCanceledException)
@@ -1287,7 +1288,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         catch (Exception ex) when (IsPasswordError(ex))
         {
             if (options?.PasswordProvider is null)
-                throw new ArchivePasswordRequiredException($"Archive '{displayName}' requires a password.");
+                throw new ArchivePasswordRequiredException(DomainStrings.Format("ArchiveRequiresPassword", displayName));
 
             for (var attempt = 0; attempt < MaxPasswordAttempts; attempt++)
             {
@@ -1310,7 +1311,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
                 }
             }
 
-            throw new ArchivePasswordRequiredException($"Incorrect password for archive '{displayName}'.");
+            throw new ArchivePasswordRequiredException(DomainStrings.Format("ArchiveIncorrectPassword", displayName));
         }
     }
 
@@ -1381,7 +1382,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
         var entry = FindSafeArchiveEntry(archive, safeKey, comparison);
         if (entry is null)
-            throw new FileNotFoundException("Archive entry was not found.", safeKey);
+            throw new FileNotFoundException(DomainStrings.Get("ArchiveEntryNotFound"), safeKey);
 
         if (entry.IsEncrypted && password is null)
             return await PromptArchivePasswordAsync(displayName, virtualPath, options, isRetry: false, token).ConfigureAwait(false);
@@ -1410,7 +1411,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
         CancellationToken token)
     {
         if (options?.PasswordProvider is null)
-            throw new ArchivePasswordRequiredException($"Archive member '{displayName}' requires a password.");
+            throw new ArchivePasswordRequiredException(DomainStrings.Format("ArchiveMemberRequiresPassword", displayName));
 
         var password = await options.PasswordProvider(
             new ArchivePasswordRequest(displayName, virtualPath, IsRetry: isRetry),
@@ -1433,7 +1434,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
             File.Delete(destinationFilePath);
 
         if (attempt >= MaxPasswordAttempts)
-            throw new ArchivePasswordRequiredException($"Incorrect password for archive '{displayName}'.");
+            throw new ArchivePasswordRequiredException(DomainStrings.Format("ArchiveIncorrectPassword", displayName));
 
         return await PromptArchivePasswordAsync(displayName, virtualPath, options, isRetry: attempt > 0, token)
             .ConfigureAwait(false);
@@ -1463,7 +1464,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
 
             writtenForStream += read;
             if (perStreamLimit.HasValue && writtenForStream > perStreamLimit.Value)
-                throw new ArchiveBudgetExceededException("Archive member exceeds the per-file size limit.");
+                throw new ArchiveBudgetExceededException(DomainStrings.Get("ArchiveMemberExceedsSizeLimit"));
 
             budget.ConsumeBytes(read);
             await destination.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
@@ -1651,7 +1652,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
             _bytes += count;
             if (_bytes > budgets.MaxDecompressedBytes)
                 throw new ArchiveBudgetExceededException(
-                    $"Archive decompression exceeded the {budgets.MaxDecompressedBytes:N0}-byte safety budget.");
+                    DomainStrings.Format("ArchiveDecompressionBudgetExceeded", budgets.MaxDecompressedBytes));
         }
 
         public void ConsumeEntry()
@@ -1659,7 +1660,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
             _entries++;
             if (_entries > budgets.MaxEntryCount)
                 throw new ArchiveBudgetExceededException(
-                    $"Archive entry count exceeded the {budgets.MaxEntryCount:N0}-entry safety budget.");
+                    DomainStrings.Format("ArchiveEntryCountExceeded", budgets.MaxEntryCount));
         }
     }
 

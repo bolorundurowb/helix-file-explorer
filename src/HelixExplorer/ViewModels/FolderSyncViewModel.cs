@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -36,24 +37,24 @@ public sealed partial class FolderSyncRowViewModel : ObservableObject
 
     public string DirectionLabel => Item.Action switch
     {
-        SyncAction.CopyLeftToRight => "Left → Right",
-        SyncAction.CopyRightToLeft => "Right → Left",
-        _ => "Skip",
+        SyncAction.CopyLeftToRight => UiStrings.Get("LeftRight"),
+        SyncAction.CopyRightToLeft => UiStrings.Get("RightLeft"),
+        _ => UiStrings.Get("Skip"),
     };
 
     public string StatusBadge => Item.Status switch
     {
-        FolderTreeEntryStatus.VerifiedEqual => "Verified match",
-        FolderTreeEntryStatus.EqualMetadata => "Metadata match",
-        FolderTreeEntryStatus.LeftOnly => "Left only",
-        FolderTreeEntryStatus.RightOnly => "Right only",
-        FolderTreeEntryStatus.LeftNewer => "Left newer",
-        FolderTreeEntryStatus.RightNewer => "Right newer",
-        FolderTreeEntryStatus.SizeMismatch => "Size differs",
-        FolderTreeEntryStatus.ContentMismatch => "Content differs",
-        FolderTreeEntryStatus.Conflict => "Conflict",
-        FolderTreeEntryStatus.Inaccessible => "Inaccessible",
-        FolderTreeEntryStatus.CycleSkipped => "Cycle skipped",
+        FolderTreeEntryStatus.VerifiedEqual => UiStrings.Get("VerifiedMatch"),
+        FolderTreeEntryStatus.EqualMetadata => UiStrings.Get("MetadataMatch"),
+        FolderTreeEntryStatus.LeftOnly => UiStrings.Get("LeftOnly"),
+        FolderTreeEntryStatus.RightOnly => UiStrings.Get("RightOnly"),
+        FolderTreeEntryStatus.LeftNewer => UiStrings.Get("LeftNewer"),
+        FolderTreeEntryStatus.RightNewer => UiStrings.Get("RightNewer"),
+        FolderTreeEntryStatus.SizeMismatch => UiStrings.Get("SizeDiffers"),
+        FolderTreeEntryStatus.ContentMismatch => UiStrings.Get("ContentDiffers"),
+        FolderTreeEntryStatus.Conflict => UiStrings.Get("Conflict"),
+        FolderTreeEntryStatus.Inaccessible => UiStrings.Get("Inaccessible"),
+        FolderTreeEntryStatus.CycleSkipped => UiStrings.Get("CycleSkipped"),
         _ => string.Empty,
     };
 
@@ -71,9 +72,9 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
 {
     private static readonly SyncDirectionChoice[] AllDirections =
     [
-        new("Left → Right (copy new & newer)", SyncDirection.LeftToRight),
-        new("Right → Left (copy new & newer)", SyncDirection.RightToLeft),
-        new("Two-way (newer wins, no deletes)", SyncDirection.NewerWins),
+        new(UiStrings.Get("LeftRightCopyNewNewer"), SyncDirection.LeftToRight),
+        new(UiStrings.Get("RightLeftCopyNewNewer"), SyncDirection.RightToLeft),
+        new(UiStrings.Get("TwoWayNewerWinsNoDeletes"), SyncDirection.NewerWins),
     ];
 
     private readonly FolderTreeSyncEngine _engine;
@@ -131,10 +132,10 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
     private string _progressText = string.Empty;
 
     [ObservableProperty]
-    private string _summaryText = "Run a comparison to preview proposed copies, conflicts and skipped paths.";
+    private string _summaryText = UiStrings.Get("RunAComparisonToPreviewProposedCopiesConflicts");
 
     [ObservableProperty]
-    private string _selectionFooterText = "0 files selected · No implicit deletes";
+    private string _selectionFooterText = UiStrings.Get("0FilesSelectedNoImplicitDeletes");
 
     [ObservableProperty]
     private string _executionFeedback = string.Empty;
@@ -144,7 +145,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
     public bool HasRows => Rows.Count > 0;
 
     public string Subtitle => string.IsNullOrEmpty(LeftRoot) || string.IsNullOrEmpty(RightRoot)
-        ? "Compare two open folders recursively and review every copy before writing."
+        ? UiStrings.Get("CompareTwoOpenFoldersRecursivelyAndReviewEvery")
         : $"{LeftRoot}  ↔  {RightRoot}";
 
     partial void OnLeftRootChanged(string value) => OnPropertyChanged(nameof(Subtitle));
@@ -180,7 +181,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         var token = _compareScope.Renew();
         IsBusy = true;
         ExecutionFeedback = string.Empty;
-        ProgressText = VerifyContent ? "Scanning folders and verifying SHA-256 hashes…" : "Scanning folders…";
+        ProgressText = VerifyContent ? UiStrings.Get("ScanningFoldersAndVerifyingSHA256Hashes") : UiStrings.Get("ScanningFolders");
 
         var options = new FolderTreeCompareOptions(
             Recursive: Recursive,
@@ -190,8 +191,8 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         var progress = new Progress<FolderTreeCompareProgress>(p =>
         {
             ProgressText = p.Phase == "Verifying content"
-                ? $"Verifying content ({p.HashedFiles} hashed) · {p.CurrentRelativePath}"
-                : $"Scanning ({p.ScannedItems} items) · {p.CurrentRelativePath}";
+                ? UiStrings.Format("VerifyingContentHashed", p.HashedFiles, p.CurrentRelativePath)
+                : UiStrings.Format("ScanningItems", p.ScannedItems, p.CurrentRelativePath);
         });
 
         try
@@ -210,7 +211,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            ProgressText = "Comparison cancelled.";
+            ProgressText = UiStrings.Get("ComparisonCancelled");
         }
         finally
         {
@@ -224,7 +225,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
     public void CancelCompare()
     {
         _compareScope.Cancel();
-        ProgressText = "Comparison cancelled.";
+        ProgressText = UiStrings.Get("ComparisonCancelled");
         IsBusy = false;
     }
 
@@ -265,7 +266,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
 
         var token = _compareScope.Renew();
         IsBusy = true;
-        ProgressText = $"Copying {approved.Count} file{(approved.Count == 1 ? string.Empty : "s")}…";
+        ProgressText = UiStrings.Format(approved.Count == 1 ? "CopyingFilesOne" : "CopyingFilesOther", approved.Count);
 
         try
         {
@@ -275,15 +276,15 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
 
             var parts = new List<string>(3);
             if (outcome.CopiedCount > 0)
-                parts.Add($"{outcome.CopiedCount} copied");
+                parts.Add(UiStrings.Format("Copied", outcome.CopiedCount));
             if (outcome.SourceChangedCount > 0)
-                parts.Add($"{outcome.SourceChangedCount} skipped (source changed — re-compare)");
+                parts.Add(UiStrings.Format("SkippedSourceChangedReCompare", outcome.SourceChangedCount));
             if (outcome.FailedCount > 0)
-                parts.Add($"{outcome.FailedCount} failed");
+                parts.Add(UiStrings.Format("Failed2", outcome.FailedCount));
 
             ExecutionFeedback = parts.Count == 0
-                ? "No files were written."
-                : $"Sync complete: {string.Join(" · ", parts)}.";
+                ? UiStrings.Get("NoFilesWereWritten")
+                : UiStrings.Format("SyncComplete", string.Join(" · ", parts));
 
             if (_refreshPanesAsync is not null)
                 await _refreshPanesAsync().ConfigureAwait(true);
@@ -292,7 +293,7 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            ExecutionFeedback = "Sync cancelled.";
+            ExecutionFeedback = UiStrings.Get("SyncCancelled");
             return SyncExecutionResult.Empty;
         }
         finally
@@ -337,8 +338,9 @@ public sealed partial class FolderSyncViewModel : ObservableObject, IDisposable
         var skipped = _currentPlan?.SkippedCount ?? 0;
 
         var bytesPart = selected.Count > 0 ? $" ({FileSizeFormatter.Format(totalBytes, SizeDisplayMode.Binary, isDirectory: false)})" : string.Empty;
-        SelectionFooterText =
-            $"{selected.Count} file{(selected.Count == 1 ? string.Empty : "s")} to copy{bytesPart} · {conflicts} conflict{(conflicts == 1 ? string.Empty : "s")} · {skipped} skipped · 0 deletes";
+        var conflictText = conflicts == 1 ? UiStrings.Get("SingleConflict") : UiStrings.Format("ConflictCount", conflicts);
+        SelectionFooterText = UiStrings.Format(selected.Count == 1 ? "SyncPlanOne" : "SyncPlanOther",
+            selected.Count, bytesPart, conflictText, skipped);
 
         ApplyPlanCommand.NotifyCanExecuteChanged();
     }

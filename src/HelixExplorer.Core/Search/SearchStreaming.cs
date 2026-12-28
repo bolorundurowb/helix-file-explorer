@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.Search;
@@ -17,7 +18,7 @@ public sealed record SearchMatchContext(
     public string FormattedSnippet => string.IsNullOrEmpty(ContentSnippet)
         ? string.Empty
         : LineNumber is > 0
-            ? $"Line {LineNumber}: {ContentSnippet}"
+            ? DomainStrings.Format("Line", LineNumber, ContentSnippet)
             : ContentSnippet;
 }
 

@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.Grouping;
@@ -17,26 +18,26 @@ public static class FileGrouping
     public static readonly FileGroupBucket NameIToP = new("name_i_p", "I–P", 2);
     public static readonly FileGroupBucket NameQToZ = new("name_q_z", "Q–Z", 3);
 
-    public static readonly FileGroupBucket ModifiedToday = new("modified_today", "Today", 0);
-    public static readonly FileGroupBucket ModifiedYesterday = new("modified_yesterday", "Yesterday", 1);
-    public static readonly FileGroupBucket ModifiedEarlierThisWeek = new("modified_earlier_this_week", "Earlier this week", 2);
-    public static readonly FileGroupBucket ModifiedLastWeek = new("modified_last_week", "Last week", 3);
-    public static readonly FileGroupBucket ModifiedEarlierThisMonth = new("modified_earlier_this_month", "Earlier this month", 4);
-    public static readonly FileGroupBucket ModifiedLastMonth = new("modified_last_month", "Last month", 5);
-    public static readonly FileGroupBucket ModifiedLongAgo = new("modified_long_ago", "A long time ago", 6);
+    public static readonly FileGroupBucket ModifiedToday = new("modified_today", DomainStrings.Get("Today"), 0);
+    public static readonly FileGroupBucket ModifiedYesterday = new("modified_yesterday", DomainStrings.Get("Yesterday"), 1);
+    public static readonly FileGroupBucket ModifiedEarlierThisWeek = new("modified_earlier_this_week", DomainStrings.Get("EarlierThisWeek"), 2);
+    public static readonly FileGroupBucket ModifiedLastWeek = new("modified_last_week", DomainStrings.Get("LastWeek"), 3);
+    public static readonly FileGroupBucket ModifiedEarlierThisMonth = new("modified_earlier_this_month", DomainStrings.Get("EarlierThisMonth"), 4);
+    public static readonly FileGroupBucket ModifiedLastMonth = new("modified_last_month", DomainStrings.Get("LastMonth"), 5);
+    public static readonly FileGroupBucket ModifiedLongAgo = new("modified_long_ago", DomainStrings.Get("ALongTimeAgo"), 6);
 
     /// <summary>Folders always lead in Type and Size grouping, mirroring Explorer.</summary>
-    public static readonly FileGroupBucket TypeFolders = new("type_folder", "Folders", 0);
+    public static readonly FileGroupBucket TypeFolders = new("type_folder", DomainStrings.Get("Folders"), 0);
 
-    public static readonly FileGroupBucket TypeFile = new("type_file", "File", 1);
+    public static readonly FileGroupBucket TypeFile = new("type_file", DomainStrings.Get("File"), 1);
 
-    public static readonly FileGroupBucket SizeFolders = new("size_folder", "Folders", 0);
-    public static readonly FileGroupBucket SizeTiny = new("size_tiny", "Tiny", 1);
-    public static readonly FileGroupBucket SizeSmall = new("size_small", "Small", 2);
-    public static readonly FileGroupBucket SizeMedium = new("size_medium", "Medium", 3);
-    public static readonly FileGroupBucket SizeLarge = new("size_large", "Large", 4);
-    public static readonly FileGroupBucket SizeHuge = new("size_huge", "Huge", 5);
-    public static readonly FileGroupBucket SizeGigantic = new("size_gigantic", "Gigantic", 6);
+    public static readonly FileGroupBucket SizeFolders = new("size_folder", DomainStrings.Get("Folders"), 0);
+    public static readonly FileGroupBucket SizeTiny = new("size_tiny", DomainStrings.Get("Tiny"), 1);
+    public static readonly FileGroupBucket SizeSmall = new("size_small", DomainStrings.Get("Small"), 2);
+    public static readonly FileGroupBucket SizeMedium = new("size_medium", DomainStrings.Get("Medium"), 3);
+    public static readonly FileGroupBucket SizeLarge = new("size_large", DomainStrings.Get("Large"), 4);
+    public static readonly FileGroupBucket SizeHuge = new("size_huge", DomainStrings.Get("Huge"), 5);
+    public static readonly FileGroupBucket SizeGigantic = new("size_gigantic", DomainStrings.Get("Gigantic"), 6);
 
     private const long Kilobyte = 1024L;
     private const long Megabyte = 1024L * 1024L;

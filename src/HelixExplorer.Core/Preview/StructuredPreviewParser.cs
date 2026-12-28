@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Text;
 using System.Text.Json;
 using System.Xml;
@@ -166,11 +167,11 @@ public static class StructuredPreviewParser
 
             return new StructuredPreviewDocument(
                 PreviewContentKind.Text,
-                "JSON (plain text)",
+                DomainStrings.Get("JSONPlainText"),
                 encodingName,
                 rawText,
                 lines,
-                FallbackNotice: $"Malformed JSON ({error}). Showing plain text.",
+                FallbackNotice: DomainStrings.Format("MalformedJSONShowingPlainText", error),
                 IsTruncated: truncated);
         }
 
@@ -192,11 +193,11 @@ public static class StructuredPreviewParser
 
             return new StructuredPreviewDocument(
                 PreviewContentKind.Text,
-                "CSV (plain text)",
+                DomainStrings.Get("CSVPlainText"),
                 encodingName,
                 rawText,
                 lines,
-                FallbackNotice: "Could not parse tabular columns. Showing plain text.",
+                FallbackNotice: DomainStrings.Get("CouldNotParseTabularColumnsShowingPlainText"),
                 IsTruncated: truncated);
         }
 
@@ -220,7 +221,7 @@ public static class StructuredPreviewParser
         var plainLines = BuildLines(rawText, "Plain text", out var plainTruncated);
         return new StructuredPreviewDocument(
             PreviewContentKind.Text,
-            "Plain text",
+            DomainStrings.Get("PlainText"),
             encodingName,
             rawText,
             plainLines,
@@ -276,8 +277,8 @@ public static class StructuredPreviewParser
 
         return new StructuredPreviewDocument(
             PreviewContentKind.Hex,
-            "Hex dump",
-            "Binary",
+            DomainStrings.Get("HexDump"),
+            DomainStrings.Get("Binary"),
             sb.ToString(),
             lines,
             IsTruncated: truncated);
@@ -316,7 +317,7 @@ public static class StructuredPreviewParser
         }
         catch (XmlException ex)
         {
-            return $"XML warning (line {ex.LineNumber}): showing safe text.";
+            return DomainStrings.Format("XMLWarningLineShowingSafeText", ex.LineNumber);
         }
     }
 
@@ -338,7 +339,7 @@ public static class StructuredPreviewParser
         }
         catch (JsonException ex)
         {
-            error = $"line {ex.LineNumber + 1}";
+            error = DomainStrings.Format("Line2", ex.LineNumber + 1);
             return null;
         }
     }
@@ -346,7 +347,7 @@ public static class StructuredPreviewParser
     private static JsonTreeNode BuildJsonNode(string label, JsonElement element, ref int remaining)
     {
         if (remaining <= 0)
-            return new JsonTreeNode(label, "… (truncated)", false, []);
+            return new JsonTreeNode(label, DomainStrings.Get("Truncated"), false, []);
 
         remaining--;
         switch (element.ValueKind)
@@ -360,7 +361,7 @@ public static class StructuredPreviewParser
                     count++;
                     if (remaining <= 0)
                     {
-                        children.Add(new JsonTreeNode("…", "more properties omitted", false, []));
+                        children.Add(new JsonTreeNode("…", DomainStrings.Get("MorePropertiesOmitted"), false, []));
                         break;
                     }
 
@@ -377,7 +378,7 @@ public static class StructuredPreviewParser
                 {
                     if (remaining <= 0)
                     {
-                        children.Add(new JsonTreeNode("…", "more items omitted", false, []));
+                        children.Add(new JsonTreeNode("…", DomainStrings.Get("MoreItemsOmitted"), false, []));
                         break;
                     }
 

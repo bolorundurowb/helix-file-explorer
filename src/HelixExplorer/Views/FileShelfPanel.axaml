@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
@@ -23,27 +24,27 @@
                           Foreground="{DynamicResource HelixAccentBrush}" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="File shelf" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelFileShelf}" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding FileShelf.Summary}" FontSize="{DynamicResource HelixCaptionFontSize}"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}" IsVisible="{Binding FileShelf.HasItems}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <Button Classes="shelfTool" Command="{Binding AddSelectionToShelfCommand}"
-                        IsEnabled="{Binding ActivePane.HasSelectionForOps}" ToolTip.Tip="{input:PlatformShortcutText 'Add selection (Ctrl+Shift+S)'}">
+                        IsEnabled="{Binding ActivePane.HasSelectionForOps}" ToolTip.Tip="{input:PlatformShortcutText Key=AddSelectionShortcut}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
-                        <TextBlock Text="Add selection" />
+                        <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelAddSelection}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="shelfTool" AutomationProperties.Name="Shelf actions" ToolTip.Tip="Shelf actions"
+                <Button Classes="shelfTool" AutomationProperties.Name="{x:Static loc:UiStrings.FileShelfPanelShelfActions}" ToolTip.Tip="{x:Static loc:UiStrings.FileShelfPanelShelfActions}"
                         IsVisible="{Binding FileShelf.HasItems}">
                     <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                     <Button.Flyout>
                         <MenuFlyout>
-                            <MenuItem Header="Remove selected reference" Command="{Binding FileShelf.RemoveSelectedCommand}" />
-                            <MenuItem Header="Refresh sources" Command="{Binding FileShelf.RefreshCommand}" />
+                            <MenuItem Header="{x:Static loc:UiStrings.FileShelfPanelRemoveSelectedReference}" Command="{Binding FileShelf.RemoveSelectedCommand}" />
+                            <MenuItem Header="{x:Static loc:UiStrings.FileShelfPanelRefreshSources}" Command="{Binding FileShelf.RefreshCommand}" />
                             <Separator />
-                            <MenuItem Header="Clear shelf" Command="{Binding FileShelf.ClearCommand}" />
+                            <MenuItem Header="{x:Static loc:UiStrings.FileShelfPanelClearShelf}" Command="{Binding FileShelf.ClearCommand}" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -53,8 +54,8 @@
                 BorderThickness="1" CornerRadius="8">
             <Grid>
                 <StackPanel Margin="18,22" Spacing="6" HorizontalAlignment="Center" IsVisible="{Binding !FileShelf.HasItems}">
-                    <TextBlock Text="Your shelf is empty" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="{input:PlatformShortcutText 'Select files or folders and press Ctrl+Shift+S to collect them here.'}"
+                    <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelYourShelfIsEmpty}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{input:PlatformShortcutText Key=FileShelfCollectHint}"
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="270"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                 </StackPanel>
@@ -76,7 +77,7 @@
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis" FontSize="{DynamicResource HelixCaptionFontSize}"
                                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                                    <TextBlock Text="Source unavailable" IsVisible="{Binding IsMissing}" FontSize="{DynamicResource HelixCaptionFontSize}"
+                                    <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelSourceUnavailable}" IsVisible="{Binding IsMissing}" FontSize="{DynamicResource HelixCaptionFontSize}"
                                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                                     <TextBlock Text="{Binding TransferStatus}" IsVisible="{Binding TransferStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                FontSize="{DynamicResource HelixCaptionFontSize}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -90,26 +91,26 @@
         <Grid Grid.Row="2" RowDefinitions="Auto,Auto" RowSpacing="8" IsVisible="{Binding FileShelf.HasItems}">
             <StackPanel Spacing="6" IsVisible="{Binding ActivePane.CanCreateFolderHere}">
                 <StackPanel Spacing="2" VerticalAlignment="Center" ToolTip.Tip="{Binding ActivePane.CurrentPath}">
-                    <TextBlock Text="Destination" FontSize="{DynamicResource HelixCaptionFontSize}" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                    <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelDestination}" FontSize="{DynamicResource HelixCaptionFontSize}" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                     <TextBlock Text="{Binding ActivePane.CurrentPath}" FontWeight="SemiBold" TextTrimming="PrefixCharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button Classes="action primary compact" Content="Copy here" Command="{Binding FileShelf.CopyHereCommand}" CommandParameter="{Binding ActivePane}" />
-                    <Button Classes="action compact" Content="Move here"
+                    <Button Classes="action primary compact" Content="{x:Static loc:UiStrings.FileShelfPanelCopyHere}" Command="{Binding FileShelf.CopyHereCommand}" CommandParameter="{Binding ActivePane}" />
+                    <Button Classes="action compact" Content="{x:Static loc:UiStrings.FileShelfPanelMoveHere}"
                             Command="{Binding FileShelf.MoveHereCommand}" CommandParameter="{Binding ActivePane}" />
-                    <Button Classes="shelfTool" AutomationProperties.Name="More transfer options" ToolTip.Tip="More transfer options">
+                    <Button Classes="shelfTool" AutomationProperties.Name="{x:Static loc:UiStrings.FileShelfPanelMoreTransferOptions}" ToolTip.Tip="{x:Static loc:UiStrings.FileShelfPanelMoreTransferOptions}">
                         <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                         <Button.Flyout>
                             <MenuFlyout>
-                                <MenuItem Header="Compress here" Command="{Binding FileShelf.CompressHereCommand}" CommandParameter="{Binding ActivePane}" />
+                                <MenuItem Header="{x:Static loc:UiStrings.FileShelfPanelCompressHere}" Command="{Binding FileShelf.CompressHereCommand}" CommandParameter="{Binding ActivePane}" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
                 </StackPanel>
             </StackPanel>
-            <TextBlock Text="Open a writable folder to transfer these items." IsVisible="{Binding !ActivePane.CanCreateFolderHere}"
+            <TextBlock Text="{x:Static loc:UiStrings.FileShelfPanelOpenAWritableFolderToTransferTheseItems}" IsVisible="{Binding !ActivePane.CanCreateFolderHere}"
                        TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-            <Button Grid.Row="1" Classes="action compact" Content="Retry unfinished copy" IsVisible="{Binding FileShelf.HasCopyRetry}"
+            <Button Grid.Row="1" Classes="action compact" Content="{x:Static loc:UiStrings.FileShelfPanelRetryUnfinishedCopy}" IsVisible="{Binding FileShelf.HasCopyRetry}"
                     IsEnabled="{Binding ActivePane.CanCreateFolderHere}"
                     Command="{Binding FileShelf.RetryCopyHereCommand}" CommandParameter="{Binding ActivePane}" />
         </Grid>

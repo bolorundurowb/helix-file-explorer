@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using HelixExplorer.Core.FileSystem;
@@ -476,7 +477,7 @@ public sealed class MacFileOperationService(MacTrash trash, ILogger<MacFileOpera
         Func<string, Task<bool?>> chooseFormat, CancellationToken ct = default)
     {
         if (content is ClipboardContent.Png { Bytes.Length: > 0 } image)
-            return await Task.Run(() => WriteUnique(parentPath, "Image", ".png", image.Bytes), ct);
+            return await Task.Run(() => WriteUnique(parentPath, DomainStrings.Get("Image"), ".png", image.Bytes), ct);
 
         if (content is not ClipboardContent.Text { Value.Length: > 0 } text)
             throw new InvalidDataException();
@@ -494,7 +495,7 @@ public sealed class MacFileOperationService(MacTrash trash, ILogger<MacFileOpera
             var value = extension == ".webloc"
                 ?  $"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>URL</key><string>{System.Security.SecurityElement.Escape(new Uri(text.Value).AbsoluteUri)}</string></dict></plist>"
                 : text.Value;
-            return WriteUnique(parentPath, "Clipboard", extension ?? ".txt", System.Text.Encoding.UTF8.GetBytes(value));
+            return WriteUnique(parentPath, DomainStrings.Get("Clipboard"), extension ?? ".txt", System.Text.Encoding.UTF8.GetBytes(value));
         }, ct);
     }
 

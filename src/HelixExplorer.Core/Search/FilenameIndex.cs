@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Settings;
 using Microsoft.Extensions.Logging;
 
@@ -261,7 +262,7 @@ public sealed class FilenameIndex : IDisposable
         private DateTimeOffset Rebuild(CancellationToken token)
         {
             if (source is null || !source.Supports(root))
-                throw new IOException("Indexed root is unavailable.");
+                throw new IOException(DomainStrings.Get("IndexedRootUnavailable"));
 
             _state = FilenameIndexState.Building;
             changed();

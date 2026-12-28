@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 namespace HelixExplorer.Core.Theming;
 
 public static class UiFontCatalog
@@ -9,7 +10,7 @@ public static class UiFontCatalog
 
     public static IReadOnlyList<UiFontOption> Options { get; } =
     [
-        new(UiFontFamily.System, "System default"),
+        new(UiFontFamily.System, DomainStrings.Get("SystemDefault")),
         new(UiFontFamily.Inter, "Inter"),
         new(UiFontFamily.Figtree, "Figtree"),
         new(UiFontFamily.IbmPlexSans, "IBM Plex Sans"),

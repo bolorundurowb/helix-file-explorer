@@ -112,14 +112,14 @@
                         <ContextMenu Opening="OnPinContextMenuOpening"
                                      x:DataType="vm:HomeQuickAccessItem"
                                      Tag="{Binding}">
-                            <MenuItem Header="Rename label"
+                            <MenuItem Header="{x:Static loc:UiStrings.HomePageRenameLabel}"
                                       Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).BeginRenamePinCommand}"
                                       CommandParameter="{Binding}">
                                 <MenuItem.Icon>
                                     <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Restore original label"
+                            <MenuItem Header="{x:Static loc:UiStrings.HomePageRestoreOriginalLabel}"
                                       IsVisible="{Binding HasCustomAlias}"
                                       Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).RestorePinLabelCommand}"
                                       CommandParameter="{Binding}">
@@ -127,14 +127,14 @@
                                     <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Move up"
+                            <MenuItem Header="{x:Static loc:UiStrings.HomePageMoveUp}"
                                       Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinUpCommand}"
                                       CommandParameter="{Binding}">
                                 <MenuItem.Icon>
                                     <PathIcon Data="{DynamicResource HelixSortAscendingGeometry}" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Move down"
+                            <MenuItem Header="{x:Static loc:UiStrings.HomePageMoveDown}"
                                       Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MovePinDownCommand}"
                                       CommandParameter="{Binding}">
                                 <MenuItem.Icon>
@@ -181,7 +181,7 @@
                                  Padding="6,3"
                                  MinHeight="26"
                                  VerticalContentAlignment="Center"
-                                 AutomationProperties.Name="Rename favourite label"
+                                 AutomationProperties.Name="{x:Static loc:UiStrings.HomePageRenameFavouriteLabel}"
                                  KeyDown="OnPinRenameKeyDown"
                                  LostFocus="OnPinRenameLostFocus"
                                  PropertyChanged="OnPinRenamePropertyChanged" />
@@ -245,22 +245,22 @@
                 <ToggleButton Classes="homeAction" IsChecked="{Binding IsList, Mode=TwoWay}" Margin="0,0,6,6">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <PathIcon Data="{DynamicResource HelixIconListGeometry}" Width="14" Height="14" />
-                        <TextBlock Text="List view" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static loc:UiStrings.HomePageListView}" VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
                 <ToggleButton Classes="homeAction" IsChecked="{Binding IsCustomising, Mode=TwoWay}" Margin="0,0,6,6">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <PathIcon Data="{DynamicResource HelixIconOptionsGeometry}" Width="14" Height="14" />
-                        <TextBlock Text="Customise" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static loc:UiStrings.HomePageCustomise}" VerticalAlignment="Center" />
                     </StackPanel>
                 </ToggleButton>
-                <Button Classes="homeAction" Content="Workspaces" Click="OnWorkspaces" Margin="0,0,6,6" />
-                <Button Classes="homeAction" ToolTip.Tip="More options" AutomationProperties.Name="More options"
+                <Button Classes="homeAction" Content="{x:Static loc:UiStrings.HomePageWorkspaces}" Click="OnWorkspaces" Margin="0,0,6,6" />
+                <Button Classes="homeAction" ToolTip.Tip="{x:Static loc:UiStrings.HomePageMoreOptions}" AutomationProperties.Name="{x:Static loc:UiStrings.HomePageMoreOptions}"
                         IsVisible="{Binding HasHistory}" Margin="0,0,0,6">
                     <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                     <Button.Flyout>
                         <MenuFlyout>
-                            <MenuItem Header="Clear history" Command="{Binding ClearHistoryCommand}" />
+                            <MenuItem Header="{x:Static loc:UiStrings.HomePageClearHistory}" Command="{Binding ClearHistoryCommand}" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -277,12 +277,12 @@
                         <DataTemplate x:DataType="vm:HomeSection">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
                                 <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
-                                <Button Grid.Column="1" Classes="homeAction" Content="Up" Padding="8,3"
-                                        AutomationProperties.Name="{Binding Title, StringFormat='Move {0} up'}"
+                                <Button Grid.Column="1" Classes="homeAction" Content="{x:Static loc:UiStrings.HomePageUp}" Padding="8,3"
+                                        AutomationProperties.Name="{Binding Title, StringFormat={x:Static loc:UiStrings.HomePageMoveUp2}}"
                                         Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveUpCommand}"
                                         CommandParameter="{Binding}" />
-                                <Button Grid.Column="2" Classes="homeAction" Content="Down" Padding="8,3"
-                                        AutomationProperties.Name="{Binding Title, StringFormat='Move {0} down'}"
+                                <Button Grid.Column="2" Classes="homeAction" Content="{x:Static loc:UiStrings.HomePageDown}" Padding="8,3"
+                                        AutomationProperties.Name="{Binding Title, StringFormat={x:Static loc:UiStrings.HomePageMoveDown2}}"
                                         Command="{Binding $parent[UserControl].((vm:HomePageViewModel)DataContext).MoveDownCommand}"
                                         CommandParameter="{Binding}" />
                             </Grid>
@@ -292,7 +292,7 @@
             </Border>
             <TextBlock Text="{Binding OpenError}" IsVisible="{Binding OpenError, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
                        TextWrapping="Wrap" Margin="0,8" />
-            <TextBlock Text="No items to show. Use Customise to choose sections." IsVisible="{Binding IsEmpty}"
+            <TextBlock Text="{x:Static loc:UiStrings.HomePageNoItemsToShowUseCustomiseToChoose}" IsVisible="{Binding IsEmpty}"
                        TextWrapping="Wrap" Margin="0,16" />
             <ItemsControl ItemsSource="{Binding Sections}" Margin="0,8,0,0">
                 <ItemsControl.ItemTemplate>

@@ -79,7 +79,7 @@ public sealed partial class DuplicateFilesViewModel(
 
     /// <summary>Explains an empty results area.</summary>
     [ObservableProperty]
-    private string _message = "Choose folders, then scan. Files are only read, never changed, during a scan.";
+    private string _message = UiStrings.Get("DuplicateChooseFoldersThenScan");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFeedback))]
@@ -112,12 +112,12 @@ public sealed partial class DuplicateFilesViewModel(
     public bool HasIssues => _issues.Count > 0;
 
     public string IssuesToggleLabel => IsShowingIssues
-        ? "Show duplicates"
-        : $"Show {Count(_issues.Count, "skipped item")}";
+        ? UiStrings.Get("DuplicateShowDuplicates")
+        : UiStrings.Format(_issues.Count == 1 ? "DuplicateShowSkippedOne" : "DuplicateShowSkippedOther", _issues.Count);
 
     public string RemoveLabel => SelectedCount == 0
-        ? $"Move to {UiStrings.RecycleBinName}"
-        : $"Move {Count(SelectedCount, "file")} to {UiStrings.RecycleBinName}";
+        ? UiStrings.Format("DuplicateMoveToBin", UiStrings.RecycleBinName)
+        : UiStrings.Format(SelectedCount == 1 ? "DuplicateMoveToBinOne" : "DuplicateMoveToBinOther", SelectedCount, UiStrings.RecycleBinName);
 
     private int SelectedCount => _groups.Sum(group => group.SelectedPaths.Count);
 
@@ -141,7 +141,7 @@ public sealed partial class DuplicateFilesViewModel(
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task AddRootAsync()
     {
-        var folder = await dialogs.PickFolderAsync("Choose a folder to scan", Roots.LastOrDefault())
+        var folder = await dialogs.PickFolderAsync(UiStrings.Get("DuplicateChooseFolder"), Roots.LastOrDefault())
             .ConfigureAwait(true);
         if (string.IsNullOrWhiteSpace(folder))
             return;
@@ -169,7 +169,7 @@ public sealed partial class DuplicateFilesViewModel(
         Activity = DuplicateFilesActivity.Scanning;
         IsProgressIndeterminate = true;
         ProgressValue = 0;
-        ProgressText = "Looking for files…";
+        ProgressText = UiStrings.Get("DuplicateLookingForFiles");
 
         var options = new DuplicateScanOptions(
             [.. Roots],
@@ -192,12 +192,12 @@ public sealed partial class DuplicateFilesViewModel(
         }
         catch (OperationCanceledException)
         {
-            Message = "Scan cancelled. No files were changed.";
+            Message = UiStrings.Get("DuplicateScanCancelled");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Duplicate file scan failed");
-            Message = "The scan could not finish. No files were changed.";
+            Message = UiStrings.Get("DuplicateCouldNotFinish");
         }
         finally
         {
@@ -255,9 +255,8 @@ public sealed partial class DuplicateFilesViewModel(
             .ToList();
         var count = SelectedCount;
         var confirmed = await dialogs.ConfirmAsync(
-            $"Move {Count(count, "file")} to the {UiStrings.RecycleBinName}?",
-            $"At least one copy in every group is kept. Files are checked again first, and any that changed are left "
-            + $"in place. Space is freed after you empty the {UiStrings.RecycleBinName}.",
+            UiStrings.Format(count == 1 ? "DuplicateMoveConfirmTitleOne" : "DuplicateMoveConfirmTitleOther", count, UiStrings.RecycleBinName),
+            UiStrings.Format("DuplicateMoveConfirmMessage", UiStrings.RecycleBinName),
             confirmLabel: RemoveLabel,
             cancelLabel: UiStrings.CancelButton,
             destructive: true).ConfigureAwait(true);
@@ -269,7 +268,7 @@ public sealed partial class DuplicateFilesViewModel(
         {
             Activity = DuplicateFilesActivity.Checking;
             IsProgressIndeterminate = true;
-            ProgressText = $"Checking {Count(count, "file")} again…";
+            ProgressText = UiStrings.Format(count == 1 ? "DuplicateCheckingAgainOne" : "DuplicateCheckingAgainOther", count);
 
             var check = await Task.Run(() => finder.CheckRemovalAsync(requests, token), token).ConfigureAwait(true);
             var recyclable = new List<string>();
@@ -311,12 +310,12 @@ public sealed partial class DuplicateFilesViewModel(
         }
         catch (OperationCanceledException)
         {
-            Feedback = "Cancelled. No files were moved.";
+            Feedback = UiStrings.Get("DuplicateCancelledMove");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Moving duplicate files failed");
-            Feedback = "The files could not be checked. Scan again before moving them.";
+            Feedback = UiStrings.Get("DuplicateCouldNotCheck");
         }
         finally
         {
@@ -345,8 +344,8 @@ public sealed partial class DuplicateFilesViewModel(
         IsProgressIndeterminate = value.FilesToVerify == 0;
         ProgressValue = value.VerifiedFraction;
         ProgressText = value.FilesToVerify == 0
-            ? $"Looking for files… {value.FilesScanned:N0} found"
-            : $"Comparing contents… {value.FilesVerified:N0} of {Count(value.FilesToVerify, "file")}";
+            ? UiStrings.Format("DuplicateLookingForFilesFound", value.FilesScanned)
+            : UiStrings.Format(value.FilesToVerify == 1 ? "DuplicateComparingContentsOne" : "DuplicateComparingContents", value.FilesVerified, value.FilesToVerify);
     }
 
     private void ClearResults()
@@ -362,14 +361,17 @@ public sealed partial class DuplicateFilesViewModel(
     {
         _groups = [.. groups.Select(group => new DuplicateGroupRow(group, FormatSize, OnGroupSelectionChanged))];
 
-        var scanned = $"{Count(_filesScanned, "file")} scanned";
+        var scanned = UiStrings.Format(_filesScanned == 1 ? "DuplicateScannedOne" : "DuplicateScannedOther", _filesScanned);
         Summary = _groups.Count == 0
             ? scanned
-            : $"{Count(_groups.Count, "group")} of identical files · up to "
-              + $"{FormatSize(groups.Sum(group => group.ReclaimableBytes))} reclaimable · {scanned}";
+            : UiStrings.Format(
+                "DuplicateSummary",
+                UiStrings.Format(_groups.Count == 1 ? "DuplicateGroupsOne" : "DuplicateGroupsOther", _groups.Count),
+                FormatSize(groups.Sum(group => group.ReclaimableBytes)),
+                scanned);
         Message = HasIssues
-            ? "No duplicates were found in the files that could be checked."
-            : "No duplicates found.";
+            ? UiStrings.Get("DuplicateNoDuplicatesChecked")
+            : UiStrings.Get("DuplicateNoDuplicates");
         ShowDuplicateRows();
     }
 
@@ -410,9 +412,11 @@ public sealed partial class DuplicateFilesViewModel(
     private void UpdateSelection()
     {
         SelectionText = SelectedCount == 0
-            ? "No files selected"
-            : $"{Count(SelectedCount, "file")} selected · about "
-              + $"{FormatSize(_groups.Sum(group => group.SelectedFreedBytes))} reclaimable";
+            ? UiStrings.Get("DuplicateNoFilesSelected")
+            : UiStrings.Format(
+                SelectedCount == 1 ? "DuplicateSelectedReclaimableOne" : "DuplicateSelectedReclaimableOther",
+                SelectedCount,
+                FormatSize(_groups.Sum(group => group.SelectedFreedBytes)));
         OnPropertyChanged(nameof(RemoveLabel));
         SelectExtrasCommand.NotifyCanExecuteChanged();
         ClearSelectionCommand.NotifyCanExecuteChanged();
@@ -426,17 +430,15 @@ public sealed partial class DuplicateFilesViewModel(
         var parts = new List<string>
         {
             moved == 0
-                ? "No files were moved."
-                : $"Moved {Count(moved, "file")} to the {UiStrings.RecycleBinName}.",
+                ? UiStrings.Get("DuplicateNoFilesMoved")
+                : UiStrings.Format(moved == 1 ? "DuplicateMovedToBinOne" : "DuplicateMovedToBinOther", moved, UiStrings.RecycleBinName),
         };
         if (changed > 0)
-            parts.Add($"{Count(changed, "file")} left in place because the contents or remaining copies changed.");
+            parts.Add(UiStrings.Format(changed == 1 ? "DuplicateLeftBecauseChangedOne" : "DuplicateLeftBecauseChangedOther", changed));
         if (unsupported > 0)
-            parts.Add($"{Count(unsupported, "file")} left in place because the {UiStrings.RecycleBinName} is not available there.");
+            parts.Add(UiStrings.Format(unsupported == 1 ? "DuplicateLeftBecauseNoBinOne" : "DuplicateLeftBecauseNoBinOther", unsupported, UiStrings.RecycleBinName));
         if (failed > 0)
-            parts.Add($"{Count(failed, "file")} could not be moved.");
+            parts.Add(UiStrings.Format(failed == 1 ? "DuplicateMoveCouldNotOne" : "DuplicateMoveCouldNotOther", failed));
         return string.Join(" ", parts);
     }
-
-    private static string Count(int count, string noun) => $"{count:N0} {noun}{(count == 1 ? string.Empty : "s")}";
 }

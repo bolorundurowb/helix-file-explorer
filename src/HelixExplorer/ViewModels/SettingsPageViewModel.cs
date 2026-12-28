@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Collections.ObjectModel;
 using System.Net;
 using System.Reflection;
@@ -66,7 +67,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
                      ?? AppAssembly.GetName().Version?.ToString(3)
                      ?? "0.0.0";
         CopyrightNotice = AppAssembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright
-                          ?? "Copyright © 2026";
+                          ?? UiStrings.Get("Copyright2026");
 
         // Source Link appends a commit SHA after '+'; HelixVersion.TryParse only
         // understands the MAJOR.MINOR.PATCH[-preview.N] part before it.
@@ -77,13 +78,13 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
         Sections = new ObservableCollection<SettingsSection>
         {
-            new("general", "Tabs & startup", "M14.95 5a2.5 2.5 0 0 0-4.9 0H2.5a.5.5 0 0 0 0 1h7.55a2.5 2.5 0 0 0 4.9 0h2.55a.5.5 0 0 0 0-1h-2.55ZM12.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm-2.55 7a2.5 2.5 0 0 0-4.9 0H2.5a.5.5 0 0 0 0 1h2.55a2.5 2.5 0 0 0 4.9 0h7.55a.5.5 0 0 0 0-1H9.95ZM7.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"),
-            new("appearance", "Appearance", "M9.75 6.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm3 1a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm2.5 1.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm-.75 3.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM13.25 14a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm.45-11a7.82 7.82 0 0 0-7.93.17 9.6 9.6 0 0 0-3.25 3.89 5.9 5.9 0 0 0-.62 2.43c0 .8.27 1.57.94 2.12.61.5 1.14.74 1.66.77.51.02.92-.19 1.23-.37l.2-.12c.24-.15.44-.27.69-.35.28-.09.64-.12 1.16.04.19.06.3.14.38.24.09.1.16.26.2.47.06.21.09.46.1.76.02.1.02.24.03.37l.04.58c.05.67.17 1.44.57 2.14.42.7 1.1 1.3 2.2 1.68 1.6.54 3.07.1 4.21-.8a7.46 7.46 0 0 0 2.37-3.6C19.2 9.16 17.68 5.04 13.7 3ZM6.3 4.01a6.82 6.82 0 0 1 6.94-.14c3.5 1.8 4.87 5.4 3.69 9.25a6.46 6.46 0 0 1-2.04 3.1 3.33 3.33 0 0 1-3.26.64c-.9-.3-1.38-.76-1.66-1.24a4 4 0 0 1-.44-1.7l-.04-.54-.02-.41c-.03-.31-.06-.63-.13-.93-.07-.3-.2-.6-.4-.86-.22-.26-.5-.46-.87-.57a2.85 2.85 0 0 0-1.75-.03c-.38.12-.7.32-.95.47l-.14.09c-.29.16-.48.24-.68.23-.22-.01-.55-.12-1.08-.55-.38-.31-.57-.76-.57-1.34 0-.6.19-1.29.52-2.01A8.63 8.63 0 0 1 6.3 4.02Z"),
-            new("layout", "Toolbar & sidebar", "M7.5 11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 2 16.5v-4c0-.83.67-1.5 1.5-1.5h4Zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h4Zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm-9-10C8.33 2 9 2.67 9 3.5v4C9 8.33 8.33 9 7.5 9h-4A1.5 1.5 0 0 1 2 7.5v-4C2 2.67 2.67 2 3.5 2h4Zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 11 7.5v-4c0-.83.67-1.5 1.5-1.5h4Zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Z"),
-            new("files", "Files & folders", "M4.5 3A2.5 2.5 0 0 0 2 5.5v9A2.5 2.5 0 0 0 4.5 17h11a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 15.5 5H9.7L8.23 3.51A1.75 1.75 0 0 0 6.98 3H4.5ZM3 5.5C3 4.67 3.67 4 4.5 4h2.48c.2 0 .4.08.53.22L8.8 5.5 7.44 6.85a.5.5 0 0 1-.35.15H3V5.5ZM3 8h4.09c.4 0 .78-.16 1.06-.44L9.7 6h5.79c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5V8Z"),
-            new("keyboard", "Keyboard & terminal", "M3 5h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 4h2V7H5v2Zm4 0h2V7H9v2Zm4 0h2V7h-2v2Zm-8 4h10v-2H5v2Z"),
-            new("search", "Search & indexing", "M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.7.71l-3.42-3.41ZM9.5 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"),
-            new("about", "About", "M10.5 8.91a.5.5 0 0 0-1 .09v4.6a.5.5 0 0 0 1-.1V8.91Zm.3-2.16a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0ZM18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM3 10a7 7 0 1 1 14 0 7 7 0 0 1-14 0Z"),
+            new("general", UiStrings.Get("TabsStartup"), "M14.95 5a2.5 2.5 0 0 0-4.9 0H2.5a.5.5 0 0 0 0 1h7.55a2.5 2.5 0 0 0 4.9 0h2.55a.5.5 0 0 0 0-1h-2.55ZM12.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm-2.55 7a2.5 2.5 0 0 0-4.9 0H2.5a.5.5 0 0 0 0 1h2.55a2.5 2.5 0 0 0 4.9 0h7.55a.5.5 0 0 0 0-1H9.95ZM7.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"),
+            new("appearance", UiStrings.Get("Appearance"), "M9.75 6.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm3 1a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm2.5 1.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm-.75 3.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM13.25 14a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm.45-11a7.82 7.82 0 0 0-7.93.17 9.6 9.6 0 0 0-3.25 3.89 5.9 5.9 0 0 0-.62 2.43c0 .8.27 1.57.94 2.12.61.5 1.14.74 1.66.77.51.02.92-.19 1.23-.37l.2-.12c.24-.15.44-.27.69-.35.28-.09.64-.12 1.16.04.19.06.3.14.38.24.09.1.16.26.2.47.06.21.09.46.1.76.02.1.02.24.03.37l.04.58c.05.67.17 1.44.57 2.14.42.7 1.1 1.3 2.2 1.68 1.6.54 3.07.1 4.21-.8a7.46 7.46 0 0 0 2.37-3.6C19.2 9.16 17.68 5.04 13.7 3ZM6.3 4.01a6.82 6.82 0 0 1 6.94-.14c3.5 1.8 4.87 5.4 3.69 9.25a6.46 6.46 0 0 1-2.04 3.1 3.33 3.33 0 0 1-3.26.64c-.9-.3-1.38-.76-1.66-1.24a4 4 0 0 1-.44-1.7l-.04-.54-.02-.41c-.03-.31-.06-.63-.13-.93-.07-.3-.2-.6-.4-.86-.22-.26-.5-.46-.87-.57a2.85 2.85 0 0 0-1.75-.03c-.38.12-.7.32-.95.47l-.14.09c-.29.16-.48.24-.68.23-.22-.01-.55-.12-1.08-.55-.38-.31-.57-.76-.57-1.34 0-.6.19-1.29.52-2.01A8.63 8.63 0 0 1 6.3 4.02Z"),
+            new("layout", UiStrings.Get("ToolbarSidebar"), "M7.5 11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 2 16.5v-4c0-.83.67-1.5 1.5-1.5h4Zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5h4Zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm-9-10C8.33 2 9 2.67 9 3.5v4C9 8.33 8.33 9 7.5 9h-4A1.5 1.5 0 0 1 2 7.5v-4C2 2.67 2.67 2 3.5 2h4Zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 11 7.5v-4c0-.83.67-1.5 1.5-1.5h4Zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Zm9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5Z"),
+            new("files", UiStrings.Get("FilesFolders"), "M4.5 3A2.5 2.5 0 0 0 2 5.5v9A2.5 2.5 0 0 0 4.5 17h11a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 15.5 5H9.7L8.23 3.51A1.75 1.75 0 0 0 6.98 3H4.5ZM3 5.5C3 4.67 3.67 4 4.5 4h2.48c.2 0 .4.08.53.22L8.8 5.5 7.44 6.85a.5.5 0 0 1-.35.15H3V5.5ZM3 8h4.09c.4 0 .78-.16 1.06-.44L9.7 6h5.79c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5V8Z"),
+            new("keyboard", UiStrings.Get("KeyboardTerminal"), "M3 5h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 4h2V7H5v2Zm4 0h2V7H9v2Zm4 0h2V7h-2v2Zm-8 4h10v-2H5v2Z"),
+            new("search", UiStrings.Get("SearchIndexing"), "M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.7.71l-3.42-3.41ZM9.5 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"),
+            new("about", UiStrings.Get("About"), "M10.5 8.91a.5.5 0 0 0-1 .09v4.6a.5.5 0 0 0 1-.1V8.91Zm.3-2.16a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0ZM18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0ZM3 10a7 7 0 1 1 14 0 7 7 0 0 1-14 0Z"),
         };
         _selectedSection = Sections[0];
         _selectedSection.IsSelected = true;
@@ -200,14 +201,14 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
         IsCheckingForUpdates = true;
         ResetUpdateCheckState();
-        UpdateStatus = "Checking for updates...";
+        UpdateStatus = UiStrings.Get("CheckingForUpdates");
         var generation = _updateGeneration;
 
         try
         {
             if (!HelixVersion.TryParse(_currentVersion, out var current))
             {
-                UpdateStatus = "Could not determine the current version.";
+                UpdateStatus = UiStrings.Get("CouldNotDetermineTheCurrentVersion");
                 return;
             }
 
@@ -221,26 +222,26 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             var (latest, _, downloads) = found.Value;
             if (latest > current)
             {
-                UpdateStatus = $"Update available: v{latest} (current: v{current})";
+                UpdateStatus = UiStrings.Format("UpdateAvailableVCurrentV", latest, current);
                 AvailableDownloads = downloads;
                 SelectedDownload = downloads.FirstOrDefault();
                 if (!HasUpdate)
-                    UpdateStatus += " — no compatible download found.";
+                    UpdateStatus += UiStrings.Get("NoCompatibleDownloadFound");
             }
             else
             {
-                UpdateStatus = $"You are up to date (v{current})";
+                UpdateStatus = UiStrings.Format("YouAreUpToDateV", current);
             }
         }
         catch (TaskCanceledException)
         {
             if (generation == _updateGeneration)
-                UpdateStatus = "Could not check for updates (timed out). Try again later.";
+                UpdateStatus = UiStrings.Get("CouldNotCheckForUpdatesTimedOutTry");
         }
         catch (Exception)
         {
             if (generation == _updateGeneration)
-                UpdateStatus = "Could not check for updates. Try again later.";
+                UpdateStatus = UiStrings.Get("CouldNotCheckForUpdatesTryAgainLater");
         }
         finally
         {
@@ -265,19 +266,20 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             return null;
         if (status is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
         {
-            UpdateStatus = "Could not check for updates (rate limited). Try again later.";
+            // Unauthenticated GitHub API calls are rate limited; this is the usual "at times" failure.
+            UpdateStatus = UiStrings.Get("CouldNotCheckForUpdatesRateLimitedTry");
             return null;
         }
 
         if (status != HttpStatusCode.OK)
         {
-            UpdateStatus = "Could not check for updates. Try again later.";
+            UpdateStatus = UiStrings.Get("CouldNotCheckForUpdatesTryAgainLater");
             return null;
         }
 
         var selected = select(json);
         if (selected is null)
-            UpdateStatus = "No release information found.";
+            UpdateStatus = UiStrings.Get("NoReleaseInformationFound");
 
         return selected;
     }
@@ -352,24 +354,24 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         DownloadStatus = string.Empty;
         try
         {
-            var folder = await _dialogs.PickFolderAsync("Choose update download folder", _downloadsFolder, cancellationToken);
+            var folder = await _dialogs.PickFolderAsync(UiStrings.Get("ChooseUpdateDownloadFolder"), _downloadsFolder, cancellationToken);
             if (folder is null)
                 return;
 
-            DownloadStatus = "Downloading update…";
+            DownloadStatus = UiStrings.Get("DownloadingUpdate");
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromMinutes(30));
             var progress = new Progress<int>(value => DownloadProgress = value);
             var path = await download.SaveAsync(_downloadClient, folder, progress, timeout.Token);
-            DownloadStatus = $"Update saved to {path}";
+            DownloadStatus = UiStrings.Format("UpdateSavedTo", path);
         }
         catch (OperationCanceledException)
         {
-            DownloadStatus = cancellationToken.IsCancellationRequested ? "Download cancelled." : "Download timed out. Try again.";
+            DownloadStatus = cancellationToken.IsCancellationRequested ? UiStrings.Get("DownloadCancelled") : UiStrings.Get("DownloadTimedOut");
         }
         catch (Exception)
         {
-            DownloadStatus = "Could not save the update. Check the destination and try again.";
+            DownloadStatus = UiStrings.Get("SaveUpdateFailed");
         }
         finally
         {
@@ -464,9 +466,9 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     private static string FormatSidebarSectionLabel(string sectionId) => sectionId.ToLowerInvariant() switch
     {
-        "pinned" or "favourites" or "favorites" => "Favourites",
-        "drives" => "Drives",
-        "network" => "Network",
+        "pinned" or "favourites" or "favorites" => UiStrings.Get("Favourites"),
+        "drives" => UiStrings.Get("Drives"),
+        "network" => UiStrings.Get("Network"),
         _ => sectionId
     };
 }
@@ -503,9 +505,9 @@ public sealed partial class ToolbarCommandEditorItem : ObservableObject
     public bool HasShortcut => !string.IsNullOrEmpty(Shortcut);
     public bool CanMoveUp { get; }
     public bool CanMoveDown { get; }
-    public string VisibilityAutomationName => $"Show {Label} on toolbar";
-    public string MoveUpAutomationName => $"Move {Label} up";
-    public string MoveDownAutomationName => $"Move {Label} down";
+    public string VisibilityAutomationName => UiStrings.Format("ShowOnToolbar", Label);
+    public string MoveUpAutomationName => UiStrings.Format("MoveUp", Label);
+    public string MoveDownAutomationName => UiStrings.Format("MoveDown", Label);
 
     public bool IsVisible
     {
@@ -552,9 +554,9 @@ public sealed partial class SidebarSectionEditorItem : ObservableObject
     public string Label { get; }
     public bool CanMoveUp { get; }
     public bool CanMoveDown { get; }
-    public string VisibilityAutomationName => $"Show {Label} in sidebar";
-    public string MoveUpAutomationName => $"Move {Label} up";
-    public string MoveDownAutomationName => $"Move {Label} down";
+    public string VisibilityAutomationName => UiStrings.Format("ShowInSidebar", Label);
+    public string MoveUpAutomationName => UiStrings.Format("MoveUp", Label);
+    public string MoveDownAutomationName => UiStrings.Format("MoveDown", Label);
 
     public bool IsVisible
     {

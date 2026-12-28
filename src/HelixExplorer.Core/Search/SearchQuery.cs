@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Globalization;
 using System.Text;
 using HelixExplorer.Core.Filtering;
@@ -224,7 +225,7 @@ public static class SearchQueryParser
                 if (string.IsNullOrWhiteSpace(val))
                 {
                     diagnostics.Add(new SearchQueryDiagnostic(
-                        $"Filter '{key}:' needs a value (for example '{key}:pdf').",
+                        DomainStrings.Format("FilterNeedsAValueForExamplePdf", key, key),
                         token.Start,
                         token.Length));
                     continue;
@@ -241,7 +242,7 @@ public static class SearchQueryParser
                                 SearchFilterChipKind.Type,
                                 "type",
                                 val.ToLowerInvariant(),
-                                $"type: {val.ToLowerInvariant()}",
+                                DomainStrings.Format("Type", val.ToLowerInvariant()),
                                 raw,
                                 token.Start,
                                 token.Length));
@@ -249,7 +250,7 @@ public static class SearchQueryParser
                         else
                         {
                             diagnostics.Add(new SearchQueryDiagnostic(
-                                $"Unknown type '{val}'. Try file, folder, image, video, audio, document, archive or code.",
+                                DomainStrings.Format("UnknownTypeTryFileFolderImageVideoAudio", val),
                                 token.Start,
                                 token.Length));
                         }
@@ -261,7 +262,7 @@ public static class SearchQueryParser
                         if (parts.Length == 0)
                         {
                             diagnostics.Add(new SearchQueryDiagnostic(
-                                "Filter 'ext:' needs an extension (for example 'ext:pdf').",
+                                DomainStrings.Get("FilterExtNeedsAnExtensionForExampleExt"),
                                 token.Start,
                                 token.Length));
                             continue;
@@ -281,7 +282,7 @@ public static class SearchQueryParser
                             negated ? SearchFilterChipKind.Exclude : SearchFilterChipKind.Extension,
                             negated ? "-ext" : "ext",
                             val,
-                            negated ? $"exclude ext: {val}" : $"ext: {val}",
+                            negated ? DomainStrings.Format("ExcludeExt", val) : DomainStrings.Format("Ext", val),
                             raw,
                             token.Start,
                             token.Length));
@@ -296,7 +297,7 @@ public static class SearchQueryParser
                                 SearchFilterChipKind.Size,
                                 "size",
                                 val,
-                                $"size: {val}",
+                                DomainStrings.Format("Size2", val),
                                 raw,
                                 token.Start,
                                 token.Length));
@@ -304,7 +305,7 @@ public static class SearchQueryParser
                         else
                         {
                             diagnostics.Add(new SearchQueryDiagnostic(
-                                $"Invalid size filter '{raw}'. Try e.g. size:>5mb, size:<500kb or size:1mb..50mb.",
+                                DomainStrings.Format("InvalidSizeFilterTryEGSize5mb", raw),
                                 token.Start,
                                 token.Length));
                         }
@@ -320,7 +321,7 @@ public static class SearchQueryParser
                                 SearchFilterChipKind.Modified,
                                 key,
                                 val,
-                                $"modified: {val}",
+                                DomainStrings.Format("Modified", val),
                                 raw,
                                 token.Start,
                                 token.Length));
@@ -328,7 +329,7 @@ public static class SearchQueryParser
                         else
                         {
                             diagnostics.Add(new SearchQueryDiagnostic(
-                                $"Invalid date filter '{raw}'. Try today, yesterday, week, month, year or >2026-01-01.",
+                                DomainStrings.Format("InvalidDateFilterTryTodayYesterdayWeekMonth", raw),
                                 token.Start,
                                 token.Length));
                         }
@@ -342,7 +343,7 @@ public static class SearchQueryParser
                             SearchFilterChipKind.Content,
                             "content",
                             val,
-                            $"content: \"{val}\"",
+                            DomainStrings.Format("Content", val),
                             raw,
                             token.Start,
                             token.Length));
@@ -359,7 +360,7 @@ public static class SearchQueryParser
                     SearchFilterChipKind.Exclude,
                     "-",
                     excluded,
-                    $"exclude: {excluded}",
+                    DomainStrings.Format("Exclude", excluded),
                     raw,
                     token.Start,
                     token.Length));
@@ -394,7 +395,7 @@ public static class SearchQueryParser
                     SearchFilterChipKind.Glob,
                     "glob",
                     body,
-                    $"pattern: {body}",
+                    DomainStrings.Format("Pattern", body),
                     raw,
                     token.Start,
                     token.Length));
@@ -503,7 +504,7 @@ public static class SearchQueryParser
             if (inQuotes)
             {
                 diagnostics.Add(new SearchQueryDiagnostic(
-                    $"Unterminated quote starting at position {start + 1}.",
+                    DomainStrings.Format("UnterminatedQuoteStartingAtPosition", start + 1),
                     start,
                     i - start));
             }

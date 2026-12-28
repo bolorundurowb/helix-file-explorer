@@ -1,0 +1,1267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="0FilesSelectedNoImplicitDeletes" xml:space="preserve"><value>0 fichier sélectionné · Aucune suppression automatique</value></data>
+  <data name="0ItemsRemaining" xml:space="preserve"><value>Aucun élément restant</value></data>
+  <data name="1File" xml:space="preserve"><value>1 fichier</value></data>
+  <data name="1Folder" xml:space="preserve"><value>1 dossier</value></data>
+  <data name="1Item" xml:space="preserve"><value>1 élément</value></data>
+  <data name="1ItemInFolder" xml:space="preserve"><value>1 élément dans le dossier</value></data>
+  <data name="1ItemRemaining" xml:space="preserve"><value>1 élément restant</value></data>
+  <data name="1Line" xml:space="preserve"><value>1 ligne</value></data>
+  <data name="1SearchResult" xml:space="preserve"><value>1 résultat de la recherche</value></data>
+  <data name="1Selected" xml:space="preserve"><value>1 sélectionné</value></data>
+  <data name="AFileOrFolderNamedAlreadyExistsAt" xml:space="preserve"><value>Un fichier ou dossier nommé « {0} » existe déjà dans la destination.</value></data>
+  <data name="AFolderNamedAlreadyExistsAtTheDestination" xml:space="preserve"><value>Un dossier nommé « {0} » existe déjà à destination. Fusionner combine les deux arborescences. Remplacer écrase le dossier existant.</value></data>
+  <data name="ANewVersionOfHelixExplorerIsAvailable" xml:space="preserve"><value>Une nouvelle version de Helix Explorer est disponible.&#10;&#10;{0}&#10;&#10;Voulez-vous la télécharger maintenant ?</value></data>
+  <data name="AWorkspaceWithThatNameAlreadyExists" xml:space="preserve"><value>Un espace de travail avec ce nom existe déjà.</value></data>
+  <data name="About" xml:space="preserve"><value>À propos</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Accès refusé</value></data>
+  <data name="AddCurrentFolderToFavourites" xml:space="preserve"><value>Ajouter le dossier actuel aux favoris</value></data>
+  <data name="AddSelectionToFileShelf" xml:space="preserve"><value>Ajouter la sélection à l’étagère</value></data>
+  <data name="AddToFavourites" xml:space="preserve"><value>Ajouter aux favoris</value></data>
+  <data name="After15Minutes" xml:space="preserve"><value>Après 15 minutes</value></data>
+  <data name="After30Minutes" xml:space="preserve"><value>Après 30 minutes</value></data>
+  <data name="After5Minutes" xml:space="preserve"><value>Après 5 minutes</value></data>
+  <data name="AlreadyUsedBy" xml:space="preserve"><value>Déjà utilisé par {0}.</value></data>
+  <data name="AnItemWithThatNameAlreadyExists" xml:space="preserve"><value>Un élément de ce nom existe déjà.</value></data>
+  <data name="AndMore" xml:space="preserve"><value>… et {0} de plus.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Apparence</value></data>
+  <data name="ApplicationPreferences" xml:space="preserve"><value>Préférences de l’application</value></data>
+  <data name="ApplyToAll" xml:space="preserve"><value>Appliquer à tous</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archive {0}</value></data>
+  <data name="ArchiveName" xml:space="preserve"><value>Archive</value></data>
+  <data name="ArchivePreviewArchiveContents" xml:space="preserve"><value>Contenu de l’archive</value></data>
+  <data name="ArchivePreviewIsUnavailableOrExceedsTheSafe" xml:space="preserve"><value>Aperçu indisponible ou limite de taille dépassée. Ouvrez l’archive pour l’examiner.</value></data>
+  <data name="ArchivePreviewLocked" xml:space="preserve"><value>Verrouillé</value></data>
+  <data name="ArchivePreviewOpenArchiveInHelix" xml:space="preserve"><value>Ouvrir l’archive dans Helix</value></data>
+  <data name="Ascending" xml:space="preserve"><value>Croissant</value></data>
+  <data name="AudioRecording" xml:space="preserve"><value>Enregistrement audio</value></data>
+  <data name="AvailableInGridView" xml:space="preserve"><value>Disponible en vue grille</value></data>
+  <data name="BatchRename" xml:space="preserve"><value>Renommage par lot</value></data>
+  <data name="CanTListThisFolder" xml:space="preserve"><value>Impossible d’afficher le contenu du dossier</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="CancellingOperation" xml:space="preserve"><value>Annulation de l’opération…</value></data>
+  <data name="CapacityUnknown" xml:space="preserve"><value>Capacité inconnue</value></data>
+  <data name="ChangeFileExtension" xml:space="preserve"><value>Modifier l’extension du fichier ?</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>Vérification des mises à jour…</value></data>
+  <data name="CheckoutBranchFailed" xml:space="preserve"><value>Impossible de passer à la branche {0}</value></data>
+  <data name="ChooseAFileFormatForTheClipboardText" xml:space="preserve"><value>Choisissez un format de fichier pour le texte du presse-papiers.</value></data>
+  <data name="ChooseAFolderIcon" xml:space="preserve"><value>Choisissez une icône de dossier</value></data>
+  <data name="ChooseAPasteFormatToContinue" xml:space="preserve"><value>Choisissez un format de collage pour continuer</value></data>
+  <data name="ChooseReplacementFolderFor" xml:space="preserve"><value>Choisir un dossier pour remplacer « {0} »</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Désélectionner tout</value></data>
+  <data name="ClearSelection2" xml:space="preserve"><value>Désélectionner tout</value></data>
+  <data name="ClipboardHasNoFiles" xml:space="preserve"><value>Aucun fichier, image ou texte à coller</value></data>
+  <data name="CloseTab" xml:space="preserve"><value>Fermer l’onglet</value></data>
+  <data name="CloseTab2" xml:space="preserve"><value>Fermer l’onglet</value></data>
+  <data name="CloseWindow" xml:space="preserve"><value>Fermer la fenêtre</value></data>
+  <data name="Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="ColumnsView" xml:space="preserve"><value>Vue en colonnes</value></data>
+  <data name="CommandPalette" xml:space="preserve"><value>Palette de commandes</value></data>
+  <data name="CommandPaletteOverlayTypeACommand" xml:space="preserve"><value>Saisissez une commande…</value></data>
+  <data name="CompareFolderTreesAndSync" xml:space="preserve"><value>Comparer et synchroniser les arborescences</value></data>
+  <data name="CompareOpenFolders" xml:space="preserve"><value>Comparer les dossiers ouverts</value></data>
+  <data name="CompareTwoOpenFoldersRecursivelyAndReviewEvery" xml:space="preserve"><value>Comparez deux dossiers ouverts et leurs sous-dossiers, puis vérifiez chaque copie avant l’écriture.</value></data>
+  <data name="ComparisonCancelled" xml:space="preserve"><value>Comparaison annulée.</value></data>
+  <data name="CompletedFailed" xml:space="preserve"><value>Réussis : {0}, échecs : {1}.</value></data>
+  <data name="CompletedItemS" xml:space="preserve"><value>{0} terminé (éléments : {1})</value></data>
+  <data name="CompressToZipFailed" xml:space="preserve"><value>Impossible de créer l'archive</value></data>
+  <data name="ConfirmFileExtensionChange" xml:space="preserve"><value>Renommer « {0} » en « {1} » modifie l’extension du fichier. Il risque de ne plus s’ouvrir correctement.</value></data>
+  <data name="ConfirmRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="ConfirmationRequired" xml:space="preserve"><value>Confirmation requise: {0}</value></data>
+  <data name="Conflict" xml:space="preserve"><value>Conflit</value></data>
+  <data name="ConflictCount" xml:space="preserve"><value>{0} conflits</value></data>
+  <data name="ContentDiffers" xml:space="preserve"><value>Contenu différent</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copies : {0}</value></data>
+  <data name="CopiedItemsOne" xml:space="preserve"><value>{0} élément copié</value></data>
+  <data name="CopiedItemsOther" xml:space="preserve"><value>{0} éléments copiés</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>Copier le chemin</value></data>
+  <data name="CopyPath2" xml:space="preserve"><value>Copier le chemin</value></data>
+  <data name="CopyPathFailed" xml:space="preserve"><value>Impossible de copier le chemin</value></data>
+  <data name="CopyToOtherPane" xml:space="preserve"><value>Copier dans l’autre volet</value></data>
+  <data name="CopyToTheOtherPane" xml:space="preserve"><value>Copier dans l’autre volet</value></data>
+  <data name="CopyUnfinished" xml:space="preserve"><value>Copie inachevée</value></data>
+  <data name="CopyingFilesOne" xml:space="preserve"><value>Copie de {0} fichier…</value></data>
+  <data name="CopyingFilesOther" xml:space="preserve"><value>Copie de {0} fichiers…</value></data>
+  <data name="CopyingItems" xml:space="preserve"><value>Copie des éléments…</value></data>
+  <data name="CopyingOfItems" xml:space="preserve"><value>Copie de l’élément {0} sur {1}…</value></data>
+  <data name="Copyright2026" xml:space="preserve"><value>© 2026</value></data>
+  <data name="CouldNotCheckForUpdatesRateLimitedTry" xml:space="preserve"><value>Trop de requêtes. Réessayez de rechercher les mises à jour plus tard.</value></data>
+  <data name="CouldNotCheckForUpdatesTimedOutTry" xml:space="preserve"><value>Délai de vérification des mises à jour dépassé. Réessayez plus tard.</value></data>
+  <data name="CouldNotCheckForUpdatesTryAgainLater" xml:space="preserve"><value>Impossible de rechercher des mises à jour. Réessayez plus tard.</value></data>
+  <data name="CouldNotDetermineTheCurrentVersion" xml:space="preserve"><value>Impossible de déterminer la version actuelle.</value></data>
+  <data name="CouldNotExtract" xml:space="preserve"><value>Impossible d’extraire {0}</value></data>
+  <data name="CouldNotMove" xml:space="preserve"><value>Déplacement impossible :</value></data>
+  <data name="CouldNotOpen" xml:space="preserve"><value>Impossible d'ouvrir {0}</value></data>
+  <data name="CreatedArchive" xml:space="preserve"><value>Création {0}</value></data>
+  <data name="CreatingArchive" xml:space="preserve"><value>Création de l’archive…</value></data>
+  <data name="CreationOf" xml:space="preserve"><value>création de {0}</value></data>
+  <data name="Cut" xml:space="preserve"><value>Couper</value></data>
+  <data name="CycleFocus" xml:space="preserve"><value>Déplacer le focus</value></data>
+  <data name="CycleSkipped" xml:space="preserve"><value>Cycle ignoré</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="DateModified" xml:space="preserve"><value>Date de modification</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>Échec de la suppression</value></data>
+  <data name="DeletePermanently" xml:space="preserve"><value>Supprimer définitivement</value></data>
+  <data name="DeletePermanently2" xml:space="preserve"><value>Supprimer définitivement</value></data>
+  <data name="DeletePermanentlyButton" xml:space="preserve"><value>Supprimer définitivement</value></data>
+  <data name="DeleteWorkspace" xml:space="preserve"><value>Supprimer l'espace de travail</value></data>
+  <data name="DeleteWorkspace2" xml:space="preserve"><value>Supprimer l'espace de travail ?</value></data>
+  <data name="DeletedItemsOne" xml:space="preserve"><value>{0} élément supprimé</value></data>
+  <data name="DeletedItemsOther" xml:space="preserve"><value>{0} éléments supprimés</value></data>
+  <data name="DeletingItems" xml:space="preserve"><value>Suppression des éléments…</value></data>
+  <data name="DeletingOfItems" xml:space="preserve"><value>Suppression de l’élément {0} sur {1}…</value></data>
+  <data name="Descending" xml:space="preserve"><value>Décroissant</value></data>
+  <data name="Destination" xml:space="preserve"><value>Destination: {0}</value></data>
+  <data name="Destination2" xml:space="preserve"><value>Destination</value></data>
+  <data name="Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="DetailsView" xml:space="preserve"><value>Vue détaillée</value></data>
+  <data name="DisableHistory" xml:space="preserve"><value>Désactiver l’historique</value></data>
+  <data name="Drives" xml:space="preserve"><value>Lecteurs</value></data>
+  <data name="DropFailed" xml:space="preserve"><value>Échec du dépôt</value></data>
+  <data name="DualPane" xml:space="preserve"><value>Double volet</value></data>
+  <data name="DualPaneClear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="DualPaneCompareTreesSync" xml:space="preserve"><value>Comparer et synchroniser…</value></data>
+  <data name="DualPaneLinkedNavigationPaused" xml:space="preserve"><value>Navigation liée suspendue</value></data>
+  <data name="DualPaneNavigationLinked" xml:space="preserve"><value>Navigation liée</value></data>
+  <data name="DualPaneRelinkHere" xml:space="preserve"><value>Relier ici</value></data>
+  <data name="DualPaneReturnToRoots" xml:space="preserve"><value>Revenir aux dossiers racines</value></data>
+  <data name="DualPaneSelectLeftDifferences" xml:space="preserve"><value>Sélectionner les différences à gauche</value></data>
+  <data name="DualPaneSelectRightDifferences" xml:space="preserve"><value>Sélectionner les différences à droite</value></data>
+  <data name="DualPaneUnlink" xml:space="preserve"><value>Dissocier</value></data>
+  <data name="EditPath" xml:space="preserve"><value>Modifier le chemin</value></data>
+  <data name="EditSavedSearch" xml:space="preserve"><value>Modifier la recherche enregistrée</value></data>
+  <data name="EmptyRecycleBinButton" xml:space="preserve"><value>Vider « {0} »</value></data>
+  <data name="EmptyRecycleBinFailed" xml:space="preserve"><value>Impossible de vider « {0} »</value></data>
+  <data name="EmptyRecycleBinMessage" xml:space="preserve"><value>Tous les éléments de « {0} » seront supprimés définitivement.</value></data>
+  <data name="EmptyRecycleBinTitle" xml:space="preserve"><value>Vider « {0} » ?</value></data>
+  <data name="EnableHistory" xml:space="preserve"><value>Activer l’historique</value></data>
+  <data name="EnterAPresetName" xml:space="preserve"><value>Saisissez un nom de préréglage.</value></data>
+  <data name="EnterAValidFolderName" xml:space="preserve"><value>Saisissez un nom de dossier valide.</value></data>
+  <data name="EnterAWorkspaceName" xml:space="preserve"><value>Saisissez un nom d'espace de travail.</value></data>
+  <data name="EntriesExpandedOne" xml:space="preserve"><value>{0:N0} entrée · {1} décompressé</value></data>
+  <data name="EntriesExpandedOther" xml:space="preserve"><value>{0:N0} entrées · {1} décompressés</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>Détails de l'erreur ({0})</value></data>
+  <data name="ExtractFailed" xml:space="preserve"><value>Impossible d’extraire</value></data>
+  <data name="ExtractLocationUnknown" xml:space="preserve"><value>Impossible de déterminer le dossier d’extraction</value></data>
+  <data name="Extracted" xml:space="preserve"><value>Extraction terminée</value></data>
+  <data name="ExtractedText" xml:space="preserve"><value>Texte extrait</value></data>
+  <data name="Extracting" xml:space="preserve"><value>Extraction…</value></data>
+  <data name="Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Failed2" xml:space="preserve"><value>Échec : {0}</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>Éléments en échec : {0}</value></data>
+  <data name="FavouriteRemoved" xml:space="preserve"><value>« {0} » retiré</value></data>
+  <data name="Favourites" xml:space="preserve"><value>Favoris</value></data>
+  <data name="File" xml:space="preserve"><value>Fichier</value></data>
+  <data name="FileHoverModified" xml:space="preserve"><value>Date de modification : {0}</value></data>
+  <data name="FileHoverSize" xml:space="preserve"><value>Taille : {0}</value></data>
+  <data name="FilePreviewClosePreview" xml:space="preserve"><value>Fermer l’aperçu</value></data>
+  <data name="FilePreviewClosePreviewEsc" xml:space="preserve"><value>Fermer l’aperçu (Échap)</value></data>
+  <data name="FilePreviewCopyPreviewText" xml:space="preserve"><value>Copier le texte de l’aperçu</value></data>
+  <data name="FilePreviewCopyText" xml:space="preserve"><value>Copier le texte</value></data>
+  <data name="FilePreviewEscToClose" xml:space="preserve"><value>Échap pour fermer</value></data>
+  <data name="FilePreviewFitImageToWindow" xml:space="preserve"><value>Ajuster l’image à la fenêtre</value></data>
+  <data name="FilePreviewNextFile" xml:space="preserve"><value>Fichier suivant (→)</value></data>
+  <data name="FilePreviewNextFile2" xml:space="preserve"><value>Fichier suivant</value></data>
+  <data name="FilePreviewOpenFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
+  <data name="FilePreviewPreviousFile" xml:space="preserve"><value>Fichier précédent (←)</value></data>
+  <data name="FilePreviewPreviousFile2" xml:space="preserve"><value>Fichier précédent</value></data>
+  <data name="FilePreviewQuickPreview" xml:space="preserve"><value>Aperçu rapide</value></data>
+  <data name="FilePreviewZoomIn" xml:space="preserve"><value>Zoom avant</value></data>
+  <data name="FilePreviewZoomOut" xml:space="preserve"><value>Zoom arrière</value></data>
+  <data name="FileShelfPanelAddSelection" xml:space="preserve"><value>Ajouter la sélection</value></data>
+  <data name="FileShelfPanelClearShelf" xml:space="preserve"><value>Vider l’étagère</value></data>
+  <data name="FileShelfPanelCompressHere" xml:space="preserve"><value>Compresser ici</value></data>
+  <data name="FileShelfPanelCopyHere" xml:space="preserve"><value>Copier ici</value></data>
+  <data name="FileShelfPanelDestination" xml:space="preserve"><value>Destination</value></data>
+  <data name="FileShelfPanelFileShelf" xml:space="preserve"><value>Étagère de fichiers</value></data>
+  <data name="FileShelfPanelMoreTransferOptions" xml:space="preserve"><value>Autres options de transfert</value></data>
+  <data name="FileShelfPanelMoveHere" xml:space="preserve"><value>Déplacer ici</value></data>
+  <data name="FileShelfPanelOpenAWritableFolderToTransferTheseItems" xml:space="preserve"><value>Ouvrez un dossier accessible en écriture pour transférer ces éléments.</value></data>
+  <data name="FileShelfPanelRefreshSources" xml:space="preserve"><value>Actualiser les sources</value></data>
+  <data name="FileShelfPanelRemoveSelectedReference" xml:space="preserve"><value>Retirer la référence sélectionnée</value></data>
+  <data name="FileShelfPanelRetryUnfinishedCopy" xml:space="preserve"><value>Relancer la copie inachevée</value></data>
+  <data name="FileShelfPanelShelfActions" xml:space="preserve"><value>Actions de l’étagère</value></data>
+  <data name="FileShelfPanelSourceUnavailable" xml:space="preserve"><value>Source indisponible</value></data>
+  <data name="FileShelfPanelYourShelfIsEmpty" xml:space="preserve"><value>Votre étagère est vide</value></data>
+  <data name="Files" xml:space="preserve"><value>{0:N0} fichiers</value></data>
+  <data name="FilesFolders" xml:space="preserve"><value>Fichiers et dossiers</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="FilterThisFolderGlobsOk" xml:space="preserve"><value>Filtrer ce dossier… (jokers acceptés)</value></data>
+  <data name="FilteredOf" xml:space="preserve"><value>Affichés : {0} sur {1}</value></data>
+  <data name="FinderMoreOptions" xml:space="preserve"><value>Autres options</value></data>
+  <data name="Finished" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Fit" xml:space="preserve"><value>Ajuster</value></data>
+  <data name="Folder" xml:space="preserve"><value>Dossier</value></data>
+  <data name="FolderAlreadyExists" xml:space="preserve"><value>Ce dossier existe déjà</value></data>
+  <data name="FolderColorCleared" xml:space="preserve"><value>Couleur retirée pour {0}</value></data>
+  <data name="FolderColored" xml:space="preserve"><value>Couleur appliquée à {0}</value></data>
+  <data name="FolderIconChanged" xml:space="preserve"><value>Icône définie pour {0}</value></data>
+  <data name="FolderIconCleared" xml:space="preserve"><value>Icône retirée pour {0}</value></data>
+  <data name="FolderModified" xml:space="preserve"><value>{0} : {1}{2}Dossier{3}Modifié le {4:g}</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Le dossier n'a pas été trouvé</value></data>
+  <data name="FolderSelected" xml:space="preserve"><value>Dossier sélectionné</value></data>
+  <data name="FolderSyncApplySelected" xml:space="preserve"><value>Appliquer la sélection</value></data>
+  <data name="FolderSyncCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="FolderSyncCancelScan" xml:space="preserve"><value>Annuler l’analyse</value></data>
+  <data name="FolderSyncClear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="FolderSyncCloseFolderTreeSync" xml:space="preserve"><value>Fermer la synchronisation des dossiers</value></data>
+  <data name="FolderSyncCloseWithoutWritingEsc" xml:space="preserve"><value>Fermer sans écrire (Échap)</value></data>
+  <data name="FolderSyncCompare" xml:space="preserve"><value>Comparer</value></data>
+  <data name="FolderSyncCompareSyncFolderTrees" xml:space="preserve"><value>Comparer et synchroniser les arborescences</value></data>
+  <data name="FolderSyncFilterEGMd" xml:space="preserve"><value>Filtre (ex. *.md)</value></data>
+  <data name="FolderSyncNoDifferencesToShowEnableShowMatchesTo" xml:space="preserve"><value>Aucune différence. Activez « Afficher les correspondances » pour voir les contenus ou métadonnées identiques.</value></data>
+  <data name="FolderSyncPathFilter" xml:space="preserve"><value>Filtre de chemin</value></data>
+  <data name="FolderSyncRecursive" xml:space="preserve"><value>Récursif</value></data>
+  <data name="FolderSyncSelectSafe" xml:space="preserve"><value>Sélectionner les opérations sûres</value></data>
+  <data name="FolderSyncShowMatches" xml:space="preserve"><value>Afficher les correspondances</value></data>
+  <data name="FolderSyncSyncDirection" xml:space="preserve"><value>Sens de synchronisation</value></data>
+  <data name="FolderSyncVerifyContentSHA256" xml:space="preserve"><value>Vérifier le contenu (SHA-256)</value></data>
+  <data name="Folders" xml:space="preserve"><value>{0:N0} dossiers</value></data>
+  <data name="Font" xml:space="preserve"><value>Police</value></data>
+  <data name="FontSpecimen" xml:space="preserve"><value>Aperçu de la police</value></data>
+  <data name="FreeOf" xml:space="preserve"><value>{0} libres sur {1}</value></data>
+  <data name="FromToDropToTransferHereOrPress" xml:space="preserve"><value>De {0} à {1}. Déposez ici pour transférer ou appuyez sur Échap pour revenir.</value></data>
+  <data name="GetInfo" xml:space="preserve"><value>Lire les informations</value></data>
+  <data name="Git" xml:space="preserve"><value>Git</value></data>
+  <data name="GitSwitchBranch" xml:space="preserve"><value>Git : changer de branche</value></data>
+  <data name="Glyphs" xml:space="preserve"><value>{0} · {1} · {2:N0} glyphes</value></data>
+  <data name="GoBack" xml:space="preserve"><value>Retour</value></data>
+  <data name="GoBack2" xml:space="preserve"><value>Retour</value></data>
+  <data name="GoForward" xml:space="preserve"><value>Suivant</value></data>
+  <data name="GoForward2" xml:space="preserve"><value>Suivant</value></data>
+  <data name="GoToFolder" xml:space="preserve"><value>Aller au dossier</value></data>
+  <data name="GoUp" xml:space="preserve"><value>Dossier parent</value></data>
+  <data name="GoUp2" xml:space="preserve"><value>Dossier parent</value></data>
+  <data name="Grid" xml:space="preserve"><value>Grille</value></data>
+  <data name="GridView" xml:space="preserve"><value>Vue en grille</value></data>
+  <data name="Group" xml:space="preserve"><value>Groupe {0}</value></data>
+  <data name="Group2" xml:space="preserve"><value>Groupe</value></data>
+  <data name="GroupBy" xml:space="preserve"><value>Grouper par</value></data>
+  <data name="HideDetails" xml:space="preserve"><value>Masquer les détails ({0})</value></data>
+  <data name="Home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="HomePageClearHistory" xml:space="preserve"><value>Effacer l’historique</value></data>
+  <data name="HomePageCustomise" xml:space="preserve"><value>Personnaliser</value></data>
+  <data name="HomePageDown" xml:space="preserve"><value>Bas</value></data>
+  <data name="HomePageListView" xml:space="preserve"><value>Vue en liste</value></data>
+  <data name="HomePageMoreOptions" xml:space="preserve"><value>Autres options</value></data>
+  <data name="HomePageMoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="HomePageMoveDown2" xml:space="preserve"><value>Descendre {0}</value></data>
+  <data name="HomePageMoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="HomePageMoveUp2" xml:space="preserve"><value>Monter {0}</value></data>
+  <data name="HomePageNoItemsToShowUseCustomiseToChoose" xml:space="preserve"><value>Aucun élément à afficher. Choisissez les sections dans « Personnaliser ».</value></data>
+  <data name="HomePageRenameFavouriteLabel" xml:space="preserve"><value>Renommer le favori</value></data>
+  <data name="HomePageRenameLabel" xml:space="preserve"><value>Renommer le libellé</value></data>
+  <data name="HomePageRestoreOriginalLabel" xml:space="preserve"><value>Restaurer le libellé d’origine</value></data>
+  <data name="HomePageUp" xml:space="preserve"><value>Haut</value></data>
+  <data name="HomePageWorkspaces" xml:space="preserve"><value>Espaces de travail</value></data>
+  <data name="Images" xml:space="preserve"><value>Images</value></data>
+  <data name="Inaccessible" xml:space="preserve"><value>Inaccessible</value></data>
+  <data name="IndexedSystemSearchIsUnavailableUntilASearch" xml:space="preserve"><value>La recherche indexée nécessite un fournisseur d’index de recherche.</value></data>
+  <data name="InvertSelection" xml:space="preserve"><value>Inverser la sélection</value></data>
+  <data name="InvertSelection2" xml:space="preserve"><value>Inverser la sélection</value></data>
+  <data name="Item" xml:space="preserve"><value>Élément</value></data>
+  <data name="ItemSCompleted" xml:space="preserve"><value>Éléments traités : {0}.</value></data>
+  <data name="ItemSFailed" xml:space="preserve"><value>Éléments en échec : {0}.</value></data>
+  <data name="ItemSSkipped" xml:space="preserve"><value>Éléments ignorés : {0}.</value></data>
+  <data name="ItemUnavailable" xml:space="preserve"><value>Élément indisponible</value></data>
+  <data name="Items" xml:space="preserve"><value>{0} éléments</value></data>
+  <data name="ItemsFailedOne" xml:space="preserve"><value>Échec pour {0} élément.</value></data>
+  <data name="ItemsFailedOther" xml:space="preserve"><value>Échec pour {0} éléments.</value></data>
+  <data name="ItemsInFolder" xml:space="preserve"><value>{0:N0} éléments dans le dossier</value></data>
+  <data name="ItemsKnownOne" xml:space="preserve"><value>{0} élément · taille connue : {1}</value></data>
+  <data name="ItemsKnownOther" xml:space="preserve"><value>{0} éléments · taille connue : {1}</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>{0} élément | {1}</value></data>
+  <data name="ItemsOther" xml:space="preserve"><value>{0} éléments | {1}</value></data>
+  <data name="ItemsRemaining" xml:space="preserve"><value>{0} éléments restants</value></data>
+  <data name="ItemsSelected" xml:space="preserve"><value>{0:N0} éléments sélectionnés</value></data>
+  <data name="KeepBoth" xml:space="preserve"><value>Conserver les deux</value></data>
+  <data name="KeepHoldingOverThisTargetToOpenIt" xml:space="preserve"><value>Maintenez le pointeur ici pour ouvrir ou éloignez-le pour annuler.</value></data>
+  <data name="KeyboardTerminal" xml:space="preserve"><value>Clavier et terminal</value></data>
+  <data name="Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>Redémarrez Helix Explorer pour appliquer la nouvelle langue.</value></data>
+  <data name="LastSession" xml:space="preserve"><value>Dernière session</value></data>
+  <data name="Layout" xml:space="preserve"><value>Disposition</value></data>
+  <data name="LeftNewer" xml:space="preserve"><value>Plus récent à gauche</value></data>
+  <data name="LeftOnly" xml:space="preserve"><value>À gauche uniquement</value></data>
+  <data name="LeftRight" xml:space="preserve"><value>Gauche → Droite</value></data>
+  <data name="LeftRightCopyNewNewer" xml:space="preserve"><value>Gauche → Droite (nouveaux et plus récents)</value></data>
+  <data name="Lines" xml:space="preserve"><value>{0} lignes</value></data>
+  <data name="LinkSplitPaneNavigation" xml:space="preserve"><value>Synchroniser la navigation des volets</value></data>
+  <data name="LinkedNavigationActiveMatchingSubfoldersOpenTogether" xml:space="preserve"><value>Navigation liée : les sous-dossiers correspondants s’ouvrent ensemble.</value></data>
+  <data name="List" xml:space="preserve"><value>Liste</value></data>
+  <data name="ListBranchesFailed" xml:space="preserve"><value>Impossible de lister les branches</value></data>
+  <data name="ListView" xml:space="preserve"><value>Vue en liste</value></data>
+  <data name="LoadingMember" xml:space="preserve"><value>Chargement de l’élément…</value></data>
+  <data name="LoadingPreview" xml:space="preserve"><value>Chargement de l’aperçu…</value></data>
+  <data name="Locations" xml:space="preserve"><value>{0} emplacements</value></data>
+  <data name="LowSpace" xml:space="preserve"><value>Espace faible · {0}</value></data>
+  <data name="MainAllTabs" xml:space="preserve"><value>Tous les onglets</value></data>
+  <data name="MainBack" xml:space="preserve"><value>Retour</value></data>
+  <data name="MainBatchRename" xml:space="preserve"><value>Renommage par lot</value></data>
+  <data name="MainCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="MainChangeTabColour" xml:space="preserve"><value>Changer la couleur de l’onglet</value></data>
+  <data name="MainChooseAPreset" xml:space="preserve"><value>Choisir un préréglage</value></data>
+  <data name="MainClearSelection" xml:space="preserve"><value>Désélectionner tout</value></data>
+  <data name="MainClearTabColour" xml:space="preserve"><value>Retirer la couleur de l’onglet</value></data>
+  <data name="MainClearTabSearch" xml:space="preserve"><value>Effacer la recherche d’onglets</value></data>
+  <data name="MainCloseEscape" xml:space="preserve"><value>Fermer (Échap)</value></data>
+  <data name="MainCloseOtherTabs" xml:space="preserve"><value>Fermer d'autres onglets</value></data>
+  <data name="MainCloseTab" xml:space="preserve"><value>Fermer l’onglet</value></data>
+  <data name="MainCloseTabSearch" xml:space="preserve"><value>Fermer la recherche d’onglets</value></data>
+  <data name="MainCloseTabsToTheLeft" xml:space="preserve"><value>Fermer les onglets à gauche</value></data>
+  <data name="MainCloseTabsToTheRight" xml:space="preserve"><value>Fermer les onglets à droite</value></data>
+  <data name="MainColumns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="MainCompareFolders" xml:space="preserve"><value>Comparer les dossiers</value></data>
+  <data name="MainCopy" xml:space="preserve"><value>Copier</value></data>
+  <data name="MainCopyPath" xml:space="preserve"><value>Copier le chemin</value></data>
+  <data name="MainCut" xml:space="preserve"><value>Couper</value></data>
+  <data name="MainDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="MainDetails" xml:space="preserve"><value>Détails</value></data>
+  <data name="MainDismiss" xml:space="preserve"><value>Fermer</value></data>
+  <data name="MainDismissUndo" xml:space="preserve"><value>Masquer l’option d’annulation</value></data>
+  <data name="MainDualPane" xml:space="preserve"><value>Double volet</value></data>
+  <data name="MainDuplicateTab" xml:space="preserve"><value>Dupliquer l’onglet</value></data>
+  <data name="MainEmpty" xml:space="preserve"><value>Vider</value></data>
+  <data name="MainFileExtensions" xml:space="preserve"><value>Extensions de fichiers</value></data>
+  <data name="MainFileShelf" xml:space="preserve"><value>Étagère de fichiers</value></data>
+  <data name="MainFilter" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="MainFilterBranches" xml:space="preserve"><value>Filtrer les branches</value></data>
+  <data name="MainFindOrRegularExpression" xml:space="preserve"><value>Texte ou expression régulière</value></data>
+  <data name="MainFlipSplitOrientation" xml:space="preserve"><value>Inverser le sens de division</value></data>
+  <data name="MainForward" xml:space="preserve"><value>Suivant</value></data>
+  <data name="MainGrid" xml:space="preserve"><value>Grille</value></data>
+  <data name="MainGroup" xml:space="preserve"><value>Groupe</value></data>
+  <data name="MainHiddenItems" xml:space="preserve"><value>Éléments masqués</value></data>
+  <data name="MainInvertSelection" xml:space="preserve"><value>Inverser la sélection</value></data>
+  <data name="MainLayout" xml:space="preserve"><value>Disposition</value></data>
+  <data name="MainLinkNavigation" xml:space="preserve"><value>Lier la navigation</value></data>
+  <data name="MainList" xml:space="preserve"><value>Liste</value></data>
+  <data name="MainMoreCommands" xml:space="preserve"><value>Autres commandes</value></data>
+  <data name="MainMoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="MainMoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="MainNew" xml:space="preserve"><value>Nouveau</value></data>
+  <data name="MainNewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="MainNewTab" xml:space="preserve"><value>Nouvel onglet</value></data>
+  <data name="MainNewTabGroup" xml:space="preserve"><value>Nouveau groupe d’onglets</value></data>
+  <data name="MainOpenInTerminal" xml:space="preserve"><value>Ouvrir dans le terminal</value></data>
+  <data name="MainOpening" xml:space="preserve"><value>Ouverture…</value></data>
+  <data name="MainOriginalName" xml:space="preserve"><value>Nom d’origine</value></data>
+  <data name="MainPaste" xml:space="preserve"><value>Coller</value></data>
+  <data name="MainPinTab" xml:space="preserve"><value>Épingler l’onglet</value></data>
+  <data name="MainPinnedTab" xml:space="preserve"><value>Onglet épinglé</value></data>
+  <data name="MainPreserveExtension" xml:space="preserve"><value>Conserver l’extension</value></data>
+  <data name="MainPresetName" xml:space="preserve"><value>Nom du préréglage</value></data>
+  <data name="MainPreviewPane" xml:space="preserve"><value>Volet d’aperçu</value></data>
+  <data name="MainProposedName" xml:space="preserve"><value>Nom proposé</value></data>
+  <data name="MainRefresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="MainRemoveFromGroup" xml:space="preserve"><value>Retirer du groupe</value></data>
+  <data name="MainRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="MainRenameFavouriteLabel" xml:space="preserve"><value>Renommer le favori</value></data>
+  <data name="MainRenameFiles" xml:space="preserve"><value>Renommer les fichiers</value></data>
+  <data name="MainRenameLabel" xml:space="preserve"><value>Renommer le libellé</value></data>
+  <data name="MainRenameRule" xml:space="preserve"><value>Règle de renommage</value></data>
+  <data name="MainRenameTab" xml:space="preserve"><value>Renommer l’onglet</value></data>
+  <data name="MainReplacementOrValue" xml:space="preserve"><value>Remplacement ou valeur</value></data>
+  <data name="MainResetTabLabel" xml:space="preserve"><value>Réinitialiser le nom de l’onglet</value></data>
+  <data name="MainResizePreviewPane" xml:space="preserve"><value>Redimensionner le volet d’aperçu</value></data>
+  <data name="MainRestore" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="MainRestoreHiddenSidebarSections" xml:space="preserve"><value>Restaurer les sections masquées de la barre latérale</value></data>
+  <data name="MainRestoreOriginalLabel" xml:space="preserve"><value>Restaurer le libellé d’origine</value></data>
+  <data name="MainRestoreSections" xml:space="preserve"><value>Restaurer les sections</value></data>
+  <data name="MainRestoreSidebarSections" xml:space="preserve"><value>Restaurer les sections de la barre latérale</value></data>
+  <data name="MainSavePreset" xml:space="preserve"><value>Enregistrer le préréglage</value></data>
+  <data name="MainScrollTabsLeft" xml:space="preserve"><value>Faire défiler les onglets vers la gauche</value></data>
+  <data name="MainScrollTabsRight" xml:space="preserve"><value>Faire défiler les onglets vers la droite</value></data>
+  <data name="MainSearchTabs" xml:space="preserve"><value>Rechercher un onglet</value></data>
+  <data name="MainSearchTabsByLabelGroupOrPath" xml:space="preserve"><value>Rechercher par nom, groupe ou chemin…</value></data>
+  <data name="MainSearchTabsOrPaths" xml:space="preserve"><value>Rechercher un onglet ou un chemin…</value></data>
+  <data name="MainSelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="MainSelection" xml:space="preserve"><value>Sélection</value></data>
+  <data name="MainSettings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="MainShelf" xml:space="preserve"><value>Étagère</value></data>
+  <data name="MainSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="MainSort" xml:space="preserve"><value>Trier</value></data>
+  <data name="MainStatus" xml:space="preserve"><value>État</value></data>
+  <data name="MainStatusCentre" xml:space="preserve"><value>Centre d’activité</value></data>
+  <data name="MainSwapPanes" xml:space="preserve"><value>Permuter les volets</value></data>
+  <data name="MainSwitchBranch" xml:space="preserve"><value>Changer de branche</value></data>
+  <data name="MainTabLabel" xml:space="preserve"><value>Nom de l’onglet</value></data>
+  <data name="MainTabs" xml:space="preserve"><value>Onglets</value></data>
+  <data name="MainToggleSidebarRail" xml:space="preserve"><value>Réduire ou développer la barre latérale</value></data>
+  <data name="MainUndo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="MainUndoRemoveFavourite" xml:space="preserve"><value>Annuler le retrait du favori</value></data>
+  <data name="MainUngroup" xml:space="preserve"><value>Dissocier</value></data>
+  <data name="MainUnpinTab" xml:space="preserve"><value>Désépingler l’onglet</value></data>
+  <data name="MainUp" xml:space="preserve"><value>Haut</value></data>
+  <data name="MainVerticalTabsRail" xml:space="preserve"><value>Barre d’onglets verticale</value></data>
+  <data name="MainWorkspaces" xml:space="preserve"><value>Espaces de travail</value></data>
+  <data name="MatchesOne" xml:space="preserve"><value>{0} résultat</value></data>
+  <data name="MatchesOther" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="MediaPreviewPlaybackPosition" xml:space="preserve"><value>Position de lecture</value></data>
+  <data name="MemberPreview" xml:space="preserve"><value>Aperçu de l’élément</value></data>
+  <data name="MemberPreviewUnavailable" xml:space="preserve"><value>Aperçu de l’élément indisponible.</value></data>
+  <data name="Merge" xml:space="preserve"><value>Fusionner</value></data>
+  <data name="MetadataMatch" xml:space="preserve"><value>Métadonnées identiques</value></data>
+  <data name="MissingFavouriteTarget" xml:space="preserve"><value>Cible introuvable</value></data>
+  <data name="Modified" xml:space="preserve"><value>{0} : {1}{2}{3}{4}Modifié le {5:g}</value></data>
+  <data name="ModifiedNotStaged" xml:space="preserve"><value>Modifié, non indexé</value></data>
+  <data name="Move" xml:space="preserve"><value>Déplacer</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Descendre {0}</value></data>
+  <data name="MoveTabEarlier" xml:space="preserve"><value>Avancer l’onglet</value></data>
+  <data name="MoveTabLater" xml:space="preserve"><value>Reculer l’onglet</value></data>
+  <data name="MoveToNewFolder" xml:space="preserve"><value>Déplacer vers un nouveau dossier</value></data>
+  <data name="MoveToOtherPane" xml:space="preserve"><value>Déplacer dans l’autre volet</value></data>
+  <data name="MoveToTheOtherPane" xml:space="preserve"><value>Déplacer dans l’autre volet</value></data>
+  <data name="MoveUnfinished" xml:space="preserve"><value>Déplacement inachevé</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Monter {0}</value></data>
+  <data name="Moved" xml:space="preserve"><value>Déplacés :</value></data>
+  <data name="MovedItemsOne" xml:space="preserve"><value>{0} élément déplacé</value></data>
+  <data name="MovedItemsOther" xml:space="preserve"><value>{0} éléments déplacés</value></data>
+  <data name="MovedOfItems" xml:space="preserve"><value>{0} éléments déplacés sur {1}</value></data>
+  <data name="MovingItems" xml:space="preserve"><value>Déplacement des éléments…</value></data>
+  <data name="MovingOfItems" xml:space="preserve"><value>Déplacement de l’élément {0} sur {1}…</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="NamesWillChange" xml:space="preserve"><value>Noms à modifier : {0}.</value></data>
+  <data name="NavigatedDuringDrag" xml:space="preserve"><value>Navigation pendant le glisser-déposer</value></data>
+  <data name="Navigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="NestedArchivesNeedToBeOpenedSeparately" xml:space="preserve"><value>Ouvrez les archives imbriquées séparément.</value></data>
+  <data name="Network" xml:space="preserve"><value>Réseau</value></data>
+  <data name="NetworkConnectionFailed" xml:space="preserve"><value>Impossible de se connecter à la localisation du réseau</value></data>
+  <data name="NetworkDiscoveryBanner" xml:space="preserve"><value>Recherche de partages réseau…</value></data>
+  <data name="NetworkDiscoveryFailed" xml:space="preserve"><value>Découverte du réseau indisponible</value></data>
+  <data name="NetworkLocations" xml:space="preserve"><value>Emplacements réseau</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="NewFolder2" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="NewFolderDefaultName" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="NewFolderFailed" xml:space="preserve"><value>Impossible de créer le dossier</value></data>
+  <data name="NewTab" xml:space="preserve"><value>Nouvel onglet</value></data>
+  <data name="NewTab2" xml:space="preserve"><value>Nouvel onglet</value></data>
+  <data name="NewTabGroup" xml:space="preserve"><value>Nouveau groupe d’onglets</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>Nouvelle fenêtre</value></data>
+  <data name="NewWindow2" xml:space="preserve"><value>Nouvelle fenêtre</value></data>
+  <data name="NextTab" xml:space="preserve"><value>Onglet suivant</value></data>
+  <data name="NextTab2" xml:space="preserve"><value>Onglet suivant</value></data>
+  <data name="NoFailedItemsCouldBeRetried" xml:space="preserve"><value>Aucun élément en échec ne peut être relancé.</value></data>
+  <data name="NoFilesWereWritten" xml:space="preserve"><value>Aucun fichier écrit.</value></data>
+  <data name="NoItemSelected" xml:space="preserve"><value>Aucun élément sélectionné</value></data>
+  <data name="NoItemsCopied" xml:space="preserve"><value>Aucun élément copié</value></data>
+  <data name="NoItemsDeleted" xml:space="preserve"><value>Aucun élément supprimé</value></data>
+  <data name="NoItemsMatch" xml:space="preserve"><value>Aucun élément ne correspond à « {0} »</value></data>
+  <data name="NoItemsMatch2" xml:space="preserve"><value>Aucune correspondance…</value></data>
+  <data name="NoItemsMoved" xml:space="preserve"><value>Aucun élément déplacé.</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>Aucun emplacement</value></data>
+  <data name="NoRecentSearchesYet" xml:space="preserve"><value>Aucune recherche récente.</value></data>
+  <data name="NoReleaseInformationFound" xml:space="preserve"><value>Aucune information de version disponible.</value></data>
+  <data name="NoSubfolders" xml:space="preserve"><value>Aucun sous-dossier</value></data>
+  <data name="None" xml:space="preserve"><value>Aucun</value></data>
+  <data name="NotReady" xml:space="preserve"><value>Non prêt</value></data>
+  <data name="NothingToRedo" xml:space="preserve"><value>Rien à rétablir</value></data>
+  <data name="NothingToUndo" xml:space="preserve"><value>Rien à annuler</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Off" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="OmnibarHome" xml:space="preserve"><value>Accueil</value></data>
+  <data name="OmnibarParentFolders" xml:space="preserve"><value>Dossiers parents</value></data>
+  <data name="OmnibarTypeAPathAndPressEnter" xml:space="preserve"><value>Saisissez un chemin et appuyez sur Entrée…</value></data>
+  <data name="OpenAFolderAndSelectAFileOr" xml:space="preserve"><value>Ouvrez un dossier et sélectionnez un fichier ou dossier pour en voir les détails.</value></data>
+  <data name="OpenArchive" xml:space="preserve"><value>Ouvrir l’archive</value></data>
+  <data name="OpenFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
+  <data name="OpenInTerminal" xml:space="preserve"><value>Ouvrir dans le terminal</value></data>
+  <data name="OpenInTerminalFailed" xml:space="preserve"><value>Impossible d'ouvrir le terminal</value></data>
+  <data name="OpenTheSelectedItem" xml:space="preserve"><value>Ouvrir l’élément sélectionné</value></data>
+  <data name="OpenThisOlderOfficeDocumentInItsUsual" xml:space="preserve"><value>Ouvrez cet ancien document Office dans son application habituelle.</value></data>
+  <data name="OpenVideo" xml:space="preserve"><value>Ouvrir la vidéo</value></data>
+  <data name="OpenWith" xml:space="preserve"><value>Ouvrir avec…</value></data>
+  <data name="Opening" xml:space="preserve"><value>Ouverture de « {0} »…</value></data>
+  <data name="OpensInHelixExplorer" xml:space="preserve"><value>Ouvre {0} dans Helix Explorer</value></data>
+  <data name="OperationCancelled" xml:space="preserve"><value>Opération annulée</value></data>
+  <data name="OperationCompleteTitle" xml:space="preserve"><value>Opération terminée</value></data>
+  <data name="OperationFailedTitle" xml:space="preserve"><value>Échec de l’opération</value></data>
+  <data name="OptionBinary" xml:space="preserve"><value>Binaire</value></data>
+  <data name="OptionCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="OptionCounter" xml:space="preserve"><value>Compteur</value></data>
+  <data name="OptionDark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="OptionDecimal" xml:space="preserve"><value>Décimal</value></data>
+  <data name="OptionDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="OptionExtension" xml:space="preserve"><value>Extension</value></data>
+  <data name="OptionHorizontal" xml:space="preserve"><value>Horizontale</value></data>
+  <data name="OptionLight" xml:space="preserve"><value>Clair</value></data>
+  <data name="OptionLowercase" xml:space="preserve"><value>Minuscules</value></data>
+  <data name="OptionMetadata" xml:space="preserve"><value>Métadonnées</value></data>
+  <data name="OptionModifiedDate" xml:space="preserve"><value>Date de modification</value></data>
+  <data name="OptionPrefix" xml:space="preserve"><value>Préfixe</value></data>
+  <data name="OptionPreview" xml:space="preserve"><value>Préversion</value></data>
+  <data name="OptionRegex" xml:space="preserve"><value>Expression régulière</value></data>
+  <data name="OptionReplace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="OptionSpacious" xml:space="preserve"><value>Aéré</value></data>
+  <data name="OptionStable" xml:space="preserve"><value>Stable</value></data>
+  <data name="OptionSuffix" xml:space="preserve"><value>Suffixe</value></data>
+  <data name="OptionSystem" xml:space="preserve"><value>Système</value></data>
+  <data name="OptionUppercase" xml:space="preserve"><value>Majuscules</value></data>
+  <data name="OptionVertical" xml:space="preserve"><value>Verticale</value></data>
+  <data name="PDFPages" xml:space="preserve"><value>PDF · {0:N0} pages</value></data>
+  <data name="Page" xml:space="preserve"><value>Page {0} / {1}</value></data>
+  <data name="PaneAddToFileShelf" xml:space="preserve"><value>Ajouter à l’étagère</value></data>
+  <data name="PaneAvailableInGridView" xml:space="preserve"><value>Disponible en vue grille</value></data>
+  <data name="PaneCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="PaneChangeIcon" xml:space="preserve"><value>Changer l’icône…</value></data>
+  <data name="PaneClearColour" xml:space="preserve"><value>Retirer la couleur</value></data>
+  <data name="PaneClearFilter" xml:space="preserve"><value>Effacer le filtre</value></data>
+  <data name="PaneClearIcon" xml:space="preserve"><value>Retirer l’icône</value></data>
+  <data name="PaneCompressToZIP" xml:space="preserve"><value>Compresser au format ZIP</value></data>
+  <data name="PaneCopy" xml:space="preserve"><value>Copier</value></data>
+  <data name="PaneCopyPath" xml:space="preserve"><value>Copier le chemin</value></data>
+  <data name="PaneCopyToOtherPane" xml:space="preserve"><value>Copier dans l’autre volet</value></data>
+  <data name="PaneCut" xml:space="preserve"><value>Couper</value></data>
+  <data name="PaneDateModified" xml:space="preserve"><value>Date de modification</value></data>
+  <data name="PaneDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="PaneExtractHere" xml:space="preserve"><value>Extraire ici</value></data>
+  <data name="PaneFolderColour" xml:space="preserve"><value>Couleur du dossier</value></data>
+  <data name="PaneGroupBy" xml:space="preserve"><value>Grouper par</value></data>
+  <data name="PaneLayout" xml:space="preserve"><value>Disposition</value></data>
+  <data name="PaneMove" xml:space="preserve"><value>Déplacer</value></data>
+  <data name="PaneMoveToOtherPane" xml:space="preserve"><value>Déplacer dans l’autre volet</value></data>
+  <data name="PaneName" xml:space="preserve"><value>Nom</value></data>
+  <data name="PaneNewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="PaneNewFolderName" xml:space="preserve"><value>Nom du nouveau dossier</value></data>
+  <data name="PaneOpen" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="PaneOpenContainingFolder" xml:space="preserve"><value>Ouvrir le dossier contenant l’élément</value></data>
+  <data name="PaneOpenInNewTab" xml:space="preserve"><value>Ouvrir dans un nouvel onglet</value></data>
+  <data name="PaneOpenInNewWindow" xml:space="preserve"><value>Ouvrir dans une nouvelle fenêtre</value></data>
+  <data name="PaneOpenInOtherPane" xml:space="preserve"><value>Ouvrir dans l’autre volet</value></data>
+  <data name="PaneOpenInTerminal" xml:space="preserve"><value>Ouvrir dans le terminal</value></data>
+  <data name="PaneOpening" xml:space="preserve"><value>Ouverture…</value></data>
+  <data name="PanePaste" xml:space="preserve"><value>Coller</value></data>
+  <data name="PaneProperties" xml:space="preserve"><value>Propriétés</value></data>
+  <data name="PaneRefresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="PaneRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="PaneRestore" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="PaneShowMoreOptions" xml:space="preserve"><value>Afficher plus d’options</value></data>
+  <data name="PaneSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="PaneSortBy" xml:space="preserve"><value>Trier par</value></data>
+  <data name="PaneStop" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="PaneTryAgain" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="PaneType" xml:space="preserve"><value>Type</value></data>
+  <data name="PartialListing" xml:space="preserve"><value>Certains emplacements ou éléments sont inaccessibles. Les résultats peuvent être incomplets.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Coller</value></data>
+  <data name="PasteAsFile" xml:space="preserve"><value>Coller comme fichier</value></data>
+  <data name="PasteFailed" xml:space="preserve"><value>Échec du collage</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Chemin copié</value></data>
+  <data name="PathIsNotADirectory" xml:space="preserve"><value>Le chemin ne désigne pas un dossier</value></data>
+  <data name="PathsCopied" xml:space="preserve"><value>Chemins copiés</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Paused" xml:space="preserve"><value>En pause</value></data>
+  <data name="Paused2" xml:space="preserve"><value>{0} (en pause)</value></data>
+  <data name="PdfPreviewFitPDFPage" xml:space="preserve"><value>Ajuster la page PDF</value></data>
+  <data name="PdfPreviewFitPage" xml:space="preserve"><value>Ajuster la page</value></data>
+  <data name="PdfPreviewNextPDFPage" xml:space="preserve"><value>Page PDF suivante</value></data>
+  <data name="PdfPreviewNextPagePageDown" xml:space="preserve"><value>Page suivante (Page bas)</value></data>
+  <data name="PdfPreviewPreviousPDFPage" xml:space="preserve"><value>Page PDF précédente</value></data>
+  <data name="PdfPreviewPreviousPagePageUp" xml:space="preserve"><value>Page précédente (Page haut)</value></data>
+  <data name="PdfPreviewRenderedPDFPage" xml:space="preserve"><value>Page PDF rendue</value></data>
+  <data name="PdfPreviewZoomIn" xml:space="preserve"><value>Zoom avant</value></data>
+  <data name="PdfPreviewZoomOut" xml:space="preserve"><value>Zoom arrière</value></data>
+  <data name="PermanentlyDeleteNamed" xml:space="preserve"><value>« {0} » sera supprimé définitivement, sans possibilité de récupération.</value></data>
+  <data name="PermanentlyDeleteOne" xml:space="preserve"><value>{0} élément sera supprimé définitivement, sans possibilité de récupération.</value></data>
+  <data name="PermanentlyDeleteOther" xml:space="preserve"><value>{0} éléments seront supprimés définitivement, sans possibilité de récupération.</value></data>
+  <data name="PermanentlyDeleteTitle" xml:space="preserve"><value>Supprimer définitivement ?</value></data>
+  <data name="PlainTextTxt" xml:space="preserve"><value>Texte brut (.txt)</value></data>
+  <data name="Play" xml:space="preserve"><value>Lire</value></data>
+  <data name="PlaySoundtrack" xml:space="preserve"><value>Lire la piste audio</value></data>
+  <data name="PlaybackIsUnavailableTryOpeningTheFileIn" xml:space="preserve"><value>Lecture indisponible. Essayez votre lecteur multimédia.</value></data>
+  <data name="PlaybackUnavailableOpenTheFileInYourMedia" xml:space="preserve"><value>Lecture indisponible. Essayez votre lecteur multimédia.</value></data>
+  <data name="Playing" xml:space="preserve"><value>Lecture en cours</value></data>
+  <data name="PlayingAudio" xml:space="preserve"><value>Lecture audio</value></data>
+  <data name="PresetSaved" xml:space="preserve"><value>Préréglage enregistré.</value></data>
+  <data name="PreviewActiveTabSummary" xml:space="preserve"><value>Aperçu du résumé de l’onglet actif</value></data>
+  <data name="PreviewBuildLabel" xml:space="preserve"><value>Préversion</value></data>
+  <data name="PreviewIsNotAvailableForThisFile" xml:space="preserve"><value>Aucun aperçu disponible pour ce fichier.</value></data>
+  <data name="PreviewPane" xml:space="preserve"><value>Volet d’aperçu</value></data>
+  <data name="PreviewPaneDimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="PreviewPaneDockPreviewPaneAtTheBottom" xml:space="preserve"><value>Ancrer l’aperçu en bas</value></data>
+  <data name="PreviewPaneDockPreviewPaneOnTheRight" xml:space="preserve"><value>Ancrer l’aperçu à droite</value></data>
+  <data name="PreviewPaneFont" xml:space="preserve"><value>Police</value></data>
+  <data name="PreviewPaneFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="PreviewPaneHidePreviewPane" xml:space="preserve"><value>Masquer le volet d’aperçu</value></data>
+  <data name="PreviewPaneHidePreviewPaneAltP" xml:space="preserve"><value>Masquer le volet d’aperçu (Alt+P)</value></data>
+  <data name="PreviewPaneLocation" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="PreviewPaneModified" xml:space="preserve"><value>Modifié</value></data>
+  <data name="PreviewPaneOpenFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
+  <data name="PreviewPanePreview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="PreviewPaneSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="PreviewPaneType" xml:space="preserve"><value>Type</value></data>
+  <data name="PreviewTheCurrentRuleBeforeApplyingIt" xml:space="preserve"><value>Vérifiez l’aperçu de la règle avant de l’appliquer.</value></data>
+  <data name="PreviewUnavailable" xml:space="preserve"><value>Aperçu indisponible</value></data>
+  <data name="PreviousFolder" xml:space="preserve"><value>dossier précédent</value></data>
+  <data name="PreviousTab" xml:space="preserve"><value>Onglet précédent</value></data>
+  <data name="PreviousTab2" xml:space="preserve"><value>Onglet précédent</value></data>
+  <data name="ProgressUnknownEstimating" xml:space="preserve"><value>Progression inconnue, estimation…</value></data>
+  <data name="Properties" xml:space="preserve"><value>Propriétés</value></data>
+  <data name="Px" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="Px2" xml:space="preserve"><value>{0:N0} × {1:N0} px</value></data>
+  <data name="Queued" xml:space="preserve"><value>En attente ({0})</value></data>
+  <data name="QuickLook" xml:space="preserve"><value>Coup d’œil</value></data>
+  <data name="QuickPreview" xml:space="preserve"><value>{0} – Aperçu rapide</value></data>
+  <data name="Raw" xml:space="preserve"><value>Brut</value></data>
+  <data name="ReadyToPlay" xml:space="preserve"><value>Prêt à lire</value></data>
+  <data name="Recent" xml:space="preserve"><value>Récents</value></data>
+  <data name="RecentFiles" xml:space="preserve"><value>Fichiers récents</value></data>
+  <data name="RecentFolders" xml:space="preserve"><value>Dossiers récents</value></data>
+  <data name="RecycleBinEmptied" xml:space="preserve"><value>« {0} » vidée</value></data>
+  <data name="RecycleBinName" xml:space="preserve"><value>Corbeille</value></data>
+  <data name="RedidOperation" xml:space="preserve"><value>Action rétablie : {0}</value></data>
+  <data name="Redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="RedoFailed" xml:space="preserve"><value>Échec du rétablissement</value></data>
+  <data name="Redoing" xml:space="preserve"><value>Rétablissement…</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="RemoveFromFavourites" xml:space="preserve"><value>Retirer des favoris</value></data>
+  <data name="RemoveFromWorkspacesYourFilesAndOpenTabs" xml:space="preserve"><value>Retirer « {0} » des espaces de travail ? Vos fichiers et onglets ouverts resteront en place.</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="RenameFailed" xml:space="preserve"><value>Échec du renommage</value></data>
+  <data name="RenameWorkspace" xml:space="preserve"><value>Renommer l’espace de travail</value></data>
+  <data name="RenamedItems" xml:space="preserve"><value>Éléments renommés : {0}.</value></data>
+  <data name="RenamingFiles" xml:space="preserve"><value>Renommage des fichiers</value></data>
+  <data name="Rendered" xml:space="preserve"><value>Rendu</value></data>
+  <data name="ReopenClosedTab" xml:space="preserve"><value>Rouvrir l’onglet fermé</value></data>
+  <data name="ReopenClosedTab2" xml:space="preserve"><value>Rouvrir l’onglet fermé</value></data>
+  <data name="Replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="ReplaceLayout" xml:space="preserve"><value>Remplacer la disposition</value></data>
+  <data name="ReplaceOrSkipFiles" xml:space="preserve"><value>Remplacer ou ignorer les fichiers</value></data>
+  <data name="ReplaceSavedLayout" xml:space="preserve"><value>Remplacer la disposition enregistrée ?</value></data>
+  <data name="ReplaceTheSavedTabsAndLayoutOfWith" xml:space="preserve"><value>Remplacer les onglets et la disposition de « {0} » par ceux de cette fenêtre ?</value></data>
+  <data name="ResetToolbarLayout" xml:space="preserve"><value>Réinitialiser la disposition de la barre d’outils</value></data>
+  <data name="ResolveTheErrorsBeforeApplyingThisRule" xml:space="preserve"><value>Corrigez les erreurs avant d’appliquer cette règle.</value></data>
+  <data name="RestoreDestination" xml:space="preserve"><value>Choisissez un dossier pour restaurer l'élément à</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>Échec de la restauration</value></data>
+  <data name="RestorePartiallyFailedOne" xml:space="preserve"><value>Impossible de restaurer {0} élément</value></data>
+  <data name="RestorePartiallyFailedOther" xml:space="preserve"><value>Impossible de restaurer {0} éléments</value></data>
+  <data name="RestoredFromRecycleBin" xml:space="preserve"><value>Sélection restaurée</value></data>
+  <data name="RetryCompleteSucceeded" xml:space="preserve"><value>Nouvelle tentative : {0} réussis.</value></data>
+  <data name="RetryCompleteSucceededSkipped" xml:space="preserve"><value>Nouvelle tentative : {0} réussis, {1} ignorés.</value></data>
+  <data name="RetryFailed" xml:space="preserve"><value>Échec de la nouvelle tentative : {0}</value></data>
+  <data name="RetryFailed2" xml:space="preserve"><value>Réessayer les échecs</value></data>
+  <data name="RetryFailed3" xml:space="preserve"><value>Réessayer les échecs ({0})</value></data>
+  <data name="RetryFailedForItemsOne" xml:space="preserve"><value>Échec de la nouvelle tentative pour {0} élément.</value></data>
+  <data name="RetryFailedForItemsOther" xml:space="preserve"><value>Échec de la nouvelle tentative pour {0} éléments.</value></data>
+  <data name="RetryFinishedSucceededFailed" xml:space="preserve"><value>Nouvelle tentative : {0} réussis, {1} échecs.</value></data>
+  <data name="RetryingFailedItemsOne" xml:space="preserve"><value>Nouvelle tentative pour {0} élément…</value></data>
+  <data name="RetryingFailedItemsOther" xml:space="preserve"><value>Nouvelle tentative pour {0} éléments…</value></data>
+  <data name="ReturnTo" xml:space="preserve"><value>Revenir à {0}</value></data>
+  <data name="ReturnToPreDragFolder" xml:space="preserve"><value>Revenir au dossier de départ</value></data>
+  <data name="ReturnToPreviousFolder" xml:space="preserve"><value>Revenir au dossier précédent</value></data>
+  <data name="RevealInFinder" xml:space="preserve"><value>Afficher dans le Finder</value></data>
+  <data name="RichPreviewFind" xml:space="preserve"><value>Rechercher…</value></data>
+  <data name="RichPreviewSearchInPreview" xml:space="preserve"><value>Rechercher dans l’aperçu</value></data>
+  <data name="RightLeft" xml:space="preserve"><value>Droite → Gauche</value></data>
+  <data name="RightLeftCopyNewNewer" xml:space="preserve"><value>Droite → Gauche (nouveaux et plus récents)</value></data>
+  <data name="RightNewer" xml:space="preserve"><value>Plus récent à droite</value></data>
+  <data name="RightOnly" xml:space="preserve"><value>À droite uniquement</value></data>
+  <data name="RunAComparisonToPreviewProposedCopiesConflicts" xml:space="preserve"><value>Lancez une comparaison pour examiner les copies proposées, les conflits et les chemins ignorés.</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Enregistrer au format {0}</value></data>
+  <data name="SaveSearch" xml:space="preserve"><value>Enregistrer la recherche</value></data>
+  <data name="SaveThisWindow" xml:space="preserve"><value>Enregistrer cette fenêtre</value></data>
+  <data name="SaveWorkspace" xml:space="preserve"><value>Enregistrer l’espace de travail</value></data>
+  <data name="Saved" xml:space="preserve"><value>Enregistrées ({0})</value></data>
+  <data name="SavedRecent" xml:space="preserve"><value>Enregistrées et récentes</value></data>
+  <data name="ScanningFolders" xml:space="preserve"><value>Analyse des dossiers…</value></data>
+  <data name="ScanningFoldersAndVerifyingSHA256Hashes" xml:space="preserve"><value>Analyse des dossiers et vérification des empreintes SHA-256…</value></data>
+  <data name="ScanningItems" xml:space="preserve"><value>Analyse ({0} éléments) · {1}</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="SearchBar1MiB" xml:space="preserve"><value>+ &gt; 1 Mio</value></data>
+  <data name="SearchBarCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="SearchBarClearHistory" xml:space="preserve"><value>Effacer l’historique</value></data>
+  <data name="SearchBarClearQueryAndResetSearchFilters" xml:space="preserve"><value>Effacer la requête et réinitialiser les filtres</value></data>
+  <data name="SearchBarCurrentFolder" xml:space="preserve"><value>Dossier actuel</value></data>
+  <data name="SearchBarDelete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="SearchBarDocuments" xml:space="preserve"><value>+ Documents</value></data>
+  <data name="SearchBarEdit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="SearchBarFolders" xml:space="preserve"><value>+ Dossiers</value></data>
+  <data name="SearchBarImages" xml:space="preserve"><value>+ Images</value></data>
+  <data name="SearchBarIndexed" xml:space="preserve"><value>Indexée</value></data>
+  <data name="SearchBarLocations" xml:space="preserve"><value>Emplacements :</value></data>
+  <data name="SearchBarModifiedToday" xml:space="preserve"><value>+ Modifiés aujourd’hui</value></data>
+  <data name="SearchBarNavigateToTheFolderContainingTheSelectedSearch" xml:space="preserve"><value>Ouvrir le dossier du résultat sélectionné</value></data>
+  <data name="SearchBarNoSavedSearchesYetUseSaveSearchTo" xml:space="preserve"><value>Aucune recherche enregistrée. « Enregistrer la recherche » conserve la requête et sa portée.</value></data>
+  <data name="SearchBarOpenContainingFolder" xml:space="preserve"><value>Ouvrir le dossier contenant l’élément</value></data>
+  <data name="SearchBarPaused" xml:space="preserve"><value>En pause</value></data>
+  <data name="SearchBarQueryAndFilters" xml:space="preserve"><value>Requête et filtres</value></data>
+  <data name="SearchBarRecentSearches" xml:space="preserve"><value>Recherches récentes</value></data>
+  <data name="SearchBarRemoveFilter" xml:space="preserve"><value>Retirer le filtre</value></data>
+  <data name="SearchBarReset" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="SearchBarRun" xml:space="preserve"><value>Exécuter</value></data>
+  <data name="SearchBarSaveSearch" xml:space="preserve"><value>Enregistrer la recherche</value></data>
+  <data name="SearchBarSaveThisQueryAndScopeToRunAgain" xml:space="preserve"><value>Enregistrer la requête et sa portée pour la relancer plus tard</value></data>
+  <data name="SearchBarSavedSearches" xml:space="preserve"><value>Recherches enregistrées</value></data>
+  <data name="SearchBarScope" xml:space="preserve"><value>Portée</value></data>
+  <data name="SearchBarSearchAcrossSelectedFolders" xml:space="preserve"><value>Rechercher dans les dossiers sélectionnés</value></data>
+  <data name="SearchBarSearchName" xml:space="preserve"><value>Nom de la recherche</value></data>
+  <data name="SearchBarSelectedLocations" xml:space="preserve"><value>Emplacements sélectionnés</value></data>
+  <data name="SearchBarSubfolders" xml:space="preserve"><value>Sous-dossiers</value></data>
+  <data name="SearchBarViewSavedSearchesAndRecentSearchHistory" xml:space="preserve"><value>Voir les recherches enregistrées et récentes</value></data>
+  <data name="SearchFilesAndContent" xml:space="preserve"><value>Rechercher des fichiers et du contenu…</value></data>
+  <data name="SearchHistoryIsDisabledQueriesAreNotRecorded" xml:space="preserve"><value>Historique désactivé. Les requêtes ne sont pas enregistrées.</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>{0} résultats de recherche</value></data>
+  <data name="SearchTabs" xml:space="preserve"><value>Rechercher un onglet</value></data>
+  <data name="SearchingMatchesScannedOne" xml:space="preserve"><value>Recherche… {0} résultat ({1} examinés)</value></data>
+  <data name="SearchingMatchesScannedOther" xml:space="preserve"><value>Recherche… {0} résultats ({1} examinés)</value></data>
+  <data name="SelectAFileOrFolderToInspectIts" xml:space="preserve"><value>Sélectionnez un fichier ou dossier pour voir son aperçu et ses métadonnées.</value></data>
+  <data name="SelectAFileOrFolderToInspectIts2" xml:space="preserve"><value>Sélectionnez un fichier ou dossier pour en voir les détails.</value></data>
+  <data name="SelectAFileToPreviewItsContents" xml:space="preserve"><value>Sélectionnez un fichier pour en afficher un aperçu.</value></data>
+  <data name="SelectASingleFileToViewItsContent" xml:space="preserve"><value>Sélectionnez un seul fichier pour en afficher un aperçu.</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="SelectAll2" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="Selected" xml:space="preserve"><value>Sélection : {0}</value></data>
+  <data name="Selection" xml:space="preserve"><value>Sélection</value></data>
+  <data name="SetFolderIconFailed" xml:space="preserve"><value>Impossible de définir l'icône du dossier</value></data>
+  <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="SettingsPageAccentColour" xml:space="preserve"><value>Couleur d’accentuation</value></data>
+  <data name="SettingsPageBinaryUsesKiBMiBDecimalUsesKBMB" xml:space="preserve"><value>Le mode binaire utilise les Kio/Mio, le mode décimal les ko/Mo.</value></data>
+  <data name="SettingsPageBlue" xml:space="preserve"><value>Bleu</value></data>
+  <data name="SettingsPageBurntOrange" xml:space="preserve"><value>Orange brûlé</value></data>
+  <data name="SettingsPageCheckForUpdates" xml:space="preserve"><value>Rechercher des mises à jour</value></data>
+  <data name="SettingsPageCheckForUpdatesAutomatically" xml:space="preserve"><value>Rechercher automatiquement les mises à jour</value></data>
+  <data name="SettingsPageChooseWhetherFoldersAppearBeforeFilesAfterFiles" xml:space="preserve"><value>Choisissez si les dossiers précèdent, suivent ou se mélangent aux fichiers.</value></data>
+  <data name="SettingsPageColumns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="SettingsPageDataLogs" xml:space="preserve"><value>Données et journaux</value></data>
+  <data name="SettingsPageDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="SettingsPageDefaultSplitDirection" xml:space="preserve"><value>Sens de division par défaut</value></data>
+  <data name="SettingsPageDefaultThumbnailSizeGridView" xml:space="preserve"><value>Taille des miniatures par défaut (grille)</value></data>
+  <data name="SettingsPageDefaultViewMode" xml:space="preserve"><value>Mode d'affichage par défaut</value></data>
+  <data name="SettingsPageDetails" xml:space="preserve"><value>Détails</value></data>
+  <data name="SettingsPageDownloadUpdate" xml:space="preserve"><value>Télécharger la mise à jour</value></data>
+  <data name="SettingsPageDragToReorder" xml:space="preserve"><value>Faire glisser pour réorganiser</value></data>
+  <data name="SettingsPageFileDisplay" xml:space="preserve"><value>Affichage des fichiers</value></data>
+  <data name="SettingsPageFileSizeUnits" xml:space="preserve"><value>Unités de taille des fichiers</value></data>
+  <data name="SettingsPageFilesFirst" xml:space="preserve"><value>Fichiers d’abord</value></data>
+  <data name="SettingsPageFocusTheFieldAndPressAKeyCombination" xml:space="preserve"><value>Cliquez dans le champ et appuyez sur une combinaison de touches.</value></data>
+  <data name="SettingsPageFolderSortOrder" xml:space="preserve"><value>Ordre de tri des dossiers</value></data>
+  <data name="SettingsPageFolderViews" xml:space="preserve"><value>Vues des dossiers</value></data>
+  <data name="SettingsPageFoldersFirst" xml:space="preserve"><value>Dossiers d’abord</value></data>
+  <data name="SettingsPageFont" xml:space="preserve"><value>Police</value></data>
+  <data name="SettingsPageGreen" xml:space="preserve"><value>Vert</value></data>
+  <data name="SettingsPageGrid" xml:space="preserve"><value>Grille</value></data>
+  <data name="SettingsPageInterfaceScale" xml:space="preserve"><value>Échelle de l’interface (%)</value></data>
+  <data name="SettingsPageLayoutDensity" xml:space="preserve"><value>Densité d’affichage</value></data>
+  <data name="SettingsPageList" xml:space="preserve"><value>Liste</value></data>
+  <data name="SettingsPageLogsAreWrittenToYourTempFolderVersioned" xml:space="preserve"><value>Les journaux sont enregistrés dans le dossier temporaire, par version.</value></data>
+  <data name="SettingsPageMixed" xml:space="preserve"><value>Mélangés</value></data>
+  <data name="SettingsPageMoveDownAltDown" xml:space="preserve"><value>Descendre (Alt+↓)</value></data>
+  <data name="SettingsPageMoveUpAltUp" xml:space="preserve"><value>Monter (Alt+↑)</value></data>
+  <data name="SettingsPageOffKeepsYouOnTheCurrentTabWhen" xml:space="preserve"><value>Si cette option est désactivée, « Ouvrir dans un nouvel onglet » conserve l’onglet actuel.</value></data>
+  <data name="SettingsPageOnStartup" xml:space="preserve"><value>Au démarrage</value></data>
+  <data name="SettingsPageOpenInTerminalShortcut" xml:space="preserve"><value>Raccourci « Ouvrir dans le terminal »</value></data>
+  <data name="SettingsPageOpenLogsFolder" xml:space="preserve"><value>Ouvrir le dossier des journaux</value></data>
+  <data name="SettingsPageOpenTabsInDualPaneMode" xml:space="preserve"><value>Ouvrir les onglets en double volet</value></data>
+  <data name="SettingsPagePink" xml:space="preserve"><value>Rose</value></data>
+  <data name="SettingsPagePressAKeyCombinationTheStoredValueIs" xml:space="preserve"><value>Appuyez sur une combinaison de touches. Elle sera enregistrée au format Avalonia.</value></data>
+  <data name="SettingsPagePurple" xml:space="preserve"><value>Violet</value></data>
+  <data name="SettingsPageReclaimInactiveTabResources" xml:space="preserve"><value>Libérer les ressources des onglets inactifs</value></data>
+  <data name="SettingsPageReleaseThumbnailsListingsAndWatchersForIdleBackground" xml:space="preserve"><value>Libérez les miniatures, listes et observateurs des onglets inactifs sans perdre la sélection ni la position de défilement.</value></data>
+  <data name="SettingsPageReset" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="SettingsPageResetAppearance" xml:space="preserve"><value>Réinitialiser l’apparence</value></data>
+  <data name="SettingsPageResetSidebar" xml:space="preserve"><value>Réinitialiser la barre latérale</value></data>
+  <data name="SettingsPageResetToolbar" xml:space="preserve"><value>Réinitialiser la barre d’outils</value></data>
+  <data name="SettingsPageSettings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="SettingsPageShowALightweightSummaryOfPathsAndItems" xml:space="preserve"><value>Afficher un bref résumé des chemins et éléments au survol ou à la sélection d’un onglet.</value></data>
+  <data name="SettingsPageShowFileNameExtensions" xml:space="preserve"><value>Afficher les extensions de fichiers</value></data>
+  <data name="SettingsPageShowHiddenItems" xml:space="preserve"><value>Afficher les éléments masqués</value></data>
+  <data name="SettingsPageShowTabPreviewSummaries" xml:space="preserve"><value>Afficher les aperçus des onglets</value></data>
+  <data name="SettingsPageSideBySide" xml:space="preserve"><value>Côte à côte</value></data>
+  <data name="SettingsPageSidebarSections" xml:space="preserve"><value>Sections de la barre latérale</value></data>
+  <data name="SettingsPageSplitPanes" xml:space="preserve"><value>Volets divisés</value></data>
+  <data name="SettingsPageStableOnlyOffersANewerStableReleaseSo" xml:space="preserve"><value>Le canal stable ne propose que des versions stables plus récentes. Une préversion ne sera avertie qu’à la prochaine version stable.</value></data>
+  <data name="SettingsPageStacked" xml:space="preserve"><value>Superposés</value></data>
+  <data name="SettingsPageSwitchToNewTabsWhenOpening" xml:space="preserve"><value>Activer les nouveaux onglets à l’ouverture</value></data>
+  <data name="SettingsPageSystemUsesThePlatformDefaultUIFont" xml:space="preserve"><value>Le mode système utilise la police d’interface par défaut de la plateforme.</value></data>
+  <data name="SettingsPageTabOrientation" xml:space="preserve"><value>Orientation des onglets</value></data>
+  <data name="SettingsPageTabs" xml:space="preserve"><value>Onglets</value></data>
+  <data name="SettingsPageTeal" xml:space="preserve"><value>Bleu sarcelle</value></data>
+  <data name="SettingsPageTheme" xml:space="preserve"><value>Thème</value></data>
+  <data name="SettingsPageToolbar" xml:space="preserve"><value>Barre d’outils</value></data>
+  <data name="SettingsPageUpdateChannel" xml:space="preserve"><value>Canal de mise à jour</value></data>
+  <data name="SettingsPageUpdates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="SettingsPageVersion" xml:space="preserve"><value>Version </value></data>
+  <data name="ShowFileExtensions" xml:space="preserve"><value>Afficher les extensions de fichiers</value></data>
+  <data name="ShowHiddenItems" xml:space="preserve"><value>Afficher les éléments masqués</value></data>
+  <data name="ShowInSidebar" xml:space="preserve"><value>Afficher {0} dans la barre latérale</value></data>
+  <data name="ShowMoreOptionsFailed" xml:space="preserve"><value>Impossible d’afficher plus d’options</value></data>
+  <data name="ShowOnToolbar" xml:space="preserve"><value>Afficher {0} dans la barre d’outils</value></data>
+  <data name="ShowPropertiesFailed" xml:space="preserve"><value>Impossible d’ouvrir les propriétés</value></data>
+  <data name="ShowSubfolders" xml:space="preserve"><value>Afficher les sous-dossiers</value></data>
+  <data name="ShowingFirstMatches" xml:space="preserve"><value>Premiers résultats affichés : {0}</value></data>
+  <data name="ShowingFirstMatchesResultsCappedNarrowYourQuery" xml:space="preserve"><value>{0} premiers résultats affichés (limite atteinte, précisez la recherche)</value></data>
+  <data name="ShowingTheFirstPartOfThisDocument" xml:space="preserve"><value>Affichage du début du document.</value></data>
+  <data name="SingleConflict" xml:space="preserve"><value>1 conflit</value></data>
+  <data name="Size" xml:space="preserve"><value>Taille</value></data>
+  <data name="SizeAndModifiedTimeAreUnavailable" xml:space="preserve"><value>{0} : {1}{2}Taille et date de modification indisponibles.</value></data>
+  <data name="SizeDiffers" xml:space="preserve"><value>Taille différente</value></data>
+  <data name="Skip" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="SkippedSourceChangedReCompare" xml:space="preserve"><value>Ignorés : {0} (source modifiée, relancez la comparaison)</value></data>
+  <data name="Sort" xml:space="preserve"><value>Trier</value></data>
+  <data name="SortFilesAndFoldersTogether" xml:space="preserve"><value>Trier ensemble les fichiers et dossiers</value></data>
+  <data name="SortFilesFirst" xml:space="preserve"><value>Placer les fichiers en premier</value></data>
+  <data name="SortFoldersFirst" xml:space="preserve"><value>Placer les dossiers en premier</value></data>
+  <data name="SoundtrackReady" xml:space="preserve"><value>Piste audio prête</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Staged" xml:space="preserve"><value>Indexé</value></data>
+  <data name="StartedInKeepHoldingToOpenMoveAway" xml:space="preserve"><value>Départ : {0}. Maintenez pour ouvrir, éloignez le pointeur pour annuler ou appuyez sur Échap pour revenir.</value></data>
+  <data name="StatusCentre" xml:space="preserve"><value>Centre d’activité</value></data>
+  <data name="StatusCentreFlyoutActive" xml:space="preserve"><value>Actif</value></data>
+  <data name="StatusCentreFlyoutCancelOperation" xml:space="preserve"><value>Annuler l’opération</value></data>
+  <data name="StatusCentreFlyoutCancelQueuedOperation" xml:space="preserve"><value>Annuler l’opération en attente</value></data>
+  <data name="StatusCentreFlyoutClearHistory" xml:space="preserve"><value>Effacer l’historique</value></data>
+  <data name="StatusCentreFlyoutClearRecentOperationHistory" xml:space="preserve"><value>Effacer l’historique des opérations récentes</value></data>
+  <data name="StatusCentreFlyoutCloseStatusCentre" xml:space="preserve"><value>Fermer le centre d’activité</value></data>
+  <data name="StatusCentreFlyoutKeepTheStatusCentreOpen" xml:space="preserve"><value>Garder le centre d’activité ouvert</value></data>
+  <data name="StatusCentreFlyoutMoveEarlierInQueue" xml:space="preserve"><value>Avancer dans la file</value></data>
+  <data name="StatusCentreFlyoutMoveLaterInQueue" xml:space="preserve"><value>Reculer dans la file</value></data>
+  <data name="StatusCentreFlyoutNoFileOperationsYet" xml:space="preserve"><value>Aucune opération sur les fichiers.</value></data>
+  <data name="StatusCentreFlyoutOpenDestination" xml:space="preserve"><value>Ouvrir la destination</value></data>
+  <data name="StatusCentreFlyoutPauseAll" xml:space="preserve"><value>Tout suspendre</value></data>
+  <data name="StatusCentreFlyoutPauseOperation" xml:space="preserve"><value>Suspendre l’opération</value></data>
+  <data name="StatusCentreFlyoutPinStatusCentre" xml:space="preserve"><value>Épingler le centre d’activité</value></data>
+  <data name="StatusCentreFlyoutRecent" xml:space="preserve"><value>Récents</value></data>
+  <data name="StatusCentreFlyoutResumeAll" xml:space="preserve"><value>Tout reprendre</value></data>
+  <data name="StatusCentreFlyoutResumeOperation" xml:space="preserve"><value>Reprendre l’opération</value></data>
+  <data name="StatusCentreFlyoutStatusCentre" xml:space="preserve"><value>Centre d’activité</value></data>
+  <data name="StatusCentreFlyoutUndo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Summary" xml:space="preserve"><value>Bilan : {0}</value></data>
+  <data name="SwitchPreviewPanePlacement" xml:space="preserve"><value>Déplacer le volet d’aperçu</value></data>
+  <data name="SwitchTabOrientation" xml:space="preserve"><value>Changer l’orientation des onglets</value></data>
+  <data name="SyncCancelled" xml:space="preserve"><value>Synchronisation annulée.</value></data>
+  <data name="SyncComplete" xml:space="preserve"><value>Synchronisation terminée : {0}.</value></data>
+  <data name="SyncPlanOne" xml:space="preserve"><value>{0} fichier à copier{1} · {2} · {3} ignorés · 0 suppression</value></data>
+  <data name="SyncPlanOther" xml:space="preserve"><value>{0} fichiers à copier{1} · {2} · {3} ignorés · 0 suppression</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Par défaut du système</value></data>
+  <data name="TabPreviewCardInactiveResourcesReleasedOpeningRefreshesThisFolderAnd" xml:space="preserve"><value>Ressources inactives libérées. La réouverture actualise le dossier et rétablit la sélection.</value></data>
+  <data name="TabPreviewCardSleeping" xml:space="preserve"><value>En veille</value></data>
+  <data name="TabPreviewCardSplit" xml:space="preserve"><value>Fractionner</value></data>
+  <data name="Table" xml:space="preserve"><value>Tableau</value></data>
+  <data name="TabsStartup" xml:space="preserve"><value>Onglets et démarrage</value></data>
+  <data name="TheDocumentHasNoSupportedPreviewContent" xml:space="preserve"><value>Le document n'a pas de contenu d'aperçu pris en charge.</value></data>
+  <data name="TheFolderForIsNoLongerAvailable" xml:space="preserve"><value>Le dossier "{0}" n'est plus disponible.</value></data>
+  <data name="TheOriginalSearchFolderIsNoLongerAvailable" xml:space="preserve"><value>Le dossier de recherche original n'est plus disponible.</value></data>
+  <data name="ThePDFExceedsThePageLimitOrHas" xml:space="preserve"><value>Le PDF dépasse la limite de page ou n'a pas de pages lisibles.</value></data>
+  <data name="ThePDFHasInvalidPageDimensions" xml:space="preserve"><value>Les dimensions de page du PDF sont incorrectes.</value></data>
+  <data name="ThePDFIsEncrypted" xml:space="preserve"><value>Le PDF est crypté.</value></data>
+  <data name="ThePDFIsProtectedOrCouldNotBe" xml:space="preserve"><value>Le PDF est protégé ou illisible.</value></data>
+  <data name="ThePDFPageBackgroundCouldNotBeRendered" xml:space="preserve"><value>Impossible de rendre l’arrière-plan de la page PDF.</value></data>
+  <data name="ThePDFPageCouldNotBeRead" xml:space="preserve"><value>La page PDF n'a pas pu être lue.</value></data>
+  <data name="ThePDFPageCouldNotBeRendered" xml:space="preserve"><value>Impossible d’afficher la page PDF.</value></data>
+  <data name="ThePresetCouldNotBeSaved" xml:space="preserve"><value>Impossible d’enregistrer le préréglage.</value></data>
+  <data name="TheQuickBrownFoxJumpsOverTheLazy" xml:space="preserve"><value>Portez ce vieux whisky au juge blond qui fume.</value></data>
+  <data name="TheRenameWasInterruptedAndTheOriginalNames" xml:space="preserve"><value>Renommage interrompu. Les noms d’origine ont été restaurés.</value></data>
+  <data name="TheRenameWasInterruptedUndoCanRecoverThe" xml:space="preserve"><value>Renommage interrompu. Utilisez Annuler pour rétablir les noms restants.</value></data>
+  <data name="ThisArchiveIsEmpty" xml:space="preserve"><value>Cette archive est vide.</value></data>
+  <data name="ThisDocumentIsProtectedDamagedOrExceedsPreview" xml:space="preserve"><value>Ce document est protégé, endommagé ou dépasse les limites d'aperçu.</value></data>
+  <data name="ThisDocumentIsUnavailableLocallyOrTooLarge" xml:space="preserve"><value>Ce document est indisponible localement ou trop volumineux pour l’aperçu.</value></data>
+  <data name="ThisFolderIsEmpty" xml:space="preserve"><value>Ce dossier est vide</value></data>
+  <data name="ThisImageCannotBeDecoded" xml:space="preserve"><value>Cette image ne peut pas être décodée.</value></data>
+  <data name="ThisLocationIsUnavailable" xml:space="preserve"><value>Cet emplacement n'est pas disponible</value></data>
+  <data name="ThisMemberCannotBePreviewedOpenTheArchive" xml:space="preserve"><value>Aperçu impossible. Ouvrez l’archive pour examiner cet élément.</value></data>
+  <data name="ThisMemberIsPasswordProtectedUseAnArchive" xml:space="preserve"><value>Cet élément est protégé par mot de passe. Utilisez un outil d’archivage compatible.</value></data>
+  <data name="ThisPageCouldNotBeRenderedTryAnother" xml:space="preserve"><value>Cette page n'a pas pu être rendue. Essayez une autre page ou ouvrez le PDF.</value></data>
+  <data name="ThisRenameRuleIsInvalidOrTooComplex" xml:space="preserve"><value>Cette règle de renommer est invalide ou trop complexe.</value></data>
+  <data name="ThisWorkspaceWasRemovedFromAnotherWindow" xml:space="preserve"><value>Cet espace de travail a été retiré d'une autre fenêtre.</value></data>
+  <data name="Today" xml:space="preserve"><value>Aujourd’hui à {0}</value></data>
+  <data name="ToggleDualPane" xml:space="preserve"><value>Activer ou désactiver le double volet</value></data>
+  <data name="TogglePreviewPane" xml:space="preserve"><value>Afficher ou masquer le volet d’aperçu</value></data>
+  <data name="ToggleSidebar" xml:space="preserve"><value>Afficher ou masquer la barre latérale</value></data>
+  <data name="ToggleStatusCentre" xml:space="preserve"><value>Afficher ou masquer le centre d’activité</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Changer de thème</value></data>
+  <data name="ToolbarSidebar" xml:space="preserve"><value>Barres d’outils et latérale</value></data>
+  <data name="Trash" xml:space="preserve"><value>Corbeille</value></data>
+  <data name="Tree" xml:space="preserve"><value>Arborescence</value></data>
+  <data name="TwoWayNewerWinsNoDeletes" xml:space="preserve"><value>Bidirectionnel (version récente prioritaire, sans suppression)</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="UndidOperation" xml:space="preserve"><value>Action annulée : {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="UndoBusy" xml:space="preserve"><value>Attendez la fin de l’opération en cours</value></data>
+  <data name="UndoCompressDescription" xml:space="preserve"><value>création de {0}</value></data>
+  <data name="UndoCopyDescriptionOne" xml:space="preserve"><value>copie de {0} élément</value></data>
+  <data name="UndoCopyDescriptionOther" xml:space="preserve"><value>copie de {0} éléments</value></data>
+  <data name="UndoDeleteDescriptionOne" xml:space="preserve"><value>suppression de {0} élément</value></data>
+  <data name="UndoDeleteDescriptionOther" xml:space="preserve"><value>suppression de {0} éléments</value></data>
+  <data name="UndoExtractDescriptionOne" xml:space="preserve"><value>extraction de {0} élément</value></data>
+  <data name="UndoExtractDescriptionOther" xml:space="preserve"><value>extraction de {0} éléments</value></data>
+  <data name="UndoFailed" xml:space="preserve"><value>Échec de l’annulation</value></data>
+  <data name="UndoMoveDescriptionOne" xml:space="preserve"><value>déplacement de {0} élément</value></data>
+  <data name="UndoMoveDescriptionOther" xml:space="preserve"><value>déplacement de {0} éléments</value></data>
+  <data name="UndoNewFolderDescription" xml:space="preserve"><value>nouveau dossier</value></data>
+  <data name="UndoRemoveFavourite" xml:space="preserve"><value>Annuler le retrait de « {0} »</value></data>
+  <data name="UndoRenameDescription" xml:space="preserve"><value>renommage en {0}</value></data>
+  <data name="UndoStale" xml:space="preserve"><value>Les fichiers ont changé depuis cette opération</value></data>
+  <data name="UndoStaleDetail" xml:space="preserve"><value>Cette opération est irréversible car les éléments ont depuis été déplacés, renommés ou supprimés.</value></data>
+  <data name="Undoing" xml:space="preserve"><value>Annulation…</value></data>
+  <data name="UnreadableItemsSkippedOne" xml:space="preserve"><value>{0} élément illisible ignoré</value></data>
+  <data name="UnreadableItemsSkippedOther" xml:space="preserve"><value>{0} éléments illisibles ignorés</value></data>
+  <data name="Untracked" xml:space="preserve"><value>Non suivi</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="UpdateAvailableVCurrentV" xml:space="preserve"><value>Mise à jour disponible : v{0} (actuelle : v{1})</value></data>
+  <data name="UpdatedToSearchTheReplacementFolder" xml:space="preserve"><value>« {0} » recherche désormais dans le dossier de remplacement.</value></data>
+  <data name="UpdatingPreview" xml:space="preserve"><value>Actualisation de l’aperçu…</value></data>
+  <data name="VerifiedMatch" xml:space="preserve"><value>Correspondance vérifiée</value></data>
+  <data name="VerifyingContentHashed" xml:space="preserve"><value>Vérification du contenu ({0} empreintes calculées) · {1}</value></data>
+  <data name="Video" xml:space="preserve"><value>Vidéo</value></data>
+  <data name="View" xml:space="preserve"><value>Affichage</value></data>
+  <data name="WaitingOnFileConflict" xml:space="preserve"><value>Conflit de fichiers à résoudre : {0}</value></data>
+  <data name="Workspace" xml:space="preserve"><value>Espace de travail : {0}</value></data>
+  <data name="WorkspaceSwitcherCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="WorkspaceSwitcherCloseEsc" xml:space="preserve"><value>Fermer (Échap)</value></data>
+  <data name="WorkspaceSwitcherCloseWorkspaces" xml:space="preserve"><value>Fermer les espaces de travail</value></data>
+  <data name="WorkspaceSwitcherDelete" xml:space="preserve"><value>Supprimer…</value></data>
+  <data name="WorkspaceSwitcherNoSavedWorkspaces" xml:space="preserve"><value>Aucun espace de travail enregistré</value></data>
+  <data name="WorkspaceSwitcherOpenInNewWindow" xml:space="preserve"><value>Ouvrir dans une nouvelle fenêtre</value></data>
+  <data name="WorkspaceSwitcherOpenWorkspace" xml:space="preserve"><value>Ouvrir l’espace de travail</value></data>
+  <data name="WorkspaceSwitcherOpensAtStartup" xml:space="preserve"><value>S’ouvre au démarrage</value></data>
+  <data name="WorkspaceSwitcherRename" xml:space="preserve"><value>Renommer…</value></data>
+  <data name="WorkspaceSwitcherReplaceWithCurrentLayout" xml:space="preserve"><value>Remplacer par la disposition actuelle…</value></data>
+  <data name="WorkspaceSwitcherSaveAndReturnToASetOfTabs" xml:space="preserve"><value>Enregistrer et retrouver un ensemble d’onglets et de volets</value></data>
+  <data name="WorkspaceSwitcherSaveThisWindow" xml:space="preserve"><value>Enregistrer cette fenêtre</value></data>
+  <data name="WorkspaceSwitcherSaveThisWindowToReopenItsTabsAnd" xml:space="preserve"><value>Enregistrez cette fenêtre pour retrouver ses onglets et sa disposition.</value></data>
+  <data name="WorkspaceSwitcherTabs" xml:space="preserve"><value>Onglets : {0}</value></data>
+  <data name="WorkspaceSwitcherWorkspaceActions" xml:space="preserve"><value>Actions de l’espace de travail</value></data>
+  <data name="WorkspaceSwitcherWorkspaceName" xml:space="preserve"><value>Nom de l’espace de travail</value></data>
+  <data name="WorkspaceSwitcherWorkspaces" xml:space="preserve"><value>Espaces de travail</value></data>
+  <data name="Workspaces" xml:space="preserve"><value>Espaces de travail</value></data>
+  <data name="WorkspacesCouldNotBeLoaded" xml:space="preserve"><value>Impossible de charger les espaces de travail.</value></data>
+  <data name="WorkspacesCouldNotBeSaved" xml:space="preserve"><value>Impossible d’enregistrer les espaces de travail.</value></data>
+  <data name="YouAreUpToDateV" xml:space="preserve"><value>Votre version est à jour (v{0})</value></data>
+  <data name="AnalyseStorage" xml:space="preserve"><value>Analyser le stockage</value></data>
+  <data name="ArchiveChooseComparisonFolder" xml:space="preserve"><value>Choisir un dossier à comparer</value></data>
+  <data name="ArchiveChooseDestination" xml:space="preserve"><value>Choisir où enregistrer l’archive</value></data>
+  <data name="ArchiveComparedInside" xml:space="preserve"><value>Comparé depuis « {0} », le dossier de premier niveau de l’archive.</value></data>
+  <data name="ArchiveComparisonCounts" xml:space="preserve"><value>{0} identiques · {1} taille différente · {2} uniquement dans l’archive · {3} uniquement dans le dossier</value></data>
+  <data name="ArchiveComparisonFailedTitle" xml:space="preserve"><value>Impossible de comparer</value></data>
+  <data name="ArchiveComparisonIncompleteTitle" xml:space="preserve"><value>La comparaison est incomplète</value></data>
+  <data name="ArchiveComparisonStoppedDetail" xml:space="preserve"><value>Aucun résultat n’est disponible.</value></data>
+  <data name="ArchiveComparisonStoppedTitle" xml:space="preserve"><value>Comparaison arrêtée</value></data>
+  <data name="ArchiveComparisonUnreadOne" xml:space="preserve"><value>{0} élément n’a pas pu être comparé.</value></data>
+  <data name="ArchiveComparisonUnreadOther" xml:space="preserve"><value>{0} éléments n’ont pas pu être comparés.</value></data>
+  <data name="ArchiveCompression" xml:space="preserve"><value>Compression</value></data>
+  <data name="ArchiveCompressionBalanced" xml:space="preserve"><value>Équilibrée</value></data>
+  <data name="ArchiveCompressionFastest" xml:space="preserve"><value>La plus rapide</value></data>
+  <data name="ArchiveCompressionLevel" xml:space="preserve"><value>Niveau de compression</value></data>
+  <data name="ArchiveCompressionNone" xml:space="preserve"><value>Aucune</value></data>
+  <data name="ArchiveCompressionSmallest" xml:space="preserve"><value>La plus petite</value></data>
+  <data name="ArchiveCounts" xml:space="preserve"><value>{0} vérifiés · {1} endommagés · {2} non vérifiés</value></data>
+  <data name="ArchiveDamagedTitle" xml:space="preserve"><value>Cette archive est endommagée</value></data>
+  <data name="ArchiveDefaultName" xml:space="preserve"><value>Archive</value></data>
+  <data name="ArchiveDiffersTitleOne" xml:space="preserve"><value>{0} différence trouvée</value></data>
+  <data name="ArchiveDiffersTitleOther" xml:space="preserve"><value>{0} différences trouvées</value></data>
+  <data name="ArchiveFailedVerification" xml:space="preserve"><value>La nouvelle archive n’a pas réussi le contrôle d’intégrité, elle n’a donc pas été enregistrée.</value></data>
+  <data name="ArchiveFilesOne" xml:space="preserve"><value>{0} fichier</value></data>
+  <data name="ArchiveFilesOther" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="ArchiveFormat" xml:space="preserve"><value>Format d’archive</value></data>
+  <data name="ArchiveIncompleteTitle" xml:space="preserve"><value>Impossible de tout vérifier</value></data>
+  <data name="ArchiveIntegrity" xml:space="preserve"><value>Intégrité</value></data>
+  <data name="ArchiveIntegrityHint" xml:space="preserve"><value>Lire chaque fichier et le comparer aux sommes de contrôle stockées dans l’archive.</value></data>
+  <data name="ArchiveIntegrityProblems" xml:space="preserve"><value>Problèmes d’intégrité</value></data>
+  <data name="ArchiveIntegrityProgress" xml:space="preserve"><value>Progression du test d’intégrité</value></data>
+  <data name="ArchiveMatchesDetailOne" xml:space="preserve"><value>{0} fichier correspond. Le contenu des fichiers n’a pas été comparé.</value></data>
+  <data name="ArchiveMatchesDetailOther" xml:space="preserve"><value>{0} fichiers correspondent. Le contenu des fichiers n’a pas été comparé.</value></data>
+  <data name="ArchiveMatchesTitle" xml:space="preserve"><value>Les chemins et les tailles correspondent</value></data>
+  <data name="ArchiveNameField" xml:space="preserve"><value>Nom de l’archive</value></data>
+  <data name="ArchiveNameInvalid" xml:space="preserve"><value>Ce nom contient des caractères qui ne peuvent pas être utilisés dans un nom de fichier.</value></data>
+  <data name="ArchiveNameIsFolder" xml:space="preserve"><value>Un dossier portant ce nom existe déjà. Choisissez un autre nom.</value></data>
+  <data name="ArchiveNameIsSource" xml:space="preserve"><value>L’archive ne peut pas remplacer l’un des éléments archivés. Choisissez un autre nom.</value></data>
+  <data name="ArchiveNameRequired" xml:space="preserve"><value>Saisissez un nom pour l’archive.</value></data>
+  <data name="ArchiveNothingToCompareDetail" xml:space="preserve"><value>Ni l’archive ni le dossier ne contient de fichiers.</value></data>
+  <data name="ArchiveNothingToCompareTitle" xml:space="preserve"><value>Rien à comparer</value></data>
+  <data name="ArchiveOperationBusy" xml:space="preserve"><value>Une autre opération de fichiers est en cours. Attendez qu’elle se termine, puis réessayez.</value></data>
+  <data name="ArchiveReplaceArchive" xml:space="preserve"><value>Remplacer l’archive</value></data>
+  <data name="ArchiveReplaceMessage" xml:space="preserve"><value>L’archive existante reste en place jusqu’à ce que la nouvelle soit terminée. Une fois remplacée, elle ne peut pas être restaurée avec Annuler.</value></data>
+  <data name="ArchiveReplaceTitle" xml:space="preserve"><value>Remplacer {0} ?</value></data>
+  <data name="ArchiveSaveIn" xml:space="preserve"><value>Enregistrer dans</value></data>
+  <data name="ArchiveSizes" xml:space="preserve"><value>Archive {0} · Dossier {1}</value></data>
+  <data name="ArchiveStatusArchiveOnly" xml:space="preserve"><value>Uniquement dans l’archive</value></data>
+  <data name="ArchiveStatusConflict" xml:space="preserve"><value>Fichier et dossier</value></data>
+  <data name="ArchiveStatusDifferent" xml:space="preserve"><value>Taille différente</value></data>
+  <data name="ArchiveStatusFolderOnly" xml:space="preserve"><value>Uniquement dans le dossier</value></data>
+  <data name="ArchiveStatusSame" xml:space="preserve"><value>Même taille</value></data>
+  <data name="ArchiveStatusUnread" xml:space="preserve"><value>Non comparé</value></data>
+  <data name="ArchiveTestDamaged" xml:space="preserve"><value>Vérification de {0} : l’archive est endommagée</value></data>
+  <data name="ArchiveTestIncomplete" xml:space="preserve"><value>Vérification de {0} : une partie du contenu n’a pas pu être vérifiée</value></data>
+  <data name="ArchiveTestPassed" xml:space="preserve"><value>Vérification de {0} : aucun problème trouvé</value></data>
+  <data name="ArchiveTestStopped" xml:space="preserve"><value>Vérification de {0} arrêtée</value></data>
+  <data name="ArchiveTestStoppedDetail" xml:space="preserve"><value>L’archive n’a pas été entièrement vérifiée, son état est donc inconnu.</value></data>
+  <data name="ArchiveTestStoppedTitle" xml:space="preserve"><value>Test arrêté</value></data>
+  <data name="ArchiveUnreadable" xml:space="preserve"><value>L’archive n’a pas pu être lue. Elle est peut-être endommagée. Testez son intégrité pour en savoir plus.</value></data>
+  <data name="ArchiveVerifiedDetailOne" xml:space="preserve"><value>{0} fichier correspond à la somme de contrôle stockée dans l’archive.</value></data>
+  <data name="ArchiveVerifiedDetailOther" xml:space="preserve"><value>{0} fichiers correspondent aux sommes de contrôle stockées dans l’archive.</value></data>
+  <data name="ArchiveVerifiedEmpty" xml:space="preserve"><value>L’archive est lisible et ne contient aucun fichier.</value></data>
+  <data name="ArchiveVerifiedTitle" xml:space="preserve"><value>Aucun problème trouvé</value></data>
+  <data name="CancelDownload" xml:space="preserve"><value>Annuler le téléchargement</value></data>
+  <data name="CancelFolderSizeCalculation" xml:space="preserve"><value>Annuler le calcul de la taille du dossier</value></data>
+  <data name="CancelScan" xml:space="preserve"><value>Annuler l’analyse</value></data>
+  <data name="CheckArchive" xml:space="preserve"><value>Vérifier l’archive</value></data>
+  <data name="CheckArchiveMenu" xml:space="preserve"><value>Vérifier l’archive…</value></data>
+  <data name="CheckIntegrityBeforeSaving" xml:space="preserve"><value>Vérifier l’intégrité avant l’enregistrement</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choisir un dossier…</value></data>
+  <data name="ChooseUpdateDownloadFolder" xml:space="preserve"><value>Choisir le dossier de téléchargement de la mise à jour</value></data>
+  <data name="Clear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="ClearScanHistory" xml:space="preserve"><value>Effacer l’historique des analyses</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="CloseArchiveCheck" xml:space="preserve"><value>Fermer la vérification de l’archive</value></data>
+  <data name="CloseEsc" xml:space="preserve"><value>Fermer (Échap)</value></data>
+  <data name="CloseStorageAnalysis" xml:space="preserve"><value>Fermer l’analyse du stockage</value></data>
+  <data name="Compare" xml:space="preserve"><value>Comparer</value></data>
+  <data name="CompareWith" xml:space="preserve"><value>Comparer avec</value></data>
+  <data name="CompareWithFolder" xml:space="preserve"><value>Comparer avec un dossier</value></data>
+  <data name="CompareWithFolderHint" xml:space="preserve"><value>Comparer les chemins et les tailles des fichiers sans rien extraire.</value></data>
+  <data name="ComparedFiles" xml:space="preserve"><value>Fichiers comparés</value></data>
+  <data name="ComparisonProgress" xml:space="preserve"><value>Progression de la comparaison</value></data>
+  <data name="CreateArchive" xml:space="preserve"><value>Créer une archive</value></data>
+  <data name="CreateArchiveMenu" xml:space="preserve"><value>Créer une archive…</value></data>
+  <data name="CreateArchiveTitle" xml:space="preserve"><value>Créer une archive</value></data>
+  <data name="CreatedNamedArchiveOne" xml:space="preserve"><value>{0} créé ({1} fichier, {2})</value></data>
+  <data name="CreatedNamedArchiveOther" xml:space="preserve"><value>{0} créé ({1} fichiers, {2})</value></data>
+  <data name="CreatedNamedArchiveVerifiedOne" xml:space="preserve"><value>{0} créé ({1} fichier, {2}) et contenu vérifié</value></data>
+  <data name="CreatedNamedArchiveVerifiedOther" xml:space="preserve"><value>{0} créé ({1} fichiers, {2}) et contenu vérifié</value></data>
+  <data name="CreateNamedArchiveCancelled" xml:space="preserve"><value>Création de {0} annulée</value></data>
+  <data name="CreateNamedArchiveFailed" xml:space="preserve"><value>Impossible de créer {0}</value></data>
+  <data name="CreatingNamedArchive" xml:space="preserve"><value>Création de {0}…</value></data>
+  <data name="DownloadCancelled" xml:space="preserve"><value>Téléchargement annulé.</value></data>
+  <data name="DownloadTimedOut" xml:space="preserve"><value>Le téléchargement a expiré. Réessayez.</value></data>
+  <data name="DownloadingUpdate" xml:space="preserve"><value>Téléchargement de la mise à jour…</value></data>
+  <data name="DuplicateAddFolder" xml:space="preserve"><value>Ajouter un dossier…</value></data>
+  <data name="DuplicateCancelledMove" xml:space="preserve"><value>Annulé. Aucun fichier n’a été déplacé.</value></data>
+  <data name="DuplicateChangedDuringScan" xml:space="preserve"><value>Modifié ou déplacé pendant l’analyse</value></data>
+  <data name="DuplicateCheckingAgainOne" xml:space="preserve"><value>Nouvelle vérification de {0} fichier…</value></data>
+  <data name="DuplicateCheckingAgainOther" xml:space="preserve"><value>Nouvelle vérification de {0} fichiers…</value></data>
+  <data name="DuplicateChooseFolder" xml:space="preserve"><value>Choisir un dossier à analyser</value></data>
+  <data name="DuplicateChooseFoldersThenScan" xml:space="preserve"><value>Choisissez des dossiers, puis lancez l’analyse. Les fichiers sont uniquement lus, jamais modifiés, pendant l’analyse.</value></data>
+  <data name="DuplicateComparingContents" xml:space="preserve"><value>Comparaison du contenu… {0} sur {1} fichiers</value></data>
+  <data name="DuplicateCopiesInLocations" xml:space="preserve"><value>{0} copies dans {1} emplacements</value></data>
+  <data name="DuplicateCopiesOne" xml:space="preserve"><value>{0} copie</value></data>
+  <data name="DuplicateCopiesOther" xml:space="preserve"><value>{0} copies</value></data>
+  <data name="DuplicateCouldNotBeRead" xml:space="preserve"><value>Impossible de le lire. Il est peut-être en cours d’utilisation ou nécessite une autorisation</value></data>
+  <data name="DuplicateCouldNotCheck" xml:space="preserve"><value>Les fichiers n’ont pas pu être vérifiés. Relancez l’analyse avant de les déplacer.</value></data>
+  <data name="DuplicateCouldNotFinish" xml:space="preserve"><value>L’analyse n’a pas pu se terminer. Aucun fichier n’a été modifié.</value></data>
+  <data name="DuplicateExclude" xml:space="preserve"><value>Exclure</value></data>
+  <data name="DuplicateExcludeHint" xml:space="preserve"><value>Noms, motifs ou chemins de dossiers, séparés par des points-virgules</value></data>
+  <data name="DuplicateExcludeNames" xml:space="preserve"><value>Exclure des noms, des motifs ou des dossiers</value></data>
+  <data name="DuplicateExcludePlaceholder" xml:space="preserve"><value>Par exemple : node_modules; *.tmp</value></data>
+  <data name="DuplicateFileProgress" xml:space="preserve"><value>Progression de la recherche des doublons</value></data>
+  <data name="DuplicateFiles" xml:space="preserve"><value>Fichiers en double</value></data>
+  <data name="DuplicateGroupTitle" xml:space="preserve"><value>{0} · {1} chacun</value></data>
+  <data name="DuplicateGroupsOne" xml:space="preserve"><value>{0} groupe</value></data>
+  <data name="DuplicateGroupsOther" xml:space="preserve"><value>{0} groupes</value></data>
+  <data name="DuplicateHardLink" xml:space="preserve"><value>Lien physique</value></data>
+  <data name="DuplicateHardLinkHint" xml:space="preserve"><value>Partage son stockage avec un autre chemin. L’espace n’est libéré que lorsque tous les liens sont supprimés.</value></data>
+  <data name="DuplicateHelpText" xml:space="preserve"><value>Appuyez sur Espace pour sélectionner un fichier, ou sur Entrée pour ouvrir son emplacement.</value></data>
+  <data name="DuplicateIssueCouldNotCheckHardLinks" xml:space="preserve"><value>Cet emplacement ne peut pas être vérifié pour les liens physiques</value></data>
+  <data name="DuplicateKept" xml:space="preserve"><value>Conservé</value></data>
+  <data name="DuplicateKeptHint" xml:space="preserve"><value>Une copie reste toujours. Désélectionnez un autre fichier pour sélectionner celui-ci.</value></data>
+  <data name="DuplicateLeftBecauseChangedOne" xml:space="preserve"><value>{0} fichier laissé en place, car le contenu ou les copies restantes ont changé.</value></data>
+  <data name="DuplicateLeftBecauseChangedOther" xml:space="preserve"><value>{0} fichiers laissés en place, car le contenu ou les copies restantes ont changé.</value></data>
+  <data name="DuplicateLeftBecauseNoBinOne" xml:space="preserve"><value>{0} fichier laissé en place, car {1} n’est pas disponible à cet emplacement.</value></data>
+  <data name="DuplicateLeftBecauseNoBinOther" xml:space="preserve"><value>{0} fichiers laissés en place, car {1} n’est pas disponible à cet emplacement.</value></data>
+  <data name="DuplicateLocationAccessible" xml:space="preserve"><value>{0}, dans {1}, modifié {2}{3}, {4}</value></data>
+  <data name="DuplicateLocationHardLink" xml:space="preserve"><value>, lien physique</value></data>
+  <data name="DuplicateLookingForFiles" xml:space="preserve"><value>Recherche de fichiers…</value></data>
+  <data name="DuplicateLookingForFilesFound" xml:space="preserve"><value>Recherche de fichiers… {0} trouvés</value></data>
+  <data name="DuplicateMoveConfirmMessage" xml:space="preserve"><value>Au moins une copie de chaque groupe est conservée. Les fichiers sont d’abord revérifiés, et ceux qui ont changé restent en place. L’espace est libéré après avoir vidé {0}.</value></data>
+  <data name="DuplicateMoveConfirmTitleOne" xml:space="preserve"><value>Déplacer {0} fichier vers {1} ?</value></data>
+  <data name="DuplicateMoveConfirmTitleOther" xml:space="preserve"><value>Déplacer {0} fichiers vers {1} ?</value></data>
+  <data name="DuplicateMoveCouldNotOne" xml:space="preserve"><value>{0} fichier n’a pas pu être déplacé.</value></data>
+  <data name="DuplicateMoveCouldNotOther" xml:space="preserve"><value>{0} fichiers n’ont pas pu être déplacés.</value></data>
+  <data name="DuplicateMoveToBin" xml:space="preserve"><value>Déplacer vers {0}</value></data>
+  <data name="DuplicateMoveToBinOne" xml:space="preserve"><value>Déplacer {0} fichier vers {1}</value></data>
+  <data name="DuplicateMoveToBinOther" xml:space="preserve"><value>Déplacer {0} fichiers vers {1}</value></data>
+  <data name="DuplicateMovedToBinOne" xml:space="preserve"><value>{0} fichier déplacé vers {1}.</value></data>
+  <data name="DuplicateMovedToBinOther" xml:space="preserve"><value>{0} fichiers déplacés vers {1}.</value></data>
+  <data name="DuplicateNoDuplicates" xml:space="preserve"><value>Aucun doublon trouvé.</value></data>
+  <data name="DuplicateNoDuplicatesChecked" xml:space="preserve"><value>Aucun doublon n’a été trouvé dans les fichiers qui ont pu être vérifiés.</value></data>
+  <data name="DuplicateNoFilesMoved" xml:space="preserve"><value>Aucun fichier n’a été déplacé.</value></data>
+  <data name="DuplicateNoFilesSelected" xml:space="preserve"><value>Aucun fichier sélectionné</value></data>
+  <data name="DuplicateNoFoldersChosen" xml:space="preserve"><value>Aucun dossier choisi</value></data>
+  <data name="DuplicateNoSpaceToReclaim" xml:space="preserve"><value>Aucun espace à récupérer</value></data>
+  <data name="DuplicateOnlineOnly" xml:space="preserve"><value>En ligne uniquement. Ignoré pour éviter de le télécharger</value></data>
+  <data name="DuplicateOpenFileLocation" xml:space="preserve"><value>Ouvrir l’emplacement du fichier</value></data>
+  <data name="DuplicateRemoveRoot" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="DuplicateScanCancelled" xml:space="preserve"><value>Analyse annulée. Aucun fichier n’a été modifié.</value></data>
+  <data name="DuplicateScannedOne" xml:space="preserve"><value>{0} fichier analysé</value></data>
+  <data name="DuplicateScannedOther" xml:space="preserve"><value>{0} fichiers analysés</value></data>
+  <data name="DuplicateSelectExtraCopies" xml:space="preserve"><value>Sélectionner les copies supplémentaires</value></data>
+  <data name="DuplicateSelectExtraCopiesHint" xml:space="preserve"><value>Conserve la copie la plus ancienne de chaque groupe</value></data>
+  <data name="DuplicateSelectedReclaimableOne" xml:space="preserve"><value>{0} fichier sélectionné · environ {1} récupérables</value></data>
+  <data name="DuplicateSelectedReclaimableOther" xml:space="preserve"><value>{0} fichiers sélectionnés · environ {1} récupérables</value></data>
+  <data name="DuplicateShowDuplicates" xml:space="preserve"><value>Afficher les doublons</value></data>
+  <data name="DuplicateShowSkippedOne" xml:space="preserve"><value>Afficher {0} élément ignoré</value></data>
+  <data name="DuplicateShowSkippedOther" xml:space="preserve"><value>Afficher {0} éléments ignorés</value></data>
+  <data name="DuplicateStateKept" xml:space="preserve"><value>conservé</value></data>
+  <data name="DuplicateStateNotSelected" xml:space="preserve"><value>non sélectionné</value></data>
+  <data name="DuplicateStateSelected" xml:space="preserve"><value>sélectionné</value></data>
+  <data name="DuplicateSummary" xml:space="preserve"><value>{0} de fichiers identiques · jusqu’à {1} récupérables · {2}</value></data>
+  <data name="DuplicateUpToReclaimable" xml:space="preserve"><value>Jusqu’à {0} récupérables</value></data>
+  <data name="EarlierScanToCompareWith" xml:space="preserve"><value>Analyse précédente à comparer</value></data>
+  <data name="EnableIndexing" xml:space="preserve"><value>Activer l’indexation</value></data>
+  <data name="DisableIndexing" xml:space="preserve"><value>Désactiver l’indexation</value></data>
+  <data name="ExistingArchiveUnchanged" xml:space="preserve"><value>L’archive existante n’a pas été modifiée.</value></data>
+  <data name="ExtractTo" xml:space="preserve"><value>Extraire vers…</value></data>
+  <data name="FilenameIndex" xml:space="preserve"><value>Index des noms de fichiers</value></data>
+  <data name="FilenameIndexDescription" xml:space="preserve"><value>Rechercher des noms de fichiers dans les dossiers choisis sans analyser le disque à chaque requête. Le contenu des fichiers n’est jamais indexé.</value></data>
+  <data name="FindDuplicateFiles" xml:space="preserve"><value>Rechercher les fichiers en double</value></data>
+  <data name="FindDuplicateFilesMenu" xml:space="preserve"><value>Rechercher les fichiers en double…</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="GoToParentFolderInBreakdown" xml:space="preserve"><value>Aller au dossier parent dans cette répartition</value></data>
+  <data name="HiddenFiles" xml:space="preserve"><value>Fichiers masqués</value></data>
+  <data name="IncludedFolders" xml:space="preserve"><value>Dossiers inclus</value></data>
+  <data name="IndexAddExclusion" xml:space="preserve"><value>Ajouter une exclusion</value></data>
+  <data name="IndexAddFolder" xml:space="preserve"><value>Ajouter un dossier</value></data>
+  <data name="IndexChooseExclusion" xml:space="preserve"><value>Choisir un dossier à exclure</value></data>
+  <data name="IndexChooseFolder" xml:space="preserve"><value>Choisir un dossier à indexer</value></data>
+  <data name="IndexCoverage" xml:space="preserve"><value>{0} dossiers prêts sur {1} · {2} entrées</value></data>
+  <data name="IndexEntriesOne" xml:space="preserve"><value>{0} entrée</value></data>
+  <data name="IndexEntriesOther" xml:space="preserve"><value>{0} entrées</value></data>
+  <data name="IndexExcludedFolders" xml:space="preserve"><value>Dossiers exclus</value></data>
+  <data name="IndexExcludedFoldersHint" xml:space="preserve"><value>Ignorer ces dossiers et leurs descendants.</value></data>
+  <data name="IndexFallbackHint" xml:space="preserve"><value>Lorsque l’indexation est en pause ou indisponible, les recherches utilisent une analyse directe des noms de fichiers. La reprise actualise l’index.</value></data>
+  <data name="IndexNoFoldersSelected" xml:space="preserve"><value>Aucun dossier sélectionné</value></data>
+  <data name="IndexRemoveExclusion" xml:space="preserve"><value>Retirer l’exclusion {0}</value></data>
+  <data name="IndexRemoveFolder" xml:space="preserve"><value>Retirer le dossier {0}</value></data>
+  <data name="IndexSaveFailed" xml:space="preserve"><value>Impossible d’enregistrer les paramètres d’indexation. Réessayez.</value></data>
+  <data name="NetworkOfflineCachedTimestamp" xml:space="preserve"><value>Dernière mise à jour {0}</value></data>
+  <data name="NetworkOfflineCachedTitle" xml:space="preserve"><value>Hors ligne · Affichage des éléments en cache</value></data>
+  <data name="NetworkOfflineNoCacheDetail" xml:space="preserve"><value>Aucune donnée en cache n’est disponible pour cet emplacement réseau.</value></data>
+  <data name="NoCompatibleDownloadFound" xml:space="preserve"><value>— aucun téléchargement compatible n’a été trouvé.</value></data>
+  <data name="PressShortcut" xml:space="preserve"><value>Appuyez sur un raccourci</value></data>
+  <data name="Reassign" xml:space="preserve"><value>Réattribuer</value></data>
+  <data name="RebuildIndex" xml:space="preserve"><value>Reconstruire</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="RemoveScanHistoryHint" xml:space="preserve"><value>Supprimer les tailles enregistrées pour ce dossier</value></data>
+  <data name="Reset" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="RestoreAllDefaults" xml:space="preserve"><value>Rétablir toutes les valeurs par défaut</value></data>
+  <data name="Resume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="ResumeFolderSizeCalculation" xml:space="preserve"><value>Reprendre le calcul de la taille du dossier</value></data>
+  <data name="ResumeScan" xml:space="preserve"><value>Reprendre l’analyse</value></data>
+  <data name="RetryButton" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="SaveUpdateFailed" xml:space="preserve"><value>Impossible d’enregistrer la mise à jour. Vérifiez la destination et réessayez.</value></data>
+  <data name="Scan" xml:space="preserve"><value>Analyser</value></data>
+  <data name="ScanningFolder" xml:space="preserve"><value>Analyse du dossier</value></data>
+  <data name="SearchCommands" xml:space="preserve"><value>Rechercher des commandes</value></data>
+  <data name="SearchIndexedTooltip" xml:space="preserve"><value>Rechercher des noms de fichiers dans les racines configurées dans Paramètres → Recherche et indexation</value></data>
+  <data name="SearchIndexing" xml:space="preserve"><value>Recherche et indexation</value></data>
+  <data name="SelectShortcutHint" xml:space="preserve"><value>Sélectionnez un raccourci et appuyez sur une combinaison de touches. Appuyez sur Échap pour annuler.</value></data>
+  <data name="ShortcutAlreadyAssigned" xml:space="preserve"><value>{0} est déjà attribué à {1}. Appuyez sur Entrée pour réattribuer ou sur Échap pour annuler.</value></data>
+  <data name="ShortcutChangeFor" xml:space="preserve"><value>Modifier le raccourci de {0}</value></data>
+  <data name="ShortcutFilePane" xml:space="preserve"><value>Volet de fichiers</value></data>
+  <data name="ShortcutFilePaneSuffix" xml:space="preserve"><value>{0} (volet de fichiers)</value></data>
+  <data name="ShortcutRemoveFor" xml:space="preserve"><value>Retirer le raccourci de {0}</value></data>
+  <data name="ShortcutReservedFor" xml:space="preserve"><value>Ce raccourci est réservé à {0}.</value></data>
+  <data name="ShortcutResetFor" xml:space="preserve"><value>Réinitialiser le raccourci de {0}</value></data>
+  <data name="ShortcutScope" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ShortcutUnassigned" xml:space="preserve"><value>Non attribué</value></data>
+  <data name="ShortcutWindow" xml:space="preserve"><value>Fenêtre</value></data>
+  <data name="ShortcutWindowSuffix" xml:space="preserve"><value>{0} (fenêtre)</value></data>
+  <data name="ShowInFileList" xml:space="preserve"><value>Afficher dans la liste des fichiers</value></data>
+  <data name="ShowInFileListHint" xml:space="preserve"><value>Fermer ce panneau et sélectionner l’élément dans le volet actif</value></data>
+  <data name="ShowMatchingFiles" xml:space="preserve"><value>Afficher les fichiers identiques</value></data>
+  <data name="StatusCentreShortcut" xml:space="preserve"><value>Centre d’état (Ctrl+Maj+J)</value></data>
+  <data name="StopComparing" xml:space="preserve"><value>Arrêter la comparaison</value></data>
+  <data name="StopTest" xml:space="preserve"><value>Arrêter le test</value></data>
+  <data name="StorageAtLeast" xml:space="preserve"><value>Au moins {0}</value></data>
+  <data name="StorageBreakdown" xml:space="preserve"><value>Répartition du stockage</value></data>
+  <data name="StorageBuildOutputsCaption" xml:space="preserve"><value>Dossiers que les outils de développement recréent généralement. Vérifiez chacun d’eux avant de le supprimer.</value></data>
+  <data name="StorageCalculateSize" xml:space="preserve"><value>Calculer la taille</value></data>
+  <data name="StorageCancelledNotice" xml:space="preserve"><value>Analyse annulée. Le total est incomplet.</value></data>
+  <data name="StorageChangeDetail" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="StorageCounts" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="StorageEmptyFoldersCaption" xml:space="preserve"><value>Dossiers qui ne contiennent aucun fichier, même dans leurs sous-dossiers.</value></data>
+  <data name="StorageEmptySubfoldersOne" xml:space="preserve"><value>{0} sous-dossier vide</value></data>
+  <data name="StorageEmptySubfoldersOther" xml:space="preserve"><value>{0} sous-dossiers vides</value></data>
+  <data name="StorageFailedNotice" xml:space="preserve"><value>Ce dossier n’a pas pu être lu. Vérifiez qu’il est disponible et que vous avez l’autorisation de l’ouvrir.</value></data>
+  <data name="StorageFileCountOne" xml:space="preserve"><value>{0:N0} fichier</value></data>
+  <data name="StorageFileCountOther" xml:space="preserve"><value>{0:N0} fichiers</value></data>
+  <data name="StorageFolderCountOne" xml:space="preserve"><value>{0:N0} dossier</value></data>
+  <data name="StorageFolderCountOther" xml:space="preserve"><value>{0:N0} dossiers</value></data>
+  <data name="StorageFolderEmpty" xml:space="preserve"><value>Ce dossier est vide.</value></data>
+  <data name="StorageFoldersCaption" xml:space="preserve"><value>Ouvrez un dossier pour voir ce qu’il contient.</value></data>
+  <data name="StorageGrowthCaption" xml:space="preserve"><value>Conserve les tailles des {0} dernières analyses terminées d’un dossier.</value></data>
+  <data name="StorageGrowthNeedsFullScan" xml:space="preserve"><value>Terminez l’analyse pour la comparer à une analyse précédente.</value></data>
+  <data name="StorageGrowthNeedsSnapshot" xml:space="preserve"><value>Il n’y a pas d’analyse précédente à comparer. Analysez à nouveau ce dossier plus tard pour voir ce qui a augmenté.</value></data>
+  <data name="StorageGrowthPartial" xml:space="preserve"><value>L’une de ces analyses était incomplète, le changement est donc approximatif.</value></data>
+  <data name="StorageGrowthSummary" xml:space="preserve"><value>Changement total : {0}.</value></data>
+  <data name="StorageIncomplete" xml:space="preserve"><value>Incomplet</value></data>
+  <data name="StorageIncompleteSnapshot" xml:space="preserve"><value>{0} (incomplet)</value></data>
+  <data name="StorageLargestFilesCaption" xml:space="preserve"><value>Jusqu’à {0:N0} des plus gros fichiers, sous-dossiers compris.</value></data>
+  <data name="StorageLooseFiles" xml:space="preserve"><value>Fichiers directement dans ce dossier</value></data>
+  <data name="StorageNoBuildOutputs" xml:space="preserve"><value>Aucune sortie de compilation, dépendance ou cache d’outil n’a été reconnu.</value></data>
+  <data name="StorageNoEmptyFolders" xml:space="preserve"><value>Aucun dossier vide n’a été trouvé.</value></data>
+  <data name="StorageNoEmptyFoldersSoFar" xml:space="preserve"><value>Aucun dossier vide n’a été trouvé dans la partie lue.</value></data>
+  <data name="StorageNoExtension" xml:space="preserve"><value>Sans extension</value></data>
+  <data name="StorageNoFiles" xml:space="preserve"><value>Aucun fichier avec du contenu n’a été trouvé.</value></data>
+  <data name="StorageNoGrowth" xml:space="preserve"><value>Aucune taille de dossier n’a changé depuis cette analyse.</value></data>
+  <data name="StorageNotCalculated" xml:space="preserve"><value>Non calculé</value></data>
+  <data name="StorageNothingRead" xml:space="preserve"><value>Le contenu de ce dossier n’a pas été lu.</value></data>
+  <data name="StorageNothingSkipped" xml:space="preserve"><value>Rien n’a été ignoré.</value></data>
+  <data name="StorageNothingSkippedSoFar" xml:space="preserve"><value>Rien n’a encore été ignoré.</value></data>
+  <data name="StorageOutputBuild" xml:space="preserve"><value>Sortie de compilation</value></data>
+  <data name="StorageOutputDependencies" xml:space="preserve"><value>Dépendances</value></data>
+  <data name="StorageOutputToolCache" xml:space="preserve"><value>Cache d’outil</value></data>
+  <data name="StorageRowLimit" xml:space="preserve"><value>Affichage de {0:N0} sur {1:N0}.</value></data>
+  <data name="StorageScanAgain" xml:space="preserve"><value>Analyser à nouveau</value></data>
+  <data name="StorageSizeUnavailable" xml:space="preserve"><value>Taille indisponible</value></data>
+  <data name="StorageSkipAlreadyCounted" xml:space="preserve"><value>Même élément, déjà compté</value></data>
+  <data name="StorageSkipLink" xml:space="preserve"><value>Lien, non suivi</value></data>
+  <data name="StorageSkipUnreadable" xml:space="preserve"><value>Impossible à lire</value></data>
+  <data name="StorageSkippedCaption" xml:space="preserve"><value>Éléments exclus du total.</value></data>
+  <data name="StorageSoFar" xml:space="preserve"><value>{0} pour l’instant</value></data>
+  <data name="StorageStopping" xml:space="preserve"><value>Arrêt de l’analyse…</value></data>
+  <data name="StorageTotalHint" xml:space="preserve"><value>La somme des tailles de fichiers. L’espace utilisé sur le lecteur peut différer.</value></data>
+  <data name="StorageTypesCaption" xml:space="preserve"><value>Fichiers regroupés par extension, sous-dossiers compris.</value></data>
+  <data name="StorageUnreadableNoticeOne" xml:space="preserve"><value>{0:N0} dossier n’a pas pu être lu. Le total est incomplet.</value></data>
+  <data name="StorageUnreadableNoticeOther" xml:space="preserve"><value>{0:N0} dossiers n’ont pas pu être lus. Le total est incomplet.</value></data>
+  <data name="StorageViewBuildOutputs" xml:space="preserve"><value>Sorties de compilation</value></data>
+  <data name="StorageViewEmptyFolders" xml:space="preserve"><value>Dossiers vides</value></data>
+  <data name="StorageViewFolders" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="StorageViewGrowth" xml:space="preserve"><value>Croissance</value></data>
+  <data name="StorageViewLargestFiles" xml:space="preserve"><value>Plus gros fichiers</value></data>
+  <data name="StorageViewSkipped" xml:space="preserve"><value>Ignorés</value></data>
+  <data name="StorageViewTypes" xml:space="preserve"><value>Types de fichiers</value></data>
+  <data name="StorageWaiting" xml:space="preserve"><value>La répartition apparaît lorsque l’analyse se termine ou est annulée.</value></data>
+  <data name="TestIntegrity" xml:space="preserve"><value>Tester l’intégrité</value></data>
+  <data name="ThumbnailSizeShortcut" xml:space="preserve"><value>Taille des miniatures (Ctrl+molette en mode grille)</value></data>
+  <data name="ToolbarLayoutHint" xml:space="preserve"><value>Afficher, masquer ou réorganiser les actions de la barre d’outils des fichiers. Les actions masquées restent disponibles dans la palette de commandes.</value></data>
+  <data name="CalculatingFolderSize" xml:space="preserve"><value>Calcul de la taille du dossier</value></data>
+  <data name="FilterItemsShortcut" xml:space="preserve"><value>Filtrer les éléments de ce dossier (Ctrl+F)</value></data>
+  <data name="SearchFolderShortcut" xml:space="preserve"><value>Rechercher dans ce dossier et tous les sous-dossiers (Ctrl+Maj+F)</value></data>
+  <data name="AddSelectionShortcut" xml:space="preserve"><value>Ajouter la sélection (Ctrl+Maj+S)</value></data>
+  <data name="FileShelfCollectHint" xml:space="preserve"><value>Sélectionnez des fichiers ou des dossiers et appuyez sur Ctrl+Maj+S pour les rassembler ici.</value></data>
+  <data name="UpOneFolderShortcut" xml:space="preserve"><value>Dossier parent (Retour arrière)</value></data>
+  <data name="UpdatePackage" xml:space="preserve"><value>Paquet de mise à jour</value></data>
+  <data name="UpdateSavedTo" xml:space="preserve"><value>Mise à jour enregistrée dans {0}</value></data>
+  <data name="VerifyingNamedArchive" xml:space="preserve"><value>Vérification de {0}…</value></data>
+  <data name="WholeArchive" xml:space="preserve"><value>Archive entière</value></data>
+  <data name="CommandPaletteTitle" xml:space="preserve"><value>Palette de commandes</value></data>
+  <data name="CloseWindowTitle" xml:space="preserve"><value>Fermer la fenêtre</value></data>
+  <data name="AnalyseStorageCommand" xml:space="preserve"><value>Analyser le stockage</value></data>
+  <data name="FindDuplicateFilesCommand" xml:space="preserve"><value>Rechercher les fichiers en double</value></data>
+  <data name="CreateArchiveCommand" xml:space="preserve"><value>Créer une archive</value></data>
+  <data name="CheckArchiveCommand" xml:space="preserve"><value>Vérifier l’archive</value></data>
+  <data name="NestedArchiveDepth" xml:space="preserve"><value>Archive imbriquée (profondeur {0} sur {1})</value></data>
+  <data name="BrowsingArchive" xml:space="preserve"><value>Consultation de l’archive</value></data>
+  <data name="ArchiveBannerSelected" xml:space="preserve"><value>{0} sélectionné(s) · extraire ou faire glisser</value></data>
+  <data name="SelectFilesToExtractOrDragOut" xml:space="preserve"><value>Sélectionnez des fichiers à extraire ou à faire glisser</value></data>
+  <data name="IncorrectPasswordForArchive" xml:space="preserve"><value>Mot de passe incorrect pour {0}. Réessayez.</value></data>
+  <data name="EnterPasswordToUnlockArchive" xml:space="preserve"><value>Saisissez le mot de passe pour déverrouiller {0}. Les mots de passe ne sont pas enregistrés.</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>Mot de passe requis</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Déverrouiller</value></data>
+  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="ExtractionCancelled" xml:space="preserve"><value>Extraction annulée</value></data>
+  <data name="ExtractSelectedItemsTo" xml:space="preserve"><value>Extraire les éléments sélectionnés vers</value></data>
+  <data name="ShortcutScopeFocusNavigation" xml:space="preserve"><value>Navigation du focus</value></data>
+  <data name="ShortcutScopeContextMenu" xml:space="preserve"><value>Menu contextuel</value></data>
+  <data name="ShortcutScopeSystem" xml:space="preserve"><value>Système</value></data>
+  <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>Navigation et modification</value></data>
+  <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Modification de texte</value></data>
+  <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparaison du contenu… {0} sur {1} fichier</value></data>
+</root>

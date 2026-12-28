@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.FileSystem;
 using System.Globalization;
 using Avalonia.Media.Imaging;
@@ -139,13 +140,13 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private bool _hasFontMetadata;
 
     [ObservableProperty]
-    private string _heading = "No item selected";
+    private string _heading = UiStrings.Get("NoItemSelected");
 
     [ObservableProperty]
     private string _subheading = string.Empty;
 
     [ObservableProperty]
-    private string _summaryDetail = "Select a file or folder to inspect its details.";
+    private string _summaryDetail = UiStrings.Get("SelectAFileOrFolderToInspectIts2");
 
     [ObservableProperty]
     private string _itemType = string.Empty;
@@ -328,9 +329,9 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
         if (pane is null || pane.IsHome)
         {
-            Heading = "No item selected";
-            Subheading = "Preview pane";
-            SummaryDetail = "Open a folder and select a file or folder to inspect its details.";
+            Heading = UiStrings.Get("NoItemSelected");
+            Subheading = UiStrings.Get("PreviewPane");
+            SummaryDetail = UiStrings.Get("OpenAFolderAndSelectAFileOr");
             ItemLocation = string.Empty;
             return;
         }
@@ -341,8 +342,8 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
         var total = pane.Entries.Count;
         Heading = folderName;
-        Subheading = total == 1 ? "1 item in folder" : $"{total:N0} items in folder";
-        SummaryDetail = "Select a file or folder to inspect its preview and metadata.";
+        Subheading = total == 1 ? UiStrings.Get("1ItemInFolder") : UiStrings.Format("ItemsInFolder", total);
+        SummaryDetail = UiStrings.Get("SelectAFileOrFolderToInspectIts");
         ItemLocation = pane.CurrentPath;
     }
 
@@ -370,18 +371,18 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             }
         }
 
-        Heading = $"{selected.Count:N0} items selected";
+        Heading = UiStrings.Format("ItemsSelected", selected.Count);
 
         var parts = new List<string>(3);
         if (fileCount > 0)
-            parts.Add(fileCount == 1 ? "1 file" : $"{fileCount:N0} files");
+            parts.Add(fileCount == 1 ? UiStrings.Get("1File") : UiStrings.Format("Files", fileCount));
         if (folderCount > 0)
-            parts.Add(folderCount == 1 ? "1 folder" : $"{folderCount:N0} folders");
+            parts.Add(folderCount == 1 ? UiStrings.Get("1Folder") : UiStrings.Format("Folders", folderCount));
         if (fileCount > 0)
             parts.Add(FileSizeFormatter.Format(totalBytes, _sizeDisplay, isDirectory: false));
 
         Subheading = string.Join(" · ", parts);
-        SummaryDetail = "Select a single file to view its content preview.";
+        SummaryDetail = UiStrings.Get("SelectASingleFileToViewItsContent");
         ItemLocation = pane.CurrentPath;
     }
 
@@ -393,7 +394,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
         Heading = item.DisplayName;
         ItemType = string.IsNullOrWhiteSpace(item.TypeLabel)
-            ? (item.IsDirectory ? "Folder" : "File")
+            ? (item.IsDirectory ? UiStrings.Get("Folder") : UiStrings.Get("File"))
             : item.TypeLabel;
         ItemSize = item.IsDirectory
             ? "—"
@@ -446,7 +447,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         ImageDimensions = string.Empty;
         ImageFormat = string.Empty;
         FontSummary = string.Empty;
-        StatusNote = "Loading preview…";
+        StatusNote = UiStrings.Get("LoadingPreview");
 
         var task = LoadAndPublishAsync(path, generation, token, isDirectory);
         PendingLoad = task;
@@ -478,7 +479,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             if (preview is null)
             {
                 IsUnavailable = true;
-                StatusNote = isDirectory ? "Folder selected" : "Preview is not available for this file.";
+                StatusNote = isDirectory ? UiStrings.Get("FolderSelected") : UiStrings.Get("PreviewIsNotAvailableForThisFile");
                 return;
             }
 
@@ -530,7 +531,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         if (!HasText)
         {
             IsUnavailable = true;
-            StatusNote = "Preview is not available for this file.";
+            StatusNote = UiStrings.Get("PreviewIsNotAvailableForThisFile");
         }
     }
 
@@ -540,7 +541,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         HasImage = true;
         if (preview.ImageWidth is > 0 && preview.ImageHeight is > 0)
         {
-            ImageDimensions = $"{preview.ImageWidth.Value:N0} × {preview.ImageHeight.Value:N0} px";
+            ImageDimensions = UiStrings.Format("Px2", preview.ImageWidth.Value, preview.ImageHeight.Value);
             ImageFormat = preview.ImageFormat ?? string.Empty;
             HasImageMetadata = true;
         }

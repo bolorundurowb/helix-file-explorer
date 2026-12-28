@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.FileSystem;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,6 +20,9 @@ public partial class PaneViewModel
         else if (IsIndexedScope && !string.IsNullOrWhiteSpace(FilterText))
             OnFilterTextChanged(FilterText);
     });
+
+    public static string IndexedScopeUnavailableTooltip =>
+        UiStrings.Get("IndexedSystemSearchIsUnavailableUntilASearch");
 
     private readonly Dictionary<string, SearchMatchContext> _searchMatchContexts = new(PathUtilities.PathComparer);
     private readonly List<FileSystemEntry> _streamedSearchEntries = [];
@@ -87,20 +91,20 @@ public partial class PaneViewModel
             var parts = new List<string>(3);
             if (IsSearchStreaming)
             {
-                parts.Add($"Searching… {_streamedSearchEntries.Count} match{(_streamedSearchEntries.Count == 1 ? string.Empty : "es")} ({SearchScannedCount} scanned)");
+                parts.Add(UiStrings.Format(_streamedSearchEntries.Count == 1 ? "SearchingMatchesScannedOne" : "SearchingMatchesScannedOther", _streamedSearchEntries.Count, SearchScannedCount));
             }
             else if (IsSearchCapped)
             {
-                parts.Add($"Showing first {_streamedSearchEntries.Count} matches (results capped — narrow your query to see more)");
+                parts.Add(UiStrings.Format("ShowingFirstMatchesResultsCappedNarrowYourQuery", _streamedSearchEntries.Count));
             }
             else
             {
-                parts.Add($"{_streamedSearchEntries.Count} match{(_streamedSearchEntries.Count == 1 ? string.Empty : "es")}");
+                parts.Add(UiStrings.Format(_streamedSearchEntries.Count == 1 ? "MatchesOne" : "MatchesOther", _streamedSearchEntries.Count));
             }
 
             if (SearchUnreadableCount > 0)
             {
-                parts.Add($"{SearchUnreadableCount} unreadable item{(SearchUnreadableCount == 1 ? string.Empty : "s")} skipped");
+                parts.Add(UiStrings.Format(SearchUnreadableCount == 1 ? "UnreadableItemsSkippedOne" : "UnreadableItemsSkippedOther", SearchUnreadableCount));
             }
 
             return string.Join(" · ", parts);
@@ -114,9 +118,9 @@ public partial class PaneViewModel
 
     public string SelectedLocationsSummary => SelectedSearchLocations.Count switch
     {
-        0 => string.IsNullOrWhiteSpace(CurrentPath) ? "No locations" : Path.GetFileName(CurrentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+        0 => string.IsNullOrWhiteSpace(CurrentPath) ? UiStrings.Get("NoLocations") : Path.GetFileName(CurrentPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
         1 => Path.GetFileName(SelectedSearchLocations[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
-        var n => $"{n} locations",
+        var n => UiStrings.Format("Locations", n),
     };
 
     public event EventHandler? FocusQueryInputRequested;
@@ -441,21 +445,21 @@ public partial class PaneViewModel
         && !string.IsNullOrWhiteSpace(SaveSearchQueryInput);
 
     public string SaveSearchEditorHeading =>
-        EditingSavedSearchId.HasValue ? "Edit saved search" : "Save search";
+        EditingSavedSearchId.HasValue ? UiStrings.Get("EditSavedSearch") : UiStrings.Get("SaveSearch");
 
     public string SaveSearchConfirmLabel =>
-        EditingSavedSearchId.HasValue ? "Update" : "Save";
+        EditingSavedSearchId.HasValue ? UiStrings.Get("Update") : UiStrings.Get("Save");
 
     public string SearchLibraryButtonLabel =>
-        SavedSearches.Count > 0 ? $"Saved ({SavedSearches.Count})" : "Saved & recent";
+        SavedSearches.Count > 0 ? UiStrings.Format("Saved", SavedSearches.Count) : UiStrings.Get("SavedRecent");
 
     public string SearchHistoryToggleLabel =>
-        IsSearchHistoryEnabled ? "Disable history" : "Enable history";
+        IsSearchHistoryEnabled ? UiStrings.Get("DisableHistory") : UiStrings.Get("EnableHistory");
 
     public string RecentSearchesEmptyText =>
         IsSearchHistoryEnabled
-            ? "No recent searches yet."
-            : "Search history is disabled. Queries are not recorded.";
+            ? UiStrings.Get("NoRecentSearchesYet")
+            : UiStrings.Get("SearchHistoryIsDisabledQueriesAreNotRecorded");
 
     public string SaveSearchScopeSummary =>
         SavedSearchFormatting.FormatScopeSummary(SearchScope, GetEffectiveSearchRoots());
@@ -653,7 +657,7 @@ public partial class PaneViewModel
 
         if (resolvedRoots is null)
         {
-            SearchLibraryNoticeText = $"The folder for \"{saved.Name}\" is no longer available.";
+            SearchLibraryNoticeText = UiStrings.Format("TheFolderForIsNoLongerAvailable", saved.Name);
             return;
         }
 
@@ -666,7 +670,7 @@ public partial class PaneViewModel
             };
             _searchLibrary.UpsertSavedSearch(updated);
             ReloadSearchLibrary();
-            SearchLibraryNoticeText = $"Updated \"{saved.Name}\" to search the replacement folder.";
+            SearchLibraryNoticeText = UiStrings.Format("UpdatedToSearchTheReplacementFolder", saved.Name);
         }
 
         await ExecuteStoredSearchAsync(saved.Query, saved.Scope, resolvedRoots).ConfigureAwait(true);
@@ -684,7 +688,7 @@ public partial class PaneViewModel
 
         if (resolvedRoots is null)
         {
-            SearchLibraryNoticeText = "The original search folder is no longer available.";
+            SearchLibraryNoticeText = UiStrings.Get("TheOriginalSearchFolderIsNoLongerAvailable");
             return;
         }
 
@@ -752,7 +756,7 @@ public partial class PaneViewModel
 
             var parentHint = Path.GetDirectoryName(root);
             var replacement = await _dialogs.PickFolderAsync(
-                $"Choose replacement folder for \"{label}\"",
+                UiStrings.Format("ChooseReplacementFolderFor", label),
                 Directory.Exists(parentHint) ? parentHint : CurrentPath).ConfigureAwait(true);
 
             if (!string.IsNullOrWhiteSpace(replacement) && Directory.Exists(replacement))

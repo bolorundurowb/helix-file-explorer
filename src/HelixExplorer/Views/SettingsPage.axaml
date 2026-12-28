@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
@@ -8,12 +9,13 @@
              xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
-             xmlns:views="using:HelixExplorer.Views"
+             xmlns:converters="using:HelixExplorer.Converters"
              x:Class="HelixExplorer.Views.SettingsPage"
              x:DataType="vm:SettingsPageViewModel" PointerReleased="OnLayoutPointerReleased"
              Background="{DynamicResource HelixSettingsContentBrush}">
     <UserControl.Resources>
-        <views:AccentSwatchSelectedConverter x:Key="AccentSwatchSelectedConverter" />
+        <converters:AccentSwatchSelectedConverter x:Key="AccentSwatchSelectedConverter" />
+        <converters:TerminalGestureConflictConverter x:Key="TerminalGestureConflictConverter" />
     </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Button.settingsReset">
@@ -55,7 +57,7 @@
                 BorderThickness="0,0,1,0">
             <DockPanel>
                 <TextBlock x:Name="SettingsHeading" DockPanel.Dock="Top"
-                           Text="Settings"
+                           Text="{x:Static loc:UiStrings.SettingsPageSettings}"
                            FontSize="{DynamicResource HelixDialogFontSize}"
                            FontWeight="SemiBold"
                            Margin="16,16,16,12" />
@@ -88,7 +90,7 @@
                                                    FontSize="14"
                                                    VerticalAlignment="Center"
                                                    Padding="0,7,8,7"
-                                                   TextTrimming="CharacterEllipsis" />
+                                                   TextWrapping="Wrap" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>
@@ -106,12 +108,12 @@
                            Margin="0,0,0,12" />
                 <controls:WidestChildPanel ActiveIndex="{Binding SelectedSectionIndex}">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="Split panes"
+                    <TextBlock Text="{x:Static loc:UiStrings.SettingsPageSplitPanes}"
                                FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Open tabs in dual pane mode" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageOpenTabsInDualPaneMode}" FontSize="14" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1"
                                           IsChecked="{Binding Main.DefaultDualPane, Mode=TwoWay}" />
@@ -119,28 +121,33 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Default split direction"
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageDefaultSplitDirection}"
                                        FontSize="14" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" MinWidth="160"
                                       x:CompileBindings="False"
                                       SelectedValue="{Binding Main.DefaultSplitOrientation, Mode=TwoWay}"
                                       SelectedValueBinding="{Binding Tag}">
-                                <ComboBoxItem Content="Side by side"
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageSideBySide}"
                                               Tag="{x:Static models:PaneSplitOrientation.Vertical}" />
-                                <ComboBoxItem Content="Stacked"
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageStacked}"
                                               Tag="{x:Static models:PaneSplitOrientation.Horizontal}" />
                             </ComboBox>
                         </Grid>
                     </Border>
-                    <TextBlock Text="Tabs"
+                    <TextBlock Text="{x:Static loc:UiStrings.SettingsPageTabs}"
                                FontSize="14" FontWeight="SemiBold" Margin="2,12,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Tab orientation" FontSize="14"
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageTabOrientation}" FontSize="14"
                                        VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox Grid.Column="1" MinWidth="150"
-                                      AutomationProperties.Name="Tab orientation"
+                                      AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageTabOrientation}"
                                       SelectedItem="{Binding Main.TabOrientation, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:TabStripOrientation">
+                                        <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
                                 <settings:TabStripOrientation>Horizontal</settings:TabStripOrientation>
                                 <settings:TabStripOrientation>Vertical</settings:TabStripOrientation>
                             </ComboBox>
@@ -149,8 +156,8 @@
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Switch to new tabs when opening" FontSize="14" />
-                                <TextBlock Text="Off keeps you on the current tab when using Open in new tab."
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageSwitchToNewTabsWhenOpening}" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageOffKeepsYouOnTheCurrentTabWhen}"
                                            FontSize="12" Opacity="0.6" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1"
@@ -159,9 +166,9 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBlock Text="On startup" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageOnStartup}" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox x:Name="StartupChoiceBox" Grid.Column="1" MinWidth="150" MaxWidth="220"
-                                      AutomationProperties.Name="On startup"
+                                      AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageOnStartup}"
                                       ItemsSource="{Binding Main.StartupChoices}"
                                       SelectedItem="{Binding Main.StartupSelection, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -176,8 +183,8 @@
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Show tab preview summaries" FontSize="14" TextWrapping="Wrap" />
-                                <TextBlock Text="Show a lightweight summary of paths and items when hovering or focusing tabs."
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageShowTabPreviewSummaries}" FontSize="14" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageShowALightweightSummaryOfPathsAndItems}"
                                            FontSize="12" Opacity="0.6" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch x:Name="ShowTabPreviewsToggle"
@@ -188,15 +195,15 @@
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Reclaim inactive tab resources" FontSize="14" TextWrapping="Wrap" />
-                                <TextBlock Text="Release thumbnails, listings and watchers for idle background tabs without losing selection or scroll position."
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageReclaimInactiveTabResources}" FontSize="14" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageReleaseThumbnailsListingsAndWatchersForIdleBackground}"
                                            FontSize="12" Opacity="0.6" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox x:Name="InactiveTabReclamationBox"
                                       Grid.Column="1"
                                       MinWidth="150" MaxWidth="220"
                                       VerticalAlignment="Center"
-                                      AutomationProperties.Name="Reclaim inactive tab resources"
+                                      AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageReclaimInactiveTabResources}"
                                       ItemsSource="{Binding Main.InactiveTabReclamationChoices}"
                                       SelectedItem="{Binding Main.InactiveTabReclamationSelection, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
@@ -211,10 +218,34 @@
 
                 <StackPanel Spacing="4">
                     <Border Classes="settingsRow">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel VerticalAlignment="Center" Spacing="3">
+                                <TextBlock Text="{x:Static loc:UiStrings.Language}" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.LanguageRestart}"
+                                           TextWrapping="Wrap" FontSize="12" Opacity="0.8" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" x:Name="LanguageChoice" MinWidth="150"
+                                      AutomationProperties.Name="{x:Static loc:UiStrings.Language}"
+                                      ItemsSource="{x:Static loc:UiLanguage.Choices}"
+                                      SelectedItem="{Binding Main.SelectedLanguage, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="loc:UiLanguage">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Theme" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageTheme}" FontSize="14" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" MinWidth="150"
                                       SelectedItem="{Binding Main.Theme, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="theme:ThemeMode">
+                                        <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
                                 <theme:ThemeMode>System</theme:ThemeMode>
                                 <theme:ThemeMode>Light</theme:ThemeMode>
                                 <theme:ThemeMode>Dark</theme:ThemeMode>
@@ -223,8 +254,13 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Layout density" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageLayoutDensity}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox Grid.Column="1" x:Name="DensityChoice" MinWidth="150" SelectedItem="{Binding Main.Density, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="theme:LayoutDensity">
+                                        <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
                                 <theme:LayoutDensity>Compact</theme:LayoutDensity>
                                 <theme:LayoutDensity>Default</theme:LayoutDensity>
                                 <theme:LayoutDensity>Spacious</theme:LayoutDensity>
@@ -233,7 +269,7 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Interface scale (%)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageInterfaceScale}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox Grid.Column="1" MinWidth="150"
                                       ItemsSource="{x:Static vm:MainWindowViewModel.ScaleOptions}"
                                       SelectedItem="{Binding Main.InterfaceScale, Mode=TwoWay}" />
@@ -242,8 +278,8 @@
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="Font" FontSize="14" />
-                                <TextBlock Text="System uses the platform default UI font." TextWrapping="Wrap"
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageFont}" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageSystemUsesThePlatformDefaultUIFont}" TextWrapping="Wrap"
                                            FontSize="12" Opacity="0.6" />
                             </StackPanel>
                             <ComboBox Grid.Column="1"
@@ -260,9 +296,9 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Accent colour" FontSize="14" />
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageAccentColour}" FontSize="14" />
                             <WrapPanel Orientation="Horizontal">
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag=""
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=default, TargetNullValue=True}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -271,7 +307,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="{DynamicResource HelixSecondaryTextBrush}" />
-                                                <TextBlock Text="Default" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageDefault}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -282,7 +318,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#0078D4"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#0078D4, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -291,7 +327,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#0078D4" />
-                                                <TextBlock Text="Blue" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageBlue}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -302,7 +338,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#107C10"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#107C10, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -311,7 +347,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#107C10" />
-                                                <TextBlock Text="Green" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageGreen}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -322,7 +358,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#8764B8"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#8764B8, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -331,7 +367,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#8764B8" />
-                                                <TextBlock Text="Purple" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPagePurple}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -342,7 +378,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#00B294"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#00B294, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -351,7 +387,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#00B294" />
-                                                <TextBlock Text="Teal" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageTeal}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -362,7 +398,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="68" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="68" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#E3008C"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#E3008C, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -371,7 +407,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#E3008C" />
-                                                <TextBlock Text="Pink" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPagePink}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -382,7 +418,7 @@
                                         </Grid>
                                     </Border>
                                 </Button>
-                                <Button Classes="settingsNavItem accentSwatch" Width="88" Height="64" Margin="0,0,10,10"
+                                <Button Classes="settingsNavItem accentSwatch" MinWidth="88" Height="64" Margin="0,0,10,10"
                                         Padding="0" Click="OnAccentClick" Tag="#CC5500"
                                         Classes.selected="{Binding Main.AccentColorArgb, Converter={StaticResource AccentSwatchSelectedConverter}, ConverterParameter=#CC5500, TargetNullValue=False}">
                                     <Border Classes="accentRing" BorderThickness="2" CornerRadius="6" Padding="2">
@@ -391,7 +427,7 @@
                                                 <PathIcon Data="{DynamicResource HelixFolderIconGeometry}"
                                                           Width="28" Height="28" HorizontalAlignment="Center"
                                                           Foreground="#CC5500" />
-                                                <TextBlock Text="Burnt orange" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageBurntOrange}" FontSize="{DynamicResource HelixCaptionFontSize}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <PathIcon Classes="accentCheck"
                                                       Data="{DynamicResource HelixIconCheckmarkGeometry}"
@@ -407,19 +443,19 @@
                     </Border>
                     <Button x:Name="ResetAppearance" Classes="settingsReset"
                             Command="{Binding Main.ResetAppearanceCommand}"
-                            Content="Reset appearance" AutomationProperties.Name="Reset appearance" />
+                            Content="{x:Static loc:UiStrings.SettingsPageResetAppearance}" AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageResetAppearance}" />
                 </StackPanel>
 
                 <StackPanel Spacing="4">
                     <Grid ColumnDefinitions="*,Auto" Margin="2,14,0,4">
-                        <TextBlock Grid.Column="0" Text="Toolbar"
+                        <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageToolbar}"
                                    FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <Button x:Name="ResetToolbarLayoutButton" Classes="settingsReset"
                                 Grid.Column="1"
-                                Content="Reset toolbar" AutomationProperties.Name="Reset toolbar"
+                                Content="{x:Static loc:UiStrings.SettingsPageResetToolbar}" AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageResetToolbar}"
                                 Command="{Binding ResetToolbarLayoutCommand}" />
                     </Grid>
-                    <TextBlock Text="{input:PlatformShortcutText 'Show, hide or reorder file toolbar actions. Hidden actions remain available from the Command Palette.'}"
+                    <TextBlock Text="{x:Static loc:UiStrings.ToolbarLayoutHint}"
                                FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="2,0,0,4" />
                     <ItemsControl x:Name="ToolbarEditorList" ItemsSource="{Binding ToolbarItems}">
                         <ItemsControl.ItemTemplate>
@@ -433,7 +469,7 @@
                                                    Opacity="0.5"
                                                    VerticalAlignment="Center"
                                                    Cursor="SizeAll"
-                                                   ToolTip.Tip="Drag to reorder" PointerPressed="OnLayoutHandlePointerPressed" />
+                                                   ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageDragToReorder}" PointerPressed="OnLayoutHandlePointerPressed" />
                                         <CheckBox Grid.Column="1"
                                                   IsChecked="{Binding IsVisible, Mode=TwoWay}"
                                                   AutomationProperties.Name="{Binding VisibilityAutomationName}"
@@ -452,14 +488,14 @@
                                                 Content="↑"
                                                 Command="{Binding MoveUpCommand}"
                                                 AutomationProperties.Name="{Binding MoveUpAutomationName}"
-                                                ToolTip.Tip="Move up (Alt+Up)"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageMoveUpAltUp}"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
                                         <Button Grid.Column="5"
                                                 Content="↓"
                                                 Command="{Binding MoveDownCommand}"
                                                 AutomationProperties.Name="{Binding MoveDownAutomationName}"
-                                                ToolTip.Tip="Move down (Alt+Down)"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageMoveDownAltDown}"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
                                     </Grid>
@@ -469,11 +505,11 @@
                     </ItemsControl>
 
                     <Grid ColumnDefinitions="*,Auto" Margin="2,14,0,4">
-                        <TextBlock Grid.Column="0" Text="Sidebar sections"
+                        <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageSidebarSections}"
                                    FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <Button x:Name="ResetSidebarSectionsButton" Classes="settingsReset"
                                 Grid.Column="1"
-                                Content="Reset sidebar" AutomationProperties.Name="Reset sidebar"
+                                Content="{x:Static loc:UiStrings.SettingsPageResetSidebar}" AutomationProperties.Name="{x:Static loc:UiStrings.SettingsPageResetSidebar}"
                                 Command="{Binding ResetSidebarSectionsCommand}" />
                     </Grid>
                     <ItemsControl x:Name="SidebarSectionEditorList" ItemsSource="{Binding SidebarSectionItems}">
@@ -482,7 +518,7 @@
                                 <Border Classes="settingsRow" Margin="0,2" KeyDown="OnLayoutItemKeyDown">
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
                                         <TextBlock Grid.Column="0" Text="⋮⋮" Opacity="0.5" VerticalAlignment="Center"
-                                                   Cursor="SizeAll" ToolTip.Tip="Drag to reorder"
+                                                   Cursor="SizeAll" ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageDragToReorder}"
                                                    PointerPressed="OnLayoutHandlePointerPressed" />
                                         <CheckBox Grid.Column="1"
                                                   IsChecked="{Binding IsVisible, Mode=TwoWay}"
@@ -496,14 +532,14 @@
                                                 Content="↑"
                                                 Command="{Binding MoveUpCommand}"
                                                 AutomationProperties.Name="{Binding MoveUpAutomationName}"
-                                                ToolTip.Tip="Move up (Alt+Up)"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageMoveUpAltUp}"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
                                         <Button Grid.Column="4"
                                                 Content="↓"
                                                 Command="{Binding MoveDownCommand}"
                                                 AutomationProperties.Name="{Binding MoveDownAutomationName}"
-                                                ToolTip.Tip="Move down (Alt+Down)"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.SettingsPageMoveDownAltDown}"
                                                 Padding="8,3"
                                                 VerticalAlignment="Center" />
                                     </Grid>
@@ -514,59 +550,59 @@
                 </StackPanel>
 
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Folder views" FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
+                    <TextBlock Text="{x:Static loc:UiStrings.SettingsPageFolderViews}" FontSize="14" FontWeight="SemiBold" Margin="2,4,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Default view mode" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageDefaultViewMode}" FontSize="14" VerticalAlignment="Center" />
                             <ComboBox Grid.Column="1" MinWidth="150"
                                       x:CompileBindings="False"
                                       SelectedValue="{Binding Main.DefaultViewMode, Mode=TwoWay}"
                                       SelectedValueBinding="{Binding Tag}">
-                                <ComboBoxItem Content="Details" Tag="{x:Static models:LayoutMode.Details}" />
-                                <ComboBoxItem Content="List" Tag="{x:Static models:LayoutMode.List}" />
-                                <ComboBoxItem Content="Grid" Tag="{x:Static models:LayoutMode.Grid}" />
-                                <ComboBoxItem Content="Columns" Tag="{x:Static models:LayoutMode.Miller}" />
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageDetails}" Tag="{x:Static models:LayoutMode.Details}" />
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageList}" Tag="{x:Static models:LayoutMode.List}" />
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageGrid}" Tag="{x:Static models:LayoutMode.Grid}" />
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageColumns}" Tag="{x:Static models:LayoutMode.Miller}" />
                             </ComboBox>
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Default thumbnail size (grid view)" FontSize="14" />
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageDefaultThumbnailSizeGridView}" FontSize="14" />
                             <Slider Minimum="32" Maximum="256"
                                     Value="{Binding Main.DefaultThumbnailSize, Mode=TwoWay}"
                                     TickFrequency="16" IsSnapToTickEnabled="True" />
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="File display" FontSize="14" FontWeight="SemiBold" Margin="2,12,0,4" />
+                    <TextBlock Text="{x:Static loc:UiStrings.SettingsPageFileDisplay}" FontSize="14" FontWeight="SemiBold" Margin="2,12,0,4" />
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Show hidden items" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageShowHiddenItems}" FontSize="14" VerticalAlignment="Center" />
                             <ToggleSwitch Grid.Column="1" IsChecked="{Binding Main.ShowHiddenFiles, Mode=TwoWay}" />
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Show file name extensions" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="0" Text="{x:Static loc:UiStrings.SettingsPageShowFileNameExtensions}" FontSize="14" VerticalAlignment="Center" />
                             <ToggleSwitch Grid.Column="1" IsChecked="{Binding Main.ShowFileExtensions, Mode=TwoWay}" />
                         </Grid>
                     </Border>
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Folder sort order" FontSize="14" />
-                                <TextBlock Text="Choose whether folders appear before files, after files, or inline with files."
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageFolderSortOrder}" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageChooseWhetherFoldersAppearBeforeFilesAfterFiles}"
                                            FontSize="12" Opacity="0.6" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" MinWidth="220"
                                       x:CompileBindings="False"
                                       SelectedValue="{Binding Main.DirectorySort, Mode=TwoWay}"
                                       SelectedValueBinding="{Binding Tag}">
-                                <ComboBoxItem Content="Folders first"
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageFoldersFirst}"
                                               Tag="{x:Static models:DirectorySortMode.FoldersFirst}" />
-                                <ComboBoxItem Content="Files first"
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageFilesFirst}"
                                               Tag="{x:Static models:DirectorySortMode.FilesFirst}" />
-                                <ComboBoxItem Content="Mixed"
+                                <ComboBoxItem Content="{x:Static loc:UiStrings.SettingsPageMixed}"
                                               Tag="{x:Static models:DirectorySortMode.MixedWithFiles}" />
                             </ComboBox>
                         </Grid>
@@ -574,12 +610,17 @@
                     <Border Classes="settingsRow">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="File size units" FontSize="14" />
-                                <TextBlock Text="Binary uses KiB/MiB. Decimal uses KB/MB."
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageFileSizeUnits}" FontSize="14" />
+                                <TextBlock Text="{x:Static loc:UiStrings.SettingsPageBinaryUsesKiBMiBDecimalUsesKBMB}"
                                            FontSize="12" Opacity="0.6" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" MinWidth="150"
                                       SelectedItem="{Binding Main.SizeDisplay, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="settings:SizeDisplayMode">
+                                        <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
                                 <settings:SizeDisplayMode>Binary</settings:SizeDisplayMode>
                                 <settings:SizeDisplayMode>Decimal</settings:SizeDisplayMode>
                             </ComboBox>
@@ -594,13 +635,13 @@
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                                 <PathIcon Data="{DynamicResource HelixIconSearchGeometry}" Width="14" Height="14"
                                           Foreground="{DynamicResource HelixSecondaryTextBrush}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" x:Name="ShortcutSearch" PlaceholderText="Search commands"
+                                <TextBox Grid.Column="1" x:Name="ShortcutSearch" PlaceholderText="{x:Static loc:UiStrings.SearchCommands}"
                                          Text="{Binding ShortcutQuery}" Background="Transparent" BorderThickness="0" />
                             </Grid>
                         </Border>
-                        <Button Grid.Column="1" Classes="action" Content="Restore all defaults" Command="{Binding ResetShortcutsCommand}" />
+                        <Button Grid.Column="1" Classes="action" Content="{x:Static loc:UiStrings.RestoreAllDefaults}" Command="{Binding ResetShortcutsCommand}" />
                     </Grid>
-                    <TextBlock Text="Select a shortcut and press a key combination. Press Esc to cancel."
+                    <TextBlock Text="{x:Static loc:UiStrings.SelectShortcutHint}"
                                FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" Margin="2,0,0,4" />
                     <ItemsControl ItemsSource="{Binding ShortcutItems}">
                         <ItemsControl.ItemTemplate>
@@ -616,9 +657,9 @@
                                                 <Button Classes="action compact" Classes.primary="{Binding IsCapturing}"
                                                         Content="{Binding CaptureLabel}" Click="OnShortcutCaptureClick" MinWidth="104"
                                                         AutomationProperties.Name="{Binding CaptureAutomationName}" />
-                                                <Button Classes="action compact subtle" Content="Remove" Command="{Binding RemoveCommand}"
+                                                <Button Classes="action compact subtle" Content="{x:Static loc:UiStrings.Remove}" Command="{Binding RemoveCommand}"
                                                         AutomationProperties.Name="{Binding RemoveAutomationName}" />
-                                                <Button Classes="action compact subtle" Content="Reset" Command="{Binding ResetCommand}"
+                                                <Button Classes="action compact subtle" Content="{x:Static loc:UiStrings.Reset}" Command="{Binding ResetCommand}"
                                                         AutomationProperties.Name="{Binding ResetAutomationName}" />
                                             </StackPanel>
                                         </Grid>
@@ -627,8 +668,8 @@
                                             <StackPanel Spacing="8">
                                                 <TextBlock Text="{Binding CaptureMessage}" TextWrapping="Wrap" FontSize="13" />
                                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasConflict}">
-                                                    <Button Classes="action compact primary" Content="Reassign" Click="OnConfirmShortcutClick" />
-                                                    <Button Classes="action compact" Content="Cancel" Click="OnCancelShortcutClick" />
+                                                    <Button Classes="action compact primary" Content="{x:Static loc:UiStrings.Reassign}" Click="OnConfirmShortcutClick" />
+                                                    <Button Classes="action compact" Content="{x:Static loc:UiStrings.CancelButton}" Click="OnCancelShortcutClick" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -642,29 +683,29 @@
                 <StackPanel x:Name="IndexSettingsPanel" Spacing="8">
                     <Border Classes="settingsRow">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Filename index" FontSize="14" FontWeight="SemiBold" />
-                            <TextBlock Text="Search filenames across chosen folders without scanning the disk for every query. File contents are never indexed."
+                            <TextBlock Text="{x:Static loc:UiStrings.FilenameIndex}" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static loc:UiStrings.FilenameIndexDescription}"
                                        TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                             <WrapPanel ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="EnableIndexButton" Classes="action" Classes.primary="{Binding !IndexEnabled}"
                                         Content="{Binding IndexEnableLabel}" Command="{Binding ToggleIndexCommand}" />
                                 <Button Classes="action" Classes.primary="{Binding IndexPaused}" Content="{Binding IndexPauseLabel}"
                                         Command="{Binding ToggleIndexPauseCommand}" IsEnabled="{Binding IndexEnabled}" />
-                                <Button Classes="action" Content="Rebuild" Command="{Binding RebuildIndexCommand}" IsEnabled="{Binding CanRebuildIndex}" />
+                                <Button Classes="action" Content="{x:Static loc:UiStrings.RebuildIndex}" Command="{Binding RebuildIndexCommand}" IsEnabled="{Binding CanRebuildIndex}" />
                             </WrapPanel>
                             <TextBlock Text="{Binding IndexError}" IsVisible="{Binding HasIndexError}" Foreground="{DynamicResource HelixDangerBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                     <Grid ColumnDefinitions="*,Auto" Margin="2,8,2,0">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="Included folders" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static loc:UiStrings.IncludedFolders}" FontSize="14" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding IndexCoverage}" FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="action" Command="{Binding AddIndexRootCommand}" VerticalAlignment="Center"
-                                AutomationProperties.Name="Add folder">
+                                AutomationProperties.Name="{x:Static loc:UiStrings.IndexAddFolder}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
-                                <TextBlock Text="Add folder" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:UiStrings.IndexAddFolder}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -676,12 +717,12 @@
                                         <StackPanel Spacing="4">
                                             <TextBlock Text="{Binding Root}" TextWrapping="Wrap" FontWeight="SemiBold" />
                                             <TextBlock FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}">
-                                                <Run Text="{Binding StateLabel}" /><Run Text=" · " /><Run Text="{Binding Count}" /><Run Text=" entries" />
+                                                <Run Text="{Binding StateLabel}" /><Run Text=" · " /><Run Text="{Binding CountLabel}" />
                                             </TextBlock>
                                             <TextBlock Text="{Binding Freshness}"
                                                        FontSize="12" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                                         </StackPanel>
-                                        <Button Grid.Column="1" Classes="action subtle compact" Content="Remove" AutomationProperties.Name="{Binding Root, StringFormat='Remove folder {0}'}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexRootCommand}" CommandParameter="{Binding Root}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="action subtle compact" Content="{x:Static loc:UiStrings.Remove}" AutomationProperties.Name="{Binding Root, Converter={x:Static converters:UiStringFormatConverter.Instance}, ConverterParameter=IndexRemoveFolder}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexRootCommand}" CommandParameter="{Binding Root}" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -689,14 +730,14 @@
                     </ItemsControl>
                     <Grid ColumnDefinitions="*,Auto" Margin="2,8,2,0">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="Excluded folders" FontSize="14" FontWeight="SemiBold" />
-                            <TextBlock Text="Skip these folders and their descendants." FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
+                            <TextBlock Text="{x:Static loc:UiStrings.IndexExcludedFolders}" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Static loc:UiStrings.IndexExcludedFoldersHint}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="action" Command="{Binding AddIndexExclusionCommand}" VerticalAlignment="Center"
-                                AutomationProperties.Name="Add exclusion">
+                                AutomationProperties.Name="{x:Static loc:UiStrings.IndexAddExclusion}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="14" Height="14" />
-                                <TextBlock Text="Add exclusion" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:UiStrings.IndexAddExclusion}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -706,13 +747,13 @@
                                 <Border Classes="settingsRow" Margin="0,2">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Classes="action subtle compact" Content="Remove" AutomationProperties.Name="{Binding StringFormat='Remove exclusion {0}'}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexExclusionCommand}" CommandParameter="{Binding}" />
+                                        <Button Grid.Column="1" Classes="action subtle compact" Content="{x:Static loc:UiStrings.Remove}" AutomationProperties.Name="{Binding Converter={x:Static converters:UiStringFormatConverter.Instance}, ConverterParameter=IndexRemoveExclusion}" Command="{Binding $parent[UserControl].((vm:SettingsPageViewModel)DataContext).RemoveIndexExclusionCommand}" CommandParameter="{Binding}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="When indexing is paused or unavailable, searches use a direct filename scan. Resuming refreshes the index."
+                    <TextBlock Text="{x:Static loc:UiStrings.IndexFallbackHint}"
                                FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource HelixSecondaryTextBrush}" Margin="2,6" />
                 </StackPanel>
 
@@ -723,7 +764,7 @@
                                        FontSize="16"
                                        FontWeight="SemiBold" />
                             <TextBlock FontSize="13" Opacity="0.85">
-                                <Run Text="Version " />
+                                <Run Text="{x:Static loc:UiStrings.SettingsPageVersion}" />
                                 <Run Text="{Binding AppVersion}" />
                             </TextBlock>
                             <TextBlock Text="{Binding CopyrightNotice}"
@@ -733,20 +774,20 @@
                     </Border>
                     <Border Classes="settingsRow">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Updates"
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageUpdates}"
                                        FontSize="14"
                                        FontWeight="SemiBold" />
                             <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"
                                        FontSize="13"
                                        Opacity="0.85" />
-                            <Button Content="Check for Updates"
+                            <Button Content="{x:Static loc:UiStrings.SettingsPageCheckForUpdates}"
                                     Command="{Binding CheckForUpdatesCommand}"
                                     HorizontalAlignment="Left"
                                     IsEnabled="{Binding !IsCheckingForUpdates}"
                                     Padding="16,8" />
                             <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                 <TextBlock Grid.Column="0"
-                                           Text="Check for updates automatically"
+                                           Text="{x:Static loc:UiStrings.SettingsPageCheckForUpdatesAutomatically}"
                                            FontSize="13"
                                            VerticalAlignment="Center" />
                                 <ToggleSwitch Grid.Column="1"
@@ -754,49 +795,54 @@
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                 <TextBlock Grid.Column="0"
-                                           Text="Update channel"
+                                           Text="{x:Static loc:UiStrings.SettingsPageUpdateChannel}"
                                            FontSize="13"
                                            VerticalAlignment="Center" />
                                 <ComboBox Grid.Column="1" MinWidth="150"
                                           SelectedItem="{Binding Main.UpdateChannel, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="settings:UpdateChannel">
+                                            <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
                                     <settings:UpdateChannel>Stable</settings:UpdateChannel>
                                     <settings:UpdateChannel>Preview</settings:UpdateChannel>
                                 </ComboBox>
                             </Grid>
-                            <TextBlock Text="Stable only offers a newer stable release, so a preview install stays quiet until the next stable ships."
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageStableOnlyOffersANewerStableReleaseSo}"
                                        FontSize="12"
                                        Opacity="0.6"
                                        TextWrapping="Wrap" />
                             <ComboBox ItemsSource="{Binding AvailableDownloads}"
                                       SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
                                       IsVisible="{Binding HasUpdate}" IsEnabled="{Binding !IsDownloading}"
-                                      HorizontalAlignment="Stretch" AutomationProperties.Name="Update package">
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:UiStrings.UpdatePackage}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="infrastructure:ReleaseDownload">
                                         <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <Button Content="Download Update"
+                            <Button Content="{x:Static loc:UiStrings.SettingsPageDownloadUpdate}"
                                     Command="{Binding DownloadUpdateCommand}"
                                     HorizontalAlignment="Left"
                                     IsVisible="{Binding HasUpdate}"
                                     Padding="16,8" />
                             <ProgressBar IsVisible="{Binding IsDownloading}" Value="{Binding DownloadProgress}" Maximum="100" />
-                            <Button Content="Cancel download" Command="{Binding DownloadUpdateCancelCommand}"
+                            <Button Content="{x:Static loc:UiStrings.CancelDownload}" Command="{Binding DownloadUpdateCancelCommand}"
                                     IsVisible="{Binding IsDownloading}" HorizontalAlignment="Left" />
                             <TextBlock Text="{Binding DownloadStatus}" TextWrapping="Wrap" FontSize="13" />
                         </StackPanel>
                     </Border>
                     <Border Classes="settingsRow">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Data &amp; logs"
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageDataLogs}"
                                        FontSize="14"
                                        FontWeight="SemiBold" />
-                            <TextBlock Text="Logs are written to your temp folder, versioned by release."
+                            <TextBlock Text="{x:Static loc:UiStrings.SettingsPageLogsAreWrittenToYourTempFolderVersioned}"
                                        FontSize="12"
                                        Opacity="0.6" />
-                            <Button Content="Open logs folder"
+                            <Button Content="{x:Static loc:UiStrings.SettingsPageOpenLogsFolder}"
                                     Command="{Binding OpenLogsFolderCommand}"
                                     HorizontalAlignment="Left"
                                     Padding="16,8" />

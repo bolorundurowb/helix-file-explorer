@@ -17,6 +17,7 @@
     <ApplicationIcon Condition="'$(HelixTargetPlatform)' == 'Windows' and ('$(Configuration)' != 'Release' or '$(IsPreviewVersion)' == 'true')">..\..\assets\helix-explorer-icon-dev.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Product>Helix Explorer</Product>
+    <NeutralLanguage>en-NG</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>

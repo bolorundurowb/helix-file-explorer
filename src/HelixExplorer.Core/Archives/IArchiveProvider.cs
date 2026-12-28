@@ -1,4 +1,5 @@
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.Archives;
@@ -8,10 +9,10 @@ public interface IArchiveProvider
     bool IsArchiveFile(string path);
 
     ArchivePreviewListing InspectPreview(byte[] data, string path, CancellationToken token = default)
-        => new([], 0, 0, "Archive preview is unavailable.");
+        => new([], 0, 0, DomainStrings.Get("ArchivePreviewIsUnavailable"));
 
     ArchiveMemberPreview ReadPreviewMember(byte[] data, string path, int entryIndex, int maximumBytes, CancellationToken token = default)
-        => new(null, "Member preview is unavailable.");
+        => new(null, DomainStrings.Get("MemberPreviewIsUnavailable"));
 
     ValueTask<IReadOnlyList<FileSystemEntry>> EnumerateAsync(string virtualPath, CancellationToken token = default);
 
@@ -50,7 +51,7 @@ public interface IArchiveProvider
         => throw new NotSupportedException();
 
     ArchiveInspectionSupport GetInspectionSupport(string archivePath)
-        => new("Integrity tests are unavailable.", "Folder comparison is unavailable.");
+        => new(DomainStrings.Get("ArchiveIntegrityUnavailable"), DomainStrings.Get("FolderComparisonUnavailable"));
 
     /// <summary>
     /// Reads every member and checks it against the stored checksums. Damage and unreadable files are

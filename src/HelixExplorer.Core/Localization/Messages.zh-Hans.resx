@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ALongTimeAgo" xml:space="preserve"><value>很久以前</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>拒绝访问</value></data>
+  <data name="ActionRequired" xml:space="preserve"><value>需要操作</value></data>
+  <data name="AdministratorPermissionIsRequiredToDeleteThisItem" xml:space="preserve"><value>删除此项目需要管理员许可</value></data>
+  <data name="ArchivePreviewIsUnavailable" xml:space="preserve"><value>无法预览压缩包。</value></data>
+  <data name="Binary" xml:space="preserve"><value>二进制</value></data>
+  <data name="Blue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="BlueViolet" xml:space="preserve"><value>蓝紫色</value></data>
+  <data name="BothFoldersAreEmpty" xml:space="preserve"><value>两个文件夹都是空的。</value></data>
+  <data name="CSVPlainText" xml:space="preserve"><value>CSV（纯文本）</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>已取消 {0} 项</value></data>
+  <data name="CannotMoveThisFolderAcrossDrivesOrNetwork" xml:space="preserve"><value>无法跨驱动器或网络位置移动此文件夹</value></data>
+  <data name="Clipboard" xml:space="preserve"><value>剪贴板</value></data>
+  <data name="ConflictBothSidesDifferWithSameTimestampChoose" xml:space="preserve"><value>冲突：时间戳相同但内容不同，请选择方向</value></data>
+  <data name="ConflictLeftIsNewerThanRightSource" xml:space="preserve"><value>冲突：左侧比右侧源文件新</value></data>
+  <data name="ConflictRightIsNewerThanLeftSource" xml:space="preserve"><value>冲突：右侧比左侧源文件新</value></data>
+  <data name="ConflictsOne" xml:space="preserve"><value>{0} 个冲突</value></data>
+  <data name="ConflictsOther" xml:space="preserve"><value>{0} 个冲突</value></data>
+  <data name="ConnectToNetworkShare" xml:space="preserve"><value>连接到网络共享</value></data>
+  <data name="Content" xml:space="preserve"><value>内容：“{0}”</value></data>
+  <data name="ContentDiffersLeftIsNewer" xml:space="preserve"><value>内容不同，左侧较新</value></data>
+  <data name="ContentDiffersRightIsNewer" xml:space="preserve"><value>内容不同，右侧较新</value></data>
+  <data name="ContentDiffersWithEqualTimestampConfirmOverwrite" xml:space="preserve"><value>时间戳相同但内容不同，请确认覆盖</value></data>
+  <data name="CouldNotOpenThisLocation" xml:space="preserve"><value>无法打开此位置</value></data>
+  <data name="CouldNotParseTabularColumnsShowingPlainText" xml:space="preserve"><value>无法解析表格列。正在显示纯文本。</value></data>
+  <data name="Crimson" xml:space="preserve"><value>深红色</value></data>
+  <data name="CurrentFolder" xml:space="preserve"><value>当前文件夹</value></data>
+  <data name="Cyan" xml:space="preserve"><value>青色</value></data>
+  <data name="CycleSkipped" xml:space="preserve"><value>已跳过 {0} 个循环</value></data>
+  <data name="DarkGray" xml:space="preserve"><value>暗灰色</value></data>
+  <data name="DarkOrange" xml:space="preserve"><value>深橙色</value></data>
+  <data name="Desktop" xml:space="preserve"><value>桌面</value></data>
+  <data name="DestinationAlreadyExists" xml:space="preserve"><value>目标已存在</value></data>
+  <data name="DestinationFolderNoLongerExists" xml:space="preserve"><value>目标文件夹已不存在。</value></data>
+  <data name="DifferencesOne" xml:space="preserve"><value>{0} 处差异</value></data>
+  <data name="DifferencesOther" xml:space="preserve"><value>{0} 处差异</value></data>
+  <data name="DirectoryCycleDetectedSkipped" xml:space="preserve"><value>检测到目录循环，已跳过</value></data>
+  <data name="DistinctNamesReferToTheSameDestinationOn" xml:space="preserve"><value>不同的名称指向此卷上的同一目标。请在同步前重命名冲突项。</value></data>
+  <data name="Documents" xml:space="preserve"><value>文档</value></data>
+  <data name="DodgerBlue" xml:space="preserve"><value>道奇蓝</value></data>
+  <data name="DoesNotExistInThePane" xml:space="preserve"><value>{1}窗格中不存在“{0}”。</value></data>
+  <data name="Downloads" xml:space="preserve"><value>下载</value></data>
+  <data name="DuplicateDestination" xml:space="preserve"><value>目标重复</value></data>
+  <data name="EPUBBook" xml:space="preserve"><value>EPUB 电子书</value></data>
+  <data name="EarlierThisMonth" xml:space="preserve"><value>本月早些时候</value></data>
+  <data name="EarlierThisWeek" xml:space="preserve"><value>本周早些时候</value></data>
+  <data name="EnterCredentialsFor" xml:space="preserve"><value>输入 {0} 的凭据</value></data>
+  <data name="Equal" xml:space="preserve"><value>相同</value></data>
+  <data name="EqualMetadataNotByteVerified" xml:space="preserve"><value>元数据匹配（未经逐字节验证）</value></data>
+  <data name="EqualMetadataNotByteVerified2" xml:space="preserve"><value>元数据相同：{0} 项（未经逐字节验证）</value></data>
+  <data name="EqualSizeAndTimestampDifferentSHA256Content" xml:space="preserve"><value>大小和时间戳相同，但 SHA-256 哈希值不同</value></data>
+  <data name="Exclude" xml:space="preserve"><value>排除：{0}</value></data>
+  <data name="ExcludeExt" xml:space="preserve"><value>排除扩展名：{0}</value></data>
+  <data name="ExistsOnlyOnLeft" xml:space="preserve"><value>仅在左侧存在</value></data>
+  <data name="ExistsOnlyOnRight" xml:space="preserve"><value>只在右边存在</value></data>
+  <data name="Ext" xml:space="preserve"><value>扩展名：{0}</value></data>
+  <data name="ExtensionFile" xml:space="preserve"><value>{0} 文件</value></data>
+  <data name="Failed" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="File" xml:space="preserve"><value>文件</value></data>
+  <data name="FileOnOneSideAndFolderOnThe" xml:space="preserve"><value>一侧为文件，另一侧为文件夹</value></data>
+  <data name="FilterExtNeedsAnExtensionForExampleExt" xml:space="preserve"><value>“ext:”需要扩展名，例如“ext:pdf”。</value></data>
+  <data name="FilterNeedsAValueForExamplePdf" xml:space="preserve"><value>“{0}:”需要一个值，例如“{1}:pdf”。</value></data>
+  <data name="Finishing" xml:space="preserve"><value>即将完成…</value></data>
+  <data name="Folder" xml:space="preserve"><value>文件夹</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>找不到文件夹</value></data>
+  <data name="Folders" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Gigantic" xml:space="preserve"><value>特大</value></data>
+  <data name="Green" xml:space="preserve"><value>绿色</value></data>
+  <data name="HMRemaining" xml:space="preserve"><value>约剩 {0} 小时 {1} 分钟</value></data>
+  <data name="HexDump" xml:space="preserve"><value>十六进制转储</value></data>
+  <data name="Home" xml:space="preserve"><value>主页</value></data>
+  <data name="Huge" xml:space="preserve"><value>超大</value></data>
+  <data name="Image" xml:space="preserve"><value>图像</value></data>
+  <data name="Inaccessible" xml:space="preserve"><value>{0} 项不可访问</value></data>
+  <data name="InaccessiblePath" xml:space="preserve"><value>路径不可访问</value></data>
+  <data name="Indexed" xml:space="preserve"><value>索引搜索</value></data>
+  <data name="InvalidDateFilterTryTodayYesterdayWeekMonth" xml:space="preserve"><value>日期筛选条件“{0}”无效。请尝试 today、yesterday、week、month、year 或 &gt;2026-01-01。</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>名称无效</value></data>
+  <data name="InvalidSizeFilterTryEGSize5mb" xml:space="preserve"><value>大小筛选条件“{0}”无效。请尝试 size:&gt;5mb、size:&lt;500kb 或 size:1mb..50mb。</value></data>
+  <data name="JSONPlainText" xml:space="preserve"><value>JSON（纯文本）</value></data>
+  <data name="Jobs" xml:space="preserve"><value>{0} 个任务</value></data>
+  <data name="Large" xml:space="preserve"><value>大</value></data>
+  <data name="LastMonth" xml:space="preserve"><value>上个月</value></data>
+  <data name="LastWeek" xml:space="preserve"><value>上周</value></data>
+  <data name="Left" xml:space="preserve"><value>左侧</value></data>
+  <data name="LeftFileIsNewer" xml:space="preserve"><value>左侧文件较新</value></data>
+  <data name="LeftIsNewerWithDifferentSize" xml:space="preserve"><value>左侧较新，大小不同</value></data>
+  <data name="LeftOnly" xml:space="preserve"><value>仅左侧</value></data>
+  <data name="LeftOnly2" xml:space="preserve"><value>仅左侧：{0} 项</value></data>
+  <data name="LeftOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>仅左侧存在，保持不变（不会自动删除）</value></data>
+  <data name="LeftPaneSide" xml:space="preserve"><value>左侧</value></data>
+  <data name="LeftTimestampIsNewer" xml:space="preserve"><value>左侧时间戳较新</value></data>
+  <data name="Lime" xml:space="preserve"><value>亮绿色</value></data>
+  <data name="LimeGreen" xml:space="preserve"><value>酸橙绿</value></data>
+  <data name="Line" xml:space="preserve"><value>第 {0} 行：{1}</value></data>
+  <data name="Line2" xml:space="preserve"><value>第 {0} 行</value></data>
+  <data name="LinkedNavigationPausedBecauseThePaneLeftIts" xml:space="preserve"><value>{0}窗格已离开关联根目录，关联导航已暂停。</value></data>
+  <data name="LinkedNavigationPausedMovedOutsideLinkedRoot" xml:space="preserve"><value>已离开关联根目录“{0}”，关联导航已暂停。</value></data>
+  <data name="Locations" xml:space="preserve"><value>{0} · {1} 个位置</value></data>
+  <data name="MSRemaining" xml:space="preserve"><value>约剩 {0} 分 {1} 秒</value></data>
+  <data name="Magenta" xml:space="preserve"><value>紫红色</value></data>
+  <data name="MalformedJSONShowingPlainText" xml:space="preserve"><value>JSON 格式错误（{0}）。正在显示纯文本。</value></data>
+  <data name="Medium" xml:space="preserve"><value>中</value></data>
+  <data name="MediumSeaGreen" xml:space="preserve"><value>海绿色</value></data>
+  <data name="MediumVioletRed" xml:space="preserve"><value>紫红色</value></data>
+  <data name="MemberPreviewIsUnavailable" xml:space="preserve"><value>无法预览此项目。</value></data>
+  <data name="MembersOfSolidArchivesNeedToBeOpened" xml:space="preserve"><value>请在固实压缩包内打开其中的项目。</value></data>
+  <data name="MetadataMatchNotByteVerified" xml:space="preserve"><value>元数据匹配（未经逐字节验证）</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOne" xml:space="preserve"><value>{0} 项元数据匹配（未经逐字节验证）</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOther" xml:space="preserve"><value>元数据相同：{0} 项（未经逐字节验证）</value></data>
+  <data name="Modified" xml:space="preserve"><value>修改时间：{0}</value></data>
+  <data name="Modified2" xml:space="preserve"><value> · 已修改 {0} 项</value></data>
+  <data name="MoreItemsOmitted" xml:space="preserve"><value>已省略更多项目</value></data>
+  <data name="MorePropertiesOmitted" xml:space="preserve"><value>已省略更多属性</value></data>
+  <data name="Movies" xml:space="preserve"><value>影片</value></data>
+  <data name="Music" xml:space="preserve"><value>音乐</value></data>
+  <data name="NetworkLocationIsUnavailable" xml:space="preserve"><value>网络位置不可用</value></data>
+  <data name="Newer" xml:space="preserve"><value>较新</value></data>
+  <data name="Newer2" xml:space="preserve"><value>较新：{0} 项</value></data>
+  <data name="NewerTimestamp" xml:space="preserve"><value>时间戳较新</value></data>
+  <data name="NoMatchingEntriesFound" xml:space="preserve"><value>找不到匹配项。</value></data>
+  <data name="NotEnoughDiskSpace" xml:space="preserve"><value>磁盘空间不足</value></data>
+  <data name="Of" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Orange" xml:space="preserve"><value>橙色</value></data>
+  <data name="PathIsTooLong" xml:space="preserve"><value>路径过长</value></data>
+  <data name="PathNotFound" xml:space="preserve"><value>找不到路径</value></data>
+  <data name="Pattern" xml:space="preserve"><value>模式：{0}</value></data>
+  <data name="Pictures" xml:space="preserve"><value>图片</value></data>
+  <data name="Pink" xml:space="preserve"><value>粉色</value></data>
+  <data name="PlainText" xml:space="preserve"><value>纯文本</value></data>
+  <data name="Presentation" xml:space="preserve"><value>演示文稿</value></data>
+  <data name="Purple" xml:space="preserve"><value>紫色</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>回收站</value></data>
+  <data name="RecycleBinOperationFailed" xml:space="preserve"><value>回收站操作失败。</value></data>
+  <data name="Red" xml:space="preserve"><value>红色</value></data>
+  <data name="Right" xml:space="preserve"><value>右侧</value></data>
+  <data name="RightFileIsNewer" xml:space="preserve"><value>右侧文件较新</value></data>
+  <data name="RightIsNewerWithDifferentSize" xml:space="preserve"><value>右侧较新，大小不同</value></data>
+  <data name="RightOnly" xml:space="preserve"><value>仅右侧</value></data>
+  <data name="RightOnly2" xml:space="preserve"><value>仅右侧：{0} 项</value></data>
+  <data name="RightOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>仅右侧存在，保持不变（不会自动删除）</value></data>
+  <data name="RightPaneSide" xml:space="preserve"><value>右侧</value></data>
+  <data name="RightTimestampIsNewer" xml:space="preserve"><value>右侧时间戳较新</value></data>
+  <data name="S" xml:space="preserve"><value>{0}/秒</value></data>
+  <data name="SMBServer" xml:space="preserve"><value>SMB 服务器</value></data>
+  <data name="SRemaining" xml:space="preserve"><value>约剩 {0} 秒</value></data>
+  <data name="SafePreviewIsUnavailableForThisArchiveFormat" xml:space="preserve"><value>此格式不支持安全预览。请打开压缩包。</value></data>
+  <data name="SameTimestampDifferentSize" xml:space="preserve"><value>时间戳相同，大小不同</value></data>
+  <data name="SelectedLocations" xml:space="preserve"><value>所选位置</value></data>
+  <data name="Sheet" xml:space="preserve"><value>工作表 {0}</value></data>
+  <data name="Size" xml:space="preserve"><value>大小 ≠</value></data>
+  <data name="Size2" xml:space="preserve"><value>大小：{0}</value></data>
+  <data name="SizeAndTimestampMatchNotByteVerified" xml:space="preserve"><value>大小和时间戳相同（未经逐字节验证）</value></data>
+  <data name="SizeMismatch" xml:space="preserve"><value>大小不匹配</value></data>
+  <data name="SizeMismatch2" xml:space="preserve"><value>大小不匹配：{0} 项</value></data>
+  <data name="Skipped" xml:space="preserve"><value>已跳过</value></data>
+  <data name="Skipped2" xml:space="preserve"><value>已跳过 {0} 项</value></data>
+  <data name="SkippedDuringRetry" xml:space="preserve"><value>重试时已跳过</value></data>
+  <data name="SkippedTraversalCycle" xml:space="preserve"><value>已跳过遍历循环</value></data>
+  <data name="SkyBlue" xml:space="preserve"><value>天蓝色</value></data>
+  <data name="SlateBlue" xml:space="preserve"><value>岩蓝色</value></data>
+  <data name="Slide" xml:space="preserve"><value>幻灯片 {0}</value></data>
+  <data name="Small" xml:space="preserve"><value>小</value></data>
+  <data name="SourceFileChangedOrDisappearedSinceComparisonRe" xml:space="preserve"><value>比较后源文件已更改或消失，请在同步前重新比较。</value></data>
+  <data name="SourceItemNoLongerExists" xml:space="preserve"><value>源项目已不存在。</value></data>
+  <data name="SteelBlue" xml:space="preserve"><value>钢蓝色</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>子文件夹</value></data>
+  <data name="Succeeded" xml:space="preserve"><value>成功 {0} 项</value></data>
+  <data name="SyncOf1Item" xml:space="preserve"><value>同步 1 项</value></data>
+  <data name="SyncOfItems" xml:space="preserve"><value>同步 {0} 项</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>系统默认</value></data>
+  <data name="Tan" xml:space="preserve"><value>浅棕色</value></data>
+  <data name="Teal" xml:space="preserve"><value>蓝绿色</value></data>
+  <data name="TheFileIsInUseByAnotherProgram" xml:space="preserve"><value>文件被另一个程序使用</value></data>
+  <data name="TheFileOperationFailed" xml:space="preserve"><value>文件操作失败</value></data>
+  <data name="TheNameOrPathIsInvalid" xml:space="preserve"><value>名称或路径无效</value></data>
+  <data name="TheSourceAndDestinationAreOnDifferentVolumes" xml:space="preserve"><value>源和目标位于不同的卷上</value></data>
+  <data name="TheZIPIsInvalidOrExceedsTheSafe" xml:space="preserve"><value>ZIP 无效或超过安全预览限制。打开压缩包。</value></data>
+  <data name="ThisArchiveExceedsTheSafePreviewLimitsOpen" xml:space="preserve"><value>此压缩包超过安全预览限制。打开压缩包检查其内容。</value></data>
+  <data name="ThisArchiveIsInvalidProtectedOrUnreadableOpen" xml:space="preserve"><value>此压缩包无效、保护或无法读取。打开压缩包检查其内容。</value></data>
+  <data name="ThisCompressedTARArchiveIsInvalid" xml:space="preserve"><value>此压缩的 TAR 压缩包无效。</value></data>
+  <data name="ThisLocationIsNotSupported" xml:space="preserve"><value>不支持此位置</value></data>
+  <data name="ThisMemberDoesNotContainPreviewableFileData" xml:space="preserve"><value>此项目不含可预览的文件数据。</value></data>
+  <data name="ThisMemberExceedsTheSafePreviewSize" xml:space="preserve"><value>此项目超过安全预览大小限制。</value></data>
+  <data name="ThisMemberIsNoLongerAvailable" xml:space="preserve"><value>此项目已不可用。</value></data>
+  <data name="ThisMemberIsPasswordProtectedUseAnArchive" xml:space="preserve"><value>此项目受密码保护。请使用支持密码的压缩工具。</value></data>
+  <data name="ThisMemberIsProtectedOrUnreadableOpenThe" xml:space="preserve"><value>此项目受保护或无法读取。请打开压缩包查看。</value></data>
+  <data name="ThisMemberIsTooLargeToPreviewSafely" xml:space="preserve"><value>此项目过大，无法安全预览。</value></data>
+  <data name="ThisTARArchiveIsInvalidOpenTheArchive" xml:space="preserve"><value>此 TAR 压缩包无效。打开压缩包检查它。</value></data>
+  <data name="Tiny" xml:space="preserve"><value>极小</value></data>
+  <data name="Today" xml:space="preserve"><value>今天</value></data>
+  <data name="Transferred" xml:space="preserve"><value>已传输 {0}</value></data>
+  <data name="Trash" xml:space="preserve"><value>废纸篓</value></data>
+  <data name="Truncated" xml:space="preserve"><value>…（已截断）</value></data>
+  <data name="Type" xml:space="preserve"><value>类型：{0}</value></data>
+  <data name="TypeConflictBetweenLeftAndRight" xml:space="preserve"><value>左右两侧类型冲突</value></data>
+  <data name="Unknown" xml:space="preserve"><value>未知</value></data>
+  <data name="Unknown2" xml:space="preserve"><value>未知：{0} 项</value></data>
+  <data name="UnknownOrInaccessibleMetadata" xml:space="preserve"><value>元数据未知或不可访问</value></data>
+  <data name="UnknownTypeTryFileFolderImageVideoAudio" xml:space="preserve"><value>未知类型“{0}”。请尝试 file、folder、image、video、audio、document、archive 或 code。</value></data>
+  <data name="UnterminatedQuoteStartingAtPosition" xml:space="preserve"><value>位置 {0} 处的引号未闭合。</value></data>
+  <data name="VerifiedByteForByteMatchSHA256" xml:space="preserve"><value>已验证逐字节匹配 (SHA-256)</value></data>
+  <data name="VerifiedMatchIdenticalContent" xml:space="preserve"><value>已验证匹配：内容相同</value></data>
+  <data name="VerifiedMatchesOne" xml:space="preserve"><value>已验证 {0} 个匹配项</value></data>
+  <data name="VerifiedMatchesOther" xml:space="preserve"><value>已验证 {0} 个匹配项</value></data>
+  <data name="Videos" xml:space="preserve"><value>视频</value></data>
+  <data name="WaitingForYourDecision" xml:space="preserve"><value>正在等待您的决定</value></data>
+  <data name="WordDocument" xml:space="preserve"><value>Word 文档</value></data>
+  <data name="Workbook" xml:space="preserve"><value>工作簿</value></data>
+  <data name="XMLWarningLineShowingSafeText" xml:space="preserve"><value>XML 警告（第 {0} 行）：正在以安全文本形式显示。</value></data>
+  <data name="Yellow" xml:space="preserve"><value>黄色</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>昨天</value></data>
+  <data name="ArchiveCannotCreate7z" xml:space="preserve"><value>Helix Explorer 可以打开 7z 压缩包，但不能创建它们。</value></data>
+  <data name="ArchiveCannotCreateRar" xml:space="preserve"><value>Helix Explorer 可以打开 RAR 压缩包，但不能创建它们。</value></data>
+  <data name="ArchiveCannotListExtension" xml:space="preserve"><value>Helix Explorer 无法列出 {0} 文件的内容。</value></data>
+  <data name="ArchiveCannotTestExtension" xml:space="preserve"><value>Helix Explorer 无法测试 {0} 文件。</value></data>
+  <data name="ArchiveDecompressionBudgetExceeded" xml:space="preserve"><value>压缩包解压超过了 {0:N0} 字节的安全上限。</value></data>
+  <data name="ArchiveEntryCountExceeded" xml:space="preserve"><value>压缩包条目数超过了 {0:N0} 项的安全上限。</value></data>
+  <data name="ArchiveEntryNotFound" xml:space="preserve"><value>找不到压缩包条目。</value></data>
+  <data name="ArchiveGzipNoFolders" xml:space="preserve"><value>.gz 文件只包含一个压缩文件，因此没有可比较的文件夹。</value></data>
+  <data name="ArchiveIncorrectPassword" xml:space="preserve"><value>压缩包“{0}”的密码不正确。</value></data>
+  <data name="ArchiveIntegrityUnavailable" xml:space="preserve"><value>完整性测试不可用。</value></data>
+  <data name="ArchiveMemberExceedsSizeLimit" xml:space="preserve"><value>压缩包成员超过了单个文件的大小限制。</value></data>
+  <data name="ArchiveMemberRequiresPassword" xml:space="preserve"><value>压缩包成员“{0}”需要密码。</value></data>
+  <data name="ArchiveNestingDepthExceeded" xml:space="preserve"><value>压缩包嵌套深度（{0}）超过了允许的最大深度 {1}。</value></data>
+  <data name="ArchiveRequiresPassword" xml:space="preserve"><value>压缩包“{0}”需要密码。</value></data>
+  <data name="ArchiveSearchBudgetReached" xml:space="preserve"><value>搜索时已达到压缩包解压上限。</value></data>
+  <data name="ArchiveSearchNestedBudgetReached" xml:space="preserve"><value>搜索嵌套压缩包时已达到解压上限。</value></data>
+  <data name="ArchiveTarNoChecksums" xml:space="preserve"><value>TAR 不存储校验和，因此无法验证文件内容。</value></data>
+  <data name="ArchiveTarNoCompression" xml:space="preserve"><value>TAR 存储文件时不进行压缩。</value></data>
+  <data name="FolderComparisonUnavailable" xml:space="preserve"><value>文件夹比较不可用。</value></data>
+  <data name="IndexAwaitingFirstScan" xml:space="preserve"><value>等待首次扫描</value></data>
+  <data name="IndexLastUpdated" xml:space="preserve"><value>上次更新 {0}</value></data>
+  <data name="IndexNoPreviousScan" xml:space="preserve"><value>没有先前的扫描</value></data>
+  <data name="IndexStateBuilding" xml:space="preserve"><value>正在构建</value></data>
+  <data name="IndexStateDirectSearch" xml:space="preserve"><value>直接搜索</value></data>
+  <data name="IndexStateDisabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="IndexStatePaused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="IndexEntriesOne" xml:space="preserve"><value>{0} 个条目</value></data>
+  <data name="IndexEntriesOther" xml:space="preserve"><value>{0} 个条目</value></data>
+  <data name="IndexStateReady" xml:space="preserve"><value>就绪</value></data>
+  <data name="IndexStateUpdating" xml:space="preserve"><value>正在更新</value></data>
+  <data name="IndexUnavailable" xml:space="preserve"><value>索引不可用</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOne" xml:space="preserve"><value>已跳过 {0} 个不安全的压缩包条目。</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOther" xml:space="preserve"><value>已跳过 {0} 个不安全的压缩包条目。</value></data>
+  <data name="ArchiveChooseAtLeastOneItem" xml:space="preserve"><value>请至少选择一个要归档的项目。</value></data>
+  <data name="ArchiveCannotReplaceSource" xml:space="preserve"><value>压缩包不能替换正在归档的项目之一。</value></data>
+  <data name="ArchiveFolderNameExists" xml:space="preserve"><value>已存在同名文件夹。</value></data>
+  <data name="ArchiveFileNameExists" xml:space="preserve"><value>已存在同名压缩包。</value></data>
+  <data name="ArchiveSourceUnavailable" xml:space="preserve"><value>压缩包来源不可用。</value></data>
+  <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} 不支持此压缩级别。</value></data>
+  <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>压缩包中的文件夹嵌套过深。</value></data>
+  <data name="IndexedRootUnavailable" xml:space="preserve"><value>索引根目录不可用。</value></data>
+</root>

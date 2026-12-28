@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ALongTimeAgo" xml:space="preserve"><value>A long time ago</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="ActionRequired" xml:space="preserve"><value>Action required</value></data>
+  <data name="AdministratorPermissionIsRequiredToDeleteThisItem" xml:space="preserve"><value>Administrator permission is required to delete this item</value></data>
+  <data name="ArchivePreviewIsUnavailable" xml:space="preserve"><value>Archive preview is unavailable.</value></data>
+  <data name="Binary" xml:space="preserve"><value>Binary</value></data>
+  <data name="Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="BlueViolet" xml:space="preserve"><value>Blue violet</value></data>
+  <data name="BothFoldersAreEmpty" xml:space="preserve"><value>Both folders are empty.</value></data>
+  <data name="CSVPlainText" xml:space="preserve"><value>CSV (plain text)</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>{0} cancelled</value></data>
+  <data name="CannotMoveThisFolderAcrossDrivesOrNetwork" xml:space="preserve"><value>Cannot move this folder across drives or network locations</value></data>
+  <data name="Clipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="ConflictBothSidesDifferWithSameTimestampChoose" xml:space="preserve"><value>Conflict — both sides differ with same timestamp; choose a direction</value></data>
+  <data name="ConflictLeftIsNewerThanRightSource" xml:space="preserve"><value>Conflict — left is newer than right source</value></data>
+  <data name="ConflictRightIsNewerThanLeftSource" xml:space="preserve"><value>Conflict — right is newer than left source</value></data>
+  <data name="ConflictsOne" xml:space="preserve"><value>{0} conflict</value></data>
+  <data name="ConflictsOther" xml:space="preserve"><value>{0} conflicts</value></data>
+  <data name="ConnectToNetworkShare" xml:space="preserve"><value>Connect to Network Share</value></data>
+  <data name="Content" xml:space="preserve"><value>content: "{0}"</value></data>
+  <data name="ContentDiffersLeftIsNewer" xml:space="preserve"><value>Content differs — left is newer</value></data>
+  <data name="ContentDiffersRightIsNewer" xml:space="preserve"><value>Content differs — right is newer</value></data>
+  <data name="ContentDiffersWithEqualTimestampConfirmOverwrite" xml:space="preserve"><value>Content differs with equal timestamp — confirm overwrite</value></data>
+  <data name="CouldNotOpenThisLocation" xml:space="preserve"><value>Could not open this location</value></data>
+  <data name="CouldNotParseTabularColumnsShowingPlainText" xml:space="preserve"><value>Could not parse tabular columns. Showing plain text.</value></data>
+  <data name="Crimson" xml:space="preserve"><value>Crimson</value></data>
+  <data name="CurrentFolder" xml:space="preserve"><value>Current folder</value></data>
+  <data name="Cyan" xml:space="preserve"><value>Cyan</value></data>
+  <data name="CycleSkipped" xml:space="preserve"><value>{0} cycle skipped</value></data>
+  <data name="DarkGray" xml:space="preserve"><value>Dark gray</value></data>
+  <data name="DarkOrange" xml:space="preserve"><value>Dark orange</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="DestinationAlreadyExists" xml:space="preserve"><value>Destination already exists</value></data>
+  <data name="DestinationFolderNoLongerExists" xml:space="preserve"><value>Destination folder no longer exists.</value></data>
+  <data name="DifferencesOne" xml:space="preserve"><value>{0} difference</value></data>
+  <data name="DifferencesOther" xml:space="preserve"><value>{0} differences</value></data>
+  <data name="DirectoryCycleDetectedSkipped" xml:space="preserve"><value>Directory cycle detected — skipped</value></data>
+  <data name="DistinctNamesReferToTheSameDestinationOn" xml:space="preserve"><value>Distinct names refer to the same destination on this volume. Rename the conflicting items before syncing.</value></data>
+  <data name="Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="DodgerBlue" xml:space="preserve"><value>Dodger blue</value></data>
+  <data name="DoesNotExistInThePane" xml:space="preserve"><value>'{0}' does not exist in the {1} pane.</value></data>
+  <data name="Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="DuplicateDestination" xml:space="preserve"><value>Duplicate destination</value></data>
+  <data name="EPUBBook" xml:space="preserve"><value>EPUB book</value></data>
+  <data name="EarlierThisMonth" xml:space="preserve"><value>Earlier this month</value></data>
+  <data name="EarlierThisWeek" xml:space="preserve"><value>Earlier this week</value></data>
+  <data name="EnterCredentialsFor" xml:space="preserve"><value>Enter credentials for {0}</value></data>
+  <data name="Equal" xml:space="preserve"><value>Equal</value></data>
+  <data name="EqualMetadataNotByteVerified" xml:space="preserve"><value>Equal metadata (not byte-verified)</value></data>
+  <data name="EqualMetadataNotByteVerified2" xml:space="preserve"><value>{0} equal metadata (not byte-verified)</value></data>
+  <data name="EqualSizeAndTimestampDifferentSHA256Content" xml:space="preserve"><value>Equal size and timestamp, different SHA-256 content</value></data>
+  <data name="Exclude" xml:space="preserve"><value>exclude: {0}</value></data>
+  <data name="ExcludeExt" xml:space="preserve"><value>exclude ext: {0}</value></data>
+  <data name="ExistsOnlyOnLeft" xml:space="preserve"><value>Exists only on left</value></data>
+  <data name="ExistsOnlyOnRight" xml:space="preserve"><value>Exists only on right</value></data>
+  <data name="Ext" xml:space="preserve"><value>ext: {0}</value></data>
+  <data name="ExtensionFile" xml:space="preserve"><value>{0} File</value></data>
+  <data name="Failed" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="File" xml:space="preserve"><value>File</value></data>
+  <data name="FileOnOneSideAndFolderOnThe" xml:space="preserve"><value>File on one side and folder on the other</value></data>
+  <data name="FilterExtNeedsAnExtensionForExampleExt" xml:space="preserve"><value>Filter 'ext:' needs an extension (for example 'ext:pdf').</value></data>
+  <data name="FilterNeedsAValueForExamplePdf" xml:space="preserve"><value>Filter '{0}:' needs a value (for example '{1}:pdf').</value></data>
+  <data name="Finishing" xml:space="preserve"><value>Finishing…</value></data>
+  <data name="Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Folder not found</value></data>
+  <data name="Folders" xml:space="preserve"><value>Folders</value></data>
+  <data name="Gigantic" xml:space="preserve"><value>Gigantic</value></data>
+  <data name="Green" xml:space="preserve"><value>Green</value></data>
+  <data name="HMRemaining" xml:space="preserve"><value>~{0}h {1}m remaining</value></data>
+  <data name="HexDump" xml:space="preserve"><value>Hex dump</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Huge" xml:space="preserve"><value>Huge</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Inaccessible" xml:space="preserve"><value>{0} inaccessible</value></data>
+  <data name="InaccessiblePath" xml:space="preserve"><value>Inaccessible path</value></data>
+  <data name="Indexed" xml:space="preserve"><value>Indexed</value></data>
+  <data name="InvalidDateFilterTryTodayYesterdayWeekMonth" xml:space="preserve"><value>Invalid date filter '{0}'. Try today, yesterday, week, month, year or &gt;2026-01-01.</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>Invalid name</value></data>
+  <data name="InvalidSizeFilterTryEGSize5mb" xml:space="preserve"><value>Invalid size filter '{0}'. Try e.g. size:&gt;5mb, size:&lt;500kb or size:1mb..50mb.</value></data>
+  <data name="JSONPlainText" xml:space="preserve"><value>JSON (plain text)</value></data>
+  <data name="Jobs" xml:space="preserve"><value>{0} jobs</value></data>
+  <data name="Large" xml:space="preserve"><value>Large</value></data>
+  <data name="LastMonth" xml:space="preserve"><value>Last month</value></data>
+  <data name="LastWeek" xml:space="preserve"><value>Last week</value></data>
+  <data name="Left" xml:space="preserve"><value>Left</value></data>
+  <data name="LeftFileIsNewer" xml:space="preserve"><value>Left file is newer</value></data>
+  <data name="LeftIsNewerWithDifferentSize" xml:space="preserve"><value>Left is newer with different size</value></data>
+  <data name="LeftOnly" xml:space="preserve"><value>Left only</value></data>
+  <data name="LeftOnly2" xml:space="preserve"><value>{0} left only</value></data>
+  <data name="LeftOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>Left-only — kept untouched (never deletes implicitly)</value></data>
+  <data name="LeftPaneSide" xml:space="preserve"><value>left</value></data>
+  <data name="LeftTimestampIsNewer" xml:space="preserve"><value>Left timestamp is newer</value></data>
+  <data name="Lime" xml:space="preserve"><value>Lime</value></data>
+  <data name="LimeGreen" xml:space="preserve"><value>Lime green</value></data>
+  <data name="Line" xml:space="preserve"><value>Line {0}: {1}</value></data>
+  <data name="Line2" xml:space="preserve"><value>line {0}</value></data>
+  <data name="LinkedNavigationPausedBecauseThePaneLeftIts" xml:space="preserve"><value>Linked navigation paused because the {0} pane left its linked root.</value></data>
+  <data name="LinkedNavigationPausedMovedOutsideLinkedRoot" xml:space="preserve"><value>Linked navigation paused: moved outside linked root '{0}'.</value></data>
+  <data name="Locations" xml:space="preserve"><value>{0} · {1} locations</value></data>
+  <data name="MSRemaining" xml:space="preserve"><value>~{0}m {1}s remaining</value></data>
+  <data name="Magenta" xml:space="preserve"><value>Magenta</value></data>
+  <data name="MalformedJSONShowingPlainText" xml:space="preserve"><value>Malformed JSON ({0}). Showing plain text.</value></data>
+  <data name="Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="MediumSeaGreen" xml:space="preserve"><value>Medium sea green</value></data>
+  <data name="MediumVioletRed" xml:space="preserve"><value>Medium violet red</value></data>
+  <data name="MemberPreviewIsUnavailable" xml:space="preserve"><value>Member preview is unavailable.</value></data>
+  <data name="MembersOfSolidArchivesNeedToBeOpened" xml:space="preserve"><value>Members of solid archives need to be opened in the archive.</value></data>
+  <data name="MetadataMatchNotByteVerified" xml:space="preserve"><value>Metadata match (not byte-verified)</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOne" xml:space="preserve"><value>{0} metadata match (not byte-verified)</value></data>
+  <data name="MetadataMatchesNotByteVerifiedOther" xml:space="preserve"><value>{0} metadata matches (not byte-verified)</value></data>
+  <data name="Modified" xml:space="preserve"><value>modified: {0}</value></data>
+  <data name="Modified2" xml:space="preserve"><value> · {0} modified</value></data>
+  <data name="MoreItemsOmitted" xml:space="preserve"><value>more items omitted</value></data>
+  <data name="MorePropertiesOmitted" xml:space="preserve"><value>more properties omitted</value></data>
+  <data name="Movies" xml:space="preserve"><value>Movies</value></data>
+  <data name="Music" xml:space="preserve"><value>Music</value></data>
+  <data name="NetworkLocationIsUnavailable" xml:space="preserve"><value>Network location is unavailable</value></data>
+  <data name="Newer" xml:space="preserve"><value>Newer</value></data>
+  <data name="Newer2" xml:space="preserve"><value>{0} newer</value></data>
+  <data name="NewerTimestamp" xml:space="preserve"><value>Newer timestamp</value></data>
+  <data name="NoMatchingEntriesFound" xml:space="preserve"><value>No matching entries found.</value></data>
+  <data name="NotEnoughDiskSpace" xml:space="preserve"><value>Not enough disk space</value></data>
+  <data name="Of" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="PathIsTooLong" xml:space="preserve"><value>Path is too long</value></data>
+  <data name="PathNotFound" xml:space="preserve"><value>Path not found</value></data>
+  <data name="Pattern" xml:space="preserve"><value>pattern: {0}</value></data>
+  <data name="Pictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="PlainText" xml:space="preserve"><value>Plain text</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Presentation</value></data>
+  <data name="Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="RecycleBinOperationFailed" xml:space="preserve"><value>Recycle bin operation failed.</value></data>
+  <data name="Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Right" xml:space="preserve"><value>Right</value></data>
+  <data name="RightFileIsNewer" xml:space="preserve"><value>Right file is newer</value></data>
+  <data name="RightIsNewerWithDifferentSize" xml:space="preserve"><value>Right is newer with different size</value></data>
+  <data name="RightOnly" xml:space="preserve"><value>Right only</value></data>
+  <data name="RightOnly2" xml:space="preserve"><value>{0} right only</value></data>
+  <data name="RightOnlyKeptUntouchedNeverDeletesImplicitly" xml:space="preserve"><value>Right-only — kept untouched (never deletes implicitly)</value></data>
+  <data name="RightPaneSide" xml:space="preserve"><value>right</value></data>
+  <data name="RightTimestampIsNewer" xml:space="preserve"><value>Right timestamp is newer</value></data>
+  <data name="S" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="SMBServer" xml:space="preserve"><value>SMB server</value></data>
+  <data name="SRemaining" xml:space="preserve"><value>~{0}s remaining</value></data>
+  <data name="SafePreviewIsUnavailableForThisArchiveFormat" xml:space="preserve"><value>Safe preview is unavailable for this archive format. Open the archive.</value></data>
+  <data name="SameTimestampDifferentSize" xml:space="preserve"><value>Same timestamp, different size</value></data>
+  <data name="SelectedLocations" xml:space="preserve"><value>Selected locations</value></data>
+  <data name="Sheet" xml:space="preserve"><value>Sheet {0}</value></data>
+  <data name="Size" xml:space="preserve"><value>Size ≠</value></data>
+  <data name="Size2" xml:space="preserve"><value>size: {0}</value></data>
+  <data name="SizeAndTimestampMatchNotByteVerified" xml:space="preserve"><value>Size and timestamp match (not byte-verified)</value></data>
+  <data name="SizeMismatch" xml:space="preserve"><value>Size mismatch</value></data>
+  <data name="SizeMismatch2" xml:space="preserve"><value>{0} size mismatch</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Skipped2" xml:space="preserve"><value>{0} skipped</value></data>
+  <data name="SkippedDuringRetry" xml:space="preserve"><value>Skipped during retry</value></data>
+  <data name="SkippedTraversalCycle" xml:space="preserve"><value>Skipped traversal cycle</value></data>
+  <data name="SkyBlue" xml:space="preserve"><value>Sky blue</value></data>
+  <data name="SlateBlue" xml:space="preserve"><value>Slate blue</value></data>
+  <data name="Slide" xml:space="preserve"><value>Slide {0}</value></data>
+  <data name="Small" xml:space="preserve"><value>Small</value></data>
+  <data name="SourceFileChangedOrDisappearedSinceComparisonRe" xml:space="preserve"><value>Source file changed or disappeared since comparison — re-compare before syncing.</value></data>
+  <data name="SourceItemNoLongerExists" xml:space="preserve"><value>Source item no longer exists.</value></data>
+  <data name="SteelBlue" xml:space="preserve"><value>Steel blue</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Subfolders</value></data>
+  <data name="Succeeded" xml:space="preserve"><value>{0} succeeded</value></data>
+  <data name="SyncOf1Item" xml:space="preserve"><value>sync of 1 item</value></data>
+  <data name="SyncOfItems" xml:space="preserve"><value>sync of {0} items</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>System default</value></data>
+  <data name="Tan" xml:space="preserve"><value>Tan</value></data>
+  <data name="Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="TheFileIsInUseByAnotherProgram" xml:space="preserve"><value>The file is in use by another program</value></data>
+  <data name="TheFileOperationFailed" xml:space="preserve"><value>The file operation failed</value></data>
+  <data name="TheNameOrPathIsInvalid" xml:space="preserve"><value>The name or path is invalid</value></data>
+  <data name="TheSourceAndDestinationAreOnDifferentVolumes" xml:space="preserve"><value>The source and destination are on different volumes</value></data>
+  <data name="TheZIPIsInvalidOrExceedsTheSafe" xml:space="preserve"><value>The ZIP is invalid or exceeds the safe preview limits. Open the archive.</value></data>
+  <data name="ThisArchiveExceedsTheSafePreviewLimitsOpen" xml:space="preserve"><value>This archive exceeds the safe preview limits. Open the archive to inspect its contents.</value></data>
+  <data name="ThisArchiveIsInvalidProtectedOrUnreadableOpen" xml:space="preserve"><value>This archive is invalid, protected or unreadable. Open the archive to inspect its contents.</value></data>
+  <data name="ThisCompressedTARArchiveIsInvalid" xml:space="preserve"><value>This compressed TAR archive is invalid.</value></data>
+  <data name="ThisLocationIsNotSupported" xml:space="preserve"><value>This location is not supported</value></data>
+  <data name="ThisMemberDoesNotContainPreviewableFileData" xml:space="preserve"><value>This member does not contain previewable file data.</value></data>
+  <data name="ThisMemberExceedsTheSafePreviewSize" xml:space="preserve"><value>This member exceeds the safe preview size.</value></data>
+  <data name="ThisMemberIsNoLongerAvailable" xml:space="preserve"><value>This member is no longer available.</value></data>
+  <data name="ThisMemberIsPasswordProtectedUseAnArchive" xml:space="preserve"><value>This member is password protected. Use an archive tool with password support.</value></data>
+  <data name="ThisMemberIsProtectedOrUnreadableOpenThe" xml:space="preserve"><value>This member is protected or unreadable. Open the archive to inspect it.</value></data>
+  <data name="ThisMemberIsTooLargeToPreviewSafely" xml:space="preserve"><value>This member is too large to preview safely.</value></data>
+  <data name="ThisTARArchiveIsInvalidOpenTheArchive" xml:space="preserve"><value>This TAR archive is invalid. Open the archive to inspect it.</value></data>
+  <data name="Tiny" xml:space="preserve"><value>Tiny</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Transferred" xml:space="preserve"><value>{0} transferred</value></data>
+  <data name="Trash" xml:space="preserve"><value>Trash</value></data>
+  <data name="Truncated" xml:space="preserve"><value>… (truncated)</value></data>
+  <data name="Type" xml:space="preserve"><value>type: {0}</value></data>
+  <data name="TypeConflictBetweenLeftAndRight" xml:space="preserve"><value>Type conflict between left and right</value></data>
+  <data name="Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Unknown2" xml:space="preserve"><value>{0} unknown</value></data>
+  <data name="UnknownOrInaccessibleMetadata" xml:space="preserve"><value>Unknown or inaccessible metadata</value></data>
+  <data name="UnknownTypeTryFileFolderImageVideoAudio" xml:space="preserve"><value>Unknown type '{0}'. Try file, folder, image, video, audio, document, archive or code.</value></data>
+  <data name="UnterminatedQuoteStartingAtPosition" xml:space="preserve"><value>Unterminated quote starting at position {0}.</value></data>
+  <data name="VerifiedByteForByteMatchSHA256" xml:space="preserve"><value>Verified byte-for-byte match (SHA-256)</value></data>
+  <data name="VerifiedMatchIdenticalContent" xml:space="preserve"><value>Verified match — identical content</value></data>
+  <data name="VerifiedMatchesOne" xml:space="preserve"><value>{0} verified match</value></data>
+  <data name="VerifiedMatchesOther" xml:space="preserve"><value>{0} verified matches</value></data>
+  <data name="Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="WaitingForYourDecision" xml:space="preserve"><value>Waiting for your decision</value></data>
+  <data name="WordDocument" xml:space="preserve"><value>Word document</value></data>
+  <data name="Workbook" xml:space="preserve"><value>Workbook</value></data>
+  <data name="XMLWarningLineShowingSafeText" xml:space="preserve"><value>XML warning (line {0}): showing safe text.</value></data>
+  <data name="Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="ArchiveCannotCreate7z" xml:space="preserve"><value>Helix Explorer can open 7z archives but cannot create them.</value></data>
+  <data name="ArchiveCannotCreateRar" xml:space="preserve"><value>Helix Explorer can open RAR archives but cannot create them.</value></data>
+  <data name="ArchiveCannotListExtension" xml:space="preserve"><value>Helix Explorer cannot list the contents of {0} files.</value></data>
+  <data name="ArchiveCannotTestExtension" xml:space="preserve"><value>Helix Explorer cannot test {0} files.</value></data>
+  <data name="ArchiveDecompressionBudgetExceeded" xml:space="preserve"><value>Archive decompression exceeded the {0:N0}-byte safety budget.</value></data>
+  <data name="ArchiveEntryCountExceeded" xml:space="preserve"><value>Archive entry count exceeded the {0:N0}-entry safety budget.</value></data>
+  <data name="ArchiveEntryNotFound" xml:space="preserve"><value>Archive entry was not found.</value></data>
+  <data name="ArchiveGzipNoFolders" xml:space="preserve"><value>A .gz file holds one compressed file, so there are no folders to compare.</value></data>
+  <data name="ArchiveIncorrectPassword" xml:space="preserve"><value>Incorrect password for archive '{0}'.</value></data>
+  <data name="ArchiveIntegrityUnavailable" xml:space="preserve"><value>Integrity tests are unavailable.</value></data>
+  <data name="ArchiveMemberExceedsSizeLimit" xml:space="preserve"><value>Archive member exceeds the per-file size limit.</value></data>
+  <data name="ArchiveMemberRequiresPassword" xml:space="preserve"><value>Archive member '{0}' requires a password.</value></data>
+  <data name="ArchiveNestingDepthExceeded" xml:space="preserve"><value>Archive nesting depth ({0}) exceeds the maximum allowed depth of {1}.</value></data>
+  <data name="ArchiveRequiresPassword" xml:space="preserve"><value>Archive '{0}' requires a password.</value></data>
+  <data name="ArchiveSearchBudgetReached" xml:space="preserve"><value>Archive decompression budget reached while searching.</value></data>
+  <data name="ArchiveSearchNestedBudgetReached" xml:space="preserve"><value>Archive decompression budget reached while searching nested archives.</value></data>
+  <data name="ArchiveTarNoChecksums" xml:space="preserve"><value>TAR does not store checksums, so file contents cannot be verified.</value></data>
+  <data name="ArchiveTarNoCompression" xml:space="preserve"><value>TAR stores files without compressing them.</value></data>
+  <data name="FolderComparisonUnavailable" xml:space="preserve"><value>Folder comparison is unavailable.</value></data>
+  <data name="IndexAwaitingFirstScan" xml:space="preserve"><value>Awaiting first scan</value></data>
+  <data name="IndexLastUpdated" xml:space="preserve"><value>Last updated {0}</value></data>
+  <data name="IndexNoPreviousScan" xml:space="preserve"><value>No previous scan</value></data>
+  <data name="IndexStateBuilding" xml:space="preserve"><value>Building</value></data>
+  <data name="IndexStateDirectSearch" xml:space="preserve"><value>Direct search</value></data>
+  <data name="IndexStateDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="IndexStatePaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="IndexEntriesOne" xml:space="preserve"><value>{0} entry</value></data>
+  <data name="IndexEntriesOther" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="IndexStateReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="IndexStateUpdating" xml:space="preserve"><value>Updating</value></data>
+  <data name="IndexUnavailable" xml:space="preserve"><value>Index unavailable</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOne" xml:space="preserve"><value>Skipped {0} unsafe archive entry.</value></data>
+  <data name="SkippedUnsafeArchiveEntriesOther" xml:space="preserve"><value>Skipped {0} unsafe archive entries.</value></data>
+  <data name="ArchiveChooseAtLeastOneItem" xml:space="preserve"><value>Choose at least one item to archive.</value></data>
+  <data name="ArchiveCannotReplaceSource" xml:space="preserve"><value>The archive cannot replace one of the items being archived.</value></data>
+  <data name="ArchiveFolderNameExists" xml:space="preserve"><value>A folder with this name already exists.</value></data>
+  <data name="ArchiveFileNameExists" xml:space="preserve"><value>An archive with this name already exists.</value></data>
+  <data name="ArchiveSourceUnavailable" xml:space="preserve"><value>An archive source is unavailable.</value></data>
+  <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} does not support this compression level.</value></data>
+  <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>The archive contains folders that are nested too deeply.</value></data>
+  <data name="IndexedRootUnavailable" xml:space="preserve"><value>Indexed root is unavailable.</value></data>
+</root>

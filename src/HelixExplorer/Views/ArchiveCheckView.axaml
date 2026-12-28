@@ -2,9 +2,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:views="using:HelixExplorer.Views"
+             xmlns:loc="using:HelixExplorer.Localization"
              x:Class="HelixExplorer.Views.ArchiveCheckView"
              x:DataType="vm:ArchiveCheckViewModel"
-             AutomationProperties.Name="Check archive"
+             AutomationProperties.Name="{x:Static loc:UiStrings.CheckArchive}"
              KeyboardNavigation.TabNavigation="Cycle">
     <UserControl.Styles>
         <Style Selector="TextBlock.hint">
@@ -34,12 +35,12 @@
         <Grid RowDefinitions="Auto,*" RowSpacing="16">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="Check archive" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Static loc:UiStrings.CheckArchive}" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding ArchiveName}" ToolTip.Tip="{Binding ArchivePath}"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button Grid.Column="1" x:Name="CloseButton" Classes="action subtle" Padding="8" VerticalAlignment="Top"
-                        AutomationProperties.Name="Close archive check" ToolTip.Tip="Close (Esc)" Command="{Binding CloseCommand}">
+                        AutomationProperties.Name="{x:Static loc:UiStrings.CloseArchiveCheck}" ToolTip.Tip="{x:Static loc:UiStrings.CloseEsc}" Command="{Binding CloseCommand}">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
                 </Button>
             </Grid>
@@ -49,27 +50,27 @@
                     <StackPanel Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Integrity" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
-                                <TextBlock Classes="hint" Text="Read every file and compare it with the checksums stored in the archive."
+                                <TextBlock Text="{x:Static loc:UiStrings.ArchiveIntegrity}" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
+                                <TextBlock Classes="hint" Text="{x:Static loc:UiStrings.ArchiveIntegrityHint}"
                                            IsVisible="{Binding Support.CanTestIntegrity}" />
                                 <TextBlock x:Name="IntegrityLimitation" Classes="hint" Text="{Binding Support.IntegrityLimitation}"
                                            IsVisible="{Binding !Support.CanTestIntegrity}" />
                             </StackPanel>
                             <Panel Grid.Column="1" VerticalAlignment="Top">
-                                <Button x:Name="TestButton" Classes="action" Content="Test integrity"
+                                <Button x:Name="TestButton" Classes="action" Content="{x:Static loc:UiStrings.TestIntegrity}"
                                         Command="{Binding TestIntegrityCommand}" IsVisible="{Binding !IsTesting}" />
-                                <Button x:Name="StopTestButton" Classes="action" Content="Stop test"
+                                <Button x:Name="StopTestButton" Classes="action" Content="{x:Static loc:UiStrings.StopTest}"
                                         Command="{Binding StopTestCommand}" IsVisible="{Binding IsTesting}" />
                             </Panel>
                         </Grid>
                         <StackPanel Spacing="4" IsVisible="{Binding IsTesting}">
-                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding TestProgress}" AutomationProperties.Name="Integrity test progress" />
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding TestProgress}" AutomationProperties.Name="{x:Static loc:UiStrings.ArchiveIntegrityProgress}" />
                             <TextBlock Classes="hint" Text="{Binding TestProgressText}" TextWrapping="NoWrap" TextTrimming="PrefixCharacterEllipsis" />
                         </StackPanel>
                         <views:ArchiveOutcomeView x:Name="IntegrityResult" DataContext="{Binding IntegrityOutcome}"
                                                   IsVisible="{Binding $parent[views:ArchiveCheckView].((vm:ArchiveCheckViewModel)DataContext).IntegrityOutcome, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                         <ListBox x:Name="IssueList" Classes="results" MaxHeight="150" ItemsSource="{Binding Issues}" IsVisible="{Binding HasIssues}"
-                                 AutomationProperties.Name="Integrity problems">
+                                 AutomationProperties.Name="{x:Static loc:UiStrings.ArchiveIntegrityProblems}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ArchiveIssueRow">
                                     <StackPanel>
@@ -85,8 +86,8 @@
 
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="Compare with a folder" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
-                            <TextBlock Classes="hint" Text="Compare file paths and sizes without extracting anything."
+                            <TextBlock Text="{x:Static loc:UiStrings.CompareWithFolder}" FontSize="{DynamicResource HelixSectionFontSize}" FontWeight="SemiBold" />
+                            <TextBlock Classes="hint" Text="{x:Static loc:UiStrings.CompareWithFolderHint}"
                                        IsVisible="{Binding CanCompareFolder}" />
                             <TextBlock x:Name="ComparisonLimitation" Classes="hint" Text="{Binding Support.ComparisonLimitation}"
                                        IsVisible="{Binding !CanCompareFolder}" />
@@ -95,23 +96,23 @@
                             <TextBlock x:Name="FolderText" Text="{Binding FolderPath}" ToolTip.Tip="{Binding FolderPath}"
                                        IsVisible="{Binding HasFolder}" TextTrimming="PrefixCharacterEllipsis" />
                             <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                <Button x:Name="ChooseFolderButton" Classes="action" Content="Choose folder…" Command="{Binding ChooseFolderCommand}" />
-                                <Button x:Name="CompareButton" Classes="action" Content="Compare" Command="{Binding CompareCommand}"
+                                <Button x:Name="ChooseFolderButton" Classes="action" Content="{x:Static loc:UiStrings.ChooseFolder}" Command="{Binding ChooseFolderCommand}" />
+                                <Button x:Name="CompareButton" Classes="action" Content="{x:Static loc:UiStrings.Compare}" Command="{Binding CompareCommand}"
                                         IsVisible="{Binding !IsComparing}" />
-                                <Button x:Name="StopCompareButton" Classes="action" Content="Stop comparing" Command="{Binding StopComparisonCommand}"
+                                <Button x:Name="StopCompareButton" Classes="action" Content="{x:Static loc:UiStrings.StopComparing}" Command="{Binding StopComparisonCommand}"
                                         IsVisible="{Binding IsComparing}" />
-                                <CheckBox x:Name="ShowMatchesField" Content="Show matching files" IsChecked="{Binding ShowMatches}"
+                                <CheckBox x:Name="ShowMatchesField" Content="{x:Static loc:UiStrings.ShowMatchingFiles}" IsChecked="{Binding ShowMatches}"
                                           IsVisible="{Binding HasMatches}" />
                             </WrapPanel>
                         </StackPanel>
                         <StackPanel Spacing="4" IsVisible="{Binding IsComparing}">
-                            <ProgressBar IsIndeterminate="{Binding IsComparing}" AutomationProperties.Name="Comparison progress" />
+                            <ProgressBar IsIndeterminate="{Binding IsComparing}" AutomationProperties.Name="{x:Static loc:UiStrings.ComparisonProgress}" />
                             <TextBlock Classes="hint" Text="{Binding CompareProgressText}" TextWrapping="NoWrap" TextTrimming="PrefixCharacterEllipsis" />
                         </StackPanel>
                         <views:ArchiveOutcomeView x:Name="ComparisonResult" DataContext="{Binding ComparisonOutcome}"
                                                   IsVisible="{Binding $parent[views:ArchiveCheckView].((vm:ArchiveCheckViewModel)DataContext).ComparisonOutcome, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                         <ListBox x:Name="ComparisonList" Classes="results" MaxHeight="220" ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}"
-                                 AutomationProperties.Name="Compared files">
+                                 AutomationProperties.Name="{x:Static loc:UiStrings.ComparedFiles}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ArchiveComparisonRow">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">

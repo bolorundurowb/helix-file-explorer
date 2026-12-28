@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:views="using:HelixExplorer.Views"
@@ -42,7 +43,7 @@
                 BorderBrush="{DynamicResource HelixBorderColor}"
                 BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="Preview"
+                <TextBlock Text="{x:Static loc:UiStrings.PreviewPanePreview}"
                            FontSize="12"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"
@@ -53,8 +54,8 @@
                             Classes.active="{Binding IsRightPlacement}"
                             Command="{Binding SetPlacementCommand}"
                             CommandParameter="{x:Static settings:PreviewPanePlacement.Right}"
-                            ToolTip.Tip="Dock preview pane on the right"
-                            AutomationProperties.Name="Dock preview pane on the right">
+                            ToolTip.Tip="{x:Static loc:UiStrings.PreviewPaneDockPreviewPaneOnTheRight}"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.PreviewPaneDockPreviewPaneOnTheRight}">
                         <PathIcon Data="{DynamicResource HelixIconPanelRightGeometry}" Width="14" Height="14" />
                     </Button>
                     <Button x:Name="DockBottomButton"
@@ -62,16 +63,16 @@
                             Classes.active="{Binding IsBottomPlacement}"
                             Command="{Binding SetPlacementCommand}"
                             CommandParameter="{x:Static settings:PreviewPanePlacement.Bottom}"
-                            ToolTip.Tip="Dock preview pane at the bottom"
-                            AutomationProperties.Name="Dock preview pane at the bottom">
+                            ToolTip.Tip="{x:Static loc:UiStrings.PreviewPaneDockPreviewPaneAtTheBottom}"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.PreviewPaneDockPreviewPaneAtTheBottom}">
                         <PathIcon Data="{DynamicResource HelixIconPanelBottomGeometry}" Width="14" Height="14" />
                     </Button>
                     <Border Width="1" Height="16" Background="{DynamicResource HelixBorderColor}" Margin="2,0" />
                     <Button x:Name="ClosePreviewPaneButton"
                             Classes="toolButton placementButton"
                             Command="{Binding CloseCommand}"
-                            ToolTip.Tip="Hide preview pane (Alt+P)"
-                            AutomationProperties.Name="Hide preview pane">
+                            ToolTip.Tip="{x:Static loc:UiStrings.PreviewPaneHidePreviewPaneAltP}"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.PreviewPaneHidePreviewPane}">
                         <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="13" Height="13" />
                     </Button>
                 </StackPanel>
@@ -214,7 +215,7 @@
                                            HorizontalAlignment="Center"
                                            TextAlignment="Center"
                                            TextWrapping="Wrap" />
-                                <Button Classes="action primary compact" Content="Open file" Command="{Binding OpenFileCommand}"
+                                <Button Classes="action primary compact" Content="{x:Static loc:UiStrings.PreviewPaneOpenFile}" Command="{Binding OpenFileCommand}"
                                         HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
@@ -241,32 +242,32 @@
                             Padding="10,8">
                         <StackPanel Spacing="6">
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Type" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneType}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemType}" ToolTip.Tip="{Binding ItemType}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneSize}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" IsVisible="{Binding !HasFolderSize}" />
                                 <views:FolderSizeControl x:Name="RightFolderSize" Grid.Column="1" IsVisible="{Binding HasFolderSize}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneDimensions}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageDimensions}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Format" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneFormat}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageFormat}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8" IsVisible="{Binding HasFontMetadata}">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Font" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneFont}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding FontSummary}" ToolTip.Tip="{Binding FontSummary}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Modified" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneModified}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemModified}" />
                             </Grid>
                             <Grid ColumnDefinitions="78,*" ColumnSpacing="8">
-                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="Location" />
+                                <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneLocation}" />
                                 <TextBlock Grid.Column="1" Classes="metaValue"
                                            Text="{Binding ItemLocation}"
                                            TextTrimming="PrefixCharacterEllipsis"
@@ -328,7 +329,7 @@
                                            FontSize="{DynamicResource HelixCaptionFontSize}"
                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                            HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
-                                <Button Classes="action primary compact" Content="Open file" Command="{Binding OpenFileCommand}"
+                                <Button Classes="action primary compact" Content="{x:Static loc:UiStrings.PreviewPaneOpenFile}" Command="{Binding OpenFileCommand}"
                                         HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
@@ -351,28 +352,28 @@
                             </StackPanel>
                             <StackPanel Spacing="5">
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Type" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneType}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemType}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Size" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneSize}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemSize}" IsVisible="{Binding !HasFolderSize}" />
                                     <views:FolderSizeControl x:Name="BottomFolderSize" Grid.Column="1" IsVisible="{Binding HasFolderSize}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Dimensions" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneDimensions}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageDimensions}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8" IsVisible="{Binding HasImageMetadata}">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Format" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneFormat}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ImageFormat}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Modified" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneModified}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue" Text="{Binding ItemModified}" />
                                 </Grid>
                                 <Grid ColumnDefinitions="76,*" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="Location" />
+                                    <TextBlock Grid.Column="0" Classes="metaLabel" Text="{x:Static loc:UiStrings.PreviewPaneLocation}" />
                                     <TextBlock Grid.Column="1" Classes="metaValue"
                                                Text="{Binding ItemLocation}"
                                                TextTrimming="PrefixCharacterEllipsis"

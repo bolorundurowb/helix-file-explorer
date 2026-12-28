@@ -462,7 +462,7 @@ public sealed partial class PaneView : UserControl
 
             if (item.Tag is "SelectionCount")
             {
-                item.Header = $"{count} selected";
+                item.Header = UiStrings.Format("Selected", count);
                 item.IsVisible = count > 1;
                 continue;
             }

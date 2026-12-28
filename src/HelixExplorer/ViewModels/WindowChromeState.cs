@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.Formatting;
 using HelixExplorer.Core.Session;
 
@@ -69,14 +70,14 @@ public static class ChromeFocusCycle
 public static class ListingSummaryText
 {
     public static string Items(int count)
-        => count == 1 ? "1 item" : $"{count} items";
+        => count == 1 ? UiStrings.Get("1Item") : UiStrings.Format("Items", count);
 
     public static string? Selection(int selectedCount, IEnumerable<EntryItemViewModel> selected)
     {
         if (selectedCount <= 0)
             return null;
 
-        var label = selectedCount == 1 ? "1 selected" : $"{selectedCount} selected";
+        var label = selectedCount == 1 ? UiStrings.Get("1Selected") : UiStrings.Format("Selected", selectedCount);
         long bytes = 0;
         var known = false;
         foreach (var entry in selected)

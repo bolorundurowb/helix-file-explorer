@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 
@@ -15,7 +16,7 @@ internal sealed class MacNetworkLocationProvider(MacVolumeProvider volumes, MacN
         foreach (var server in servers)
         {
             var url = new UriBuilder("smb", server.Host, server.Port == 445 ? -1 : server.Port).Uri.AbsoluteUri;
-            locations.Add(new NetworkLocationInfo(url, server.Name, "SMB server"));
+            locations.Add(new NetworkLocationInfo(url, server.Name, DomainStrings.Get("SMBServer")));
         }
 
         return success ? NetworkDiscoveryResult.From(locations) : NetworkDiscoveryResult.Failed(locations);

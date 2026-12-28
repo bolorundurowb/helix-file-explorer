@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:services="using:HelixExplorer.Services"
@@ -56,7 +57,7 @@
         <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
             <!-- Header -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
-                <TextBlock Text="Status centre"
+                <TextBlock Text="{x:Static loc:UiStrings.StatusCentreFlyoutStatusCentre}"
                            FontWeight="SemiBold"
                            FontSize="{DynamicResource HelixSectionFontSize}"
                            VerticalAlignment="Center" />
@@ -64,8 +65,8 @@
                         Command="{Binding StatusCentre.TogglePinCommand}"
                         Classes="toolButton"
                         Padding="6,4"
-                        AutomationProperties.Name="Pin status centre"
-                        ToolTip.Tip="Keep the status centre open">
+                        AutomationProperties.Name="{x:Static loc:UiStrings.StatusCentreFlyoutPinStatusCentre}"
+                        ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutKeepTheStatusCentreOpen}">
                     <Panel>
                         <PathIcon Data="{DynamicResource HelixIconPinGeometry}"
                                   Width="14" Height="14"
@@ -80,8 +81,8 @@
                         Command="{Binding CloseStatusCentreCommand}"
                         Classes="toolButton"
                         Padding="6,4"
-                        AutomationProperties.Name="Close status centre"
-                        ToolTip.Tip="Close status centre">
+                        AutomationProperties.Name="{x:Static loc:UiStrings.StatusCentreFlyoutCloseStatusCentre}"
+                        ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutCloseStatusCentre}">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
                               Width="14" Height="14" />
                 </Button>
@@ -90,7 +91,7 @@
             <!-- Active operation -->
             <Grid Grid.Row="1" RowDefinitions="Auto,Auto" DataContext="{Binding OperationReporter}">
                 <StackPanel IsVisible="{Binding HasActive}" Spacing="6" Margin="0,0,0,10">
-                    <TextBlock Text="Active"
+                    <TextBlock Text="{x:Static loc:UiStrings.StatusCentreFlyoutActive}"
                                FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -176,7 +177,7 @@
                                             IsVisible="{Binding CanPauseOperation}"
                                             Classes="toolButton"
                                             Padding="6,4"
-                                            ToolTip.Tip="Pause operation">
+                                            ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutPauseOperation}">
                                         <PathIcon Data="{DynamicResource HelixIconPauseGeometry}"
                                                   Width="14" Height="14" />
                                     </Button>
@@ -184,7 +185,7 @@
                                             IsVisible="{Binding CanResumeOperation}"
                                             Classes="toolButton"
                                             Padding="6,4"
-                                            ToolTip.Tip="Resume operation">
+                                            ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutResumeOperation}">
                                         <PathIcon Data="{DynamicResource HelixIconPlayGeometry}"
                                                   Width="14" Height="14" />
                                     </Button>
@@ -192,7 +193,7 @@
                                             IsVisible="{Binding CanCancelOperation}"
                                             Classes="toolButton"
                                             Padding="6,4"
-                                            ToolTip.Tip="Cancel operation">
+                                            ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutCancelOperation}">
                                         <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
                                                   Width="14" Height="14"
                                                   Foreground="{DynamicResource HelixIconDeleteBrush}" />
@@ -204,7 +205,7 @@
                 </StackPanel>
 
                 <TextBlock Grid.Row="1"
-                           Text="No file operations yet."
+                           Text="{x:Static loc:UiStrings.StatusCentreFlyoutNoFileOperationsYet}"
                            FontSize="12"
                            Opacity="0.6"
                            Margin="0,4,0,8"
@@ -227,12 +228,12 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
                         <Button x:Name="PauseAllQueueButton"
                                 Classes="statusChipAction"
-                                Content="Pause all"
+                                Content="{x:Static loc:UiStrings.StatusCentreFlyoutPauseAll}"
                                 IsVisible="{Binding !IsQueuePaused}"
                                 Command="{Binding PauseAllQueueCommand}" />
                         <Button x:Name="ResumeAllQueueButton"
                                 Classes="statusChipAction"
-                                Content="Resume all"
+                                Content="{x:Static loc:UiStrings.StatusCentreFlyoutResumeAll}"
                                 IsVisible="{Binding IsQueuePaused}"
                                 Command="{Binding ResumeAllQueueCommand}" />
                     </StackPanel>
@@ -276,8 +277,8 @@
                                         <Button Classes="toolButton"
                                                 Padding="4"
                                                 IsEnabled="{Binding CanMoveUp}"
-                                                ToolTip.Tip="Move earlier in queue"
-                                                AutomationProperties.Name="Move earlier in queue"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutMoveEarlierInQueue}"
+                                                AutomationProperties.Name="{x:Static loc:UiStrings.StatusCentreFlyoutMoveEarlierInQueue}"
                                                 Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).MoveQueuedUpCommand}"
                                                 CommandParameter="{Binding Id}">
                                             <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="11" Height="11" />
@@ -285,16 +286,16 @@
                                         <Button Classes="toolButton"
                                                 Padding="4"
                                                 IsEnabled="{Binding CanMoveDown}"
-                                                ToolTip.Tip="Move later in queue"
-                                                AutomationProperties.Name="Move later in queue"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutMoveLaterInQueue}"
+                                                AutomationProperties.Name="{x:Static loc:UiStrings.StatusCentreFlyoutMoveLaterInQueue}"
                                                 Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).MoveQueuedDownCommand}"
                                                 CommandParameter="{Binding Id}">
                                             <PathIcon Data="{DynamicResource HelixIconArrowDownGeometry}" Width="11" Height="11" />
                                         </Button>
                                         <Button Classes="toolButton"
                                                 Padding="4"
-                                                ToolTip.Tip="Cancel queued operation"
-                                                AutomationProperties.Name="Cancel queued operation"
+                                                ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutCancelQueuedOperation}"
+                                                AutomationProperties.Name="{x:Static loc:UiStrings.StatusCentreFlyoutCancelQueuedOperation}"
                                                 Command="{Binding $parent[ItemsControl].((services:FileOperationReporter)DataContext).CancelQueuedCommand}"
                                                 CommandParameter="{Binding Id}">
                                             <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="11" Height="11"
@@ -313,7 +314,7 @@
                        DataContext="{Binding OperationReporter}"
                        IsVisible="{Binding HasCompleted}">
                 <TextBlock DockPanel.Dock="Top"
-                           Text="Recent"
+                           Text="{x:Static loc:UiStrings.StatusCentreFlyoutRecent}"
                            FontSize="{DynamicResource HelixCaptionFontSize}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
@@ -381,12 +382,12 @@
                                                     Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).RetryFailedOperationCommand}"
                                                     CommandParameter="{Binding}" />
                                             <Button Classes="statusChipAction"
-                                                    Content="Open destination"
+                                                    Content="{x:Static loc:UiStrings.StatusCentreFlyoutOpenDestination}"
                                                     IsVisible="{Binding HasDestination}"
                                                     Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).OpenStatusDestinationCommand}"
                                                     CommandParameter="{Binding DestinationPath}" />
                                             <Button Classes="statusChipAction"
-                                                    Content="Undo"
+                                                    Content="{x:Static loc:UiStrings.StatusCentreFlyoutUndo}"
                                                     IsVisible="{Binding CanUndo}"
                                                     Command="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).UndoFromStatusCentreCommand}" />
                                             <Button Classes="statusChipAction"
@@ -430,11 +431,11 @@
                     Margin="0,8,0,0"
                     Padding="0,8,0,0">
                 <Button Command="{Binding OperationReporter.ClearCompletedCommand}"
-                        Content="Clear history"
+                        Content="{x:Static loc:UiStrings.StatusCentreFlyoutClearHistory}"
                         Classes="toolButton"
                         Padding="8,4"
                         HorizontalAlignment="Left"
-                        ToolTip.Tip="Clear recent operation history" />
+                        ToolTip.Tip="{x:Static loc:UiStrings.StatusCentreFlyoutClearRecentOperationHistory}" />
             </Border>
         </Grid>
     </Border>

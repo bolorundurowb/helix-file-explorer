@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Infrastructure;
 
 namespace HelixExplorer.Core.FileSystem;
@@ -42,13 +43,13 @@ public sealed record FileOperationRetryRequest(
         {
             var parts = new List<string>(4);
             if (SucceededCount > 0)
-                parts.Add($"{SucceededCount} succeeded");
+                parts.Add(DomainStrings.Format("Succeeded", SucceededCount));
             if (FailedCount > 0)
-                parts.Add($"{FailedCount} failed");
+                parts.Add(DomainStrings.Format("Failed", FailedCount));
             if (SkippedCount > 0)
-                parts.Add($"{SkippedCount} skipped");
+                parts.Add(DomainStrings.Format("Skipped2", SkippedCount));
             if (CancelledCount > 0)
-                parts.Add($"{CancelledCount} cancelled");
+                parts.Add(DomainStrings.Format("Cancelled", CancelledCount));
             return string.Join(" · ", parts);
         }
     }
@@ -127,7 +128,7 @@ public static class FileOperationRetryPlanner
             }
             else
             {
-                outcomes.Add(new FileOperationItemOutcome(src, null, FileOperationItemStatus.Skipped, "Skipped"));
+                outcomes.Add(new FileOperationItemOutcome(src, null, FileOperationItemStatus.Skipped, DomainStrings.Get("Skipped")));
             }
         }
 
@@ -156,7 +157,7 @@ public static class FileOperationRetryPlanner
             foreach (var item in request.Outcomes)
             {
                 if (item.Status == FileOperationItemStatus.Failed)
-                    issues.Add(new RetryValidationIssue(item.SourcePath, "Destination folder no longer exists."));
+                    issues.Add(new RetryValidationIssue(item.SourcePath, DomainStrings.Get("DestinationFolderNoLongerExists")));
             }
 
             return new PreparedRetryPlan(request.Kind, request.DestinationDirectory, eligible, newConflicts, issues);
@@ -169,7 +170,7 @@ public static class FileOperationRetryPlanner
 
             if (!checker.Exists(item.SourcePath))
             {
-                issues.Add(new RetryValidationIssue(item.SourcePath, "Source item no longer exists."));
+                issues.Add(new RetryValidationIssue(item.SourcePath, DomainStrings.Get("SourceItemNoLongerExists")));
                 continue;
             }
 
@@ -233,7 +234,7 @@ public static class FileOperationRetryPlanner
             }
             else if (eligibleSet.Contains(item.SourcePath))
             {
-                reconciled.Add(item with { Status = FileOperationItemStatus.Skipped, Reason = "Skipped during retry" });
+                reconciled.Add(item with { Status = FileOperationItemStatus.Skipped, Reason = DomainStrings.Get("SkippedDuringRetry") });
             }
             else
             {

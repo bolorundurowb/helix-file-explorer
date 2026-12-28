@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:input="using:HelixExplorer.Input"
+        xmlns:converters="using:HelixExplorer.Converters"
         xmlns:vm="using:HelixExplorer.ViewModels"
         xmlns:views="using:HelixExplorer.Views"
         xmlns:controls="using:HelixExplorer.Controls"
@@ -88,8 +89,8 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Bottom"
                             Command="{Binding OpenSettingsCommand}"
-                            AutomationProperties.Name="Settings"
-                            ToolTip.Tip="Settings"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.MainSettings}"
+                            ToolTip.Tip="{x:Static loc:UiStrings.MainSettings}"
                             Padding="12,8"
                             Background="Transparent"
                             BorderBrush="{DynamicResource HelixBorderColor}"
@@ -99,7 +100,7 @@
                             Cursor="Hand">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}" Width="16" Height="16" />
-                            <TextBlock Text="Settings"
+                            <TextBlock Text="{x:Static loc:UiStrings.MainSettings}"
                                        IsVisible="{Binding !IsSidebarRail}"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource HelixSidebarFontSize}" />
@@ -110,8 +111,8 @@
                             DockPanel.Dock="Bottom"
                             Command="{Binding ResetSidebarSectionsCommand}"
                             IsVisible="{Binding HasHiddenSidebarSections}"
-                            AutomationProperties.Name="Restore sidebar sections"
-                            ToolTip.Tip="Restore hidden sidebar sections"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.MainRestoreSidebarSections}"
+                            ToolTip.Tip="{x:Static loc:UiStrings.MainRestoreHiddenSidebarSections}"
                             Padding="12,6"
                             Background="Transparent"
                             BorderBrush="{DynamicResource HelixBorderColor}"
@@ -119,7 +120,7 @@
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Left"
                             Cursor="Hand">
-                        <TextBlock Text="Restore sections"
+                        <TextBlock Text="{x:Static loc:UiStrings.MainRestoreSections}"
                                    IsVisible="{Binding !IsSidebarRail}"
                                    FontSize="{DynamicResource HelixSidebarSectionFontSize}"
                                    Foreground="{DynamicResource HelixAccentBrush}"
@@ -150,8 +151,8 @@
                                         Padding="4"
                                         CornerRadius="4"
                                         Cursor="Hand"
-                                        ToolTip.Tip="Dismiss"
-                                        AutomationProperties.Name="Dismiss undo">
+                                        ToolTip.Tip="{x:Static loc:UiStrings.MainDismiss}"
+                                        AutomationProperties.Name="{x:Static loc:UiStrings.MainDismissUndo}">
                                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
                                               Width="11" Height="11"
                                               Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -168,12 +169,12 @@
                                     HorizontalContentAlignment="Center"
                                     Cursor="Hand"
                                     ToolTip.Tip="{Binding PendingPinUndoToolTip}"
-                                    AutomationProperties.Name="Undo remove favourite">
+                                    AutomationProperties.Name="{x:Static loc:UiStrings.MainUndoRemoveFavourite}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
                                               Width="12" Height="12"
                                               Foreground="{DynamicResource HelixAccentBrush}" />
-                                    <TextBlock Text="Undo"
+                                    <TextBlock Text="{x:Static loc:UiStrings.MainUndo}"
                                                FontSize="12"
                                                FontWeight="SemiBold"
                                                VerticalAlignment="Center" />
@@ -190,7 +191,7 @@
                                              Classes="toolButton"
                                              Command="{Binding UndoRemovePinCommand}"
                                              ToolTip.Tip="{Binding PendingPinUndoToolTip}"
-                                             AutomationProperties.Name="Undo remove favourite">
+                                             AutomationProperties.Name="{x:Static loc:UiStrings.MainUndoRemoveFavourite}">
                             <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}"
                                       Width="14" Height="14"
                                       Foreground="{DynamicResource HelixAccentBrush}" />
@@ -238,21 +239,21 @@
                                                  Classes="toolButton"
                                                  WindowDecorationProperties.ElementRole="User"
                                                  Command="{Binding ToggleSidebarRailCommand}"
-                                                 ToolTip.Tip="Toggle sidebar rail"
-                                                 AutomationProperties.Name="Toggle sidebar rail">
+                                                 ToolTip.Tip="{x:Static loc:UiStrings.MainToggleSidebarRail}"
+                                                 AutomationProperties.Name="{x:Static loc:UiStrings.MainToggleSidebarRail}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="14" Height="14" />
                             </controls:ToolButton>
                         </Grid>
                     </Border>
 
                     <Button DockPanel.Dock="Top" Command="{Binding ShowWorkspacesCommand}"
-                            AutomationProperties.Name="Workspaces" ToolTip.Tip="Workspaces"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.MainWorkspaces}" ToolTip.Tip="{x:Static loc:UiStrings.MainWorkspaces}"
                             Background="Transparent" BorderThickness="0" CornerRadius="7" Cursor="Hand"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="4,6,4,0" Padding="8,7">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <PathIcon Data="{DynamicResource HelixIconGridGeometry}" Width="16" Height="16"
                                       Foreground="{DynamicResource HelixAccentBrush}" />
-                            <TextBlock Text="Workspaces" IsVisible="{Binding !IsSidebarRail}"
+                            <TextBlock Text="{x:Static loc:UiStrings.MainWorkspaces}" IsVisible="{Binding !IsSidebarRail}"
                                        FontSize="{DynamicResource HelixSidebarFontSize}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -267,7 +268,7 @@
                             Padding="6,6,6,8">
                         <StackPanel Spacing="6">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2" Margin="4,0">
-                                <TextBlock Text="Tabs"
+                                <TextBlock Text="{x:Static loc:UiStrings.MainTabs}"
                                            FontSize="{DynamicResource HelixSidebarSectionFontSize}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
@@ -276,16 +277,16 @@
                                                      Classes="toolButton"
                                                      Padding="4"
                                                      Command="{Binding NewTabCommand}"
-                                                     CommandId="file.newTab" Label="New Tab"
-                                                     AutomationProperties.Name="New Tab">
+                                                     CommandId="file.newTab" Label="{x:Static loc:UiStrings.MainNewTab}"
+                                                     AutomationProperties.Name="{x:Static loc:UiStrings.MainNewTab}">
                                     <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
                                 </controls:ToolButton>
                                 <controls:ToolButton Grid.Column="2"
                                                      Classes="toolButton"
                                                      Padding="4"
                                                      Command="{Binding CreateTabGroupForSelectedTabCommand}"
-                                                     ToolTip.Tip="New tab group"
-                                                     AutomationProperties.Name="New tab group">
+                                                     ToolTip.Tip="{x:Static loc:UiStrings.MainNewTabGroup}"
+                                                     AutomationProperties.Name="{x:Static loc:UiStrings.MainNewTabGroup}">
                                     <PathIcon Data="{DynamicResource HelixIconGroupGeometry}" Width="12" Height="12" />
                                 </controls:ToolButton>
                             </Grid>
@@ -293,13 +294,13 @@
                             <Grid ColumnDefinitions="*,Auto" Margin="2,0">
                                 <TextBox Classes="compactInput" x:Name="VerticalTabSearchBox"
                                          Text="{Binding TabSearchQuery, Mode=TwoWay}"
-                                         PlaceholderText="Search tabs or paths..."
+                                         PlaceholderText="{x:Static loc:UiStrings.MainSearchTabsOrPaths}"
                                          FontSize="12"
                                          MinHeight="26"
                                          Padding="8,3,26,3"
                                          CornerRadius="6"
                                          VerticalContentAlignment="Center"
-                                         AutomationProperties.Name="Search tabs"
+                                         AutomationProperties.Name="{x:Static loc:UiStrings.MainSearchTabs}"
                                          KeyDown="OnVerticalTabSearchKeyDown" />
                                 <Button Grid.Column="0"
                                         IsVisible="{Binding HasTabSearchQuery}"
@@ -311,8 +312,8 @@
                                         Background="Transparent"
                                         BorderThickness="0"
                                         Cursor="Hand"
-                                        ToolTip.Tip="Clear tab search"
-                                        AutomationProperties.Name="Clear tab search">
+                                        ToolTip.Tip="{x:Static loc:UiStrings.MainClearTabSearch}"
+                                        AutomationProperties.Name="{x:Static loc:UiStrings.MainClearTabSearch}">
                                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="10" Height="10" />
                                 </Button>
                             </Grid>
@@ -339,7 +340,7 @@
                                                         AutomationProperties.Name="{Binding Group.Name}">
                                                     <Button.ContextMenu>
                                                         <ContextMenu>
-                                                            <MenuItem Header="Ungroup"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainUngroup}"
                                                                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).UngroupTabGroupCommand}"
                                                                       CommandParameter="{Binding Group}" />
                                                         </ContextMenu>
@@ -397,23 +398,23 @@
                                                         GotFocus="OnVerticalTabPreviewGotFocus">
                                                     <Border.ContextMenu>
                                                         <ContextMenu Opening="OnCommandContextMenuOpening">
-                                                            <MenuItem Header="Pin tab" IsVisible="{Binding !Tab.IsPinned}"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainPinTab}" IsVisible="{Binding !Tab.IsPinned}"
                                                                       Command="{Binding Tab.TogglePinCommand}" />
-                                                            <MenuItem Header="Unpin tab" IsVisible="{Binding Tab.IsPinned}"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainUnpinTab}" IsVisible="{Binding Tab.IsPinned}"
                                                                       Command="{Binding Tab.TogglePinCommand}" />
-                                                            <MenuItem Header="Move up"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainMoveUp}"
                                                                       controls:CommandShortcut.CommandId="view.moveTabEarlier"
                                                                       Command="{Binding Tab.MoveEarlierCommand}" />
-                                                            <MenuItem Header="Move down"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainMoveDown}"
                                                                       controls:CommandShortcut.CommandId="view.moveTabLater"
                                                                       Command="{Binding Tab.MoveLaterCommand}" />
-                                                            <MenuItem Header="Remove from group"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainRemoveFromGroup}"
                                                                       IsVisible="{Binding Tab.HasGroup}"
                                                                       Command="{Binding Tab.RemoveFromGroupCommand}" />
                                                             <Separator />
-                                                            <MenuItem Header="Duplicate tab" IsVisible="{Binding Tab.IsBrowserTab}"
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainDuplicateTab}" IsVisible="{Binding Tab.IsBrowserTab}"
                                                                       Command="{Binding Tab.DuplicateCommand}" />
-                                                            <MenuItem Header="Close tab" Command="{Binding Tab.CloseCommand}" />
+                                                            <MenuItem Header="{x:Static loc:UiStrings.MainCloseTab}" Command="{Binding Tab.CloseCommand}" />
                                                         </ContextMenu>
                                                     </Border.ContextMenu>
                                                     <Grid ColumnDefinitions="3,Auto,Auto,*,Auto" MinHeight="28" Margin="0,1"
@@ -474,8 +475,8 @@
                                                                 Margin="0,0,2,0"
                                                                 VerticalAlignment="Center"
                                                                 Cursor="Hand"
-                                                                ToolTip.Tip="Close tab"
-                                                                AutomationProperties.Name="Close tab">
+                                                                ToolTip.Tip="{x:Static loc:UiStrings.MainCloseTab}"
+                                                                AutomationProperties.Name="{x:Static loc:UiStrings.MainCloseTab}">
                                                             <PathIcon Data="{DynamicResource HelixIconDismissGeometry}"
                                                                       Width="10" Height="10"
                                                                       Opacity="0.7" />
@@ -506,7 +507,7 @@
                                      BorderThickness="0"
                                      MaxHeight="220"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     AutomationProperties.Name="Vertical tabs rail">
+                                     AutomationProperties.Name="{x:Static loc:UiStrings.MainVerticalTabsRail}">
                                 <ListBox.Styles>
                                     <Style Selector="ListBoxItem">
                                         <Setter Property="Padding" Value="0" />
@@ -563,8 +564,8 @@
                             <controls:ToolButton Classes="toolButton"
                                                  HorizontalAlignment="Center"
                                                  Command="{Binding NewTabCommand}"
-                                                 CommandId="file.newTab" Label="New Tab"
-                                                 AutomationProperties.Name="New Tab">
+                                                 CommandId="file.newTab" Label="{x:Static loc:UiStrings.MainNewTab}"
+                                                 AutomationProperties.Name="{x:Static loc:UiStrings.MainNewTab}">
                                 <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="12" Height="12" />
                             </controls:ToolButton>
                         </StackPanel>
@@ -622,27 +623,27 @@
                                             <ContextMenu Opening="OnSidebarContextMenuOpening"
                                                          x:DataType="vm:SidebarItemViewModel"
                                                          Tag="{Binding}">
-                                                <MenuItem Header="Rename label"
+                                                <MenuItem Tag="RenameLabel" Header="{x:Static loc:UiStrings.MainRenameLabel}"
                                                           InputGesture="F2"
                                                           Click="OnSidebarRenameLabelClick">
                                                     <MenuItem.Icon>
                                                         <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
-                                                <MenuItem Header="Restore original label"
+                                                <MenuItem Tag="RestoreOriginalLabel" Header="{x:Static loc:UiStrings.MainRestoreOriginalLabel}"
                                                           Click="OnSidebarRestoreLabelClick">
                                                     <MenuItem.Icon>
                                                         <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
-                                                <MenuItem Header="Move up"
+                                                <MenuItem Tag="MoveUp" Header="{x:Static loc:UiStrings.MainMoveUp}"
                                                           InputGesture="Alt+Up"
                                                           Click="OnSidebarMoveUpClick">
                                                     <MenuItem.Icon>
                                                         <PathIcon Data="{DynamicResource HelixSortAscendingGeometry}" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
-                                                <MenuItem Header="Move down"
+                                                <MenuItem Tag="MoveDown" Header="{x:Static loc:UiStrings.MainMoveDown}"
                                                           InputGesture="Alt+Down"
                                                           Click="OnSidebarMoveDownClick">
                                                     <MenuItem.Icon>
@@ -650,8 +651,8 @@
                                                     </MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator Tag="PinnedActionsSeparator" />
-                                                <MenuItem Header="{x:Static loc:UiStrings.AddToFavourites}" Click="OnSidebarPinClick" />
-                                                <MenuItem Header="{x:Static loc:UiStrings.RemoveFromFavourites}" Click="OnSidebarUnpinClick" />
+                                                <MenuItem Tag="AddToFavourites" Header="{x:Static loc:UiStrings.AddToFavourites}" Click="OnSidebarPinClick" />
+                                                <MenuItem Tag="RemoveFromFavourites" Header="{x:Static loc:UiStrings.RemoveFromFavourites}" Click="OnSidebarUnpinClick" />
                                             </ContextMenu>
                                         </Border.ContextMenu>
                                         <Grid ColumnDefinitions="3,Auto,*" MinHeight="{DynamicResource HelixRowHeight}">
@@ -745,7 +746,7 @@
                                                                 CornerRadius="4"
                                                                 Padding="5,1"
                                                                 VerticalAlignment="Center">
-                                                            <TextBlock Text="Opening…"
+                                                            <TextBlock Text="{x:Static loc:UiStrings.MainOpening}"
                                                                        FontSize="10"
                                                                        FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource HelixEntryForegroundBrush}" />
@@ -767,7 +768,7 @@
                                                              BorderBrush="{DynamicResource HelixFocusBorderBrush}"
                                                              BorderThickness="1.5"
                                                              VerticalContentAlignment="Center"
-                                                             AutomationProperties.Name="Rename favourite label"
+                                                             AutomationProperties.Name="{x:Static loc:UiStrings.MainRenameFavouriteLabel}"
                                                              KeyDown="OnSidebarRenameKeyDown"
                                                              LostFocus="OnSidebarRenameLostFocus"
                                                              PropertyChanged="OnRenameEditorPropertyChanged" />
@@ -832,10 +833,10 @@
                         <controls:ToolButton Grid.Column="1"
                                              Classes="toolButton"
                                              Command="{Binding OpenTabSearchCommand}"
-                                             CommandId="view.searchTabs" Label="Search tabs"
-                                             AutomationProperties.Name="All tabs"
+                                             CommandId="view.searchTabs" Label="{x:Static loc:UiStrings.MainSearchTabs}"
+                                             AutomationProperties.Name="{x:Static loc:UiStrings.MainAllTabs}"
                                              WindowDecorationProperties.ElementRole="User">
-                            <TextBlock Text="All tabs" FontSize="12" />
+                            <TextBlock Text="{x:Static loc:UiStrings.MainAllTabs}" FontSize="12" />
                         </controls:ToolButton>
                     </Grid>
                     <!-- Keep ElementRole=User only on interactive controls so empty strip space stays a drag surface. -->
@@ -852,8 +853,8 @@
                                 Click="OnTabScrollLeftClick"
                                 IsVisible="False"
                                 IsEnabled="False"
-                                ToolTip.Tip="Scroll tabs left"
-                                AutomationProperties.Name="Scroll tabs left"
+                                ToolTip.Tip="{x:Static loc:UiStrings.MainScrollTabsLeft}"
+                                AutomationProperties.Name="{x:Static loc:UiStrings.MainScrollTabsLeft}"
                                 WindowDecorationProperties.ElementRole="User">
                             <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}"
                                       Width="14" Height="14"
@@ -993,11 +994,11 @@
                                                                   Data="{DynamicResource HelixIconPinGeometry}"
                                                                   Foreground="{DynamicResource HelixAccentBrush}"
                                                                   IsVisible="{Binding IsPinned}"
-                                                                  AutomationProperties.Name="Pinned tab" />
+                                                                  AutomationProperties.Name="{x:Static loc:UiStrings.MainPinnedTab}" />
                                                         <TextBox Classes="inlineInput" Grid.Column="1" x:Name="TabLabelEditor"
                                                                  Margin="4,0" Padding="4,0" MinHeight="22"
                                                                  VerticalContentAlignment="Center"
-                                                                 AutomationProperties.Name="Tab label"
+                                                                 AutomationProperties.Name="{x:Static loc:UiStrings.MainTabLabel}"
                                                                  IsVisible="{Binding IsEditingLabel}"
                                                                  Text="{Binding LabelDraft, Mode=TwoWay}"
                                                                  PropertyChanged="OnRenameEditorPropertyChanged"
@@ -1013,7 +1014,7 @@
                                                                    Margin="8,0,4,0" />
                                                         <controls:ToolButton x:Name="TabClose"
                                                                              Grid.Column="2"
-                                                                             Label="Close tab"
+                                                                             Label="{x:Static loc:UiStrings.MainCloseTab}"
                                                                              CommandId="file.closeTab"
                                                                              Command="{Binding CloseCommand}"
                                                                              Width="24"
@@ -1054,35 +1055,35 @@
                                                 </Grid>
                                                 <Border.ContextMenu>
                                                     <ContextMenu>
-                                                        <MenuItem Header="Pin tab" IsVisible="{Binding !IsPinned}"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainPinTab}" IsVisible="{Binding !IsPinned}"
                                                                   Command="{Binding TogglePinCommand}" />
-                                                        <MenuItem Header="Unpin tab" IsVisible="{Binding IsPinned}"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainUnpinTab}" IsVisible="{Binding IsPinned}"
                                                                   Command="{Binding TogglePinCommand}" />
-                                                        <MenuItem Header="Rename tab" IsVisible="{Binding IsBrowserTab}"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainRenameTab}" IsVisible="{Binding IsBrowserTab}"
                                                                   Command="{Binding RenameTabCommand}" />
-                                                        <MenuItem Header="Reset tab label" IsVisible="{Binding HasLabel}"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainResetTabLabel}" IsVisible="{Binding HasLabel}"
                                                                   Command="{Binding ResetLabelCommand}" />
                                                         <Separator />
-                                                        <MenuItem Header="Change tab colour"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainChangeTabColour}"
                                                                   Tag="{x:Static settings:TabTintPalette.All}">
                                                             <MenuItem.Icon>
                                                                 <PathIcon
                                                                     Data="{DynamicResource HelixIconColorGeometry}" />
                                                             </MenuItem.Icon>
                                                         </MenuItem>
-                                                        <MenuItem Header="Clear tab colour"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainClearTabColour}"
                                                                   Command="{Binding ClearTintCommand}" />
                                                         <Separator />
-                                                        <MenuItem Header="Duplicate tab" IsVisible="{Binding IsBrowserTab}"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainDuplicateTab}" IsVisible="{Binding IsBrowserTab}"
                                                                   Command="{Binding DuplicateCommand}" />
-                                                        <MenuItem Header="Close tabs to the right"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainCloseTabsToTheRight}"
                                                                   Command="{Binding CloseTabsToRightCommand}" />
-                                                        <MenuItem Header="Close tabs to the left"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainCloseTabsToTheLeft}"
                                                                   Command="{Binding CloseTabsToLeftCommand}" />
-                                                        <MenuItem Header="Close other tabs"
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainCloseOtherTabs}"
                                                                   Command="{Binding CloseOtherTabsCommand}" />
                                                         <Separator />
-                                                        <MenuItem Header="Close tab" Command="{Binding CloseCommand}" />
+                                                        <MenuItem Header="{x:Static loc:UiStrings.MainCloseTab}" Command="{Binding CloseCommand}" />
                                                     </ContextMenu>
                                                 </Border.ContextMenu>
                                             </Border>
@@ -1096,8 +1097,8 @@
                                         BorderThickness="0"
                                         VerticalAlignment="Center"
                                         Cursor="Hand"
-                                        CommandId="file.newTab" Label="New Tab"
-                                        AutomationProperties.Name="New Tab"
+                                        CommandId="file.newTab" Label="{x:Static loc:UiStrings.MainNewTab}"
+                                        AutomationProperties.Name="{x:Static loc:UiStrings.MainNewTab}"
                                         WindowDecorationProperties.ElementRole="User">
                                     <PathIcon Data="{DynamicResource HelixIconAddGeometry}"
                                               Width="12" Height="12"
@@ -1116,8 +1117,8 @@
                                 Click="OnTabScrollRightClick"
                                 IsVisible="False"
                                 IsEnabled="False"
-                                ToolTip.Tip="Scroll tabs right"
-                                AutomationProperties.Name="Scroll tabs right"
+                                ToolTip.Tip="{x:Static loc:UiStrings.MainScrollTabsRight}"
+                                AutomationProperties.Name="{x:Static loc:UiStrings.MainScrollTabsRight}"
                                 WindowDecorationProperties.ElementRole="User">
                             <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}"
                                       Width="14" Height="14"
@@ -1131,10 +1132,10 @@
                                              Margin="4,0,4,0"
                                              VerticalAlignment="Center"
                                              Command="{Binding OpenTabSearchCommand}"
-                                             CommandId="view.searchTabs" Label="Search tabs"
-                                             AutomationProperties.Name="All tabs"
+                                             CommandId="view.searchTabs" Label="{x:Static loc:UiStrings.MainSearchTabs}"
+                                             AutomationProperties.Name="{x:Static loc:UiStrings.MainAllTabs}"
                                              WindowDecorationProperties.ElementRole="User">
-                            <TextBlock Text="All tabs" FontSize="12" />
+                            <TextBlock Text="{x:Static loc:UiStrings.MainAllTabs}" FontSize="12" />
                         </controls:ToolButton>
                     </Grid>
                     </Panel>
@@ -1146,22 +1147,22 @@
                         Padding="8,6">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
-                            <controls:ToolButton Label="Back"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainBack}"
                                                  CommandId="navigation.back"
                                                  Command="{Binding SelectedTab.ActivePane.GoBackCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Forward"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainForward}"
                                                  CommandId="navigation.forward"
                                                  Command="{Binding SelectedTab.ActivePane.GoForwardCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Up"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainUp}"
                                                  CommandId="navigation.up"
                                                  Command="{Binding SelectedTab.ActivePane.GoUpCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Refresh"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainRefresh}"
                                                  CommandId="navigation.refresh"
                                                  Command="{Binding SelectedTab.ActivePane.RefreshCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowClockwiseGeometry}" Width="16"
@@ -1189,7 +1190,7 @@
                                             Margin="4,0">
                                     <PathIcon Data="{DynamicResource HelixIconSettingsGeometry}"
                                               Width="16" Height="16" />
-                                    <TextBlock Text="Settings" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Static loc:UiStrings.MainSettings}" FontSize="14" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Panel IsVisible="{Binding IsBrowserTab}">
                                     <views:Omnibar x:Name="AddressOmnibar"
@@ -1201,7 +1202,7 @@
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                             <!-- The omnibar query field carries its own magnifier, so this entry point hides while it is open. -->
                             <Panel IsVisible="{Binding IsBrowserTab}">
-                                <controls:ToolButton Label="Filter"
+                                <controls:ToolButton Label="{x:Static loc:UiStrings.MainFilter}"
                                                      CommandId="view.filter"
                                                      Command="{Binding FocusFilterCommand}"
                                                      IsVisible="{Binding !SelectedTab.ActivePane.IsQueryMode, FallbackValue=True}"
@@ -1223,47 +1224,47 @@
                     <Grid x:Name="FileCommands" ColumnDefinitions="*,Auto" SizeChanged="OnFileCommandsSizeChanged">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2">
                             <StackPanel x:Name="CustomizableFileCommands" Orientation="Horizontal" Spacing="2">
-                            <controls:ToolButton Label="New folder"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainNewFolder}"
                                                  CommandId="file.newFolder"
                                                  Command="{Binding NewFolderCommand}"
                                                  Padding="6,4">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <PathIcon Data="{DynamicResource HelixIconAddCircleGeometry}" Width="14"
                                               Height="14" />
-                                    <TextBlock Text="New" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
+                                    <TextBlock Text="{x:Static loc:UiStrings.MainNew}" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                 </StackPanel>
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Cut"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainCut}"
                                                  CommandId="file.cut"
                                                  Command="{Binding CutCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconCutGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCutBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Copy"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainCopy}"
                                                  CommandId="file.copy"
                                                  Command="{Binding CopyCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconCopyGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconCopyBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Paste"
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainPaste}"
                                                  CommandId="file.paste"
                                                  Command="{Binding PasteCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPasteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconPasteBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Classes="secondary" Label="Rename"
+                            <controls:ToolButton Classes="secondary" Label="{x:Static loc:UiStrings.MainRename}"
                                                  CommandId="file.rename"
                                                  Command="{Binding RenameCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconRenameGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconRenameBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Classes="secondary" Label="Delete"
+                            <controls:ToolButton Classes="secondary" Label="{x:Static loc:UiStrings.MainDelete}"
                                                  CommandId="file.delete"
                                                  Command="{Binding DeleteCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconDeleteGeometry}" Width="16" Height="16"
                                           Foreground="{DynamicResource HelixIconDeleteBrush}" />
                             </controls:ToolButton>
-                            <controls:ToolButton Classes="secondary" Label="Copy path"
+                            <controls:ToolButton Classes="secondary" Label="{x:Static loc:UiStrings.MainCopyPath}"
                                                  CommandId="file.copyPath"
                                                  Command="{Binding CopyPathCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="16" Height="16"
@@ -1271,7 +1272,7 @@
                             </controls:ToolButton>
                             <controls:ToolButton x:Name="OpenInTerminalButton"
                                                  Classes="secondary"
-                                                 Label="Open in Terminal"
+                                                 Label="{x:Static loc:UiStrings.MainOpenInTerminal}"
                                                  CommandId="file.openInTerminal"
                                                  Command="{Binding OpenInTerminalCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconWindowConsoleGeometry}" Width="16" Height="16" />
@@ -1279,13 +1280,13 @@
                             </StackPanel>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" IsVisible="{Binding IsRecycleBinActive}" />
-                                <controls:ToolButton Label="Restore" IsVisible="{Binding IsRecycleBinActive}"
+                                <controls:ToolButton Label="{x:Static loc:UiStrings.MainRestore}" IsVisible="{Binding IsRecycleBinActive}"
                                                      Command="{Binding RestoreFromRecycleBinCommand}"
                                                      Padding="6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <PathIcon Data="{DynamicResource HelixIconRestoreGeometry}" Width="14"
                                                   Height="14" />
-                                        <TextBlock Text="Restore" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
+                                        <TextBlock Text="{x:Static loc:UiStrings.MainRestore}" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                     </StackPanel>
                                 </controls:ToolButton>
                                 <controls:ToolButton Label="{x:Static loc:UiStrings.EmptyRecycleBinButton}" IsVisible="{Binding IsRecycleBinActive}"
@@ -1295,18 +1296,18 @@
                                         <PathIcon Data="{DynamicResource HelixIconRecycleBinGeometry}" Width="14"
                                                   Height="14"
                                                   Foreground="{DynamicResource HelixIconDeleteBrush}" />
-                                        <TextBlock Text="Empty" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
+                                        <TextBlock Text="{x:Static loc:UiStrings.MainEmpty}" VerticalAlignment="Center" FontSize="{DynamicResource HelixMenuFontSize}" />
                                     </StackPanel>
                                 </controls:ToolButton>
                             </StackPanel>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
-                            <controls:ToolButton Label="Sort" Tag="{x:Static vm:CommandRegistry.SortMenu}">
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainSort}" Tag="{x:Static vm:CommandRegistry.SortMenu}">
                                 <PathIcon Data="{DynamicResource HelixIconArrowSortGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <controls:CommandMenuFlyout Opening="OnPaneCommandFlyoutOpening" />
                                 </Button.Flyout>
                             </controls:ToolButton>
-                            <controls:ToolButton AutomationProperties.Name="Group"
+                            <controls:ToolButton AutomationProperties.Name="{x:Static loc:UiStrings.MainGroup}"
                                                  Tag="{x:Static vm:CommandRegistry.GroupByMenu}"
                                                  IsEnabled="{Binding IsGridViewActive}"
                                                  ToolTip.Tip="{Binding GroupButtonToolTip}">
@@ -1317,7 +1318,7 @@
                             </controls:ToolButton>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-                            <controls:ToolButton Label="Selection">
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainSelection}">
                                 <StackPanel Orientation="Horizontal" Spacing="2">
                                     <PathIcon Data="{DynamicResource HelixIconSelectionGeometry}" Width="14"
                                               Height="14" />
@@ -1329,7 +1330,7 @@
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight"
                                                 Opening="OnWindowCommandFlyoutOpening">
-                                        <MenuItem Header="Select all"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainSelectAll}"
                                                   Command="{Binding SelectAllCommand}"
                                                   controls:CommandShortcut.CommandId="selection.all">
                                             <MenuItem.Icon>
@@ -1337,7 +1338,7 @@
                                                           Width="16" Height="16" />
                                             </MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="Invert selection"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainInvertSelection}"
                                                   Command="{Binding InvertSelectionCommand}"
                                                   controls:CommandShortcut.CommandId="selection.invert">
                                             <MenuItem.Icon>
@@ -1345,7 +1346,7 @@
                                                           Width="16" Height="16" />
                                             </MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="Clear selection"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainClearSelection}"
                                                   Command="{Binding ClearSelectionCommand}"
                                                   controls:CommandShortcut.CommandId="selection.clear">
                                             <MenuItem.Icon>
@@ -1356,13 +1357,13 @@
                                     </MenuFlyout>
                                 </Button.Flyout>
                             </controls:ToolButton>
-                            <controls:ToolButton Label="Layout">
+                            <controls:ToolButton Label="{x:Static loc:UiStrings.MainLayout}">
                                 <PathIcon Data="{DynamicResource HelixIconTableGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedRight">
                                         <Border Classes="layoutFlyout" MinWidth="320" Padding="12">
                                             <StackPanel Spacing="12">
-                                                <TextBlock Text="Layout"
+                                                <TextBlock Text="{x:Static loc:UiStrings.MainLayout}"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
                                                            Opacity="0.9" />
@@ -1371,12 +1372,12 @@
                                                             Classes.selected="{Binding IsDetailsViewActive}"
                                                             Command="{Binding SetViewModeCommand}"
                                                             CommandParameter="{x:Static models:LayoutMode.Details}"
-                                                            ToolTip.Tip="Details">
+                                                            ToolTip.Tip="{x:Static loc:UiStrings.MainDetails}">
                                                         <StackPanel Spacing="6" HorizontalAlignment="Center">
                                                             <PathIcon Data="{DynamicResource HelixIconTableGeometry}"
                                                                       Width="20" Height="20"
                                                                       HorizontalAlignment="Center" />
-                                                            <TextBlock Text="Details"
+                                                            <TextBlock Text="{x:Static loc:UiStrings.MainDetails}"
                                                                        FontSize="11"
                                                                        HorizontalAlignment="Center" />
                                                         </StackPanel>
@@ -1385,12 +1386,12 @@
                                                             Classes.selected="{Binding IsListViewActive}"
                                                             Command="{Binding SetViewModeCommand}"
                                                             CommandParameter="{x:Static models:LayoutMode.List}"
-                                                            ToolTip.Tip="List">
+                                                            ToolTip.Tip="{x:Static loc:UiStrings.MainList}">
                                                         <StackPanel Spacing="6" HorizontalAlignment="Center">
                                                             <PathIcon Data="{DynamicResource HelixIconListGeometry}"
                                                                       Width="20" Height="20"
                                                                       HorizontalAlignment="Center" />
-                                                            <TextBlock Text="List"
+                                                            <TextBlock Text="{x:Static loc:UiStrings.MainList}"
                                                                        FontSize="11"
                                                                        HorizontalAlignment="Center" />
                                                         </StackPanel>
@@ -1399,12 +1400,12 @@
                                                             Classes.selected="{Binding IsGridViewActive}"
                                                             Command="{Binding SetViewModeCommand}"
                                                             CommandParameter="{x:Static models:LayoutMode.Grid}"
-                                                            ToolTip.Tip="Grid">
+                                                            ToolTip.Tip="{x:Static loc:UiStrings.MainGrid}">
                                                         <StackPanel Spacing="6" HorizontalAlignment="Center">
                                                             <PathIcon Data="{DynamicResource HelixIconGridGeometry}"
                                                                       Width="20" Height="20"
                                                                       HorizontalAlignment="Center" />
-                                                            <TextBlock Text="Grid"
+                                                            <TextBlock Text="{x:Static loc:UiStrings.MainGrid}"
                                                                        FontSize="11"
                                                                        HorizontalAlignment="Center" />
                                                         </StackPanel>
@@ -1413,20 +1414,20 @@
                                                             Classes.selected="{Binding IsMillerViewActive}"
                                                             Command="{Binding SetViewModeCommand}"
                                                             CommandParameter="{x:Static models:LayoutMode.Miller}"
-                                                            ToolTip.Tip="Columns">
+                                                            ToolTip.Tip="{x:Static loc:UiStrings.MainColumns}">
                                                         <StackPanel Spacing="6" HorizontalAlignment="Center">
                                                             <PathIcon
                                                                 Data="{DynamicResource HelixIconLayoutColumnThreeGeometry}"
                                                                 Width="20" Height="20"
                                                                 HorizontalAlignment="Center" />
-                                                            <TextBlock Text="Columns"
+                                                            <TextBlock Text="{x:Static loc:UiStrings.MainColumns}"
                                                                        FontSize="11"
                                                                        HorizontalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
                                                 </UniformGrid>
 
-                                                <TextBlock Text="Size"
+                                                <TextBlock Text="{x:Static loc:UiStrings.MainSize}"
                                                            FontSize="12"
                                                            FontWeight="SemiBold"
                                                            Padding="0, 10, 0, 0"
@@ -1435,7 +1436,7 @@
                                                         Maximum="256"
                                                         Padding="0, -10, 0, 0"
                                                         Value="{Binding ActiveThumbnailSize, Mode=TwoWay}"
-                                                        ToolTip.Tip="{input:PlatformShortcutText 'Thumbnail size (Ctrl+Scroll in grid view)'}" />
+                                                        ToolTip.Tip="{input:PlatformShortcutText Key=ThumbnailSizeShortcut}" />
                                                 <Grid ColumnDefinitions="*,*,*,*" Margin="0, -15, 0, 10">
                                                     <PathIcon Grid.Column="0"
                                                               Data="{DynamicResource HelixIconListGeometry}"
@@ -1463,13 +1464,13 @@
 
                                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                                                     <TextBlock Grid.Row="0" Grid.Column="0"
-                                                               Text="Hidden items"
+                                                               Text="{x:Static loc:UiStrings.MainHiddenItems}"
                                                                VerticalAlignment="Center"
                                                                FontSize="12" />
                                                     <ToggleSwitch Grid.Row="0" Grid.Column="1"
                                                                   IsChecked="{Binding ShowHiddenFiles, Mode=TwoWay}" />
                                                     <TextBlock Grid.Row="1" Grid.Column="0"
-                                                               Text="File extensions"
+                                                               Text="{x:Static loc:UiStrings.MainFileExtensions}"
                                                                VerticalAlignment="Center"
                                                                FontSize="12"
                                                                Margin="0,8,0,0" />
@@ -1483,69 +1484,69 @@
                                 </Button.Flyout>
                             </controls:ToolButton>
                             <Border Width="1" Background="{DynamicResource HelixBorderColor}" Margin="4,4" />
-                            <controls:ToolButton Classes="secondary" Label="Dual pane"
+                            <controls:ToolButton Classes="secondary" Label="{x:Static loc:UiStrings.MainDualPane}"
                                                  CommandId="view.toggleDualPane"
                                                  Command="{Binding ToggleDualPaneCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelLeftGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <controls:ToolButton x:Name="PreviewPaneToggleButton"
                                                  Classes="secondary"
-                                                 Label="Preview pane"
+                                                 Label="{x:Static loc:UiStrings.MainPreviewPane}"
                                                  CommandId="view.togglePreviewPane"
                                                  Command="{Binding TogglePreviewPaneCommand}">
                                 <PathIcon Data="{DynamicResource HelixIconPanelRightGeometry}" Width="16" Height="16" />
                             </controls:ToolButton>
                             <StackPanel Classes="secondary" Orientation="Horizontal" Spacing="2">
                                 <controls:ToolButton x:Name="LinkNavigationButton"
-                                                     Label="Link navigation"
+                                                     Label="{x:Static loc:UiStrings.MainLinkNavigation}"
                                                      CommandId="view.toggleLinkedNavigation"
                                                      Command="{Binding SelectedTab.ToggleLinkedNavigationCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
                                     <PathIcon Data="{DynamicResource HelixIconLinkGeometry}" Width="15" Height="15" />
                                 </controls:ToolButton>
                                 <controls:ToolButton x:Name="CompareFoldersButton"
-                                                     Label="Compare folders"
+                                                     Label="{x:Static loc:UiStrings.MainCompareFolders}"
                                                      CommandId="view.compareFolders"
                                                      Command="{Binding SelectedTab.CompareFoldersCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
                                     <PathIcon Data="{DynamicResource HelixIconSelectionGeometry}" Width="15" Height="15" />
                                 </controls:ToolButton>
-                                <controls:ToolButton Label="Swap panes"
+                                <controls:ToolButton Label="{x:Static loc:UiStrings.MainSwapPanes}"
                                                      Command="{Binding SelectedTab.SwapPanesCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
                                     <PathIcon Data="{DynamicResource HelixIconArrowSwapGeometry}" Width="16" Height="16" />
                                 </controls:ToolButton>
-                                <controls:ToolButton Label="Flip split orientation"
+                                <controls:ToolButton Label="{x:Static loc:UiStrings.MainFlipSplitOrientation}"
                                                      Command="{Binding SelectedTab.FlipOrientationCommand}"
                                                      IsVisible="{Binding SelectedTab.IsDualPane}">
                                     <PathIcon Data="{DynamicResource HelixIconArrowAutofitHeightGeometry}" Width="14"
                                               Height="14" />
                                 </controls:ToolButton>
                             </StackPanel>
-                            <controls:ToolButton x:Name="MoreCommands" Label="More commands">
+                            <controls:ToolButton x:Name="MoreCommands" Label="{x:Static loc:UiStrings.MainMoreCommands}">
                                 <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight"
                                                 Opening="OnWindowCommandFlyoutOpening">
-                                        <MenuItem Header="Rename" Command="{Binding RenameCommand}" controls:CommandShortcut.CommandId="file.rename" />
-                                        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" controls:CommandShortcut.CommandId="file.delete" />
-                                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" controls:CommandShortcut.CommandId="file.copyPath" />
-                                        <MenuItem Header="Open in Terminal" Command="{Binding OpenInTerminalCommand}" controls:CommandShortcut.CommandId="file.openInTerminal" />
-                                        <MenuItem Header="Restore" Command="{Binding RestoreFromRecycleBinCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainRename}" Command="{Binding RenameCommand}" controls:CommandShortcut.CommandId="file.rename" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainDelete}" Command="{Binding DeleteCommand}" controls:CommandShortcut.CommandId="file.delete" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainCopyPath}" Command="{Binding CopyPathCommand}" controls:CommandShortcut.CommandId="file.copyPath" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainOpenInTerminal}" Command="{Binding OpenInTerminalCommand}" controls:CommandShortcut.CommandId="file.openInTerminal" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainRestore}" Command="{Binding RestoreFromRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <MenuItem Header="{x:Static loc:UiStrings.EmptyRecycleBinButton}" Command="{Binding EmptyRecycleBinCommand}"
                                                   IsVisible="{Binding IsRecycleBinActive}" />
                                         <Separator />
-                                        <MenuItem Header="Dual pane" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
-                                        <MenuItem Header="Link navigation" Command="{Binding SelectedTab.ToggleLinkedNavigationCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainDualPane}" Command="{Binding ToggleDualPaneCommand}" controls:CommandShortcut.CommandId="view.toggleDualPane" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainLinkNavigation}" Command="{Binding SelectedTab.ToggleLinkedNavigationCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
-                                        <MenuItem Header="Compare folders" Command="{Binding SelectedTab.CompareFoldersCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainCompareFolders}" Command="{Binding SelectedTab.CompareFoldersCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
-                                        <MenuItem Header="Find duplicate files…" Command="{Binding ShowDuplicateFilesCommand}" controls:CommandShortcut.CommandId="file.findDuplicates" />
-                                        <MenuItem Header="Preview pane" Command="{Binding TogglePreviewPaneCommand}" controls:CommandShortcut.CommandId="view.togglePreviewPane" />
-                                        <MenuItem Header="Swap panes" Command="{Binding SelectedTab.SwapPanesCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.FindDuplicateFilesMenu}" Command="{Binding ShowDuplicateFilesCommand}" controls:CommandShortcut.CommandId="file.findDuplicates" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainPreviewPane}" Command="{Binding TogglePreviewPaneCommand}" controls:CommandShortcut.CommandId="view.togglePreviewPane" />
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainSwapPanes}" Command="{Binding SelectedTab.SwapPanesCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
-                                        <MenuItem Header="Flip split orientation" Command="{Binding SelectedTab.FlipOrientationCommand}"
+                                        <MenuItem Header="{x:Static loc:UiStrings.MainFlipSplitOrientation}" Command="{Binding SelectedTab.FlipOrientationCommand}"
                                                   IsVisible="{Binding SelectedTab.IsDualPane}" />
                                     </MenuFlyout>
                                 </Button.Flyout>
@@ -1619,8 +1620,8 @@
                                 BorderThickness="0"
                                 Cursor="Hand"
                                 IsVisible="{Binding SelectedTab.ActivePane.RepositoryStatus.IsRepository, FallbackValue=False}"
-                                AutomationProperties.Name="Switch branch"
-                                ToolTip.Tip="Switch branch">
+                                AutomationProperties.Name="{x:Static loc:UiStrings.MainSwitchBranch}"
+                                ToolTip.Tip="{x:Static loc:UiStrings.MainSwitchBranch}">
                             <TextBlock Text="{Binding SelectedTab.ActivePane.RepositoryStatus.Display}"
                                        Foreground="{DynamicResource HelixAccentBrush}"
                                        FontSize="12"
@@ -1629,7 +1630,7 @@
                                 <Flyout Placement="TopEdgeAlignedLeft">
                                     <StackPanel Width="240" Spacing="6">
                                         <TextBox x:Name="BranchFilterBox"
-                                                 PlaceholderText="Filter branches"
+                                                 PlaceholderText="{x:Static loc:UiStrings.MainFilterBranches}"
                                                  TextChanged="OnBranchFilterChanged"
                                                  KeyDown="OnBranchFilterKeyDown" />
                                         <ListBox x:Name="BranchList"
@@ -1676,10 +1677,10 @@
                                        FontSize="12"
                                        IsVisible="{Binding StatusCentre.HasNote}" />
                             <Button x:Name="FileShelfButton" Classes="toolButton"
-                                    AutomationProperties.Name="File shelf" ToolTip.Tip="File shelf">
+                                    AutomationProperties.Name="{x:Static loc:UiStrings.MainFileShelf}" ToolTip.Tip="{x:Static loc:UiStrings.MainFileShelf}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <PathIcon Data="{DynamicResource HelixIconArrowExportGeometry}" Width="14" Height="14" />
-                                    <TextBlock Text="Shelf" />
+                                    <TextBlock Text="{x:Static loc:UiStrings.MainShelf}" />
                                     <Border Background="{DynamicResource HelixSelectionFillBrush}" CornerRadius="6" Padding="5,0"
                                             IsVisible="{Binding FileShelf.HasItems}">
                                         <TextBlock Text="{Binding FileShelf.Count}" FontSize="11" />
@@ -1694,9 +1695,9 @@
                             <Button x:Name="StatusCentreChip"
                                     Classes="toolButton"
                                     Command="{Binding ToggleStatusCentreCommand}"
-                                    AutomationProperties.Name="Status centre"
+                                    AutomationProperties.Name="{x:Static loc:UiStrings.MainStatusCentre}"
                                     AutomationProperties.AcceleratorKey="{input:PlatformShortcutText 'Ctrl+Shift+J'}"
-                                    ToolTip.Tip="{input:PlatformShortcutText 'Status centre (Ctrl+Shift+J)'}"
+                                    ToolTip.Tip="{input:PlatformShortcutText Key=StatusCentreShortcut}"
                                     Padding="6,2"
                                     Cursor="Hand">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -1760,7 +1761,7 @@
                                       FocusAdorner="{x:Null}"
                                       KeyboardIncrement="16"
                                       Background="Transparent"
-                                      AutomationProperties.Name="Resize preview pane"
+                                      AutomationProperties.Name="{x:Static loc:UiStrings.MainResizePreviewPane}"
                                       DragCompleted="OnPreviewSplitterDragCompleted" />
                         <Border x:Name="PreviewPaneHost"
                                 IsVisible="False"
@@ -1801,33 +1802,39 @@
                     BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
                     BoxShadow="0 12 30 0 #38000000" KeyboardNavigation.TabNavigation="Cycle">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,220,Auto" RowSpacing="10">
-                    <TextBlock Text="Batch rename" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Static loc:UiStrings.MainBatchRename}" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
                     <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
                         <ComboBox x:Name="BatchRuleField" ItemsSource="{Binding BatchRules}" SelectedItem="{Binding BatchRule}"
-                                  HorizontalAlignment="Stretch" AutomationProperties.Name="Rename rule" />
-                        <TextBox Grid.Column="1" PlaceholderText="Find or regular expression" Text="{Binding BatchPattern}" />
-                        <TextBox Grid.Column="2" PlaceholderText="Replacement or value" Text="{Binding BatchValue}" />
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:UiStrings.MainRenameRule}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="fileSystem:BatchRenameRule">
+                                    <TextBlock Text="{Binding ., Converter={x:Static converters:SettingsOptionConverter.Instance}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Grid.Column="1" PlaceholderText="{x:Static loc:UiStrings.MainFindOrRegularExpression}" Text="{Binding BatchPattern}" />
+                        <TextBox Grid.Column="2" PlaceholderText="{x:Static loc:UiStrings.MainReplacementOrValue}" Text="{Binding BatchValue}" />
                     </Grid>
-                    <CheckBox Grid.Row="2" Content="Preserve extension" IsChecked="{Binding BatchPreserveExtension}" />
+                    <CheckBox Grid.Row="2" Content="{x:Static loc:UiStrings.MainPreserveExtension}" IsChecked="{Binding BatchPreserveExtension}" />
                     <Grid Grid.Row="3" ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
                         <ComboBox ItemsSource="{Binding BatchPresets}" SelectedItem="{Binding SelectedBatchPreset}"
-                                  PlaceholderText="Choose a preset" HorizontalAlignment="Stretch">
+                                  PlaceholderText="{x:Static loc:UiStrings.MainChooseAPreset}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="fileSystem:BatchRenamePreset">
                                     <TextBlock Text="{Binding Name}" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBox Grid.Column="1" PlaceholderText="Preset name" Text="{Binding BatchPresetName}" />
-                        <Button Grid.Column="2" Classes="action" Content="Save preset"
+                        <TextBox Grid.Column="1" PlaceholderText="{x:Static loc:UiStrings.MainPresetName}" Text="{Binding BatchPresetName}" />
+                        <Button Grid.Column="2" Classes="action" Content="{x:Static loc:UiStrings.MainSavePreset}"
                                 Command="{Binding SaveBatchPresetCommand}" />
                     </Grid>
                     <DataGrid Grid.Row="4" ItemsSource="{Binding BatchRows}" AutoGenerateColumns="False" IsReadOnly="True"
                               x:DataType="vm:MainWindowViewModel">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Original name" Width="*" Binding="{Binding OriginalName, DataType=fileSystem:BatchRenameRow}" />
-                            <DataGridTextColumn Header="Proposed name" Width="*" Binding="{Binding ProposedName, DataType=fileSystem:BatchRenameRow}" />
-                            <DataGridTextColumn Header="Status" Width="*" Binding="{Binding Error, DataType=fileSystem:BatchRenameRow}" />
+                            <DataGridTextColumn Header="{x:Static loc:UiStrings.MainOriginalName}" Width="*" Binding="{Binding OriginalName, DataType=fileSystem:BatchRenameRow}" />
+                            <DataGridTextColumn Header="{x:Static loc:UiStrings.MainProposedName}" Width="*" Binding="{Binding ProposedName, DataType=fileSystem:BatchRenameRow}" />
+                            <DataGridTextColumn Header="{x:Static loc:UiStrings.MainStatus}" Width="*" Binding="{Binding Error, DataType=fileSystem:BatchRenameRow}" />
                         </DataGrid.Columns>
                     </DataGrid>
                     <Border Grid.Row="5" Padding="0,12,0,0" BorderThickness="0,1,0,0"
@@ -1837,9 +1844,9 @@
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}"
                                        VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Button Classes="action" Content="Cancel"
+                                <Button Classes="action" Content="{x:Static loc:UiStrings.MainCancel}"
                                         Command="{Binding CloseBatchRenameCommand}" />
-                                <Button Classes="action primary" Content="Rename files" Command="{Binding ApplyBatchRenameCommand}"
+                                <Button Classes="action primary" Content="{x:Static loc:UiStrings.MainRenameFiles}" Command="{Binding ApplyBatchRenameCommand}"
                                         IsEnabled="{Binding CanApplyBatchPreview}" />
                             </StackPanel>
                         </Grid>
@@ -1873,12 +1880,12 @@
                         <TextBox Classes="embeddedInput" x:Name="TabSearchOverlayInput"
                                  Grid.Column="1"
                                  Text="{Binding TabSearchQuery, Mode=TwoWay}"
-                                 PlaceholderText="Search tabs by label, group, or path..."
+                                 PlaceholderText="{x:Static loc:UiStrings.MainSearchTabsByLabelGroupOrPath}"
                                  BorderThickness="0"
                                  Background="Transparent"
                                  FontSize="13"
                                  VerticalContentAlignment="Center"
-                                 AutomationProperties.Name="Search tabs"
+                                 AutomationProperties.Name="{x:Static loc:UiStrings.MainSearchTabs}"
                                  KeyDown="OnTabSearchOverlayKeyDown" />
                         <Button Grid.Column="2"
                                 Command="{Binding CloseTabSearchCommand}"
@@ -1886,8 +1893,8 @@
                                 BorderThickness="0"
                                 Padding="4"
                                 Cursor="Hand"
-                                ToolTip.Tip="Close (Escape)"
-                                AutomationProperties.Name="Close tab search">
+                                ToolTip.Tip="{x:Static loc:UiStrings.MainCloseEscape}"
+                                AutomationProperties.Name="{x:Static loc:UiStrings.MainCloseTabSearch}">
                             <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="12" Height="12" />
                         </Button>
                     </Grid>

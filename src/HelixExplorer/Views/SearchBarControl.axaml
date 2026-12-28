@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:input="using:HelixExplorer.Input"
              xmlns:vm="using:HelixExplorer.ViewModels"
@@ -58,7 +59,7 @@
             <!-- Row 1: Search scope selector + Reset -->
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
                 <WrapPanel x:Name="ScopeChoices" Grid.Column="0" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center">
-                    <TextBlock Text="Scope"
+                    <TextBlock Text="{x:Static loc:UiStrings.SearchBarScope}"
                                FontSize="{DynamicResource HelixCaptionFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}"
@@ -67,56 +68,56 @@
                     <Button x:Name="ScopeCurrentFolderButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsCurrentFolderScope}"
-                            Content="Current folder"
+                            Content="{x:Static loc:UiStrings.SearchBarCurrentFolder}"
                             Command="{Binding SelectCurrentFolderScopeCommand}"
-                            ToolTip.Tip="{input:PlatformShortcutText 'Filter items in this folder (Ctrl+F)'}" />
+                            ToolTip.Tip="{input:PlatformShortcutText Key=FilterItemsShortcut}" />
                     <Button x:Name="ScopeSubfoldersButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsSubfoldersScope}"
-                            Content="Subfolders"
+                            Content="{x:Static loc:UiStrings.SearchBarSubfolders}"
                             Command="{Binding SelectSubfoldersScopeCommand}"
-                            ToolTip.Tip="{input:PlatformShortcutText 'Search this folder and all subfolders (Ctrl+Shift+F)'}" />
+                            ToolTip.Tip="{input:PlatformShortcutText Key=SearchFolderShortcut}" />
                     <Button x:Name="ScopeSelectedLocationsButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsSelectedLocationsScope}"
-                            Content="Selected locations"
+                            Content="{x:Static loc:UiStrings.SearchBarSelectedLocations}"
                             Command="{Binding SelectLocationsScopeCommand}"
-                            ToolTip.Tip="Search across selected folders" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarSearchAcrossSelectedFolders}" />
                     <Button x:Name="ScopeIndexedButton"
                             Classes="scopePill"
-                            Content="Indexed"
+                            Content="{x:Static loc:UiStrings.SearchBarIndexed}"
                             Classes.active="{Binding IsIndexedScope}"
                             IsEnabled="{Binding CanUseIndexedScope}"
                             ToolTip.ShowOnDisabled="True"
                             Command="{Binding SelectIndexedScopeCommand}"
-                            ToolTip.Tip="Search filenames across roots configured in Settings → Search &amp; indexing" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchIndexedTooltip}" />
                 </WrapPanel>
 
                 <WrapPanel x:Name="ScopeActions" Grid.Column="1" ItemSpacing="5" LineSpacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <Button x:Name="OpenContainingFolderButton"
                             Classes="scopePill"
-                            Content="Open containing folder"
+                            Content="{x:Static loc:UiStrings.SearchBarOpenContainingFolder}"
                             IsVisible="{Binding CanOpenContainingFolder}"
                             Command="{Binding OpenContainingFolderCommand}"
-                            ToolTip.Tip="Navigate to the folder containing the selected search match" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarNavigateToTheFolderContainingTheSelectedSearch}" />
                     <Button x:Name="SaveSearchButton"
                             Classes="scopePill"
-                            Content="Save search"
+                            Content="{x:Static loc:UiStrings.SearchBarSaveSearch}"
                             IsEnabled="{Binding CanSaveCurrentSearch}"
                             Command="{Binding BeginSaveCurrentSearchCommand}"
-                            ToolTip.Tip="Save this query and scope to run again later" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarSaveThisQueryAndScopeToRunAgain}" />
                     <Button x:Name="SearchLibraryToggleButton"
                             Classes="scopePill"
                             Classes.active="{Binding IsSearchLibraryOpen}"
                             Content="{Binding SearchLibraryButtonLabel}"
                             Command="{Binding ToggleSearchLibraryCommand}"
-                            ToolTip.Tip="View saved searches and recent search history" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarViewSavedSearchesAndRecentSearchHistory}" />
                     <Button x:Name="ResetSearchButton"
                             Classes="scopePill"
-                            Content="Reset"
+                            Content="{x:Static loc:UiStrings.SearchBarReset}"
                             IsEnabled="{Binding CanResetSearch}"
                             Command="{Binding ResetSearchFiltersCommand}"
-                            ToolTip.Tip="Clear query and reset search filters" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarClearQueryAndResetSearchFilters}" />
                 </WrapPanel>
             </Grid>
 
@@ -145,8 +146,8 @@
                                                VerticalAlignment="Center" />
                                     <Button Classes="toolButton"
                                             Padding="2" MinWidth="22" MinHeight="22"
-                                            ToolTip.Tip="Remove filter"
-                                            AutomationProperties.Name="Remove filter"
+                                            ToolTip.Tip="{x:Static loc:UiStrings.SearchBarRemoveFilter}"
+                                            AutomationProperties.Name="{x:Static loc:UiStrings.SearchBarRemoveFilter}"
                                             Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RemoveSearchChipCommand}"
                                             CommandParameter="{Binding}">
                                         <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="9" Height="9" />
@@ -157,16 +158,16 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <Button Classes="quickFilterChip" Content="+ Folders" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:folder" />
-                <Button Classes="quickFilterChip" Content="+ Documents" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:document" />
-                <Button Classes="quickFilterChip" Content="+ Images" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:image" />
-                <Button Classes="quickFilterChip" Content="+ &gt; 1 MiB" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="size:>1mb" />
-                <Button Classes="quickFilterChip" Content="+ Modified today" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="modified:today" />
+                <Button Classes="quickFilterChip" Content="{x:Static loc:UiStrings.SearchBarFolders}" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:folder" />
+                <Button Classes="quickFilterChip" Content="{x:Static loc:UiStrings.SearchBarDocuments}" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:document" />
+                <Button Classes="quickFilterChip" Content="{x:Static loc:UiStrings.SearchBarImages}" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="type:image" />
+                <Button Classes="quickFilterChip" Content="{x:Static loc:UiStrings.SearchBar1MiB}" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="size:>1mb" />
+                <Button Classes="quickFilterChip" Content="{x:Static loc:UiStrings.SearchBarModifiedToday}" Command="{Binding ApplyQuickFilterCommand}" CommandParameter="modified:today" />
             </WrapPanel>
 
             <!-- Row 3: Selected locations pills (only when Selected locations scope is active) -->
             <WrapPanel IsVisible="{Binding IsSelectedLocationsScope}" ItemSpacing="5" LineSpacing="4">
-                <TextBlock Text="Locations:"
+                <TextBlock Text="{x:Static loc:UiStrings.SearchBarLocations}"
                            FontSize="{DynamicResource HelixCaptionFontSize}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource HelixSecondaryTextBrush}"
@@ -294,12 +295,12 @@
                                 <TextBox Classes="compactInput" x:Name="SaveSearchNameBox"
                                          Grid.Column="0"
                                          Text="{Binding SaveSearchNameInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         PlaceholderText="Search name"
+                                         PlaceholderText="{x:Static loc:UiStrings.SearchBarSearchName}"
                                          />
                                 <TextBox Classes="compactInput" x:Name="SaveSearchQueryBox"
                                          Grid.Column="1"
                                          Text="{Binding SaveSearchQueryInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         PlaceholderText="Query and filters"
+                                         PlaceholderText="{x:Static loc:UiStrings.SearchBarQueryAndFilters}"
                                          />
                                 <Button x:Name="ConfirmSaveSearchButton"
                                         Grid.Column="2"
@@ -310,7 +311,7 @@
                                 <Button x:Name="CancelSaveSearchButton"
                                         Grid.Column="3"
                                         Classes="scopePill"
-                                        Content="Cancel"
+                                        Content="{x:Static loc:UiStrings.SearchBarCancel}"
                                         Command="{Binding CancelSaveSearchEditorCommand}" />
                             </Grid>
                         </StackPanel>
@@ -318,12 +319,12 @@
 
                     <!-- Saved searches section -->
                     <StackPanel x:Name="SavedSearchesSection" Spacing="5">
-                        <TextBlock Text="Saved searches"
+                        <TextBlock Text="{x:Static loc:UiStrings.SearchBarSavedSearches}"
                                    FontSize="{DynamicResource HelixCaptionFontSize}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource HelixEntryForegroundBrush}" />
                         <TextBlock IsVisible="{Binding !HasSavedSearches}"
-                                   Text="No saved searches yet. Use Save search to keep a query and its scope."
+                                   Text="{x:Static loc:UiStrings.SearchBarNoSavedSearchesYetUseSaveSearchTo}"
                                    FontSize="{DynamicResource HelixCaptionFontSize}"
                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         <ItemsControl x:Name="SavedSearchesList"
@@ -354,19 +355,19 @@
                                             </StackPanel>
                                             <Button Grid.Column="1"
                                                     Classes="scopePill"
-                                                    Content="Run"
+                                                    Content="{x:Static loc:UiStrings.SearchBarRun}"
                                                     VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).RunSavedSearchCommand}"
                                                     CommandParameter="{Binding}" />
                                             <Button Grid.Column="2"
                                                     Classes="scopePill"
-                                                    Content="Edit"
+                                                    Content="{x:Static loc:UiStrings.SearchBarEdit}"
                                                     VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).BeginEditSavedSearchCommand}"
                                                     CommandParameter="{Binding}" />
                                             <Button Grid.Column="3"
                                                     Classes="scopePill"
-                                                    Content="Delete"
+                                                    Content="{x:Static loc:UiStrings.SearchBarDelete}"
                                                     VerticalAlignment="Center"
                                                     Command="{Binding $parent[UserControl].((vm:PaneViewModel)DataContext).DeleteSavedSearchCommand}"
                                                     CommandParameter="{Binding}" />
@@ -383,7 +384,7 @@
                     <StackPanel x:Name="RecentSearchesSection" Spacing="5">
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock Text="Recent searches"
+                                <TextBlock Text="{x:Static loc:UiStrings.SearchBarRecentSearches}"
                                            FontSize="{DynamicResource HelixCaptionFontSize}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource HelixEntryForegroundBrush}"
@@ -395,7 +396,7 @@
                                         CornerRadius="4"
                                         Padding="5,1"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="Paused"
+                                    <TextBlock Text="{x:Static loc:UiStrings.SearchBarPaused}"
                                                FontSize="10"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
@@ -409,7 +410,7 @@
                             <Button x:Name="ClearSearchHistoryButton"
                                     Grid.Column="2"
                                     Classes="scopePill"
-                                    Content="Clear history"
+                                    Content="{x:Static loc:UiStrings.SearchBarClearHistory}"
                                     IsEnabled="{Binding HasRecentSearches}"
                                     Command="{Binding ClearSearchHistoryCommand}" />
                         </Grid>

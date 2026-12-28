@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Search;
+using HelixExplorer.Localization;
 
 namespace HelixExplorer.ViewModels;
 
@@ -11,9 +12,9 @@ public sealed partial class SettingsPageViewModel
 
     public bool IndexEnabled => Index.Configuration.Enabled;
     public bool IndexPaused => Index.Configuration.Paused;
-    public string IndexEnableLabel => IndexEnabled ? "Disable indexing" : "Enable indexing";
+    public string IndexEnableLabel => IndexEnabled ? UiStrings.Get("DisableIndexing") : UiStrings.Get("EnableIndexing");
     public bool CanRebuildIndex => IndexEnabled && !IndexPaused && IndexRoots.Count > 0;
-    public string IndexPauseLabel => IndexPaused ? "Resume" : "Pause";
+    public string IndexPauseLabel => IndexPaused ? UiStrings.Resume : UiStrings.Pause;
     public IReadOnlyList<FilenameIndexStatus> IndexRoots => Index.Status;
     public IReadOnlyList<string> IndexExclusions => Index.Configuration.Exclusions;
     public string IndexCoverage
@@ -21,8 +22,8 @@ public sealed partial class SettingsPageViewModel
         get
         {
             var roots = IndexRoots;
-            return roots.Count == 0 ? "No folders selected" :
-                $"{roots.Count(root => root.State == FilenameIndexState.Ready)} of {roots.Count} folders ready · {roots.Sum(root => root.Count):N0} entries";
+            return roots.Count == 0 ? UiStrings.Get("IndexNoFoldersSelected") :
+                UiStrings.Format("IndexCoverage", roots.Count(root => root.State == FilenameIndexState.Ready), roots.Count, roots.Sum(root => root.Count));
         }
     }
 
@@ -66,7 +67,7 @@ public sealed partial class SettingsPageViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            IndexError = "Unable to save indexing settings. Try again.";
+            IndexError = UiStrings.Get("IndexSaveFailed");
         }
     }
 
@@ -82,7 +83,7 @@ public sealed partial class SettingsPageViewModel
     [RelayCommand]
     private async Task AddIndexRootAsync()
     {
-        var path = await _dialogs.PickFolderAsync("Choose a folder to index");
+        var path = await _dialogs.PickFolderAsync(UiStrings.Get("IndexChooseFolder"));
         if (!string.IsNullOrWhiteSpace(path))
             await ApplyIndexAsync(configuration => configuration with { Roots = [.. configuration.Roots, path] });
     }
@@ -90,7 +91,7 @@ public sealed partial class SettingsPageViewModel
     [RelayCommand]
     private async Task AddIndexExclusionAsync()
     {
-        var path = await _dialogs.PickFolderAsync("Choose a folder to exclude");
+        var path = await _dialogs.PickFolderAsync(UiStrings.Get("IndexChooseExclusion"));
         if (!string.IsNullOrWhiteSpace(path))
             await ApplyIndexAsync(configuration => configuration with { Exclusions = [.. configuration.Exclusions, path] });
     }

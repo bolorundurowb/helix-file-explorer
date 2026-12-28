@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:archives="using:HelixExplorer.Core.Archives"
              xmlns:vm="using:HelixExplorer.ViewModels"
@@ -15,14 +16,14 @@
                            TextWrapping="Wrap" />
                 <Button Grid.Column="2" IsVisible="{Binding CanOpenArchive}" Command="{Binding OpenArchiveCommand}"
                         Classes="toolButton" Width="24" Height="24" Padding="3" VerticalAlignment="Center"
-                        ToolTip.Tip="Open archive in Helix" AutomationProperties.Name="Open archive in Helix">
+                        ToolTip.Tip="{x:Static loc:UiStrings.ArchivePreviewOpenArchiveInHelix}" AutomationProperties.Name="{x:Static loc:UiStrings.ArchivePreviewOpenArchiveInHelix}">
                     <PathIcon Data="{DynamicResource HelixIconOpenGeometry}" Width="15" Height="15" />
                 </Button>
             </Grid>
         </Border>
         <TreeView x:Name="EntryTree" Grid.Row="1" ItemsSource="{Binding Entries}"
                   SelectedItem="{Binding SelectedMember, Mode=TwoWay}"
-                  AutomationProperties.Name="Archive contents"
+                  AutomationProperties.Name="{x:Static loc:UiStrings.ArchivePreviewArchiveContents}"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   ScrollViewer.VerticalScrollBarVisibility="Auto"
                   Margin="4,4">
@@ -43,7 +44,7 @@
                         <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="{DynamicResource HelixCaptionFontSize}"
                                        TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                            <TextBlock Grid.Column="1" Text="Locked" IsVisible="{Binding IsEncrypted}" FontSize="{DynamicResource HelixCaptionFontSize}"
+                            <TextBlock Grid.Column="1" Text="{x:Static loc:UiStrings.ArchivePreviewLocked}" IsVisible="{Binding IsEncrypted}" FontSize="{DynamicResource HelixCaptionFontSize}"
                                        VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Grid.Column="2" FontFeatures="tnum" Text="{Binding SizeLabel}" FontSize="{DynamicResource HelixCaptionFontSize}"

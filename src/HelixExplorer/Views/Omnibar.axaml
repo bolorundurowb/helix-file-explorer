@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:controls="using:HelixExplorer.Controls"
@@ -9,7 +10,7 @@
     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
         <Panel Grid.Column="0" MinWidth="80">
             <Grid x:Name="PathArea" ColumnDefinitions="Auto,*" IsVisible="{Binding !IsEditingPath}">
-                <controls:ToolButton x:Name="Ancestors" Label="Parent folders" IsVisible="False" Padding="4,0">
+                <controls:ToolButton x:Name="Ancestors" Label="{x:Static loc:UiStrings.OmnibarParentFolders}" IsVisible="False" Padding="4,0">
                     <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="16" Height="16" />
                     <Button.Flyout>
                         <controls:CommandMenuFlyout Opening="OnAncestorsOpening" />
@@ -35,7 +36,7 @@
                 <PathIcon Data="{DynamicResource HelixHomeIconGeometry}"
                           Width="16" Height="16"
                           Foreground="{DynamicResource HelixAccentBrush}" />
-                <TextBlock Text="Home"
+                <TextBlock Text="{x:Static loc:UiStrings.OmnibarHome}"
                            FontSize="14"
                            VerticalAlignment="Center" />
             </StackPanel>
@@ -50,7 +51,7 @@
                      VerticalContentAlignment="Center"
                      LostFocus="OnPathBoxLostFocus"
                      TextChanged="OnPathBoxTextChanged"
-                     PlaceholderText="Type a path and press Enter…" />
+                     PlaceholderText="{x:Static loc:UiStrings.OmnibarTypeAPathAndPressEnter}" />
         </Panel>
 
         <Border x:Name="FilterArea" Grid.Column="1"

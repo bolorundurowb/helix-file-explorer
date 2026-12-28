@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Runtime.InteropServices;
 using SkiaSharp;
 
@@ -30,26 +31,26 @@ internal static class PdfPageRenderer
             {
                 var document = FPDF_LoadMemDocument64(pin.AddrOfPinnedObject(), (nuint)bytes.Length, 0);
                 if (document == 0)
-                    throw new InvalidDataException("The PDF is protected or could not be read.");
+                    throw new InvalidDataException(UiStrings.Get("ThePDFIsProtectedOrCouldNotBe"));
                 try
                 {
                     if (FPDF_GetSecurityHandlerRevision(document) >= 0)
-                        throw new InvalidDataException("The PDF is encrypted.");
+                        throw new InvalidDataException(UiStrings.Get("ThePDFIsEncrypted"));
 
                     var count = FPDF_GetPageCount(document);
                     if (count <= 0 || count > MaximumPages || (uint)index >= count)
-                        throw new InvalidDataException("The PDF exceeds the page limit or has no readable pages.");
+                        throw new InvalidDataException(UiStrings.Get("ThePDFExceedsThePageLimitOrHas"));
 
                     var page = FPDF_LoadPage(document, index);
                     if (page == 0)
-                        throw new InvalidDataException("The PDF page could not be read.");
+                        throw new InvalidDataException(UiStrings.Get("ThePDFPageCouldNotBeRead"));
                     try
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var width = FPDF_GetPageWidthF(page);
                         var height = FPDF_GetPageHeightF(page);
                         if (!float.IsFinite(width) || !float.IsFinite(height) || width <= 0 || height <= 0)
-                            throw new InvalidDataException("The PDF has invalid page dimensions.");
+                            throw new InvalidDataException(UiStrings.Get("ThePDFHasInvalidPageDimensions"));
 
                         var scale = maximumEdge / Math.Max(width, height);
                         var pixelWidth = Math.Clamp((int)MathF.Round(width * scale), 1, maximumEdge);
@@ -57,11 +58,11 @@ internal static class PdfPageRenderer
                         using var bitmap = new SKBitmap(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
                         var nativeBitmap = FPDFBitmap_CreateEx(pixelWidth, pixelHeight, BgraFormat, bitmap.GetPixels(), bitmap.RowBytes);
                         if (nativeBitmap == 0)
-                            throw new InvalidDataException("The PDF page could not be rendered.");
+                            throw new InvalidDataException(UiStrings.Get("ThePDFPageCouldNotBeRendered"));
                         try
                         {
                             if (FPDFBitmap_FillRect(nativeBitmap, 0, 0, pixelWidth, pixelHeight, 0xFFFFFFFF) == 0)
-                                throw new InvalidDataException("The PDF page background could not be rendered.");
+                                throw new InvalidDataException(UiStrings.Get("ThePDFPageBackgroundCouldNotBeRendered"));
                             // Render static page content only. Do not initialise form-fill, JavaScript or action handlers.
                             FPDF_RenderPageBitmap(nativeBitmap, page, 0, 0, pixelWidth, pixelHeight, 0, 0);
                             cancellationToken.ThrowIfCancellationRequested();

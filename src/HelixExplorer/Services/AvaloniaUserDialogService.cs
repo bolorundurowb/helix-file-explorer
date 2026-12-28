@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -17,15 +18,15 @@ public sealed class AvaloniaUserDialogService(
     public Task<bool?> ChoosePasteFormatAsync(string extension) => RunOnUiAsync(async () =>
     {
         var owner = GetOwnerWindow();
-        var dialog = BuildDialog(owner, "Paste as file", 440);
-        var plainText = CreateButton("Plain text (.txt)", () => dialog.Close(false), primary: true, isDefault: true);
+        var dialog = BuildDialog(owner, UiStrings.Get("PasteAsFile"), 440);
+        var plainText = CreateButton(UiStrings.Get("PlainTextTxt"), () => dialog.Close(false), primary: true, isDefault: true);
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(20),
             Spacing = 16,
             Children =
             {
-                new TextBlock { Text = "Choose a file format for the clipboard text." },
+                new TextBlock { Text = UiStrings.Get("ChooseAFileFormatForTheClipboardText") },
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
@@ -33,15 +34,15 @@ public sealed class AvaloniaUserDialogService(
                     Spacing = 8,
                     Children =
                     {
-                        CreateButton("Cancel", () => dialog.Close(), isCancel: true),
-                        CreateButton($"Save as {extension}", () => dialog.Close(true)),
+                        CreateButton(UiStrings.Get("Cancel"), () => dialog.Close(), isCancel: true),
+                        CreateButton(UiStrings.Format("SaveAs", extension), () => dialog.Close(true)),
                         plainText
                     }
                 }
             }
         };
         dialog.Opened += (_, _) => plainText.Focus();
-        using var _ = attention?.BeginIntervention("Choose a paste format to continue");
+        using var _ = attention?.BeginIntervention(UiStrings.Get("ChooseAPasteFormatToContinue"));
         return await dialog.ShowDialog<bool?>(owner!);
     });
 
@@ -56,7 +57,7 @@ public sealed class AvaloniaUserDialogService(
     public Task ShowErrorAsync(string title, string message)
         => RunOnUiAsync(async () =>
         {
-            await ShowMessageAsync(title, message, "OK").ConfigureAwait(true);
+            await ShowMessageAsync(title, message, UiStrings.Get("OK")).ConfigureAwait(true);
         });
 
     public Task ShowOperationSummaryAsync(FileOperationResult result, string operationName)
@@ -64,19 +65,19 @@ public sealed class AvaloniaUserDialogService(
         {
             var lines = new List<string>();
             if (result.Succeeded > 0)
-                lines.Add($"{result.Succeeded} item(s) completed.");
+                lines.Add(UiStrings.Format("ItemSCompleted", result.Succeeded));
             if (result.Skipped > 0)
-                lines.Add($"{result.Skipped} item(s) skipped.");
+                lines.Add(UiStrings.Format("ItemSSkipped", result.Skipped));
             if (result.Failed > 0)
-                lines.Add($"{result.Failed} item(s) failed.");
+                lines.Add(UiStrings.Format("ItemSFailed", result.Failed));
 
             foreach (var failure in result.Failures.Take(5))
                 lines.Add($"• {Path.GetFileName(failure.Path)}: {failure.Message}");
 
             if (result.Failures.Count > 5)
-                lines.Add($"…and {result.Failures.Count - 5} more.");
+                lines.Add(UiStrings.Format("AndMore", result.Failures.Count - 5));
 
-            await ShowMessageAsync($"{operationName} summary", string.Join(Environment.NewLine, lines), "OK")
+            await ShowMessageAsync(UiStrings.Format("Summary", operationName), string.Join(Environment.NewLine, lines), UiStrings.Get("OK"))
                 .ConfigureAwait(true);
         });
 
@@ -133,7 +134,7 @@ public sealed class AvaloniaUserDialogService(
         var owner = GetOwnerWindow();
         var result = new TaskCompletionSource<bool>();
         var dialog = CreateConfirmWindow(title, message, confirmLabel, cancelLabel, destructive, result, owner);
-        using var _ = attention?.BeginIntervention($"Confirmation required: {title}");
+        using var _ = attention?.BeginIntervention(UiStrings.Format("ConfirmationRequired", title));
         await dialog.ShowDialog(owner!).ConfigureAwait(true);
         return await result.Task.ConfigureAwait(true);
     }
@@ -152,8 +153,8 @@ public sealed class AvaloniaUserDialogService(
         TaskCompletionSource<bool> result,
         Window? owner = null)
     {
-        var confirmText = string.IsNullOrWhiteSpace(confirmLabel) ? "OK" : confirmLabel;
-        var cancelText = string.IsNullOrWhiteSpace(cancelLabel) ? "Cancel" : cancelLabel;
+        var confirmText = string.IsNullOrWhiteSpace(confirmLabel) ? UiStrings.Get("OK") : confirmLabel;
+        var cancelText = string.IsNullOrWhiteSpace(cancelLabel) ? UiStrings.Get("Cancel") : cancelLabel;
         var dialog = BuildDialog(owner, title, 420);
 
         var cancel = CreateButton(
@@ -221,7 +222,7 @@ public sealed class AvaloniaUserDialogService(
         var result = new TaskCompletionSource<FileConflictResolution?>();
         var dialog = CreateConflictWindow(conflict, canApplyToAll, result, owner);
         // A long copy is often left in the background; the batch is stalled until this is answered.
-        using var _ = attention?.BeginIntervention($"Waiting on file conflict: {FileNameOf(conflict.DestinationPath)}");
+        using var _ = attention?.BeginIntervention(UiStrings.Format("WaitingOnFileConflict", FileNameOf(conflict.DestinationPath)));
         await dialog.ShowDialog(owner!).ConfigureAwait(true);
         return await result.Task.ConfigureAwait(true);
     }
@@ -232,10 +233,10 @@ public sealed class AvaloniaUserDialogService(
         TaskCompletionSource<FileConflictResolution?> result,
         Window? owner = null)
     {
-        var applyToAll = new CheckBox { Content = "Apply to all", IsVisible = canApplyToAll };
+        var applyToAll = new CheckBox { Content = UiStrings.Get("ApplyToAll"), IsVisible = canApplyToAll };
         var dialog = BuildDialog(
             owner,
-            conflict.IsDirectory ? "Folder already exists" : "Replace or skip files",
+            conflict.IsDirectory ? UiStrings.Get("FolderAlreadyExists") : UiStrings.Get("ReplaceOrSkipFiles"),
             520);
 
         var destName = FileNameOf(conflict.DestinationPath);
@@ -247,24 +248,24 @@ public sealed class AvaloniaUserDialogService(
             Spacing = 8
         };
         buttons.Children.Add(CreateButton(
-            "Cancel",
+            UiStrings.Get("Cancel"),
             () => { result.TrySetResult(null); dialog.Close(); },
             isCancel: true));
-        buttons.Children.Add(CreateButton("Skip", () => Complete(FileConflictChoice.Skip)));
+        buttons.Children.Add(CreateButton(UiStrings.Get("Skip"), () => Complete(FileConflictChoice.Skip)));
         var keepBoth = CreateButton(
-            "Keep both",
+            UiStrings.Get("KeepBoth"),
             () => Complete(FileConflictChoice.KeepBoth),
             isDefault: true);
         buttons.Children.Add(keepBoth);
         // Merge only makes sense for a folder — combine the two trees, resolving nested conflicts.
         if (conflict.IsDirectory)
-            buttons.Children.Add(CreateButton("Merge", () => Complete(FileConflictChoice.Merge)));
+            buttons.Children.Add(CreateButton(UiStrings.Get("Merge"), () => Complete(FileConflictChoice.Merge)));
         // Replace stays off the accent style so the destructive choice is not the one that looks primary.
-        buttons.Children.Add(CreateButton("Replace", () => Complete(FileConflictChoice.Replace), destructive: true));
+        buttons.Children.Add(CreateButton(UiStrings.Get("Replace"), () => Complete(FileConflictChoice.Replace), destructive: true));
 
         var message = conflict.IsDirectory
-            ? $"A folder named \"{destName}\" already exists at the destination. Merge combines the two trees. Replace overwrites the existing folder."
-            : $"A file or folder named \"{destName}\" already exists at the destination.";
+            ? UiStrings.Format("AFolderNamedAlreadyExistsAtTheDestination", destName)
+            : UiStrings.Format("AFileOrFolderNamedAlreadyExistsAt", destName);
 
         dialog.Content = new StackPanel
         {
@@ -279,13 +280,13 @@ public sealed class AvaloniaUserDialogService(
                 },
                 new TextBlock
                 {
-                    Text = FormatConflictSide("Source", conflict.SourcePath),
+                    Text = FormatConflictSide(UiStrings.Get("Source"), conflict.SourcePath),
                     TextWrapping = TextWrapping.Wrap,
                     Opacity = 0.7
                 },
                 new TextBlock
                 {
-                    Text = FormatConflictSide("Destination", conflict.DestinationPath),
+                    Text = FormatConflictSide(UiStrings.Get("Destination2"), conflict.DestinationPath),
                     TextWrapping = TextWrapping.Wrap,
                     Opacity = 0.7
                 },
@@ -319,12 +320,12 @@ public sealed class AvaloniaUserDialogService(
             if (info.Exists)
             {
                 var size = FileSizeFormatter.FormatBinary(info.Length);
-                return $"{heading}: {name}{Environment.NewLine}{size}{Environment.NewLine}Modified {info.LastWriteTime:g}";
+                return UiStrings.Format("Modified", heading, name, Environment.NewLine, size, Environment.NewLine, info.LastWriteTime);
             }
 
             if (Directory.Exists(path))
             {
-                return $"{heading}: {name}{Environment.NewLine}Folder{Environment.NewLine}Modified {info.LastWriteTime:g}";
+                return UiStrings.Format("FolderModified", heading, name, Environment.NewLine, Environment.NewLine, info.LastWriteTime);
             }
         }
         catch (IOException)
@@ -336,7 +337,7 @@ public sealed class AvaloniaUserDialogService(
             // An unreadable path must not take down the conflict dialog.
         }
 
-        return $"{heading}: {name}{Environment.NewLine}Size and modified time are unavailable.";
+        return UiStrings.Format("SizeAndModifiedTimeAreUnavailable", heading, name, Environment.NewLine);
     }
 
     private static string FileNameOf(string path)
@@ -358,11 +359,11 @@ public sealed class AvaloniaUserDialogService(
 
         var options = new FilePickerOpenOptions
         {
-            Title = "Choose a folder icon",
+            Title = UiStrings.Get("ChooseAFolderIcon"),
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Images")
+                new FilePickerFileType(UiStrings.Get("Images"))
                 {
                     Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.ico", "*.webp"],
                     AppleUniformTypeIdentifiers = ["public.image"],
@@ -427,7 +428,7 @@ public sealed class AvaloniaUserDialogService(
         };
 
         var confirm = CreateButton(
-            confirmLabel ?? "Save",
+            confirmLabel ?? UiStrings.Get("Save"),
             () => dialog.Close(input.Text?.Trim()),
             primary: true,
             isDefault: true);
@@ -447,7 +448,7 @@ public sealed class AvaloniaUserDialogService(
                     Spacing = 8,
                     Children =
                     {
-                        CreateButton("Cancel", () => dialog.Close(null), isCancel: true),
+                        CreateButton(UiStrings.Get("Cancel"), () => dialog.Close(null), isCancel: true),
                         confirm,
                     }
                 }
@@ -481,7 +482,7 @@ public sealed class AvaloniaUserDialogService(
         var input = new TextBox
         {
             PasswordChar = '•',
-            PlaceholderText = "Password"
+            PlaceholderText = UiStrings.Get("Password")
         };
 
         void Confirm()

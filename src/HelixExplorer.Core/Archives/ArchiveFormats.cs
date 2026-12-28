@@ -1,3 +1,5 @@
+using HelixExplorer.Core.Localization;
+
 namespace HelixExplorer.Core.Archives;
 
 public enum ArchiveFormat
@@ -67,12 +69,12 @@ internal static class ArchiveFormats
         new(ArchiveFormat.TarGZip, "TAR.GZ", ".tar.gz",
             [ArchiveCompressionLevel.Fastest, ArchiveCompressionLevel.Balanced, ArchiveCompressionLevel.Smallest]),
         new(ArchiveFormat.Tar, "TAR", ".tar", [ArchiveCompressionLevel.Store],
-            LevelLimitation: "TAR stores files without compressing them.",
-            VerificationLimitation: "TAR does not store checksums, so file contents cannot be verified."),
+            LevelLimitation: DomainStrings.Get("ArchiveTarNoCompression"),
+            VerificationLimitation: DomainStrings.Get("ArchiveTarNoChecksums")),
         new(ArchiveFormat.SevenZip, "7z", ".7z", [],
-            CreationLimitation: "Helix Explorer can open 7z archives but cannot create them."),
+            CreationLimitation: DomainStrings.Get("ArchiveCannotCreate7z")),
         new(ArchiveFormat.Rar, "RAR", ".rar", [],
-            CreationLimitation: "Helix Explorer can open RAR archives but cannot create them."),
+            CreationLimitation: DomainStrings.Get("ArchiveCannotCreateRar")),
     ];
 
     internal static ArchiveFormatInfo Get(ArchiveFormat format) => All.First(info => info.Format == format);
@@ -107,9 +109,9 @@ internal static class ArchiveFormats
     internal static ArchiveInspectionSupport GetInspectionSupport(string path) => GetKind(path) switch
     {
         ArchiveKind.Other => new(
-            $"Helix Explorer cannot test {Path.GetExtension(path)} files.",
-            $"Helix Explorer cannot list the contents of {Path.GetExtension(path)} files."),
-        ArchiveKind.GZip => new(ComparisonLimitation: "A .gz file holds one compressed file, so there are no folders to compare."),
+            DomainStrings.Format("ArchiveCannotTestExtension", Path.GetExtension(path)),
+            DomainStrings.Format("ArchiveCannotListExtension", Path.GetExtension(path))),
+        ArchiveKind.GZip => new(ComparisonLimitation: DomainStrings.Get("ArchiveGzipNoFolders")),
         _ => new(),
     };
 }

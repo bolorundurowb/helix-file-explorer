@@ -35,8 +35,8 @@
                 <Button Grid.Column="2" x:Name="CloseButton"
                         Classes="toolButton"
                         VerticalAlignment="Top"
-                        AutomationProperties.Name="Close storage analysis"
-                        ToolTip.Tip="Close (Esc)"
+                        AutomationProperties.Name="{x:Static loc:UiStrings.CloseStorageAnalysis}"
+                        ToolTip.Tip="{x:Static loc:UiStrings.CloseEsc}"
                         Command="{Binding CloseCommand}">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
                 </Button>
@@ -48,7 +48,7 @@
                                Text="{Binding Scan.TotalText}"
                                FontSize="{DynamicResource HelixDialogFontSize}"
                                FontWeight="SemiBold"
-                               ToolTip.Tip="The sum of file sizes. Space used on the drive can differ." />
+                               ToolTip.Tip="{x:Static loc:UiStrings.StorageTotalHint}" />
                     <TextBlock x:Name="CountsText"
                                Text="{Binding Scan.CountsText}"
                                FontSize="{DynamicResource HelixCaptionFontSize}"
@@ -57,12 +57,12 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button x:Name="CancelScanButton"
                             Classes="action"
-                            Content="Cancel scan"
+                            Content="{x:Static loc:UiStrings.CancelScan}"
                             Command="{Binding Scan.CancelCommand}"
                             IsVisible="{Binding Scan.IsBusy, FallbackValue=False}" />
                     <Button x:Name="ResumeScanButton"
                             Classes="action primary"
-                            Content="Resume scan"
+                            Content="{x:Static loc:UiStrings.ResumeScan}"
                             Command="{Binding Scan.ResumeCommand}"
                             IsVisible="{Binding Scan.CanResume, FallbackValue=False}" />
                     <Button x:Name="ScanAgainButton"
@@ -75,7 +75,7 @@
 
             <Panel Grid.Row="2">
                 <ProgressBar IsIndeterminate="True" Height="3"
-                             AutomationProperties.Name="Scanning folder"
+                             AutomationProperties.Name="{x:Static loc:UiStrings.ScanningFolder}"
                              IsVisible="{Binding Scan.IsBusy, FallbackValue=False}" />
                 <Border Height="1" VerticalAlignment="Center"
                         Background="{DynamicResource HelixBorderColor}"
@@ -98,7 +98,7 @@
 
                 <ListBox x:Name="ViewList"
                          Classes="choiceChips"
-                         AutomationProperties.Name="Storage breakdown"
+                         AutomationProperties.Name="{x:Static loc:UiStrings.StorageBreakdown}"
                          ItemsSource="{Binding Views}"
                          SelectedItem="{Binding SelectedView, Mode=TwoWay}"
                          SelectionMode="AlwaysSelected">
@@ -117,8 +117,8 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsFoldersView}">
                     <Button x:Name="GoUpButton"
                             Classes="toolButton"
-                            AutomationProperties.Name="Go to the parent folder in this breakdown"
-                            ToolTip.Tip="Up one folder (Backspace)"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.GoToParentFolderInBreakdown}"
+                            ToolTip.Tip="{x:Static loc:UiStrings.UpOneFolderShortcut}"
                             Command="{Binding GoUpCommand}">
                         <PathIcon Data="{DynamicResource HelixIconArrowUpGeometry}" Width="16" Height="16" />
                     </Button>
@@ -132,12 +132,12 @@
 
                 <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding IsGrowthView}">
                     <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasBaselines}">
-                        <TextBlock Text="Compare with"
+                        <TextBlock Text="{x:Static loc:UiStrings.CompareWith}"
                                    FontSize="{DynamicResource HelixControlFontSize}"
                                    VerticalAlignment="Center" />
                         <ComboBox x:Name="BaselineBox"
                                   MinWidth="220"
-                                  AutomationProperties.Name="Earlier scan to compare with"
+                                  AutomationProperties.Name="{x:Static loc:UiStrings.EarlierScanToCompareWith}"
                                   ItemsSource="{Binding Baselines}"
                                   SelectedItem="{Binding SelectedBaseline, Mode=TwoWay}">
                             <ComboBox.ItemTemplate>
@@ -148,8 +148,8 @@
                         </ComboBox>
                         <Button x:Name="ClearSnapshotsButton"
                                 Classes="action"
-                                Content="Clear scan history"
-                                ToolTip.Tip="Remove the sizes saved for this folder"
+                                Content="{x:Static loc:UiStrings.ClearScanHistory}"
+                                ToolTip.Tip="{x:Static loc:UiStrings.RemoveScanHistoryHint}"
                                 Command="{Binding ClearSnapshotsCommand}" />
                     </WrapPanel>
                 </WrapPanel>
@@ -243,8 +243,8 @@
                            AutomationProperties.LiveSetting="Polite" />
                 <Button Grid.Column="1" x:Name="ShowInPaneButton"
                         Classes="action"
-                        Content="Show in file list"
-                        ToolTip.Tip="Close this panel and select the item in the active pane"
+                        Content="{x:Static loc:UiStrings.ShowInFileList}"
+                        ToolTip.Tip="{x:Static loc:UiStrings.ShowInFileListHint}"
                         Command="{Binding ShowInPaneCommand}" />
             </Grid>
         </Grid>

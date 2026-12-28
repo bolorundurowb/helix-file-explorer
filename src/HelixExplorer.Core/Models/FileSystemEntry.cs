@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 namespace HelixExplorer.Core.Models;
 
 /// <summary>
@@ -15,8 +16,8 @@ public readonly record struct FileSystemEntry(
     DateTime? DeletedAtUtc = null)
 {
     public string TypeLabel => IsDirectory
-        ? "Folder"
+        ? DomainStrings.Get("Folder")
         : string.IsNullOrEmpty(Extension)
-            ? "File"
-            : Extension.TrimStart('.').ToUpperInvariant() + " File";
+            ? DomainStrings.Get("File")
+            : DomainStrings.Format("ExtensionFile", Extension.TrimStart('.').ToUpperInvariant());
 }

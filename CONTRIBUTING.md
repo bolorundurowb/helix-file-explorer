@@ -49,6 +49,14 @@ dotnet test tests/HelixExplorer.ViewModels.Tests -c Release
 
 The full solution includes Windows-native projects. For macOS packaging and additional native integration checks, see the [macOS platform notes](src/HelixExplorer.MacOS/README.md).
 
+## Localising Helix Explorer
+
+Keep Nigerian English in the base catalogues. Use `src/HelixExplorer/Localization/Messages.resx` for Avalonia and ViewModel text, and `src/HelixExplorer.Core/Localization/Messages.resx` for messages shared by Core and the platform adapters. Use `UiStrings` or `DomainStrings` to resolve text. For Avalonia markup, expose a property on `UiStrings` and reference it with `{x:Static loc:UiStrings.MainSettings}`.
+
+Keep command identifiers, keyboard gestures, file extensions and settings values stable. Translate complete messages, preserving the numbered placeholders and their format specifiers. Placeholders can move within a sentence. The current count helpers distinguish one from other counts. Extend those rules for languages with additional plural forms.
+
+To add an approved language, place a `Messages.<culture>.resx` file beside each base catalogue and register its culture name in `UiLanguage.Choices`. The SDK builds the satellite assemblies. Missing messages use the parent culture and then Nigerian English. Verify both the explicit language and System default in Settings under Appearance. Restart the app between choices because some labels are initialised when views and command lists are created.
+
 ## Capture headless screenshots
 
 On Windows, run this command from the repository root to capture Home at 800 × 650 and split panes at 1360 × 640 in light and dark themes.

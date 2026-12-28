@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Models;
 
@@ -89,17 +90,17 @@ public sealed class LinkedNavigationCoordinator
 
         var sourceRoot = fromLeft ? LeftRoot : RightRoot;
         var peerRoot = fromLeft ? RightRoot : LeftRoot;
-        var peerSideLabel = fromLeft ? "right" : "left";
+        var peerSideLabel = fromLeft ? DomainStrings.Get("RightPaneSide") : DomainStrings.Get("LeftPaneSide");
 
         if (!IsLinkableFolder(newSourcePath))
         {
-            return Pause($"Linked navigation paused because the {(fromLeft ? "left" : "right")} pane left its linked root.", null);
+            return Pause(DomainStrings.Format("LinkedNavigationPausedBecauseThePaneLeftIts", (fromLeft ? DomainStrings.Get("LeftPaneSide") : DomainStrings.Get("RightPaneSide"))), null);
         }
 
         var normalizedSource = PathUtilities.NormalizePath(newSourcePath);
         if (!TryGetRelativeSubpath(sourceRoot, normalizedSource, out var relative))
         {
-            return Pause($"Linked navigation paused: moved outside linked root '{DescribeFolder(sourceRoot)}'.", null);
+            return Pause(DomainStrings.Format("LinkedNavigationPausedMovedOutsideLinkedRoot", DescribeFolder(sourceRoot)), null);
         }
 
         var peerTarget = string.IsNullOrEmpty(relative)
@@ -109,7 +110,7 @@ public sealed class LinkedNavigationCoordinator
         if (!directoryExists(peerTarget))
         {
             var missingName = DescribeFolder(peerTarget);
-            return Pause($"'{missingName}' does not exist in the {peerSideLabel} pane.", peerTarget);
+            return Pause(DomainStrings.Format("DoesNotExistInThePane", missingName, peerSideLabel), peerTarget);
         }
 
         return new LinkedNavigationDecision(LinkedNavigationAction.NavigatePeer, PeerPath: peerTarget);

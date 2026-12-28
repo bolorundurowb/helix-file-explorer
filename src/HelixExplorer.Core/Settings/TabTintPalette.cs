@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 namespace HelixExplorer.Core.Settings;
 
 public sealed record TabTintOption(string Name, string Hex);
@@ -11,21 +12,21 @@ public static class TabTintPalette
 {
     public static IReadOnlyList<TabTintOption> All { get; } =
     [
-        new("Crimson", "#DC143C"),
-        new("Steel blue", "#4682B4"),
-        new("Medium sea green", "#3CB371"),
-        new("Dark orange", "#FF8C00"),
-        new("Medium violet red", "#C71585"),
-        new("Dodger blue", "#1E90FF"),
-        new("Lime green", "#32CD32"),
-        new("Yellow", "#FFFF00"),
-        new("Blue violet", "#8A2BE2"),
-        new("Slate blue", "#6A5ACD"),
-        new("Lime", "#00FF00"),
-        new("Tan", "#D2B48C"),
-        new("Magenta", "#FF00FF"),
-        new("Cyan", "#00FFFF"),
-        new("Sky blue", "#87CEEB"),
-        new("Dark gray", "#A9A9A9"),
+        new(DomainStrings.Get("Crimson"), "#DC143C"),
+        new(DomainStrings.Get("SteelBlue"), "#4682B4"),
+        new(DomainStrings.Get("MediumSeaGreen"), "#3CB371"),
+        new(DomainStrings.Get("DarkOrange"), "#FF8C00"),
+        new(DomainStrings.Get("MediumVioletRed"), "#C71585"),
+        new(DomainStrings.Get("DodgerBlue"), "#1E90FF"),
+        new(DomainStrings.Get("LimeGreen"), "#32CD32"),
+        new(DomainStrings.Get("Yellow"), "#FFFF00"),
+        new(DomainStrings.Get("BlueViolet"), "#8A2BE2"),
+        new(DomainStrings.Get("SlateBlue"), "#6A5ACD"),
+        new(DomainStrings.Get("Lime"), "#00FF00"),
+        new(DomainStrings.Get("Tan"), "#D2B48C"),
+        new(DomainStrings.Get("Magenta"), "#FF00FF"),
+        new(DomainStrings.Get("Cyan"), "#00FFFF"),
+        new(DomainStrings.Get("SkyBlue"), "#87CEEB"),
+        new(DomainStrings.Get("DarkGray"), "#A9A9A9"),
     ];
 }

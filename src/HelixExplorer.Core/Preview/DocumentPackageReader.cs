@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
@@ -63,14 +64,14 @@ public static class DocumentPackageReader
             Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
             if (text.Length >= MaxTextLength) break;
         }
-        return "Word document";
+        return DomainStrings.Get("WordDocument");
     }
 
     private static string ReadPresentation(ZipArchive archive, StringBuilder text, CancellationToken token)
     {
         foreach (var slide in NumberedEntries(archive, "ppt/slides/slide"))
         {
-            Append(text, $"Slide {EntryNumber(slide, "ppt/slides/slide")}");
+            Append(text, DomainStrings.Format("Slide", EntryNumber(slide, "ppt/slides/slide")));
             foreach (var paragraph in Elements(ReadXml(slide, token), "p"))
             {
                 Append(text, string.Concat(Elements(paragraph, "t").Select(e => e.Value)));
@@ -78,7 +79,7 @@ public static class DocumentPackageReader
             }
             if (text.Length >= MaxTextLength) break;
         }
-        return "Presentation";
+        return DomainStrings.Get("Presentation");
     }
 
     private static string ReadWorkbook(ZipArchive archive, StringBuilder text, CancellationToken token)
@@ -88,7 +89,7 @@ public static class DocumentPackageReader
             : [];
         foreach (var sheet in NumberedEntries(archive, "xl/worksheets/sheet"))
         {
-            Append(text, $"Sheet {EntryNumber(sheet, "xl/worksheets/sheet")}");
+            Append(text, DomainStrings.Format("Sheet", EntryNumber(sheet, "xl/worksheets/sheet")));
             foreach (var row in Elements(ReadXml(sheet, token), "row"))
             {
                 var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(cell => ReadCell(cell, strings));
@@ -97,7 +98,7 @@ public static class DocumentPackageReader
             }
             if (text.Length >= MaxTextLength) break;
         }
-        return "Workbook";
+        return DomainStrings.Get("Workbook");
     }
 
     private static string ReadCell(XElement cell, string[] sharedStrings)
@@ -124,7 +125,7 @@ public static class DocumentPackageReader
 
         if (cover is null && text.Length == 0)
             throw new InvalidDataException("EPUB cover and metadata are unavailable.");
-        return new("EPUB book", text.Length > MaxTextLength ? text[..MaxTextLength] : text, cover);
+        return new(DomainStrings.Get("EPUBBook"), text.Length > MaxTextLength ? text[..MaxTextLength] : text, cover);
     }
 
     private static byte[]? ReadEpubCover(ZipArchive archive, XDocument package, string packagePath, CancellationToken token)

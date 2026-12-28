@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia.Media.Imaging;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
@@ -49,7 +50,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
     {
         var archiveBytes = await source.ReadAsync(path, ArchivePreviewListing.MaximumArchiveBytes, cancellationToken).ConfigureAwait(false);
         if (archiveBytes is null)
-            return new FilePreview(null, null, UnavailableReason: "Archive preview is unavailable or exceeds the safe preview size. Open the archive to inspect it.");
+            return new FilePreview(null, null, UnavailableReason: UiStrings.Get("ArchivePreviewIsUnavailableOrExceedsTheSafe"));
 
         var listing = archives!.InspectPreview(archiveBytes, path, cancellationToken);
         if (listing.Notice is not null)
@@ -66,7 +67,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
             {
                 var image = ImageExtensions.Contains(Path.GetExtension(member.Name));
                 if (ArchivePath.HasArchiveExtension(member.Name))
-                    return ((FilePreview?)null, "Nested archives need to be opened separately.");
+                    return ((FilePreview?)null, UiStrings.Get("NestedArchivesNeedToBeOpenedSeparately"));
 
                 var limit = image ? 2 * 1024 * 1024 : StructuredPreviewParser.MaxTextBytes;
                 var result = archives!.ReadPreviewMember(archiveBytes, archivePath, member.EntryIndex, limit, cancellationToken);
@@ -75,7 +76,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
 
                 cancellationToken.ThrowIfCancellationRequested();
                 if (image)
-                    return (RenderImage(bytes, cancellationToken), "This image cannot be decoded.");
+                    return (RenderImage(bytes, cancellationToken), UiStrings.Get("ThisImageCannotBeDecoded"));
 
                 var document = StructuredPreviewParser.Parse(member.Name, bytes);
                 return (new FilePreview(document.RawText, null, Document: document), (string?)null);
@@ -83,7 +84,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {
                 logger.LogDebug(ex, "Archive member preview failed");
-                return ((FilePreview?)null, "This member cannot be previewed. Open the archive to inspect it.");
+                return ((FilePreview?)null, UiStrings.Get("ThisMemberCannotBePreviewedOpenTheArchive"));
             }
         }, cancellationToken);
 
@@ -184,13 +185,13 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
     private async Task<FilePreview> LoadDocumentAsync(string path, string extension, CancellationToken token)
     {
         if (DocumentPackageReader.IsLegacyExtension(extension))
-            return new FilePreview(null, null, UnavailableReason: "Open this older Office document in its usual application.");
+            return new FilePreview(null, null, UnavailableReason: UiStrings.Get("OpenThisOlderOfficeDocumentInItsUsual"));
 
         try
         {
             var bytes = await source.ReadAsync(path, DocumentPackageReader.MaxPackageBytes + 1, token).ConfigureAwait(false);
             if (bytes is null || bytes.Length > DocumentPackageReader.MaxPackageBytes)
-                return new FilePreview(null, null, UnavailableReason: "This document is unavailable locally or too large to preview.");
+                return new FilePreview(null, null, UnavailableReason: UiStrings.Get("ThisDocumentIsUnavailableLocallyOrTooLarge"));
 
             if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
@@ -203,7 +204,7 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogDebug(ex, "Document preview could not be loaded");
-            return new FilePreview(null, null, UnavailableReason: "This document is protected, damaged or exceeds preview limits.");
+            return new FilePreview(null, null, UnavailableReason: UiStrings.Get("ThisDocumentIsProtectedDamagedOrExceedsPreview"));
         }
     }
 
@@ -218,15 +219,15 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         }
 
         if (string.IsNullOrWhiteSpace(package.Text))
-            return new FilePreview(null, null, UnavailableReason: "The document has no supported preview content.");
+            return new FilePreview(null, null, UnavailableReason: UiStrings.Get("TheDocumentHasNoSupportedPreviewContent"));
 
         var document = new StructuredPreviewDocument(
             PreviewContentKind.DocumentText,
             package.Label,
-            "Extracted text",
+            UiStrings.Get("ExtractedText"),
             package.Text,
             [],
-            FallbackNotice: package.IsTruncated ? "Showing the first part of this document." : null,
+            FallbackNotice: package.IsTruncated ? UiStrings.Get("ShowingTheFirstPartOfThisDocument") : null,
             IsTruncated: package.IsTruncated);
         return new FilePreview(document.RawText, null, Document: document);
     }
@@ -297,13 +298,13 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         using var headingPaint = new SKPaint { Color = new SKColor(0x0F, 0x17, 0x2A), IsAntialias = true };
         using var subtlePaint = new SKPaint { Color = new SKColor(0x47, 0x55, 0x69), IsAntialias = true };
 
-        var family = string.IsNullOrWhiteSpace(typeface.FamilyName) ? "Font specimen" : typeface.FamilyName;
+        var family = string.IsNullOrWhiteSpace(typeface.FamilyName) ? UiStrings.Get("FontSpecimen") : typeface.FamilyName;
         using var titleFont = new SKFont(typeface, 28);
         using var bodyFont = new SKFont(typeface, 17);
         using var smallFont = new SKFont(typeface, 13);
 
         canvas.DrawText(family, 20, 44, SKTextAlign.Left, titleFont, headingPaint);
-        canvas.DrawText("The quick brown fox jumps over the lazy dog.", 20, 92, SKTextAlign.Left, bodyFont, headingPaint);
+        canvas.DrawText(UiStrings.Get("TheQuickBrownFoxJumpsOverTheLazy"), 20, 92, SKTextAlign.Left, bodyFont, headingPaint);
         canvas.DrawText("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 20, 136, SKTextAlign.Left, bodyFont, subtlePaint);
         canvas.DrawText("abcdefghijklmnopqrstuvwxyz  0123456789", 20, 168, SKTextAlign.Left, smallFont, subtlePaint);
         canvas.DrawText("! @ # $ % & * ( ) - _ = + [ ] { } ; : , . / ?", 20, 198, SKTextAlign.Left, smallFont, subtlePaint);
@@ -312,10 +313,10 @@ public sealed class AvaloniaFilePreviewProvider(IFilePreviewSource source, ILogg
         using var encoded = snapshot.Encode(SKEncodedImageFormat.Png, 100);
         using var bitmapStream = new MemoryStream(encoded.ToArray(), writable: false);
 
-        var summary = $"{family} · {typeface.FontStyle.Weight} · {typeface.GlyphCount:N0} glyphs";
+        var summary = UiStrings.Format("Glyphs", family, typeface.FontStyle.Weight, typeface.GlyphCount);
         var doc = new StructuredPreviewDocument(
             PreviewContentKind.Font,
-            "Font",
+            UiStrings.Get("Font"),
             "TrueType/OpenType",
             summary,
             []);

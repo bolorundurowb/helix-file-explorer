@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:session="using:HelixExplorer.Core.Session"
@@ -27,12 +28,12 @@
                               Foreground="{DynamicResource HelixAccentBrush}" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Workspaces" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
-                    <TextBlock Text="Save and return to a set of tabs and panes"
+                    <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherWorkspaces}" FontSize="{DynamicResource HelixDialogFontSize}" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherSaveAndReturnToASetOfTabs}"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button Grid.Column="2" x:Name="CloseButton" Classes="workspaceTool" VerticalAlignment="Top"
-                        AutomationProperties.Name="Close Workspaces" ToolTip.Tip="Close (Esc)" Command="{Binding CloseWorkspacesCommand}">
+                        AutomationProperties.Name="{x:Static loc:UiStrings.WorkspaceSwitcherCloseWorkspaces}" ToolTip.Tip="{x:Static loc:UiStrings.WorkspaceSwitcherCloseEsc}" Command="{Binding CloseWorkspacesCommand}">
                     <PathIcon Data="{DynamicResource HelixIconDismissGeometry}" Width="16" Height="16" />
                 </Button>
             </Grid>
@@ -50,7 +51,7 @@
                                               Foreground="{DynamicResource HelixAccentBrush}" />
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Session.Tabs.Count, StringFormat='Tabs: {0}'}"
+                                        <TextBlock Text="{Binding Session.Tabs.Count, StringFormat={x:Static loc:UiStrings.WorkspaceSwitcherTabs}}"
                                                    Foreground="{DynamicResource HelixSecondaryTextBrush}" FontSize="11" />
                                     </StackPanel>
                                 </Grid>
@@ -64,7 +65,7 @@
                             <StackPanel Spacing="3">
                                 <TextBlock Text="{Binding SelectedWorkspace.Name}" FontSize="17" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="Opens at startup" Foreground="{DynamicResource HelixAccentBrush}" FontSize="12"
+                                <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherOpensAtStartup}" Foreground="{DynamicResource HelixAccentBrush}" FontSize="12"
                                            IsVisible="{Binding IsSelectedWorkspaceAtStartup}" />
                             </StackPanel>
                             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
@@ -90,34 +91,34 @@
                     </Border>
                 </Grid>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" IsVisible="{Binding !HasWorkspaces}">
-                    <TextBlock Text="No saved workspaces" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Save this window to reopen its tabs and layout later."
+                    <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherNoSavedWorkspaces}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherSaveThisWindowToReopenItsTabsAnd}"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                 </StackPanel>
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
                     <Button Classes="workspaceTool" Command="{Binding BeginSaveWorkspaceCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="15" Height="15" />
-                            <TextBlock Text="Save this window" />
+                            <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherSaveThisWindow}" />
                         </StackPanel>
                     </Button>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasSelectedWorkspace}">
-                        <Button Classes="workspaceTool" AutomationProperties.Name="Workspace actions" ToolTip.Tip="Workspace actions">
+                        <Button Classes="workspaceTool" AutomationProperties.Name="{x:Static loc:UiStrings.WorkspaceSwitcherWorkspaceActions}" ToolTip.Tip="{x:Static loc:UiStrings.WorkspaceSwitcherWorkspaceActions}">
                             <PathIcon Data="{DynamicResource HelixIconMoreHorizontalGeometry}" Width="17" Height="17" />
                             <Button.Flyout>
                                 <MenuFlyout>
-                                    <MenuItem Header="Open in new window" Command="{Binding OpenWorkspaceInNewWindowCommand}" />
+                                    <MenuItem Header="{x:Static loc:UiStrings.WorkspaceSwitcherOpenInNewWindow}" Command="{Binding OpenWorkspaceInNewWindowCommand}" />
                                     <Separator />
-                                    <MenuItem Header="Rename…" Command="{Binding BeginRenameWorkspaceCommand}" />
-                                    <MenuItem Header="Replace with current layout…" Command="{Binding ConfirmReplaceWorkspaceCommand}" />
+                                    <MenuItem Header="{x:Static loc:UiStrings.WorkspaceSwitcherRename}" Command="{Binding BeginRenameWorkspaceCommand}" />
+                                    <MenuItem Header="{x:Static loc:UiStrings.WorkspaceSwitcherReplaceWithCurrentLayout}" Command="{Binding ConfirmReplaceWorkspaceCommand}" />
                                     <Separator />
-                                    <MenuItem Header="Delete…" Command="{Binding ConfirmDeleteWorkspaceCommand}" />
+                                    <MenuItem Header="{x:Static loc:UiStrings.WorkspaceSwitcherDelete}" Command="{Binding ConfirmDeleteWorkspaceCommand}" />
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
                         <Button Classes="action primary" Command="{Binding OpenWorkspaceCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="Open workspace" FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Static loc:UiStrings.WorkspaceSwitcherOpenWorkspace}" FontWeight="SemiBold" />
                                 <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="15" Height="15" />
                             </StackPanel>
                         </Button>
@@ -130,14 +131,14 @@
                     <TextBlock Text="{Binding WorkspaceConfirmation}" IsVisible="{Binding IsConfirmingWorkspaceChange}"
                                Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
                     <TextBox x:Name="NameField" Text="{Binding WorkspaceName}" IsVisible="{Binding IsNamingWorkspace}"
-                             PlaceholderText="Workspace name" AutomationProperties.Name="Workspace name">
+                             PlaceholderText="{x:Static loc:UiStrings.WorkspaceSwitcherWorkspaceName}" AutomationProperties.Name="{x:Static loc:UiStrings.WorkspaceSwitcherWorkspaceName}">
                         <TextBox.KeyBindings>
                             <KeyBinding Gesture="Enter" Command="{Binding ApplyWorkspaceEditCommand}" />
                         </TextBox.KeyBindings>
                     </TextBox>
                 </StackPanel>
                 <StackPanel Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="CancelButton" Classes="action" Content="Cancel" Command="{Binding CloseWorkspacesCommand}" />
+                    <Button x:Name="CancelButton" Classes="action" Content="{x:Static loc:UiStrings.WorkspaceSwitcherCancel}" Command="{Binding CloseWorkspacesCommand}" />
                     <Button Classes="action" Classes.primary="{Binding !IsConfirmingWorkspaceChange}" Classes.danger="{Binding IsConfirmingWorkspaceChange}" Content="{Binding WorkspaceEditorAction}" Command="{Binding ApplyWorkspaceEditCommand}" />
                 </StackPanel>
             </Grid>

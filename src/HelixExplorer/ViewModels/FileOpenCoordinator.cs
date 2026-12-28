@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Infrastructure;
 using Microsoft.Extensions.Logging;
@@ -28,7 +29,7 @@ public sealed class FileOpenCoordinator(
             var target = isMember ? await archive.ExtractEntryAsync(path) : path;
             if (string.IsNullOrEmpty(target))
             {
-                reportFailure($"Could not extract {Path.GetFileName(path)}");
+                reportFailure(UiStrings.Format("CouldNotExtract", Path.GetFileName(path)));
                 return;
             }
 
@@ -37,7 +38,7 @@ public sealed class FileOpenCoordinator(
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Failed to open a file");
-            reportFailure($"Could not open {Path.GetFileName(path)}");
+            reportFailure(UiStrings.Format("CouldNotOpen", Path.GetFileName(path)));
             return;
         }
 

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              xmlns:views="using:HelixExplorer.Views"
@@ -31,9 +32,9 @@
                                   VerticalAlignment="Center"
                                   Foreground="{DynamicResource HelixAccentBrush}" />
                         <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock Text="Navigation linked" IsVisible="{Binding !IsLinkedNavigationPaused}"
+                            <TextBlock Text="{x:Static loc:UiStrings.DualPaneNavigationLinked}" IsVisible="{Binding !IsLinkedNavigationPaused}"
                                        FontSize="12" FontWeight="SemiBold" />
-                            <TextBlock Text="Linked navigation paused" IsVisible="{Binding IsLinkedNavigationPaused}"
+                            <TextBlock Text="{x:Static loc:UiStrings.DualPaneLinkedNavigationPaused}" IsVisible="{Binding IsLinkedNavigationPaused}"
                                        FontSize="12" FontWeight="SemiBold" />
                             <TextBlock x:Name="LinkedNavigationMessage" Text="{Binding LinkedNavigationSummary}"
                                        IsVisible="{Binding IsLinkedNavigationPaused}" FontSize="12" TextWrapping="Wrap" />
@@ -42,7 +43,7 @@
                             <Button x:Name="ReturnToLinkedRootsButton"
                                     IsVisible="{Binding IsLinkedNavigationPaused}"
                                     Command="{Binding ReturnToLinkedRootsCommand}"
-                                    Content="Return to roots"
+                                    Content="{x:Static loc:UiStrings.DualPaneReturnToRoots}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"
@@ -53,14 +54,14 @@
                             <Button x:Name="RelinkHereButton"
                                     IsVisible="{Binding IsLinkedNavigationPaused}"
                                     Command="{Binding RelinkHereCommand}"
-                                    Content="Relink here"
+                                    Content="{x:Static loc:UiStrings.DualPaneRelinkHere}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"
                                     Cursor="Hand" />
                             <Button x:Name="UnlinkNavigationButton"
                                     Command="{Binding UnlinkNavigationCommand}"
-                                    Content="Unlink"
+                                    Content="{x:Static loc:UiStrings.DualPaneUnlink}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"
@@ -92,7 +93,7 @@
                         <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="6" LineSpacing="4">
                             <Button x:Name="OpenFolderSyncButton"
                                     Command="{Binding OpenFolderSyncCommand}"
-                                    Content="Compare trees &amp; sync…"
+                                    Content="{x:Static loc:UiStrings.DualPaneCompareTreesSync}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     FontWeight="SemiBold"
@@ -103,21 +104,21 @@
                                     Cursor="Hand" />
                             <Button x:Name="SelectLeftDifferencesButton"
                                     Command="{Binding SelectLeftDifferencesCommand}"
-                                    Content="Select left differences"
+                                    Content="{x:Static loc:UiStrings.DualPaneSelectLeftDifferences}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"
                                     Cursor="Hand" />
                             <Button x:Name="SelectRightDifferencesButton"
                                     Command="{Binding SelectRightDifferencesCommand}"
-                                    Content="Select right differences"
+                                    Content="{x:Static loc:UiStrings.DualPaneSelectRightDifferences}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"
                                     Cursor="Hand" />
                             <Button x:Name="ClearComparisonButton"
                                     Command="{Binding ClearComparisonCommand}"
-                                    Content="Clear"
+                                    Content="{x:Static loc:UiStrings.DualPaneClear}"
                                     Padding="8,3"
                                     FontSize="11.5"
                                     CornerRadius="5"

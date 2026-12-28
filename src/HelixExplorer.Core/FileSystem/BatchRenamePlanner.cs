@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using HelixExplorer.Core.Infrastructure;
@@ -53,17 +54,17 @@ public static class BatchRenamePlanner
             string? error = null;
             if (!valid)
             {
-                error = "Invalid name";
+                error = DomainStrings.Get("InvalidName");
             }
             else if (!targets.TryAdd(target, index))
             {
-                error = "Duplicate destination";
+                error = DomainStrings.Get("DuplicateDestination");
                 var previous = targets[target];
                 rows[previous] = rows[previous] with { Error = error };
             }
             else if (!sourcePaths.Contains(target) && exists(target))
             {
-                error = "Destination already exists";
+                error = DomainStrings.Get("DestinationAlreadyExists");
             }
 
             rows[index] = new BatchRenameRow(source.Name, nextName, new FileOperationChange(source.FullPath, target), error);

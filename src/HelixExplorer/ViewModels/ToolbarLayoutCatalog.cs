@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 namespace HelixExplorer.ViewModels;
 
 public sealed record ToolbarCommandDescriptor(string CommandId, string Label);
@@ -6,14 +7,14 @@ public static class ToolbarLayoutCatalog
 {
     public static IReadOnlyList<ToolbarCommandDescriptor> DefaultItems { get; } =
     [
-        new("file.newFolder", "New folder"),
-        new("file.cut", "Cut"),
-        new("file.copy", "Copy"),
-        new("file.paste", "Paste"),
-        new("file.rename", "Rename"),
-        new("file.delete", "Delete"),
-        new("file.copyPath", "Copy path"),
-        new(CommandRegistry.OpenInTerminalId, "Open in Terminal"),
+        new("file.newFolder", UiStrings.Get("NewFolder")),
+        new("file.cut", UiStrings.Get("Cut")),
+        new("file.copy", UiStrings.Get("Copy")),
+        new("file.paste", UiStrings.Get("Paste")),
+        new("file.rename", UiStrings.Get("Rename")),
+        new("file.delete", UiStrings.Get("Delete")),
+        new("file.copyPath", UiStrings.Get("CopyPath")),
+        new(CommandRegistry.OpenInTerminalId, UiStrings.Get("OpenInTerminal")),
     ];
 
     public static List<string> NormalizeOrder(IEnumerable<string>? storedOrder)

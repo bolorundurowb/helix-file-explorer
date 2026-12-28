@@ -16,7 +16,7 @@
                    Foreground="{DynamicResource HelixSecondaryTextBrush}"
                    TextWrapping="Wrap" />
         <ProgressBar IsIndeterminate="True" Height="3" MinWidth="0"
-                     AutomationProperties.Name="Calculating folder size"
+                     AutomationProperties.Name="{x:Static loc:UiStrings.CalculatingFolderSize}"
                      IsVisible="{Binding FolderSize.IsBusy, FallbackValue=False}" />
         <TextBlock x:Name="FolderSizeNotice"
                    Text="{Binding FolderSize.NoticeText}"
@@ -27,14 +27,14 @@
         <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
             <Button x:Name="CancelFolderSizeButton"
                     Classes="action compact"
-                    Content="Cancel"
-                    AutomationProperties.Name="Cancel folder size calculation"
+                    Content="{x:Static loc:UiStrings.CancelButton}"
+                    AutomationProperties.Name="{x:Static loc:UiStrings.CancelFolderSizeCalculation}"
                     Command="{Binding FolderSize.CancelCommand}"
                     IsVisible="{Binding FolderSize.IsBusy, FallbackValue=False}" />
             <Button x:Name="ResumeFolderSizeButton"
                     Classes="action compact"
-                    Content="Resume"
-                    AutomationProperties.Name="Resume folder size calculation"
+                    Content="{x:Static loc:UiStrings.Resume}"
+                    AutomationProperties.Name="{x:Static loc:UiStrings.ResumeFolderSizeCalculation}"
                     Command="{Binding FolderSize.ResumeCommand}"
                     IsVisible="{Binding FolderSize.CanResume, FallbackValue=False}" />
             <Button x:Name="CalculateFolderSizeButton"

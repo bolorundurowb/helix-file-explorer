@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Collections.Concurrent;
 using System.IO.Enumeration;
 using System.Security.Cryptography;
@@ -95,20 +96,20 @@ public sealed record FolderTreeCompareResult(
             var parts = new List<string>(8);
             var diffs = LeftOnlyCount + RightOnlyCount + LeftNewerCount + RightNewerCount + SizeMismatchCount + ContentMismatchCount;
             if (diffs > 0)
-                parts.Add($"{diffs} difference{(diffs == 1 ? string.Empty : "s")}");
+                parts.Add(DomainStrings.Format(diffs == 1 ? "DifferencesOne" : "DifferencesOther", diffs));
             if (ConflictCount > 0)
-                parts.Add($"{ConflictCount} conflict{(ConflictCount == 1 ? string.Empty : "s")}");
+                parts.Add(DomainStrings.Format(ConflictCount == 1 ? "ConflictsOne" : "ConflictsOther", ConflictCount));
             if (VerifiedEqualCount > 0)
-                parts.Add($"{VerifiedEqualCount} verified match{(VerifiedEqualCount == 1 ? string.Empty : "es")}");
+                parts.Add(DomainStrings.Format(VerifiedEqualCount == 1 ? "VerifiedMatchesOne" : "VerifiedMatchesOther", VerifiedEqualCount));
             if (MetadataEqualCount > 0)
-                parts.Add($"{MetadataEqualCount} metadata match{(MetadataEqualCount == 1 ? string.Empty : "es")} (not byte-verified)");
+                parts.Add(DomainStrings.Format(MetadataEqualCount == 1 ? "MetadataMatchesNotByteVerifiedOne" : "MetadataMatchesNotByteVerifiedOther", MetadataEqualCount));
             if (InaccessibleCount > 0)
-                parts.Add($"{InaccessibleCount} inaccessible");
+                parts.Add(DomainStrings.Format("Inaccessible", InaccessibleCount));
             if (CycleSkippedCount > 0)
-                parts.Add($"{CycleSkippedCount} cycle skipped");
+                parts.Add(DomainStrings.Format("CycleSkipped", CycleSkippedCount));
 
             return parts.Count == 0
-                ? "No matching entries found."
+                ? DomainStrings.Get("NoMatchingEntriesFound")
                 : string.Join(" · ", parts);
         }
     }
@@ -357,7 +358,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     FolderTreeEntryStatus.Conflict,
                     left,
                     right,
-                    "File on one side and folder on the other"));
+                    DomainStrings.Get("FileOnOneSideAndFolderOnThe")));
                 continue;
             }
 
@@ -395,7 +396,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     FolderTreeEntryStatus.EqualMetadata,
                     left,
                     right,
-                    "Size and timestamp match (not byte-verified)"));
+                    DomainStrings.Get("SizeAndTimestampMatchNotByteVerified")));
             }
             else if (!sameSize && sameTime)
             {
@@ -405,7 +406,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     FolderTreeEntryStatus.SizeMismatch,
                     left,
                     right,
-                    "Same timestamp, different size"));
+                    DomainStrings.Get("SameTimestampDifferentSize")));
             }
             else if (left.ModifiedUtc > right.ModifiedUtc)
             {
@@ -415,7 +416,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     FolderTreeEntryStatus.LeftNewer,
                     left,
                     right,
-                    sameSize ? "Left timestamp is newer" : "Left is newer with different size"));
+                    sameSize ? DomainStrings.Get("LeftTimestampIsNewer") : DomainStrings.Get("LeftIsNewerWithDifferentSize")));
             }
             else
             {
@@ -425,7 +426,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     FolderTreeEntryStatus.RightNewer,
                     left,
                     right,
-                    sameSize ? "Right timestamp is newer" : "Right is newer with different size"));
+                    sameSize ? DomainStrings.Get("RightTimestampIsNewer") : DomainStrings.Get("RightIsNewerWithDifferentSize")));
             }
         }
 
@@ -471,12 +472,12 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                                 : FolderTreeEntryStatus.RightNewer;
 
                     var detail = identical
-                        ? "Verified byte-for-byte match (SHA-256)"
+                        ? DomainStrings.Get("VerifiedByteForByteMatchSHA256")
                         : status == FolderTreeEntryStatus.ContentMismatch
-                            ? "Equal size and timestamp, different SHA-256 content"
+                            ? DomainStrings.Get("EqualSizeAndTimestampDifferentSHA256Content")
                             : status == FolderTreeEntryStatus.LeftNewer
-                                ? "Content differs — left is newer"
-                                : "Content differs — right is newer";
+                                ? DomainStrings.Get("ContentDiffersLeftIsNewer")
+                                : DomainStrings.Get("ContentDiffersRightIsNewer");
 
                     updates[item.Index] = new FolderTreeEntryComparison(
                         item.RelativePath,
@@ -529,7 +530,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     SyncAction.Skip,
                     IsConflict: false,
                     DefaultIncluded: false,
-                    "Verified match — identical content",
+                    DomainStrings.Get("VerifiedMatchIdenticalContent"),
                     null,
                     null,
                     0,
@@ -541,7 +542,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     SyncAction.Skip,
                     IsConflict: false,
                     DefaultIncluded: false,
-                    "Metadata match (not byte-verified)",
+                    DomainStrings.Get("MetadataMatchNotByteVerified"),
                     null,
                     null,
                     0,
@@ -553,7 +554,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     SyncAction.Skip,
                     IsConflict: true,
                     DefaultIncluded: false,
-                    string.IsNullOrWhiteSpace(entry.Detail) ? "Inaccessible path" : entry.Detail!,
+                    string.IsNullOrWhiteSpace(entry.Detail) ? DomainStrings.Get("InaccessiblePath") : entry.Detail!,
                     null,
                     null,
                     0,
@@ -565,7 +566,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     SyncAction.Skip,
                     IsConflict: false,
                     DefaultIncluded: false,
-                    entry.Detail ?? "Skipped traversal cycle",
+                    entry.Detail ?? DomainStrings.Get("SkippedTraversalCycle"),
                     null,
                     null,
                     0,
@@ -577,7 +578,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     SyncAction.Skip,
                     IsConflict: true,
                     DefaultIncluded: false,
-                    entry.Detail ?? "Type conflict between left and right",
+                    entry.Detail ?? DomainStrings.Get("TypeConflictBetweenLeftAndRight"),
                     null,
                     null,
                     0,
@@ -590,7 +591,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyLeftToRight,
                         IsConflict: false,
                         DefaultIncluded: true,
-                        "Exists only on left",
+                        DomainStrings.Get("ExistsOnlyOnLeft"),
                         entry.Left!.FullPath,
                         rightDest,
                         entry.Left.SizeBytes,
@@ -601,7 +602,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.Skip,
                         IsConflict: false,
                         DefaultIncluded: false,
-                        "Left-only — kept untouched (never deletes implicitly)",
+                        DomainStrings.Get("LeftOnlyKeptUntouchedNeverDeletesImplicitly"),
                         null,
                         null,
                         0,
@@ -614,7 +615,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyRightToLeft,
                         IsConflict: false,
                         DefaultIncluded: true,
-                        "Exists only on right",
+                        DomainStrings.Get("ExistsOnlyOnRight"),
                         entry.Right!.FullPath,
                         leftDest,
                         entry.Right.SizeBytes,
@@ -625,7 +626,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.Skip,
                         IsConflict: false,
                         DefaultIncluded: false,
-                        "Right-only — kept untouched (never deletes implicitly)",
+                        DomainStrings.Get("RightOnlyKeptUntouchedNeverDeletesImplicitly"),
                         null,
                         null,
                         0,
@@ -638,7 +639,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyLeftToRight,
                         IsConflict: false,
                         DefaultIncluded: true,
-                        entry.Detail ?? "Left file is newer",
+                        entry.Detail ?? DomainStrings.Get("LeftFileIsNewer"),
                         entry.Left!.FullPath,
                         rightDest,
                         entry.Left.SizeBytes,
@@ -649,7 +650,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyRightToLeft,
                         IsConflict: true,
                         DefaultIncluded: false,
-                        "Conflict — left is newer than right source",
+                        DomainStrings.Get("ConflictLeftIsNewerThanRightSource"),
                         entry.Right!.FullPath,
                         leftDest,
                         entry.Right.SizeBytes,
@@ -662,7 +663,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyRightToLeft,
                         IsConflict: false,
                         DefaultIncluded: true,
-                        entry.Detail ?? "Right file is newer",
+                        entry.Detail ?? DomainStrings.Get("RightFileIsNewer"),
                         entry.Right!.FullPath,
                         leftDest,
                         entry.Right.SizeBytes,
@@ -673,7 +674,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyLeftToRight,
                         IsConflict: true,
                         DefaultIncluded: false,
-                        "Conflict — right is newer than left source",
+                        DomainStrings.Get("ConflictRightIsNewerThanLeftSource"),
                         entry.Left!.FullPath,
                         rightDest,
                         entry.Left.SizeBytes,
@@ -687,7 +688,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyLeftToRight,
                         IsConflict: true,
                         DefaultIncluded: false,
-                        entry.Detail ?? "Content differs with equal timestamp — confirm overwrite",
+                        entry.Detail ?? DomainStrings.Get("ContentDiffersWithEqualTimestampConfirmOverwrite"),
                         entry.Left!.FullPath,
                         rightDest,
                         entry.Left.SizeBytes,
@@ -698,7 +699,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.CopyRightToLeft,
                         IsConflict: true,
                         DefaultIncluded: false,
-                        entry.Detail ?? "Content differs with equal timestamp — confirm overwrite",
+                        entry.Detail ?? DomainStrings.Get("ContentDiffersWithEqualTimestampConfirmOverwrite"),
                         entry.Right!.FullPath,
                         leftDest,
                         entry.Right.SizeBytes,
@@ -709,7 +710,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                         SyncAction.Skip,
                         IsConflict: true,
                         DefaultIncluded: false,
-                        "Conflict — both sides differ with same timestamp; choose a direction",
+                        DomainStrings.Get("ConflictBothSidesDifferWithSameTimestampChoose"),
                         null,
                         null,
                         0,
@@ -743,7 +744,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                     Action = SyncAction.Skip,
                     IsConflict = true,
                     DefaultIncluded = false,
-                    Reason = "Distinct names refer to the same destination on this volume. Rename the conflicting items before syncing."
+                    Reason = DomainStrings.Get("DistinctNamesReferToTheSameDestinationOn")
                 };
             }
             items.Add(planItem);
@@ -829,7 +830,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                 outcomes.Add(new SyncExecutionItemOutcome(
                     item.RelativePath,
                     SyncExecutionItemStatus.SkippedSourceChanged,
-                    "Source file changed or disappeared since comparison — re-compare before syncing."));
+                    DomainStrings.Get("SourceFileChangedOrDisappearedSinceComparisonRe")));
                 continue;
             }
 
@@ -850,8 +851,8 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
         if (changes.Count > 0 && history is not null)
         {
             var label = changes.Count == 1
-                ? "sync of 1 item"
-                : $"sync of {changes.Count} items";
+                ? DomainStrings.Get("SyncOf1Item")
+                : DomainStrings.Format("SyncOfItems", changes.Count);
             history.Push(new FileOperationBatch(UndoableOperationKind.Copy, label, changes));
         }
 
@@ -917,7 +918,7 @@ public sealed class FolderTreeSyncEngine(ITreeSyncFileAccessor? accessor = null)
                 var canonical = _accessor.ResolveCanonicalDirectoryPath(child.FullPath) ?? child.FullPath;
                 if (!activeAncestors.Add(canonical))
                 {
-                    issues[relPath] = (FolderTreeEntryStatus.CycleSkipped, "Directory cycle detected — skipped");
+                    issues[relPath] = (FolderTreeEntryStatus.CycleSkipped, DomainStrings.Get("DirectoryCycleDetectedSkipped"));
                     continue;
                 }
 

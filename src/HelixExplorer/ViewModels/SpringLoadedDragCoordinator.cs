@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HelixExplorer.Core.FileSystem;
@@ -56,7 +57,7 @@ public sealed partial class SpringLoadedDragCoordinator : ObservableObject, IDis
     private string _statusDetail = string.Empty;
 
     [ObservableProperty]
-    private string _restoreLabel = "Return to previous folder";
+    private string _restoreLabel = UiStrings.Get("ReturnToPreviousFolder");
 
     public void HoverFolder(PaneViewModel pane, EntryItemViewModel entry, IReadOnlyList<string>? draggedPaths = null)
     {
@@ -257,9 +258,9 @@ public sealed partial class SpringLoadedDragCoordinator : ObservableObject, IDis
         }
 
         _originDisplayName = activePane is null
-            ? selectedTab?.Title ?? "previous folder"
+            ? selectedTab?.Title ?? UiStrings.Get("PreviousFolder")
             : activePane.IsHome
-                ? "Home"
+                ? UiStrings.Get("Home")
                 : FormatLocationName(activePane.CurrentPath);
 
         return new SpringLoadedSessionSnapshot(
@@ -329,24 +330,24 @@ public sealed partial class SpringLoadedDragCoordinator : ObservableObject, IDis
     {
         if (_controller.ArmedTarget is { } armed)
         {
-            StatusTitle = $"Opening '{armed.DisplayName}'…";
+            StatusTitle = UiStrings.Format("Opening", armed.DisplayName);
             StatusDetail = HasNavigated
-                ? $"Started in {_originDisplayName ?? "previous folder"}. Keep holding to open, move away to cancel, or press Esc to return."
-                : "Keep holding over this target to open it, or move away to cancel.";
+                ? UiStrings.Format("StartedInKeepHoldingToOpenMoveAway", _originDisplayName ?? UiStrings.Get("PreviousFolder"))
+                : UiStrings.Get("KeepHoldingOverThisTargetToOpenIt");
         }
         else if (HasNavigated)
         {
             var current = _controller.LastActivatedDisplayName ?? "destination";
-            var origin = _originDisplayName ?? "previous folder";
-            StatusTitle = "Navigated during drag";
-            StatusDetail = $"From {origin} to {current}. Drop to transfer here, or press Esc to return.";
-            RestoreLabel = $"Return to {origin}";
+            var origin = _originDisplayName ?? UiStrings.Get("PreviousFolder");
+            StatusTitle = UiStrings.Get("NavigatedDuringDrag");
+            StatusDetail = UiStrings.Format("FromToDropToTransferHereOrPress", origin, current);
+            RestoreLabel = UiStrings.Format("ReturnTo", origin);
         }
         else
         {
             StatusTitle = string.Empty;
             StatusDetail = string.Empty;
-            RestoreLabel = "Return to previous folder";
+            RestoreLabel = UiStrings.Get("ReturnToPreviousFolder");
         }
 
         OnPropertyChanged(nameof(IsActive));
@@ -359,7 +360,7 @@ public sealed partial class SpringLoadedDragCoordinator : ObservableObject, IDis
     private static string FormatLocationName(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || string.Equals(path, PaneConstants.HomeRoute, StringComparison.Ordinal))
-            return "Home";
+            return UiStrings.Get("Home");
 
         var trimmed = path.TrimEnd('\\', '/');
         if (trimmed.Length == 0)

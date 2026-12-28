@@ -173,7 +173,7 @@ public static class SidebarFactory
 
         var homePath = quickAccess.GetPath(KnownFolderKind.Home);
         items.Add(new SidebarItemViewModel(
-            "Home",
+            UiStrings.Get("Home"),
             homePath,
             SidebarItemKind.Home,
             isSelected: PathsEqual(homePath, selectedPath),
@@ -190,7 +190,7 @@ public static class SidebarFactory
             {
                 case SidebarSectionIds.Pinned:
                     if (!isRail)
-                        items.Add(new SidebarItemViewModel("Favourites", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
+                        items.Add(new SidebarItemViewModel(UiStrings.Get("Favourites"), null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
                     if (isCollapsed)
                         break;
 
@@ -234,7 +234,7 @@ public static class SidebarFactory
 
                 case SidebarSectionIds.Drives:
                     if (!isRail)
-                        items.Add(new SidebarItemViewModel("Drives", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
+                        items.Add(new SidebarItemViewModel(UiStrings.Get("Drives"), null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
                     if (isCollapsed)
                         break;
 
@@ -251,7 +251,7 @@ public static class SidebarFactory
 
                 case SidebarSectionIds.Network:
                     if (!isRail)
-                        items.Add(new SidebarItemViewModel("Network", null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
+                        items.Add(new SidebarItemViewModel(UiStrings.Get("Network"), null, SidebarItemKind.Section, isSectionHeader: true, sectionId: sectionId, isCollapsed: isCollapsed));
                     if (isCollapsed)
                         break;
 
@@ -269,7 +269,7 @@ public static class SidebarFactory
                     }
                     else
                     {
-                        items.Add(new SidebarItemViewModel("Network", NetworkPath.Root, SidebarItemKind.Network, isRail: isRail));
+                        items.Add(new SidebarItemViewModel(UiStrings.Get("Network"), NetworkPath.Root, SidebarItemKind.Network, isRail: isRail));
                     }
                     break;
             }
@@ -286,7 +286,7 @@ public static class SidebarFactory
             return $"{UiStrings.MissingFavouriteTarget}\n{pin.Path}";
         if (pin.HasCustomAlias)
             return $"{pin.DisplayLabel} ({pin.DefaultLabel})\n{pin.Path}";
-        return kind == KnownFolderKind.RecycleBin ? $"Opens {UiStrings.RecycleBinName} in Helix Explorer" : pin.Path;
+        return kind == KnownFolderKind.RecycleBin ? UiStrings.Format("OpensInHelixExplorer", UiStrings.RecycleBinName) : pin.Path;
     }
 
     private static bool PathsEqual(string? a, string? b)

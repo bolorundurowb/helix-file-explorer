@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Models;
 using Microsoft.Extensions.Logging;
@@ -37,13 +38,13 @@ public sealed class WinQuickAccessProvider(ILogger<WinQuickAccessProvider> logge
     public IReadOnlyList<(KnownFolderKind Kind, string Path, string DisplayName)> GetPinnedDefaults()
     {
         var result = new List<(KnownFolderKind, string, string)>(7);
-        Add(result, KnownFolderKind.Desktop, "Desktop");
-        Add(result, KnownFolderKind.Downloads, "Downloads");
-        Add(result, KnownFolderKind.Documents, "Documents");
-        Add(result, KnownFolderKind.Music, "Music");
-        Add(result, KnownFolderKind.Pictures, "Pictures");
-        Add(result, KnownFolderKind.Videos, "Videos");
-        Add(result, KnownFolderKind.RecycleBin, "Recycle Bin", isDirectory: false);
+        Add(result, KnownFolderKind.Desktop, DomainStrings.Get("Desktop"));
+        Add(result, KnownFolderKind.Downloads, DomainStrings.Get("Downloads"));
+        Add(result, KnownFolderKind.Documents, DomainStrings.Get("Documents"));
+        Add(result, KnownFolderKind.Music, DomainStrings.Get("Music"));
+        Add(result, KnownFolderKind.Pictures, DomainStrings.Get("Pictures"));
+        Add(result, KnownFolderKind.Videos, DomainStrings.Get("Videos"));
+        Add(result, KnownFolderKind.RecycleBin, DomainStrings.Get("RecycleBin"), isDirectory: false);
         return result;
     }
 

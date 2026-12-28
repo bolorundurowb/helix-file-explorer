@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using System.Text;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
@@ -38,7 +39,7 @@ public sealed class WinNetworkConnectionService(
         var username = new StringBuilder(CredUiMaxUsername);
         var password = new StringBuilder(CredUiMaxPassword);
 
-        var info = new CREDUI_INFO(HWND.NULL, "Connect to Network Share", $"Enter credentials for {remoteName}");
+        var info = new CREDUI_INFO(HWND.NULL, DomainStrings.Get("ConnectToNetworkShare"), DomainStrings.Format("EnterCredentialsFor", remoteName));
 
         var save = false;
         var credResult = CredUIPromptForCredentials(

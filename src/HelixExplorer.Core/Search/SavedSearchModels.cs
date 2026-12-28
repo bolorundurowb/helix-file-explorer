@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 namespace HelixExplorer.Core.Search;
 
 /// <summary>
@@ -38,11 +39,11 @@ public static class SavedSearchFormatting
     {
         var scopeLabel = scope switch
         {
-            SearchScopeKind.CurrentFolder => "Current folder",
-            SearchScopeKind.Subfolders => "Subfolders",
-            SearchScopeKind.SelectedLocations => "Selected locations",
-            SearchScopeKind.IndexedSystem => "Indexed",
-            _ => "Current folder",
+            SearchScopeKind.CurrentFolder => DomainStrings.Get("CurrentFolder"),
+            SearchScopeKind.Subfolders => DomainStrings.Get("Subfolders"),
+            SearchScopeKind.SelectedLocations => DomainStrings.Get("SelectedLocations"),
+            SearchScopeKind.IndexedSystem => DomainStrings.Get("Indexed"),
+            _ => DomainStrings.Get("CurrentFolder"),
         };
 
         if (rootPaths.Count == 0)
@@ -54,7 +55,7 @@ public static class SavedSearchFormatting
             return string.IsNullOrEmpty(leaf) ? scopeLabel : $"{scopeLabel} · {leaf}";
         }
 
-        return $"{scopeLabel} · {rootPaths.Count} locations";
+        return DomainStrings.Format("Locations", scopeLabel, rootPaths.Count);
     }
 
     private static string GetLeafName(string path)

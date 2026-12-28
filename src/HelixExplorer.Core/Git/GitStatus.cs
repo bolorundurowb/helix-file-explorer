@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 namespace HelixExplorer.Core.Git;
 
 public sealed record GitStatus(
@@ -30,7 +31,7 @@ public sealed record GitStatus(
 
             var modified = ModifiedCount;
             if (modified > 0)
-                text += $" · {modified} modified";
+                text += DomainStrings.Format("Modified2", modified);
 
             return text;
         }

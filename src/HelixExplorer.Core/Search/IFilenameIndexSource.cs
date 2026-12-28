@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.Search;
@@ -28,14 +29,24 @@ public enum FilenameIndexState
 
 public sealed record FilenameIndexStatus(string Root, FilenameIndexState State, int Count, DateTimeOffset? Updated)
 {
-    public string StateLabel => State == FilenameIndexState.DirectSearch ? "Direct search" : State.ToString();
+    public string StateLabel => State switch
+    {
+        FilenameIndexState.Disabled => DomainStrings.Get("IndexStateDisabled"),
+        FilenameIndexState.Paused => DomainStrings.Get("IndexStatePaused"),
+        FilenameIndexState.Building => DomainStrings.Get("IndexStateBuilding"),
+        FilenameIndexState.Updating => DomainStrings.Get("IndexStateUpdating"),
+        FilenameIndexState.Ready => DomainStrings.Get("IndexStateReady"),
+        _ => DomainStrings.Get("IndexStateDirectSearch"),
+    };
+
+    public string CountLabel => DomainStrings.Format(Count == 1 ? "IndexEntriesOne" : "IndexEntriesOther", Count);
 
     public string Freshness => Updated is { } updated
-        ? $"Last updated {updated.ToLocalTime():g}"
+        ? DomainStrings.Format("IndexLastUpdated", updated.ToLocalTime().ToString("g"))
         : State switch
         {
-            FilenameIndexState.Building or FilenameIndexState.Updating => "Awaiting first scan",
-            FilenameIndexState.DirectSearch => "Index unavailable",
-            _ => "No previous scan"
+            FilenameIndexState.Building or FilenameIndexState.Updating => DomainStrings.Get("IndexAwaitingFirstScan"),
+            FilenameIndexState.DirectSearch => DomainStrings.Get("IndexUnavailable"),
+            _ => DomainStrings.Get("IndexNoPreviousScan")
         };
 }

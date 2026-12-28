@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -143,11 +144,11 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     public int ActiveWatcherCount => (LeftPane.IsWatcherActive ? 1 : 0) + (RightPane?.IsWatcherActive == true ? 1 : 0);
 
     public string PreviewPrimaryPath => IsSettingsTab
-        ? "Application preferences"
-        : LeftPane.IsHome ? "Home" : LeftPane.CurrentPath;
+        ? UiStrings.Get("ApplicationPreferences")
+        : LeftPane.IsHome ? UiStrings.Get("Home") : LeftPane.CurrentPath;
 
     public string? PreviewSecondaryPath => IsDualPane && RightPane is not null
-        ? (RightPane.IsHome ? "Home" : RightPane.CurrentPath)
+        ? (RightPane.IsHome ? UiStrings.Get("Home") : RightPane.CurrentPath)
         : null;
 
     public bool HasPreviewSecondaryPath => !string.IsNullOrEmpty(PreviewSecondaryPath);
@@ -157,11 +158,11 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         get
         {
             if (IsSettingsTab)
-                return "Settings";
+                return UiStrings.Get("Settings");
 
             var leftSummary = LeftPane.PreviewStatusSummary;
             if (!IsDualPane || RightPane is null)
-                return string.IsNullOrEmpty(leftSummary) ? "Folder" : leftSummary;
+                return string.IsNullOrEmpty(leftSummary) ? UiStrings.Get("Folder") : leftSummary;
 
             var rightSummary = RightPane.PreviewStatusSummary;
             return string.IsNullOrEmpty(rightSummary)
@@ -175,7 +176,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         get
         {
             var count = ActivePane.PreviewSelectionCount;
-            return count > 0 ? $"{count} selected" : string.Empty;
+            return count > 0 ? UiStrings.Format("Selected", count) : string.Empty;
         }
     }
 
@@ -221,7 +222,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _labelDraft = string.Empty;
     [ObservableProperty] private string? _label;
     [ObservableProperty] private string? _ancestor;
-    [ObservableProperty] private string _folderTitle = "New Tab";
+    [ObservableProperty] private string _folderTitle = UiStrings.Get("NewTab2");
     [ObservableProperty] private string? _groupId;
     [ObservableProperty] private string? _groupName;
 
@@ -611,7 +612,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
     public string LinkedNavigationSummary => _linkedNav.State switch
     {
-        LinkedNavigationState.Linked => "Linked navigation active — matching subfolders open together.",
+        LinkedNavigationState.Linked => UiStrings.Get("LinkedNavigationActiveMatchingSubfoldersOpenTogether"),
         LinkedNavigationState.Paused => _linkedNav.PausedReason,
         _ => string.Empty,
     };
@@ -824,7 +825,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     {
         if (IsSettingsTab)
         {
-            FolderTitle = "Settings";
+            FolderTitle = UiStrings.Get("Settings");
             NotifyTabIconPropertiesChanged();
             return;
         }
@@ -838,7 +839,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
 
         if (ActivePane.IsHome)
         {
-            FolderTitle = "Home";
+            FolderTitle = UiStrings.Get("Home");
             NotifyTabIconPropertiesChanged();
             return;
         }
@@ -859,10 +860,10 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private static string DescribePath(string path)
     {
         if (string.Equals(path, PaneConstants.HomeRoute, StringComparison.Ordinal))
-            return "Home";
+            return UiStrings.Get("Home");
 
         if (string.IsNullOrEmpty(path))
-            return "New Tab";
+            return UiStrings.Get("NewTab2");
 
         if (ArchivePath.IsVirtual(path)
             && ArchivePath.TryParseLayers(path, out var archiveFile, out var nestedLayers, out var inner))

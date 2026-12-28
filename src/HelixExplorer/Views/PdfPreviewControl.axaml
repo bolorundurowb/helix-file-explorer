@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:HelixExplorer.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HelixExplorer.ViewModels"
              x:Class="HelixExplorer.Views.PdfPreviewControl"
@@ -19,26 +20,26 @@
             <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal">
                 <StackPanel Orientation="Horizontal" Spacing="3" Margin="2">
                     <Button x:Name="PreviousPage" Classes="toolButton pdfTool" Command="{Binding PreviousPageCommand}"
-                            IsEnabled="{Binding CanGoBack}" ToolTip.Tip="Previous page (Page Up)"
-                            AutomationProperties.Name="Previous PDF page">
+                            IsEnabled="{Binding CanGoBack}" ToolTip.Tip="{x:Static loc:UiStrings.PdfPreviewPreviousPagePageUp}"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewPreviousPDFPage}">
                         <PathIcon Data="{DynamicResource HelixIconArrowLeftGeometry}" Width="13" Height="13" />
                     </Button>
                     <TextBlock x:Name="PageNumber" FontFeatures="tnum" Text="{Binding PageLabel}" VerticalAlignment="Center"
                                MinWidth="54" TextAlignment="Center" FontSize="12"
                                AutomationProperties.LiveSetting="Polite" />
                     <Button x:Name="NextPage" Classes="toolButton pdfTool" Command="{Binding NextPageCommand}"
-                            IsEnabled="{Binding CanGoForward}" ToolTip.Tip="Next page (Page Down)"
-                            AutomationProperties.Name="Next PDF page">
+                            IsEnabled="{Binding CanGoForward}" ToolTip.Tip="{x:Static loc:UiStrings.PdfPreviewNextPagePageDown}"
+                            AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewNextPDFPage}">
                         <PathIcon Data="{DynamicResource HelixIconArrowRightGeometry}" Width="13" Height="13" />
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="3" Margin="2">
                     <Button x:Name="ZoomOut" Classes="toolButton pdfTool" Content="−" Command="{Binding ZoomOutCommand}"
-                            IsEnabled="{Binding CanZoomOut}" ToolTip.Tip="Zoom out" AutomationProperties.Name="Zoom out" />
+                            IsEnabled="{Binding CanZoomOut}" ToolTip.Tip="{x:Static loc:UiStrings.PdfPreviewZoomOut}" AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewZoomOut}" />
                     <Button Classes="toolButton pdfTool" MinWidth="52" Content="{Binding ZoomLabel}" Command="{Binding FitCommand}"
-                            ToolTip.Tip="Fit page" AutomationProperties.Name="Fit PDF page" />
+                            ToolTip.Tip="{x:Static loc:UiStrings.PdfPreviewFitPage}" AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewFitPDFPage}" />
                     <Button x:Name="ZoomIn" Classes="toolButton pdfTool" Command="{Binding ZoomInCommand}"
-                            IsEnabled="{Binding CanZoomIn}" ToolTip.Tip="Zoom in" AutomationProperties.Name="Zoom in">
+                            IsEnabled="{Binding CanZoomIn}" ToolTip.Tip="{x:Static loc:UiStrings.PdfPreviewZoomIn}" AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewZoomIn}">
                         <PathIcon Data="{DynamicResource HelixIconAddGeometry}" Width="13" Height="13" />
                     </Button>
                 </StackPanel>
@@ -50,7 +51,7 @@
                 <Border Padding="10" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1" Background="White">
                         <Image x:Name="PageImage" Source="{Binding Image}" Stretch="Uniform"
-                               RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="Rendered PDF page"/>
+                               RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="{x:Static loc:UiStrings.PdfPreviewRenderedPDFPage}"/>
                     </Border>
                 </Border>
             </ScrollViewer>

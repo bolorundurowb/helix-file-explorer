@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Models;
 
 namespace HelixExplorer.Core.FileSystem;
@@ -31,20 +32,20 @@ public sealed record FolderComparisonResult(
         {
             var parts = new List<string>(6);
             if (LeftOnlyCount > 0)
-                parts.Add($"{LeftOnlyCount} left only");
+                parts.Add(DomainStrings.Format("LeftOnly2", LeftOnlyCount));
             if (RightOnlyCount > 0)
-                parts.Add($"{RightOnlyCount} right only");
+                parts.Add(DomainStrings.Format("RightOnly2", RightOnlyCount));
             if (NewerCount > 0)
-                parts.Add($"{NewerCount} newer");
+                parts.Add(DomainStrings.Format("Newer2", NewerCount));
             if (SizeMismatchCount > 0)
-                parts.Add($"{SizeMismatchCount} size mismatch");
+                parts.Add(DomainStrings.Format("SizeMismatch2", SizeMismatchCount));
             if (UnknownCount > 0)
-                parts.Add($"{UnknownCount} unknown");
+                parts.Add(DomainStrings.Format("Unknown2", UnknownCount));
             if (EqualMetadataCount > 0)
-                parts.Add($"{EqualMetadataCount} equal metadata (not byte-verified)");
+                parts.Add(DomainStrings.Format("EqualMetadataNotByteVerified2", EqualMetadataCount));
 
             return parts.Count == 0
-                ? "Both folders are empty."
+                ? DomainStrings.Get("BothFoldersAreEmpty")
                 : string.Join(" · ", parts);
         }
     }
@@ -62,24 +63,24 @@ public static class FolderMetadataComparer
     public static string FormatLabel(FolderComparisonStatus status)
         => status switch
         {
-            FolderComparisonStatus.LeftOnly => "Left",
-            FolderComparisonStatus.RightOnly => "Right",
-            FolderComparisonStatus.Newer => "Newer",
-            FolderComparisonStatus.SizeMismatch => "Size ≠",
-            FolderComparisonStatus.Unknown => "Unknown",
-            FolderComparisonStatus.EqualMetadata => "Equal",
+            FolderComparisonStatus.LeftOnly => DomainStrings.Get("Left"),
+            FolderComparisonStatus.RightOnly => DomainStrings.Get("Right"),
+            FolderComparisonStatus.Newer => DomainStrings.Get("Newer"),
+            FolderComparisonStatus.SizeMismatch => DomainStrings.Get("Size"),
+            FolderComparisonStatus.Unknown => DomainStrings.Get("Unknown"),
+            FolderComparisonStatus.EqualMetadata => DomainStrings.Get("Equal"),
             _ => string.Empty,
         };
 
     public static string FormatTooltip(FolderComparisonStatus status)
         => status switch
         {
-            FolderComparisonStatus.LeftOnly => "Left only",
-            FolderComparisonStatus.RightOnly => "Right only",
-            FolderComparisonStatus.Newer => "Newer timestamp",
-            FolderComparisonStatus.SizeMismatch => "Size mismatch",
-            FolderComparisonStatus.Unknown => "Unknown or inaccessible metadata",
-            FolderComparisonStatus.EqualMetadata => "Equal metadata (not byte-verified)",
+            FolderComparisonStatus.LeftOnly => DomainStrings.Get("LeftOnly"),
+            FolderComparisonStatus.RightOnly => DomainStrings.Get("RightOnly"),
+            FolderComparisonStatus.Newer => DomainStrings.Get("NewerTimestamp"),
+            FolderComparisonStatus.SizeMismatch => DomainStrings.Get("SizeMismatch"),
+            FolderComparisonStatus.Unknown => DomainStrings.Get("UnknownOrInaccessibleMetadata"),
+            FolderComparisonStatus.EqualMetadata => DomainStrings.Get("EqualMetadataNotByteVerified"),
             _ => string.Empty,
         };
 

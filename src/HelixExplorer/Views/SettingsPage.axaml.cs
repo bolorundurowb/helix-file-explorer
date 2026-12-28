@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using HelixExplorer.Localization;
 using HelixExplorer.ViewModels;
 
 namespace HelixExplorer.Views;
@@ -112,7 +113,7 @@ public sealed partial class SettingsPage : UserControl
         {
             _pendingGesture = null;
             item.HasConflict = false;
-            item.CaptureMessage = $"This shortcut is reserved for {scope.ToLowerInvariant()}.";
+            item.CaptureMessage = UiStrings.Format("ShortcutReservedFor", scope.ToLowerInvariant());
             return;
         }
 
@@ -133,8 +134,8 @@ public sealed partial class SettingsPage : UserControl
     private static string FormatConflictMessage(string gesture, IReadOnlyList<CommandDefinition<MainWindowViewModel>> conflicts)
     {
         var names = string.Join(", ", conflicts.Select(other =>
-            other.Label + (CommandRegistry.IsPaneCommand(other.Id) ? " (file pane)" : " (window)")));
-        return $"{HelixExplorer.Input.PlatformGestures.Display(gesture)} is already assigned to {names}. Press Enter to reassign or Esc to cancel.";
+            UiStrings.Format(CommandRegistry.IsPaneCommand(other.Id) ? "ShortcutFilePaneSuffix" : "ShortcutWindowSuffix", other.Label)));
+        return UiStrings.Format("ShortcutAlreadyAssigned", HelixExplorer.Input.PlatformGestures.Display(gesture), names);
     }
 
     private void OnLayoutItemKeyDown(object? sender, KeyEventArgs e)

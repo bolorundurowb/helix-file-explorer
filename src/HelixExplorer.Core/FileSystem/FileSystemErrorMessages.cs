@@ -1,3 +1,4 @@
+using HelixExplorer.Core.Localization;
 using HelixExplorer.Core.Infrastructure;
 
 namespace HelixExplorer.Core.FileSystem;
@@ -20,9 +21,9 @@ public static class FileSystemErrorMessages
     private const int ErrorElevationRequired = unchecked((int)0x800702E4);
     private const int ErrorAccessDenied = unchecked((int)0x80070005);
 
-    public const string AdministratorPermissionRequired = "Administrator permission is required to delete this item";
+    public static string AdministratorPermissionRequired => DomainStrings.Get("AdministratorPermissionIsRequiredToDeleteThisItem");
 
-    public const string RecycleBinOperationFailed = "Recycle bin operation failed.";
+    public static string RecycleBinOperationFailed => DomainStrings.Get("RecycleBinOperationFailed");
 
     /// <summary>
     /// True when a shell delete failed because administrator rights were required, declined, or
@@ -40,7 +41,7 @@ public static class FileSystemErrorMessages
         if (hresult is null)
             return RecycleBinOperationFailed;
 
-        return "The file operation failed";
+        return DomainStrings.Get("TheFileOperationFailed");
     }
 
     /// <summary>
@@ -83,23 +84,23 @@ public static class FileSystemErrorMessages
             return string.Empty;
 
         if (exception is DirectoryNotFoundException)
-            return "Folder not found";
+            return DomainStrings.Get("FolderNotFound");
 
         return Describe(FileSystemErrorClassifier.FromException(exception, path));
     }
 
     public static string Describe(FileSystemError error) => error switch
     {
-        FileSystemError.PathNotFound => "Path not found",
-        FileSystemError.AccessDenied => "Access denied",
-        FileSystemError.FileInUse => "The file is in use by another program",
-        FileSystemError.DiskFull => "Not enough disk space",
-        FileSystemError.PathTooLong => "Path is too long",
-        FileSystemError.NetworkUnavailable => "Network location is unavailable",
-        FileSystemError.NotSupported => "This location is not supported",
-        FileSystemError.InvalidName => "The name or path is invalid",
-        FileSystemError.CrossDevice => "The source and destination are on different volumes",
-        _ => "Could not open this location",
+        FileSystemError.PathNotFound => DomainStrings.Get("PathNotFound"),
+        FileSystemError.AccessDenied => DomainStrings.Get("AccessDenied"),
+        FileSystemError.FileInUse => DomainStrings.Get("TheFileIsInUseByAnotherProgram"),
+        FileSystemError.DiskFull => DomainStrings.Get("NotEnoughDiskSpace"),
+        FileSystemError.PathTooLong => DomainStrings.Get("PathIsTooLong"),
+        FileSystemError.NetworkUnavailable => DomainStrings.Get("NetworkLocationIsUnavailable"),
+        FileSystemError.NotSupported => DomainStrings.Get("ThisLocationIsNotSupported"),
+        FileSystemError.InvalidName => DomainStrings.Get("TheNameOrPathIsInvalid"),
+        FileSystemError.CrossDevice => DomainStrings.Get("TheSourceAndDestinationAreOnDifferentVolumes"),
+        _ => DomainStrings.Get("CouldNotOpenThisLocation"),
     };
 
     public static string DescribeFileOperation(Exception exception, string? path = null)
@@ -108,30 +109,30 @@ public static class FileSystemErrorMessages
             return string.Empty;
 
         if (exception is DirectoryNotFoundException)
-            return "Folder not found";
+            return DomainStrings.Get("FolderNotFound");
 
         if (exception is InvalidOperationException invalid && !string.IsNullOrWhiteSpace(invalid.Message))
             return invalid.Message;
 
         if (exception is IOException io && IsSameRootMoveFailure(io))
-            return "Cannot move this folder across drives or network locations";
+            return DomainStrings.Get("CannotMoveThisFolderAcrossDrivesOrNetwork");
 
         return DescribeFileOperation(FileSystemErrorClassifier.FromException(exception, path), exception);
     }
 
     public static string DescribeFileOperation(FileSystemError error, Exception? exception = null) => error switch
     {
-        FileSystemError.PathNotFound => "Path not found",
-        FileSystemError.AccessDenied => "Access denied",
-        FileSystemError.FileInUse => "The file is in use by another program",
-        FileSystemError.DiskFull => "Not enough disk space",
-        FileSystemError.PathTooLong => "Path is too long",
-        FileSystemError.NetworkUnavailable => "Network location is unavailable",
-        FileSystemError.NotSupported => "This location is not supported",
-        FileSystemError.InvalidName => "The name or path is invalid",
-        FileSystemError.CrossDevice => "The source and destination are on different volumes",
+        FileSystemError.PathNotFound => DomainStrings.Get("PathNotFound"),
+        FileSystemError.AccessDenied => DomainStrings.Get("AccessDenied"),
+        FileSystemError.FileInUse => DomainStrings.Get("TheFileIsInUseByAnotherProgram"),
+        FileSystemError.DiskFull => DomainStrings.Get("NotEnoughDiskSpace"),
+        FileSystemError.PathTooLong => DomainStrings.Get("PathIsTooLong"),
+        FileSystemError.NetworkUnavailable => DomainStrings.Get("NetworkLocationIsUnavailable"),
+        FileSystemError.NotSupported => DomainStrings.Get("ThisLocationIsNotSupported"),
+        FileSystemError.InvalidName => DomainStrings.Get("TheNameOrPathIsInvalid"),
+        FileSystemError.CrossDevice => DomainStrings.Get("TheSourceAndDestinationAreOnDifferentVolumes"),
         FileSystemError.Unknown when exception is IOException io && !string.IsNullOrWhiteSpace(io.Message) => io.Message,
-        _ => "The file operation failed",
+        _ => DomainStrings.Get("TheFileOperationFailed"),
     };
 
     private static bool IsSameRootMoveFailure(IOException ex)

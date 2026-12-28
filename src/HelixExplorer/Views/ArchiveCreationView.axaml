@@ -35,28 +35,28 @@
             <ScrollViewer Grid.Row="1" Margin="0,0,-16,0" Padding="0,0,16,0" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="16" IsEnabled="{Binding !IsConfirmingReplacement}">
                     <StackPanel Spacing="4">
-                        <TextBlock Classes="fieldLabel" Text="Name" />
+                        <TextBlock Classes="fieldLabel" Text="{x:Static loc:UiStrings.Name}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBox x:Name="NameField" Text="{Binding Name}" AutomationProperties.Name="Archive name" />
+                            <TextBox x:Name="NameField" Text="{Binding Name}" AutomationProperties.Name="{x:Static loc:UiStrings.ArchiveNameField}" />
                             <TextBlock Grid.Column="1" x:Name="ExtensionText" Text="{Binding Extension}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource HelixSecondaryTextBrush}" />
                         </Grid>
                     </StackPanel>
 
                     <StackPanel Spacing="4">
-                        <TextBlock Classes="fieldLabel" Text="Save in" />
+                        <TextBlock Classes="fieldLabel" Text="{x:Static loc:UiStrings.ArchiveSaveIn}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <TextBlock Text="{Binding Directory}" ToolTip.Tip="{Binding Directory}" VerticalAlignment="Center"
                                        TextTrimming="PrefixCharacterEllipsis" />
-                            <Button Grid.Column="1" Classes="action" Content="Choose folder…" Command="{Binding ChooseDirectoryCommand}" />
+                            <Button Grid.Column="1" Classes="action" Content="{x:Static loc:UiStrings.ChooseFolder}" Command="{Binding ChooseDirectoryCommand}" />
                         </Grid>
                     </StackPanel>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
-                        <TextBlock Classes="fieldLabel" Text="Format" />
+                        <TextBlock Classes="fieldLabel" Text="{x:Static loc:UiStrings.ArchiveFormatLabel}" />
                         <ComboBox Grid.Row="1" x:Name="FormatField" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
-                                  AutomationProperties.Name="Archive format">
+                                  AutomationProperties.Name="{x:Static loc:UiStrings.ArchiveFormat}">
                             <ComboBox.Styles>
                                 <Style Selector="ComboBoxItem" x:DataType="vm:ArchiveFormatChoice">
                                     <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
@@ -74,17 +74,17 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <TextBlock Grid.Column="1" Classes="fieldLabel" Text="Compression" />
+                        <TextBlock Grid.Column="1" Classes="fieldLabel" Text="{x:Static loc:UiStrings.ArchiveCompression}" />
                         <ComboBox Grid.Row="1" Grid.Column="1" x:Name="LevelField" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}"
                                   IsEnabled="{Binding CanChooseLevel}" DisplayMemberBinding="{Binding Label, x:DataType=vm:ArchiveLevelChoice}"
-                                  AutomationProperties.Name="Compression level" AutomationProperties.HelpText="{Binding LevelLimitation}" />
+                                  AutomationProperties.Name="{x:Static loc:UiStrings.ArchiveCompressionLevel}" AutomationProperties.HelpText="{Binding LevelLimitation}" />
                         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" x:Name="LevelHint" Classes="hint" Text="{Binding LevelLimitation}"
                                    IsVisible="{Binding LevelLimitation, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </Grid>
 
                     <StackPanel Spacing="4">
-                        <CheckBox x:Name="VerifyField" Content="Check integrity before saving"
+                        <CheckBox x:Name="VerifyField" Content="{x:Static loc:UiStrings.CheckIntegrityBeforeSaving}"
                                   IsChecked="{Binding ShouldVerify}" IsEnabled="{Binding CanVerify}"
                                   AutomationProperties.HelpText="{Binding VerificationLimitation}" />
                         <TextBlock x:Name="VerifyHint" Classes="hint" Text="{Binding VerificationLimitation}"
@@ -116,8 +116,8 @@
                         </StackPanel>
                     </Grid>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button x:Name="BackButton" Classes="action" Content="Go back" Command="{Binding DismissCommand}" />
-                        <Button x:Name="ReplaceButton" Classes="action danger" Content="Replace archive" Command="{Binding CreateCommand}" />
+                        <Button x:Name="BackButton" Classes="action" Content="{x:Static loc:UiStrings.GoBack}" Command="{Binding DismissCommand}" />
+                        <Button x:Name="ReplaceButton" Classes="action danger" Content="{x:Static loc:UiStrings.ArchiveReplaceArchive}" Command="{Binding CreateCommand}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

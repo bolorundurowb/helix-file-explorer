@@ -1,3 +1,4 @@
+using HelixExplorer.Localization;
 using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -31,14 +32,14 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
         DurationSeconds = session?.Duration.TotalSeconds ?? 0;
         CanPlay = session is not null;
         Status = CanPlay
-            ? IsVideo ? "Soundtrack ready" : "Ready to play"
-            : "Playback is unavailable. Try opening the file in your media player.";
+            ? IsVideo ? UiStrings.Get("SoundtrackReady") : UiStrings.Get("ReadyToPlay")
+            : UiStrings.Get("PlaybackIsUnavailableTryOpeningTheFileIn");
     }
 
     public Bitmap? Poster { get; }
     public bool HasPoster => Poster is not null;
     public bool IsVideo { get; }
-    public string MediaLabel => IsVideo ? "Video" : "Audio recording";
+    public string MediaLabel => IsVideo ? UiStrings.Get("Video") : UiStrings.Get("AudioRecording");
     public double DurationSeconds { get; }
     public string DurationText => DurationSeconds > 0 ? FormatTime(DurationSeconds) : "—";
 
@@ -64,8 +65,8 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
     public bool ShowOpenFile => CanOpenFile && (!CanPlay || IsVideo);
 
     public string PositionText => FormatTime(PositionSeconds);
-    public string PlayLabel => IsPlaying ? "Pause" : IsVideo ? "Play soundtrack" : "Play";
-    public string OpenLabel => IsVideo ? "Open video" : "Open file";
+    public string PlayLabel => IsPlaying ? UiStrings.Get("Pause") : IsVideo ? UiStrings.Get("PlaySoundtrack") : UiStrings.Get("Play");
+    public string OpenLabel => IsVideo ? UiStrings.Get("OpenVideo") : UiStrings.Get("OpenFile");
 
     internal void SetOpenFile(Action? openFile)
     {
@@ -88,7 +89,7 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
                 else if (!_disposed)
                 {
                     IsPlaying = false;
-                    Status = "Paused";
+                    Status = UiStrings.Get("Paused");
                 }
             }
             catch (Exception ex)
@@ -118,7 +119,7 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
                 else if (!_disposed)
                 {
                     IsPlaying = false;
-                    Status = "Paused";
+                    Status = UiStrings.Get("Paused");
                 }
             }
             else if (!await _session.PlayAsync())
@@ -128,7 +129,7 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
             else if (!_disposed)
             {
                 IsPlaying = true;
-                Status = IsVideo ? "Playing audio" : "Playing";
+                Status = IsVideo ? UiStrings.Get("PlayingAudio") : UiStrings.Get("Playing");
                 FireAndForgetSafe.Run(PollAsync(_polling.Renew()), _logger);
             }
         }
@@ -205,7 +206,7 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
                         if (!state.IsPlaying)
                         {
                             IsPlaying = false;
-                            Status = finished ? "Finished" : "Paused";
+                            Status = finished ? UiStrings.Get("Finished") : UiStrings.Get("Paused");
                             _polling.Cancel();
                         }
                     }
@@ -229,7 +230,7 @@ public sealed partial class MediaPreviewViewModel : ObservableObject, IDisposabl
         _seeking.Cancel();
         _session?.Dispose();
         CanPlay = IsPlaying = false;
-        Status = "Playback unavailable. Open the file in your media player.";
+        Status = UiStrings.Get("PlaybackUnavailableOpenTheFileInYourMedia");
     }
 
     private static string FormatTime(double seconds)

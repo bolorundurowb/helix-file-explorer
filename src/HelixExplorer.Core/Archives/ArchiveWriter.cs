@@ -2,6 +2,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace HelixExplorer.Core.Archives;
@@ -29,9 +30,9 @@ internal static class ArchiveWriter
         if (!format.CanCreate)
             throw new NotSupportedException(format.CreationLimitation);
         if (!format.Levels.Contains(request.Level))
-            throw new ArgumentException($"{format.DisplayName} does not support this compression level.", nameof(request));
+            throw new ArgumentException(DomainStrings.Format("ArchiveUnsupportedCompressionLevel", format.DisplayName), nameof(request));
         if (request.SourcePaths.Count == 0)
-            throw new ArgumentException("Choose at least one item to archive.", nameof(request));
+            throw new ArgumentException(DomainStrings.Get("ArchiveChooseAtLeastOneItem"), nameof(request));
 
         token.ThrowIfCancellationRequested();
         var destination = Path.GetFullPath(request.DestinationPath);
@@ -80,11 +81,11 @@ internal static class ArchiveWriter
     private static void EnsureDestinationIsAvailable(ArchiveCreationRequest request, string destination)
     {
         if (request.SourcePaths.Any(source => PathUtilities.PathsEqual(source, destination)))
-            throw new InvalidOperationException("The archive cannot replace one of the items being archived.");
+            throw new InvalidOperationException(DomainStrings.Get("ArchiveCannotReplaceSource"));
         if (Directory.Exists(destination))
-            throw new InvalidOperationException("A folder with this name already exists.");
+            throw new InvalidOperationException(DomainStrings.Get("ArchiveFolderNameExists"));
         if (!request.ReplaceExisting && File.Exists(destination))
-            throw new InvalidOperationException("An archive with this name already exists.");
+            throw new InvalidOperationException(DomainStrings.Get("ArchiveFileNameExists"));
     }
 
     // A long compression would otherwise show the temporary file in the folder being browsed. The
@@ -128,7 +129,7 @@ internal static class ArchiveWriter
 
             var folder = new DirectoryInfo(source);
             if (!folder.Exists)
-                throw new FileNotFoundException("An archive source is unavailable.", source);
+                throw new FileNotFoundException(DomainStrings.Get("ArchiveSourceUnavailable"), source);
             AddFolder(folder, GetRootName(source, isFile: false, rootNames), GetCanonicalPath(folder));
         }
 

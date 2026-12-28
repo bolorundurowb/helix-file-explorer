@@ -72,7 +72,7 @@ public sealed class PaneFileOperationCoordinator(
             {
                 var path = await fileOps.CreateFileAsync(currentPath, content, dialogs.ChoosePasteFormatAsync);
                 history.Push(new FileOperationBatch(UndoableOperationKind.CreateFile,
-                    $"creation of {Path.GetFileName(path)}", [new FileOperationChange(path, path)]));
+                    UiStrings.Format("CreationOf", Path.GetFileName(path)), [new FileOperationChange(path, path)]));
                 await refreshAsync();
                 beginRename?.Invoke(path);
                 return;
@@ -157,7 +157,7 @@ public sealed class PaneFileOperationCoordinator(
                     kind,
                     result.Succeeded,
                     result.Failed,
-                    $"{result.Succeeded} completed, {result.Failed} failed.",
+                    UiStrings.Format("CompletedFailed", result.Succeeded, result.Failed),
                     errors,
                     currentPath,
                     canUndo: result.Changes.Count > 0,
@@ -166,7 +166,7 @@ public sealed class PaneFileOperationCoordinator(
             else
             {
                 operationReporter.Fail(
-                    $"{result.Failed} item{(result.Failed == 1 ? string.Empty : "s")} failed.",
+                    UiStrings.Format(result.Failed == 1 ? "ItemsFailedOne" : "ItemsFailedOther", result.Failed),
                     errors,
                     currentPath,
                     retryRequest: retryRequest);
@@ -189,7 +189,7 @@ public sealed class PaneFileOperationCoordinator(
         await FileOperationUiHelper.ReportResultAsync(
             dialogs,
             result,
-            kind == FileOperationKind.Move ? "Move" : "Copy",
+            kind == FileOperationKind.Move ? UiStrings.Get("Move") : UiStrings.Get("Copy"),
             setStatusText).ConfigureAwait(true);
     }
 
@@ -273,7 +273,7 @@ public sealed class PaneFileOperationCoordinator(
                 kind,
                 result.Succeeded,
                 result.Failed,
-                $"{result.Succeeded} completed, {result.Failed} failed.",
+                UiStrings.Format("CompletedFailed", result.Succeeded, result.Failed),
                 errors,
                 destinationPath,
                 canUndo: result.Changes.Count > 0,
@@ -289,7 +289,7 @@ public sealed class PaneFileOperationCoordinator(
                 canUndo: result.Changes.Count > 0);
         }
 
-        await FileOperationUiHelper.ReportResultAsync(dialogs, result, isCopy ? "Copy" : "Move", setStatusText)
+        await FileOperationUiHelper.ReportResultAsync(dialogs, result, isCopy ? UiStrings.Get("Copy") : UiStrings.Get("Move"), setStatusText)
             .ConfigureAwait(true);
     }
 
@@ -338,7 +338,7 @@ public sealed class PaneFileOperationCoordinator(
             await FileOperationUiHelper.ReportResultAsync(
                 dialogs,
                 result,
-                "Delete",
+                UiStrings.Get("Delete"),
                 setStatusText).ConfigureAwait(true);
         }
         catch (Exception ex)
@@ -526,7 +526,7 @@ public sealed class PaneFileOperationCoordinator(
         }
         catch (ArgumentException)
         {
-            const string error = "Enter a valid folder name.";
+            var error = UiStrings.Get("EnterAValidFolderName");
             operationReporter.Fail(error);
             return (null, error, null);
         }
@@ -540,7 +540,7 @@ public sealed class PaneFileOperationCoordinator(
 
         if (folder is null)
         {
-            const string error = "An item with that name already exists.";
+            var error = UiStrings.Get("AnItemWithThatNameAlreadyExists");
             operationReporter.Fail(error);
             return (null, error, null);
         }
@@ -558,7 +558,7 @@ public sealed class PaneFileOperationCoordinator(
             folder = null;
         }
 
-        var status = $"Moved {changes.Count} of {sources.Count} items";
+        var status = UiStrings.Format("MovedOfItems", changes.Count, sources.Count);
         if (cancellation.IsCancellationRequested)
             operationReporter.Cancelled(status);
         else if (changes.Count == 0)
@@ -593,7 +593,7 @@ public sealed class PaneFileOperationCoordinator(
                 if (result.Changes.Count > 0)
                     changes.AddRange(result.Changes);
                 else
-                    failures.Add($"{Path.GetFileName(source)}: {result.Failures.FirstOrDefault()?.Message ?? "Item unavailable"}");
+                    failures.Add($"{Path.GetFileName(source)}: {result.Failures.FirstOrDefault()?.Message ?? UiStrings.Get("ItemUnavailable")}");
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
@@ -611,10 +611,10 @@ public sealed class PaneFileOperationCoordinator(
     private Task ShowMoveToFolderSummaryAsync(
         string status, IReadOnlyList<FileOperationChange> changes, IReadOnlyList<string> failures)
     {
-        var moved = changes.Count == 0 ? "No items moved." : "Moved:" + Environment.NewLine
+        var moved = changes.Count == 0 ? UiStrings.Get("NoItemsMoved") : UiStrings.Get("Moved") + Environment.NewLine
             + string.Join(Environment.NewLine, changes.Select(change => Path.GetFileName(change.SourcePath)));
         var detail = failures.Count == 0 ? moved : moved + Environment.NewLine + Environment.NewLine
-            + "Could not move:" + Environment.NewLine + string.Join(Environment.NewLine, failures);
+            + UiStrings.Get("CouldNotMove") + Environment.NewLine + string.Join(Environment.NewLine, failures);
         return dialogs.ShowErrorAsync(status, detail);
     }
 

@@ -24,12 +24,12 @@ public sealed class DuplicateGroupRow : DuplicateRow
         Locations = [.. group.Locations.Select(location => new DuplicateLocationRow(this, location))];
 
         var copies = group.CopyCount == Locations.Count
-            ? $"{group.CopyCount:N0} copies"
-            : $"{group.CopyCount:N0} copies in {Locations.Count:N0} locations";
-        Title = $"{copies} · {formatSize(group.SizeBytes)} each";
+            ? UiStrings.Format(group.CopyCount == 1 ? "DuplicateCopiesOne" : "DuplicateCopiesOther", group.CopyCount)
+            : UiStrings.Format("DuplicateCopiesInLocations", group.CopyCount, Locations.Count);
+        Title = UiStrings.Format("DuplicateGroupTitle", copies, formatSize(group.SizeBytes));
         ReclaimableLabel = group.ReclaimableBytes > 0
-            ? $"Up to {formatSize(group.ReclaimableBytes)} reclaimable"
-            : "No space to reclaim";
+            ? UiStrings.Format("DuplicateUpToReclaimable", formatSize(group.ReclaimableBytes))
+            : UiStrings.Get("DuplicateNoSpaceToReclaim");
     }
 
     public DuplicateGroup Group { get; }
@@ -115,9 +115,11 @@ public sealed partial class DuplicateLocationRow(DuplicateGroupRow group, Duplic
     {
         get
         {
-            var state = IsSelected ? "selected" : IsKept ? "kept" : "not selected";
-            var link = IsHardLink ? ", hard link" : string.Empty;
-            return $"{NameStem}{Extension}, in {Folder}, modified {ModifiedLabel}{link}, {state}";
+            var state = IsSelected
+                ? UiStrings.Get("DuplicateStateSelected")
+                : IsKept ? UiStrings.Get("DuplicateStateKept") : UiStrings.Get("DuplicateStateNotSelected");
+            var link = IsHardLink ? UiStrings.Get("DuplicateLocationHardLink") : string.Empty;
+            return UiStrings.Format("DuplicateLocationAccessible", NameStem + Extension, Folder, ModifiedLabel, link, state);
         }
     }
 
@@ -143,10 +145,10 @@ public sealed class DuplicateIssueRow(DuplicateScanIssue issue) : DuplicateRow
 
     public string Reason => issue.Kind switch
     {
-        DuplicateScanIssueKind.Changed => "Changed or moved during the scan",
-        DuplicateScanIssueKind.OnlineOnly => "Online only. Skipped to avoid downloading it",
-        DuplicateScanIssueKind.UnknownStorage => "This location cannot be checked for hard links",
-        _ => "Could not be read. It may be in use or need permission",
+        DuplicateScanIssueKind.Changed => UiStrings.Get("DuplicateChangedDuringScan"),
+        DuplicateScanIssueKind.OnlineOnly => UiStrings.Get("DuplicateOnlineOnly"),
+        DuplicateScanIssueKind.UnknownStorage => UiStrings.Get("DuplicateIssueCouldNotCheckHardLinks"),
+        _ => UiStrings.Get("DuplicateCouldNotBeRead"),
     };
 
     public override string AccessibleName => $"{Path}, {Reason}";

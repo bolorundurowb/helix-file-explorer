@@ -238,7 +238,7 @@ public static class ArchivePath
 
         var crumbs = new List<ArchiveBreadcrumb>
         {
-            new(Path.GetFileName(archiveFile), Mount(archiveFile), false)
+            new(GetArchiveDisplayName(archiveFile), Mount(archiveFile), false)
         };
 
         var currentMount = Mount(archiveFile);
@@ -305,6 +305,18 @@ public static class ArchivePath
     public static string UnescapeHost(string encodedHost)
         => encodedHost.Replace("%21", "!", StringComparison.Ordinal)
             .Replace("%25", "%", StringComparison.Ordinal);
+
+    private static string GetArchiveDisplayName(string archiveFile)
+    {
+        if (PathUtilities.IsLegacyWindowsDrivePath(archiveFile) || NetworkPath.IsUnc(archiveFile))
+        {
+            var trimmed = archiveFile.TrimEnd('\\', '/');
+            var lastSeparator = trimmed.LastIndexOfAny(['\\', '/']);
+            return lastSeparator >= 0 ? trimmed[(lastSeparator + 1)..] : trimmed;
+        }
+
+        return Path.GetFileName(Path.TrimEndingDirectorySeparator(archiveFile));
+    }
 
     private static string EnsureTrailingSeparator(string path)
     {

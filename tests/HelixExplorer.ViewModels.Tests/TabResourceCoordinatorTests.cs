@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Models;
@@ -216,17 +217,20 @@ public sealed class TabResourceCoordinatorTests(ITestOutputHelper output)
                     var tab = await OpenFolderTabAsync(vm, folderDir);
 
                     vm.IsTabPreviewOpen.Must().BeFalse();
+                    tab.HoverToolTip.Must().BeNull();
                     vm.ToggleActiveTabPreviewCommand.Execute(null);
                     vm.IsTabPreviewOpen.Must().BeTrue();
                     vm.PreviewedTab.Must().Be(tab);
 
                     vm.ShowTabPreviews = false;
                     vm.IsTabPreviewOpen.Must().BeFalse();
+                    tab.HoverToolTip.Must().Be(tab.TabToolTip);
 
                     vm.ShowTabPreview(tab);
                     vm.IsTabPreviewOpen.Must().BeFalse();
 
                     vm.ShowTabPreviews = true;
+                    tab.HoverToolTip.Must().BeNull();
                     vm.ShowTabPreview(tab);
                     vm.IsTabPreviewOpen.Must().BeTrue();
 
@@ -292,6 +296,12 @@ public sealed class TabResourceCoordinatorTests(ITestOutputHelper output)
                     now = now.AddMinutes(20);
                     vm.TabResources.ReclaimIdleTabs();
                     sleepingTab.IsSuspended.Must().BeTrue();
+                    var tabTitleTips = window.GetVisualDescendants().OfType<TextBlock>()
+                        .Where(block => block.Name == "TabTitle")
+                        .Select(ToolTip.GetTip)
+                        .ToArray();
+                    tabTitleTips.Must().NotBeEmpty();
+                    tabTitleTips.Where(tip => tip is not null).Must().BeEmpty();
 
                     // Before: no preview overlay shown.
                     window.UpdateLayout();

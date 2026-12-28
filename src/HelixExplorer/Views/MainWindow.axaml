@@ -389,7 +389,7 @@
                                                 <Border IsVisible="{Binding IsTab}"
                                                         CornerRadius="6"
                                                         Background="{Binding IsSelected, Converter={StaticResource BoolToSidebarBrushConverter}}"
-                                                        ToolTip.Tip="{Binding Tab.TabToolTip}"
+                                                        ToolTip.Tip="{Binding Tab.HoverToolTip}"
                                                         Cursor="Hand"
                                                         Loaded="OnVerticalTabRowLoaded"
                                                         PointerPressed="OnVerticalTabRowPressed"
@@ -530,7 +530,7 @@
                                                 Opacity="{Binding TabOpacity}"
                                                 PointerEntered="OnTabPreviewPointerEntered"
                                                 PointerExited="OnTabPreviewPointerExited"
-                                                ToolTip.Tip="{Binding TabToolTip}"
+                                                ToolTip.Tip="{Binding HoverToolTip}"
                                                 AutomationProperties.Name="{Binding Title}">
                                             <Grid ColumnDefinitions="3,*">
                                                 <Border x:Name="RailTabActiveBar"
@@ -1006,7 +1006,7 @@
                                                                  LostFocus="OnTabLabelLostFocus" />
                                                         <TextBlock Grid.Column="1" x:Name="TabTitle"
                                                                    IsVisible="{Binding !IsEditingLabel}"
-                                                                   ToolTip.Tip="{Binding TabToolTip}"
+                                                                   ToolTip.Tip="{Binding HoverToolTip}"
                                                                    Text="{Binding Title}"
                                                                    VerticalAlignment="Center"
                                                                    TextTrimming="CharacterEllipsis"

@@ -804,6 +804,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             kind,
             kind == TabKind.Settings ? _settingsPage : null);
         TabResources.Touch(tab);
+        tab.SetHoverToolTipSuppressed(ShowTabPreviews);
         tab.HeaderChanged += OnTabHeaderChanged;
         tab.MoveEarlierRequested += OnTabMoveEarlierRequested;
         tab.MoveLaterRequested += OnTabMoveLaterRequested;

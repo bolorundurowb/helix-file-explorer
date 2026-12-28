@@ -22,6 +22,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private readonly LinkedNavigationCoordinator _linkedNav = new();
     private readonly CancellationTokenScope _compareScope = new();
     private bool _isPropagatingLinkedNav;
+    private bool _hoverToolTipSuppressed;
     private bool _showHiddenFiles;
     private bool _showFileExtensions = true;
     private DirectorySortMode _directorySort = DirectorySortMode.MixedWithFiles;
@@ -126,7 +127,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSpringLoading;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TabOpacity), nameof(TabToolTip))]
+    [NotifyPropertyChangedFor(nameof(TabOpacity), nameof(TabToolTip), nameof(HoverToolTip))]
     private bool _isSuspended;
 
     public DateTimeOffset LastActiveUtc { get; set; } = DateTimeOffset.UtcNow;
@@ -237,6 +238,25 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         ? string.IsNullOrEmpty(SearchSubtitle) ? $"{Title} ({GroupName})" : $"{Title} ({GroupName})\n{SearchSubtitle}"
         : string.IsNullOrEmpty(SearchSubtitle) ? Title : $"{Title}\n{SearchSubtitle}";
 
+    // The preview card already shows the title and path, so the plain tooltip is only useful
+    // when those summaries are turned off.
+    public string? HoverToolTip => _hoverToolTipSuppressed ? null : TabToolTip;
+
+    internal void SetHoverToolTipSuppressed(bool suppressed)
+    {
+        if (_hoverToolTipSuppressed == suppressed)
+            return;
+
+        _hoverToolTipSuppressed = suppressed;
+        OnPropertyChanged(nameof(HoverToolTip));
+    }
+
+    private void NotifyTabToolTipChanged()
+    {
+        OnPropertyChanged(nameof(TabToolTip));
+        OnPropertyChanged(nameof(HoverToolTip));
+    }
+
     internal event EventHandler? HeaderChanged;
     internal event EventHandler? MoveEarlierRequested;
     internal event EventHandler? MoveLaterRequested;
@@ -250,7 +270,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     partial void OnAncestorChanged(string? value)
     {
         OnPropertyChanged(nameof(Title));
-        OnPropertyChanged(nameof(TabToolTip));
+        NotifyTabToolTipChanged();
     }
 
     partial void OnGroupIdChanged(string? value)
@@ -263,14 +283,14 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     partial void OnGroupNameChanged(string? value)
     {
         OnPropertyChanged(nameof(HasGroupName));
-        OnPropertyChanged(nameof(TabToolTip));
+        NotifyTabToolTipChanged();
     }
 
     partial void OnLabelChanged(string? value)
     {
         OnPropertyChanged(nameof(HasLabel));
         OnPropertyChanged(nameof(Title));
-        OnPropertyChanged(nameof(TabToolTip));
+        NotifyTabToolTipChanged();
         HeaderChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -404,7 +424,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
             ClearComparison();
 
         OnPropertyChanged(nameof(SearchSubtitle));
-        OnPropertyChanged(nameof(TabToolTip));
+        NotifyTabToolTipChanged();
 
         if (!_isPropagatingLinkedNav
             && IsDualPane

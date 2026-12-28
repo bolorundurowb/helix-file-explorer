@@ -8,6 +8,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Choose the system language, English (Nigeria), French, Spanish, Simplified Chinese or Russian in Settings under Appearance. Restart Helix Explorer to apply the change.
 
+### Fixed
+
+- Hovering a tab no longer shows the plain title-and-path tooltip on top of the tab preview card. The tooltip remains available when tab preview summaries are turned off.
+
 ## [3.0.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.0.0) (2026-12-27)
 
 This stable release includes the 3.0.0 preview features, including Apple Silicon macOS support, indexed search, folder size analysis, duplicate finding, nested archives and in-app updates.

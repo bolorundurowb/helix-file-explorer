@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
+
 ## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
 
 ### Added

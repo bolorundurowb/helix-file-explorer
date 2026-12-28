@@ -47,7 +47,7 @@ public sealed class ReleaseDownloadTests
         using var client = new HttpClient(new AssetHandler(contents));
         var download = CreateDownload(contents.Length, $"sha256:{Convert.ToHexString(SHA256.HashData(contents))}");
 
-        var path = await download.SaveAsync(client, folder.Path, new Progress<int>(), CancellationToken.None);
+        var path = await download.SaveAsync(client, folder.Path, new Progress<ReleaseDownloadProgress>(), CancellationToken.None);
 
         File.ReadAllBytes(path).SequenceEqual(contents).Must().BeTrue();
         Directory.GetFiles(folder.Path).Length.Must().Be(1);
@@ -62,7 +62,7 @@ public sealed class ReleaseDownloadTests
         using var client = new HttpClient(new AssetHandler([1, 2, 3]));
         var download = CreateDownload(size, digest);
 
-        await Ensure.ThrowsAsync<IOException>(() => download.SaveAsync(client, folder.Path, new Progress<int>(), CancellationToken.None));
+        await Ensure.ThrowsAsync<IOException>(() => download.SaveAsync(client, folder.Path, new Progress<ReleaseDownloadProgress>(), CancellationToken.None));
 
         Directory.GetFiles(folder.Path).Length.Must().Be(0);
     }
@@ -76,7 +76,7 @@ public sealed class ReleaseDownloadTests
         var path = Path.Combine(folder.Path, download.Name);
         await File.WriteAllTextAsync(path, "existing");
 
-        await Ensure.ThrowsAsync<IOException>(() => download.SaveAsync(client, folder.Path, new Progress<int>(), CancellationToken.None));
+        await Ensure.ThrowsAsync<IOException>(() => download.SaveAsync(client, folder.Path, new Progress<ReleaseDownloadProgress>(), CancellationToken.None));
 
         File.ReadAllText(path).Must().Be("existing");
     }
@@ -95,9 +95,37 @@ public sealed class ReleaseDownloadTests
         Directory.GetFiles(folder.Path).Length.Must().Be(0);
     }
 
-    private sealed class CancellingProgress(CancellationTokenSource cancellation) : IProgress<int>
+    [Fact]
+    public async Task SaveAsync_shouldReportReceivedBytesAndSpeed()
     {
-        public void Report(int value) => cancellation.Cancel();
+        using var folder = new TemporaryFolder();
+        var contents = new byte[163840];
+        using var client = new HttpClient(new AssetHandler(contents));
+        var download = CreateDownload(contents.Length, null);
+        var progress = new RecordingProgress();
+
+        await download.SaveAsync(client, folder.Path, progress, CancellationToken.None, new SampleClock());
+
+        progress.Samples[0].Must().Be(new ReleaseDownloadProgress(81920, 50, 81920));
+        progress.Samples[^1].Must().Be(new ReleaseDownloadProgress(163840, 100, 81920));
+    }
+
+    private sealed class SampleClock : TimeProvider
+    {
+        private long _timestamp;
+        public override long TimestampFrequency => 1;
+        public override long GetTimestamp() => _timestamp++;
+    }
+
+    private sealed class RecordingProgress : IProgress<ReleaseDownloadProgress>
+    {
+        public List<ReleaseDownloadProgress> Samples { get; } = [];
+        public void Report(ReleaseDownloadProgress value) => Samples.Add(value);
+    }
+
+    private sealed class CancellingProgress(CancellationTokenSource cancellation) : IProgress<ReleaseDownloadProgress>
+    {
+        public void Report(ReleaseDownloadProgress value) => cancellation.Cancel();
     }
 
     private static ReleaseDownload CreateDownload(long size, string? digest) =>

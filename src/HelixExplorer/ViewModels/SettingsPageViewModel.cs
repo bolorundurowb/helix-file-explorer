@@ -8,6 +8,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using HelixExplorer.Core.Infrastructure;
+using HelixExplorer.Core.Formatting;
+using HelixExplorer.Core.FileSystem;
 using HelixExplorer.Core.Settings;
 using HelixExplorer.Core.Theming;
 using HelixExplorer.Services;
@@ -42,12 +44,10 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     private readonly string? _downloadsFolder;
     private int _updateGeneration;
 
-    private static readonly string[] PackageSuffixes = RuntimeInformation.RuntimeIdentifier switch
-    {
-        "osx-arm64" => ["osx-arm64.dmg", "osx-arm64-portable.zip"],
-        "win-x64" => ["windows-x64.exe", "windows-x64-portable.zip"],
-        _ => []
-    };
+    private static readonly Lazy<Task<DistributionKind>> DefaultDistribution = new(() => Task.Run(
+        () => DistributionType.Detect(AppContext.BaseDirectory, AppPaths.IsDevelopmentProfile)));
+    private readonly Task<DistributionKind> _distributionTask;
+    private DistributionKind _distribution;
 
     public SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger, IUserDialogService dialogs, string? downloadsFolder)
         : this(main, messenger, dialogs, downloadsFolder, DefaultMetadataClient, DefaultDownloadClient)
@@ -55,8 +55,10 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     }
 
     internal SettingsPageViewModel(MainWindowViewModel main, IMessenger messenger, IUserDialogService dialogs,
-        string? downloadsFolder, ReleaseMetadataClient metadataClient, HttpClient downloadClient)
+        string? downloadsFolder, ReleaseMetadataClient metadataClient, HttpClient downloadClient, DistributionKind? distribution = null)
     {
+        _distribution = distribution.GetValueOrDefault();
+        _distributionTask = distribution is { } kind ? Task.FromResult(kind) : DefaultDistribution.Value;
         _metadataClient = metadataClient;
         _downloadClient = downloadClient;
         Main = main;
@@ -145,13 +147,52 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdate))]
+    [NotifyPropertyChangedFor(nameof(ShowPackagePicker))]
     private IReadOnlyList<ReleaseDownload> _availableDownloads = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    [NotifyPropertyChangedFor(nameof(PackageDetails))]
+    [NotifyPropertyChangedFor(nameof(ShowPackageDetails))]
     private ReleaseDownload? _selectedDownload;
 
     public bool HasUpdate => AvailableDownloads.Count > 0;
+    public bool ShowPackagePicker => HasUpdate && _distribution == DistributionKind.Unknown;
+    public bool ShowPackageDetails => SelectedDownload is not null && _distribution != DistributionKind.Unknown;
+    public string PackageDetails => SelectedDownload is { } download
+        ? FormatPackageDetails(download)
+        : string.Empty;
+
+    internal static string FormatPackageDetails(ReleaseDownload download)
+        => UiStrings.Format("UpdatePackageDetails", GetPackageLabel(download), FileSizeFormatter.FormatBinary(download.Size));
+
+    private static string GetPackageLabel(ReleaseDownload download)
+        => UiStrings.Get(download.Name.EndsWith("-portable.zip", StringComparison.OrdinalIgnoreCase)
+            ? "UpdatePortablePackage" : download.Name.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase)
+                ? "UpdateDiskImagePackage" : "UpdateInstallerPackage");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReleaseNotes))]
+    private string _changelog = string.Empty;
+
+    public bool HasReleaseNotes => Changelog.Length > 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReleasePage))]
+    [NotifyCanExecuteChangedFor(nameof(OpenReleasePageCommand))]
+    private string? _releasePage;
+
+    public bool HasReleasePage => ReleasePage is not null;
+
+    [RelayCommand(CanExecute = nameof(HasReleasePage))]
+    private void OpenReleasePage()
+    {
+        if (ReleasePage is { } url)
+            _messenger.Send(new OpenUrlRequestMessage(url));
+    }
+
+    [ObservableProperty]
+    private string _downloadDetails = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
@@ -212,6 +253,10 @@ public sealed partial class SettingsPageViewModel : ObservableObject
                 return;
             }
 
+            _distribution = await _distributionTask;
+            if (generation != _updateGeneration)
+                return;
+
             var found = Main.UpdateChannel == UpdateChannel.Preview
                 ? await FindBestPreviewReleaseAsync().ConfigureAwait(true)
                 : await FindLatestStableReleaseAsync().ConfigureAwait(true);
@@ -219,12 +264,18 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             if (generation != _updateGeneration || found is null)
                 return;
 
-            var (latest, _, downloads) = found.Value;
+            var (latest, _, downloads, body) = found.Value;
             if (latest > current)
             {
+                var notes = await FindReleaseNotesAsync(latest, body);
+                if (generation != _updateGeneration)
+                    return;
+
+                Changelog = notes ?? string.Empty;
+                ReleasePage = $"https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v{latest}";
                 UpdateStatus = UiStrings.Format("UpdateAvailableVCurrentV", latest, current);
                 AvailableDownloads = downloads;
-                SelectedDownload = downloads.FirstOrDefault();
+                SelectedDownload = downloads.Count == 1 ? downloads[0] : null;
                 if (!HasUpdate)
                     UpdateStatus += UiStrings.Get("NoCompatibleDownloadFound");
             }
@@ -253,12 +304,12 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     /// Stable channel: GitHub's own "latest" already excludes drafts and prereleases, so a
     /// stable install is never offered a preview build.
     /// </summary>
-    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindLatestStableReleaseAsync()
-        => await FindReleaseAsync(LatestReleaseUrl, SelectStableRelease);
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)?> FindLatestStableReleaseAsync()
+        => await FindReleaseAsync(LatestReleaseUrl, json => SelectStableRelease(json, _distribution));
 
-    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindReleaseAsync(
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)?> FindReleaseAsync(
         string url,
-        Func<string, (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> select)
+        Func<string, (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)?> select)
     {
         var generation = _updateGeneration;
         var (status, json) = await _metadataClient.GetAsync(url);
@@ -288,13 +339,13 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     /// Pulled out of <see cref="FindLatestStableReleaseAsync"/> so the selection logic is
     /// testable without an HTTP round trip; internal rather than private only for that reason.
     /// </summary>
-    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)? SelectStableRelease(string releaseJson)
+    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)? SelectStableRelease(string releaseJson, DistributionKind distribution = DistributionKind.Unknown)
     {
         using var doc = JsonDocument.Parse(releaseJson);
         var tagName = doc.RootElement.GetProperty("tag_name").GetString();
         var htmlUrl = doc.RootElement.GetProperty("html_url").GetString();
 
-        return HelixVersion.TryParse(tagName, out var version) ? (version, htmlUrl, SelectDownloads(doc.RootElement, version)) : null;
+        return HelixVersion.TryParse(tagName, out var version) ? (version, htmlUrl, SelectDownloads(doc.RootElement, version, distribution), ReadReleaseBody(doc.RootElement)) : null;
     }
 
     /// <summary>
@@ -302,19 +353,20 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     /// release should never be offered as an update) and picks the greatest version across
     /// both channels, so a newer stable release still supersedes an older preview.
     /// </summary>
-    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)?> FindBestPreviewReleaseAsync()
-        => await FindReleaseAsync(AllReleasesUrl, SelectBestPreviewRelease);
+    private async Task<(HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)?> FindBestPreviewReleaseAsync()
+        => await FindReleaseAsync(AllReleasesUrl, json => SelectBestPreviewRelease(json, _distribution));
 
     /// <summary>
     /// Pulled out of <see cref="FindBestPreviewReleaseAsync"/> so the selection logic is
     /// testable without an HTTP round trip; internal rather than private only for that reason.
     /// </summary>
-    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads)? SelectBestPreviewRelease(string releasesJson)
+    internal static (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body)? SelectBestPreviewRelease(string releasesJson, DistributionKind distribution = DistributionKind.Unknown)
     {
         using var doc = JsonDocument.Parse(releasesJson);
 
         HelixVersion? best = null;
         string? bestUrl = null;
+        string? bestBody = null;
         IReadOnlyList<ReleaseDownload> bestDownloads = [];
 
         foreach (var release in doc.RootElement.EnumerateArray())
@@ -329,17 +381,36 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             if (best is null || version > best.Value)
             {
                 best = version;
-                bestDownloads = SelectDownloads(release, version);
+                bestDownloads = SelectDownloads(release, version, distribution);
+                bestBody = ReadReleaseBody(release);
                 bestUrl = release.TryGetProperty("html_url", out var urlProp) ? urlProp.GetString() : null;
             }
         }
 
-        return best is null ? null : (best.Value, bestUrl, bestDownloads);
+        return best is null ? null : (best.Value, bestUrl, bestDownloads, bestBody);
     }
 
-    private static IReadOnlyList<ReleaseDownload> SelectDownloads(JsonElement release, HelixVersion version)
-        => PackageSuffixes.Select(suffix => ReleaseDownload.Select(release, version, suffix))
+    private static IReadOnlyList<ReleaseDownload> SelectDownloads(JsonElement release, HelixVersion version, DistributionKind distribution)
+        => DistributionType.PackageSuffixes(RuntimeInformation.RuntimeIdentifier, distribution).Select(suffix => ReleaseDownload.Select(release, version, suffix))
             .OfType<ReleaseDownload>().ToArray();
+
+    private static string? ReadReleaseBody(JsonElement release)
+        => release.TryGetProperty("body", out var body) ? body.GetString() : null;
+
+    private async Task<string?> FindReleaseNotesAsync(HelixVersion version, string? body)
+    {
+        try
+        {
+            var (status, changelog) = await _metadataClient.GetAsync(
+                $"https://raw.githubusercontent.com/bolorundurowb/helix-file-explorer/v{version}/CHANGELOG.md");
+            if (status == HttpStatusCode.OK && ReleaseNotes.Select(changelog, version) is { } notes)
+                return notes;
+        }
+        catch (HttpRequestException) { }
+        catch (TaskCanceledException) { }
+
+        return string.IsNullOrWhiteSpace(body) ? null : ReleaseNotes.Format(body);
+    }
 
     private bool CanDownloadUpdate() => SelectedDownload is not null && CanCheckForUpdates();
 
@@ -352,6 +423,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         IsDownloading = true;
         DownloadProgress = 0;
         DownloadStatus = string.Empty;
+        DownloadDetails = FormatDownloadDetails(new ReleaseDownloadProgress(0, 0, null), download.Size);
         try
         {
             var folder = await _dialogs.PickFolderAsync(UiStrings.Get("ChooseUpdateDownloadFolder"), _downloadsFolder, cancellationToken);
@@ -361,7 +433,11 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             DownloadStatus = UiStrings.Get("DownloadingUpdate");
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromMinutes(30));
-            var progress = new Progress<int>(value => DownloadProgress = value);
+            var progress = new Progress<ReleaseDownloadProgress>(value =>
+            {
+                DownloadProgress = value.Percentage;
+                DownloadDetails = FormatDownloadDetails(value, download.Size);
+            });
             var path = await download.SaveAsync(_downloadClient, folder, progress, timeout.Token);
             DownloadStatus = UiStrings.Format("UpdateSavedTo", path);
         }
@@ -379,6 +455,11 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         }
     }
 
+    internal static string FormatDownloadDetails(ReleaseDownloadProgress progress, long totalBytes)
+        => UiStrings.Format("UpdateTransferDetails", progress.Percentage,
+            TransferRateCalculator.FormatBytesProgress(progress.ReceivedBytes, totalBytes),
+            progress.BytesPerSecond is { } rate ? TransferRateCalculator.FormatSpeed(rate) : UiStrings.Get("UpdateEstimatingSpeed"));
+
     [RelayCommand]
     private void OpenLogsFolder()
     {
@@ -394,6 +475,8 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     public void ResetUpdateCheckState()
     {
         _updateGeneration++;
+        Changelog = string.Empty;
+        ReleasePage = null;
         SelectedDownload = null;
         AvailableDownloads = [];
         UpdateStatus = string.Empty;

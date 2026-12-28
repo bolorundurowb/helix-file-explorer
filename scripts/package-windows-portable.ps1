@@ -20,6 +20,11 @@ if (Test-Path -LiteralPath $zipPath) {
 [System.IO.Compression.ZipFile]::CreateFromDirectory($publishPath, $zipPath)
 $archive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Update)
 try {
+    $existingMarker = $archive.GetEntry('helix-distribution.txt')
+    if ($existingMarker) { $existingMarker.Delete() }
+    $marker = $archive.CreateEntry('helix-distribution.txt')
+    $writer = [System.IO.StreamWriter]::new($marker.Open())
+    try { $writer.WriteLine('portable') } finally { $writer.Dispose() }
     if (-not $archive.GetEntry('LICENSE')) {
         $license = Join-Path $PSScriptRoot '../LICENSE'
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $license, 'LICENSE') | Out-Null

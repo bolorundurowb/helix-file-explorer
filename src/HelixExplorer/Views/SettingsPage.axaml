@@ -6,7 +6,6 @@
              xmlns:search="using:HelixExplorer.Core.Search"
              xmlns:theme="using:HelixExplorer.Core.Theming"
              xmlns:settings="using:HelixExplorer.Core.Settings"
-             xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
              xmlns:converters="using:HelixExplorer.Converters"
@@ -780,11 +779,12 @@
                             <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"
                                        FontSize="13"
                                        Opacity="0.85" />
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageCheckForUpdates}"
-                                    Command="{Binding CheckForUpdatesCommand}"
-                                    HorizontalAlignment="Left"
-                                    IsEnabled="{Binding !IsCheckingForUpdates}"
-                                    Padding="16,8" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                <Button x:Name="CheckUpdateButton" Classes="action" Content="{x:Static loc:UiStrings.SettingsPageCheckForUpdates}"
+                                        Command="{Binding CheckForUpdatesAndShowDialogCommand}" />
+                                <Button x:Name="ReviewUpdateButton" Classes="action primary" Content="{x:Static loc:UiStrings.UpdateReview}"
+                                        Command="{Binding ShowUpdateDialogCommand}" IsVisible="{Binding HasReleasePage}" />
+                            </WrapPanel>
                             <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                 <TextBlock Grid.Column="0"
                                            Text="{x:Static loc:UiStrings.SettingsPageCheckForUpdatesAutomatically}"
@@ -813,25 +813,6 @@
                                        FontSize="12"
                                        Opacity="0.6"
                                        TextWrapping="Wrap" />
-                            <ComboBox ItemsSource="{Binding AvailableDownloads}"
-                                      SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
-                                      IsVisible="{Binding HasUpdate}" IsEnabled="{Binding !IsDownloading}"
-                                      HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:UiStrings.UpdatePackage}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="infrastructure:ReleaseDownload">
-                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageDownloadUpdate}"
-                                    Command="{Binding DownloadUpdateCommand}"
-                                    HorizontalAlignment="Left"
-                                    IsVisible="{Binding HasUpdate}"
-                                    Padding="16,8" />
-                            <ProgressBar IsVisible="{Binding IsDownloading}" Value="{Binding DownloadProgress}" Maximum="100" />
-                            <Button Content="{x:Static loc:UiStrings.CancelDownload}" Command="{Binding DownloadUpdateCancelCommand}"
-                                    IsVisible="{Binding IsDownloading}" HorizontalAlignment="Left" />
-                            <TextBlock Text="{Binding DownloadStatus}" TextWrapping="Wrap" FontSize="13" />
                         </StackPanel>
                     </Border>
                     <Border Classes="settingsRow">
@@ -842,10 +823,9 @@
                             <TextBlock Text="{x:Static loc:UiStrings.SettingsPageLogsAreWrittenToYourTempFolderVersioned}"
                                        FontSize="12"
                                        Opacity="0.6" />
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageOpenLogsFolder}"
+                            <Button x:Name="OpenLogsButton" Classes="action" Content="{x:Static loc:UiStrings.SettingsPageOpenLogsFolder}"
                                     Command="{Binding OpenLogsFolderCommand}"
-                                    HorizontalAlignment="Left"
-                                    Padding="16,8" />
+                                    HorizontalAlignment="Left" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

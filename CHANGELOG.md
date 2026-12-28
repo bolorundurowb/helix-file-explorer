@@ -6,6 +6,7 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ### Added
 
+- Read release notes, see package size and live download speed, and download the package matching your distribution in the update dialogue.
 - Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
 
 ### Fixed

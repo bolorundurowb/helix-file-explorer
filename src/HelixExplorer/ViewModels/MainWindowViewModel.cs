@@ -364,7 +364,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
 
         await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(true);
 
-        if (_disposed || !AutoCheckForUpdates || _settingsPage.IsCheckingForUpdates)
+        if (_disposed || !AutoCheckForUpdates || _settingsPage.IsCheckingForUpdates || IsUpdateDialogOpen)
             return;
 
         var command = _settingsPage.CheckForUpdatesCommand;
@@ -372,18 +372,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INetwo
             await command.ExecuteAsync(null);
 
         if (!_disposed && _settingsPage.HasUpdate)
-        {
-            var wantsDownload = await _dialogs.ConfirmAsync(
-                UiStrings.Get("UpdateAvailable"),
-                UiStrings.Format("ANewVersionOfHelixExplorerIsAvailable", _settingsPage.UpdateStatus));
-            if (!_disposed && wantsDownload)
-            {
-                OpenSettings();
-                _settingsPage.SelectSection(_settingsPage.Sections.First(section => section.Key == "about"));
-                if (_settingsPage.AvailableDownloads.Count == 1)
-                    await _settingsPage.DownloadUpdateCommand.ExecuteAsync(null);
-            }
-        }
+            _settingsPage.ShowUpdateDialogCommand.Execute(null);
+    }
+
+    public SettingsPageViewModel UpdateSettings => _settingsPage;
+
+    [ObservableProperty]
+    private bool _isUpdateDialogOpen;
+
+    internal void ShowUpdateDialog()
+    {
+        if (!_disposed && !IsWorkspaceManagerOpen && !IsFolderSyncOpen
+            && !IsArchiveCreationOpen && !IsArchiveCheckOpen && !IsStorageAnalysisOpen
+            && !IsDuplicateFilesOpen && !IsBatchRenameOpen && !IsCommandPaletteOpen)
+            IsUpdateDialogOpen = true;
     }
 
     public bool ShouldRestoreWindowLayout => _windowLayout.ShouldRestore;

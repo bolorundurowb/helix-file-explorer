@@ -47,6 +47,64 @@ public sealed class SettingsPageViewModelTests
         });
     }
 
+    [Fact]
+    public void CheckForUpdatesAndShowDialog_shouldOpenTheUpdateDialogue_whenAReleaseIsAvailable()
+    {
+        using var metadata = CreateMetadataClient(HttpStatusCode.OK, NewRelease);
+        using var download = CreateDownloadClient(HttpStatusCode.OK);
+
+        RunWithSettings(metadata, download, async (vm, _) =>
+        {
+            await vm.CheckForUpdatesAndShowDialogCommand.ExecuteAsync(null);
+
+            vm.Main.IsUpdateDialogOpen.Must().BeTrue();
+            vm.Changelog.Must().Be("Release body fallback");
+            vm.CloseUpdateDialogCommand.Execute(null);
+            vm.Main.IsUpdateDialogOpen.Must().BeFalse();
+            vm.ShowUpdateDialogCommand.Execute(null);
+            vm.Main.IsUpdateDialogOpen.Must().BeTrue();
+        });
+    }
+
+    [Fact]
+    public void CheckForUpdatesAndShowDialog_shouldKeepTheDialogueClosed_whenUpToDate()
+    {
+        using var metadata = CreateMetadataClient(HttpStatusCode.OK, """{"tag_name":"v0.0.0","html_url":"https://example.test"}""");
+        using var download = CreateDownloadClient(HttpStatusCode.OK);
+
+        RunWithSettings(metadata, download, async (vm, _) =>
+        {
+            await vm.CheckForUpdatesAndShowDialogCommand.ExecuteAsync(null);
+
+            vm.Main.IsUpdateDialogOpen.Must().BeFalse();
+            vm.HasUpdate.Must().BeFalse();
+        });
+    }
+
+    [Fact]
+    public void CloseUpdateDialog_shouldKeepTheDialogueOpen_whenDownloading()
+    {
+        using var metadata = CreateMetadataClient(HttpStatusCode.OK, NewRelease);
+        using var download = new HttpClient(new ResponseHandler(async token =>
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }));
+
+        RunWithSettings(metadata, download, async (vm, _) =>
+        {
+            await vm.CheckForUpdatesAndShowDialogCommand.ExecuteAsync(null);
+            var active = vm.DownloadUpdateCommand.ExecuteAsync(null);
+            vm.CloseUpdateDialogCommand.Execute(null);
+
+            vm.Main.IsUpdateDialogOpen.Must().BeTrue();
+            vm.CloseUpdateDialogCommand.CanExecute(null).Must().BeFalse();
+            vm.DownloadUpdateCancelCommand.Execute(null);
+            await active;
+            vm.CloseUpdateDialogCommand.CanExecute(null).Must().BeTrue();
+        });
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Forbidden, "Could not check for updates (rate limited). Try again later.")]
     [InlineData(HttpStatusCode.TooManyRequests, "Could not check for updates (rate limited). Try again later.")]

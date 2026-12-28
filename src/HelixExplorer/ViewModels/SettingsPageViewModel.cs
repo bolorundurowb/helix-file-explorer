@@ -139,6 +139,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesAndShowDialogCommand))]
     [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
     private bool _isCheckingForUpdates;
 
@@ -147,6 +148,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdate))]
+    [NotifyPropertyChangedFor(nameof(ShowDownloadAction))]
     [NotifyPropertyChangedFor(nameof(ShowPackagePicker))]
     private IReadOnlyList<ReleaseDownload> _availableDownloads = [];
 
@@ -157,6 +159,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     private ReleaseDownload? _selectedDownload;
 
     public bool HasUpdate => AvailableDownloads.Count > 0;
+    public bool ShowDownloadAction => HasUpdate && !IsDownloading;
     public bool ShowPackagePicker => HasUpdate && _distribution == DistributionKind.Unknown;
     public bool ShowPackageDetails => SelectedDownload is not null && _distribution != DistributionKind.Unknown;
     public string PackageDetails => SelectedDownload is { } download
@@ -180,9 +183,30 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReleasePage))]
     [NotifyCanExecuteChangedFor(nameof(OpenReleasePageCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowUpdateDialogCommand))]
     private string? _releasePage;
 
     public bool HasReleasePage => ReleasePage is not null;
+
+    [RelayCommand(CanExecute = nameof(HasReleasePage))]
+    private void ShowUpdateDialog() => Main.ShowUpdateDialog();
+
+    private bool CanCloseUpdateDialog() => !IsDownloading;
+
+    [RelayCommand(CanExecute = nameof(CanCloseUpdateDialog))]
+    private void CloseUpdateDialog()
+    {
+        if (CanCloseUpdateDialog())
+            Main.IsUpdateDialogOpen = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    private async Task CheckForUpdatesAndShowDialog()
+    {
+        await CheckForUpdatesCommand.ExecuteAsync(null);
+        if (HasReleasePage)
+            ShowUpdateDialog();
+    }
 
     [RelayCommand(CanExecute = nameof(HasReleasePage))]
     private void OpenReleasePage()
@@ -196,14 +220,20 @@ public sealed partial class SettingsPageViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesAndShowDialogCommand))]
     [NotifyCanExecuteChangedFor(nameof(DownloadUpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CloseUpdateDialogCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowDownloadAction))]
     private bool _isDownloading;
 
     [ObservableProperty]
     private int _downloadProgress;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDownloadStatus))]
     private string _downloadStatus = string.Empty;
+
+    public bool HasDownloadStatus => !string.IsNullOrEmpty(DownloadStatus);
 
     private readonly string _currentVersion;
 

@@ -588,6 +588,7 @@ public static class UiStrings
     public static string RebuildIndex => Get(nameof(RebuildIndex));
     public static string UpdatePackage => Get(nameof(UpdatePackage));
     public static string UpdateReleaseNotes => Get(nameof(UpdateReleaseNotes));
+    public static string UpdateReview => Get(nameof(UpdateReview));
     public static string UpdateViewRelease => Get(nameof(UpdateViewRelease));
     public static string UpdateChoosePackage => Get(nameof(UpdateChoosePackage));
     public static string UpdateDistributionUnknown => Get(nameof(UpdateDistributionUnknown));

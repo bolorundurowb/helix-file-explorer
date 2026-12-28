@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HelixExplorer.ViewModels"
+             xmlns:loc="using:HelixExplorer.Localization"
+             xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
+             xmlns:converters="using:HelixExplorer.Converters"
+             x:Class="HelixExplorer.Views.UpdateDialog"
+             x:DataType="vm:SettingsPageViewModel"
+             AutomationProperties.Name="{x:Static loc:UiStrings.UpdateReview}"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <Border MaxWidth="600" Margin="16" Padding="20"
+            HorizontalAlignment="Stretch" VerticalAlignment="Center"
+            Background="{DynamicResource HelixHomeCardBrush}"
+            BorderBrush="{DynamicResource HelixBorderColor}" BorderThickness="1"
+            CornerRadius="{DynamicResource HelixContentCornerRadius}" BoxShadow="0 12 30 0 #38000000">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="16">
+            <Grid ColumnDefinitions="40,*" ColumnSpacing="12">
+                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource HelixSelectionFillBrush}">
+                    <PathIcon Data="{DynamicResource HelixIconDownloadGeometry}" Width="20" Height="20"
+                              Foreground="{DynamicResource HelixAccentBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static loc:UiStrings.UpdateReview}" FontSize="{DynamicResource HelixDialogFontSize}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding UpdateStatus}" Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+                <TextBlock Text="{x:Static loc:UiStrings.UpdateReleaseNotes}" FontWeight="SemiBold" />
+                <ScrollViewer x:Name="UpdateContentScroll" Grid.Row="1" MaxHeight="260" HorizontalScrollBarVisibility="Disabled"
+                              IsVisible="{Binding HasReleaseNotes}" Padding="0,0,8,0">
+                    <SelectableTextBlock Text="{Binding Changelog}" TextWrapping="Wrap" />
+                </ScrollViewer>
+                <Button Grid.Row="2" Classes="action compact" Content="{x:Static loc:UiStrings.UpdateViewRelease}"
+                        Command="{Binding OpenReleasePageCommand}" HorizontalAlignment="Left" />
+            </Grid>
+            <Border Grid.Row="2" IsVisible="{Binding HasUpdate}" BorderBrush="{DynamicResource HelixBorderColor}"
+                    BorderThickness="1" CornerRadius="{DynamicResource HelixControlRadius}" Padding="12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{x:Static loc:UiStrings.UpdatePackage}" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Static loc:UiStrings.UpdateDistributionUnknown}" IsVisible="{Binding ShowPackagePicker}"
+                               Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
+                    <ComboBox x:Name="PackagePicker" ItemsSource="{Binding AvailableDownloads}"
+                              PlaceholderText="{x:Static loc:UiStrings.UpdateChoosePackage}"
+                              SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
+                              IsVisible="{Binding ShowPackagePicker}" IsEnabled="{Binding !IsDownloading}"
+                              HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:UiStrings.UpdatePackage}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="infrastructure:ReleaseDownload">
+                                <TextBlock Text="{Binding ., Converter={x:Static converters:UpdatePackageConverter.Instance}}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{Binding PackageDetails}" IsVisible="{Binding ShowPackageDetails}" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding IsDownloading}" Spacing="6">
+                        <ProgressBar Value="{Binding DownloadProgress}" Maximum="100" />
+                        <TextBlock Text="{Binding DownloadDetails}" Foreground="{DynamicResource HelixSecondaryTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding DownloadStatus}" IsVisible="{Binding HasDownloadStatus}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <WrapPanel Grid.Row="3" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+                <Button x:Name="CloseButton" Classes="action" Content="{x:Static loc:UiStrings.Close}"
+                        Command="{Binding CloseUpdateDialogCommand}" IsVisible="{Binding !IsDownloading}" />
+                <Button x:Name="CancelDownloadButton" Classes="action" Content="{x:Static loc:UiStrings.CancelDownload}"
+                        Command="{Binding DownloadUpdateCancelCommand}" IsVisible="{Binding IsDownloading}" />
+                <Button x:Name="DownloadUpdateButton" Classes="action primary" Content="{x:Static loc:UiStrings.SettingsPageDownloadUpdate}"
+                        Command="{Binding DownloadUpdateCommand}" IsVisible="{Binding ShowDownloadAction}" />
+            </WrapPanel>
+        </Grid>
+    </Border>
+</UserControl>

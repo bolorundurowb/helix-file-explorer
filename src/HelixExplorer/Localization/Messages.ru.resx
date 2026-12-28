@@ -1274,4 +1274,5 @@
   <data name="UpdatePackageDetails" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="UpdateTransferDetails" xml:space="preserve"><value>{0}% · {1} · {2}</value></data>
   <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>Оценка скорости…</value></data>
+  <data name="UpdateReview" xml:space="preserve"><value>Просмотреть обновление</value></data>
 </root>

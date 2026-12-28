@@ -6,7 +6,6 @@
              xmlns:search="using:HelixExplorer.Core.Search"
              xmlns:theme="using:HelixExplorer.Core.Theming"
              xmlns:settings="using:HelixExplorer.Core.Settings"
-             xmlns:infrastructure="using:HelixExplorer.Core.Infrastructure"
              xmlns:models="using:HelixExplorer.Core.Models"
              xmlns:controls="using:HelixExplorer.Controls"
              xmlns:converters="using:HelixExplorer.Converters"
@@ -780,11 +779,12 @@
                             <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"
                                        FontSize="13"
                                        Opacity="0.85" />
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageCheckForUpdates}"
-                                    Command="{Binding CheckForUpdatesCommand}"
-                                    HorizontalAlignment="Left"
-                                    IsEnabled="{Binding !IsCheckingForUpdates}"
-                                    Padding="16,8" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                <Button x:Name="CheckUpdateButton" Classes="action" Content="{x:Static loc:UiStrings.SettingsPageCheckForUpdates}"
+                                        Command="{Binding CheckForUpdatesAndShowDialogCommand}" />
+                                <Button x:Name="ReviewUpdateButton" Classes="action primary" Content="{x:Static loc:UiStrings.UpdateReview}"
+                                        Command="{Binding ShowUpdateDialogCommand}" IsVisible="{Binding HasReleasePage}" />
+                            </WrapPanel>
                             <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                 <TextBlock Grid.Column="0"
                                            Text="{x:Static loc:UiStrings.SettingsPageCheckForUpdatesAutomatically}"
@@ -813,38 +813,6 @@
                                        FontSize="12"
                                        Opacity="0.6"
                                        TextWrapping="Wrap" />
-                            <StackPanel IsVisible="{Binding HasReleasePage}" Spacing="6">
-                                <TextBlock Text="{x:Static loc:UiStrings.UpdateReleaseNotes}" FontWeight="SemiBold" />
-                                <ScrollViewer MaxHeight="180" IsVisible="{Binding HasReleaseNotes}">
-                                    <SelectableTextBlock Text="{Binding Changelog}" TextWrapping="Wrap" FontSize="13" />
-                                </ScrollViewer>
-                                <Button Content="{x:Static loc:UiStrings.UpdateViewRelease}" Command="{Binding OpenReleasePageCommand}"
-                                        HorizontalAlignment="Left" />
-                            </StackPanel>
-                            <TextBlock Text="{x:Static loc:UiStrings.UpdateDistributionUnknown}" IsVisible="{Binding ShowPackagePicker}"
-                                       TextWrapping="Wrap" FontSize="13" />
-                            <ComboBox ItemsSource="{Binding AvailableDownloads}"
-                                      PlaceholderText="{x:Static loc:UiStrings.UpdateChoosePackage}"
-                                      SelectedItem="{Binding SelectedDownload, Mode=TwoWay}"
-                                      IsVisible="{Binding ShowPackagePicker}" IsEnabled="{Binding !IsDownloading}"
-                                      HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:UiStrings.UpdatePackage}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="infrastructure:ReleaseDownload">
-                                        <TextBlock Text="{Binding ., Converter={x:Static converters:UpdatePackageConverter.Instance}}" TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{Binding PackageDetails}" IsVisible="{Binding ShowPackageDetails}" FontSize="13" TextWrapping="Wrap" />
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageDownloadUpdate}"
-                                    Command="{Binding DownloadUpdateCommand}"
-                                    HorizontalAlignment="Left"
-                                    IsVisible="{Binding HasUpdate}"
-                                    Padding="16,8" />
-                            <ProgressBar IsVisible="{Binding IsDownloading}" Value="{Binding DownloadProgress}" Maximum="100" />
-                            <TextBlock Text="{Binding DownloadDetails}" IsVisible="{Binding IsDownloading}" FontSize="13" TextWrapping="Wrap" />
-                            <Button Content="{x:Static loc:UiStrings.CancelDownload}" Command="{Binding DownloadUpdateCancelCommand}"
-                                    IsVisible="{Binding IsDownloading}" HorizontalAlignment="Left" />
-                            <TextBlock Text="{Binding DownloadStatus}" TextWrapping="Wrap" FontSize="13" />
                         </StackPanel>
                     </Border>
                     <Border Classes="settingsRow">
@@ -855,10 +823,9 @@
                             <TextBlock Text="{x:Static loc:UiStrings.SettingsPageLogsAreWrittenToYourTempFolderVersioned}"
                                        FontSize="12"
                                        Opacity="0.6" />
-                            <Button Content="{x:Static loc:UiStrings.SettingsPageOpenLogsFolder}"
+                            <Button x:Name="OpenLogsButton" Classes="action" Content="{x:Static loc:UiStrings.SettingsPageOpenLogsFolder}"
                                     Command="{Binding OpenLogsFolderCommand}"
-                                    HorizontalAlignment="Left"
-                                    Padding="16,8" />
+                                    HorizontalAlignment="Left" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

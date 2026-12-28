@@ -1796,6 +1796,9 @@
         <Border IsVisible="{Binding IsDuplicateFilesOpen}" Background="#55000000">
             <views:DuplicateFilesView x:Name="DuplicateFilesPanel" DataContext="{Binding DuplicateFiles}" />
         </Border>
+        <Border IsVisible="{Binding IsUpdateDialogOpen}" Background="#55000000" ZIndex="30">
+            <views:UpdateDialog x:Name="UpdateDialogPanel" DataContext="{Binding UpdateSettings}" />
+        </Border>
         <Border IsVisible="{Binding IsBatchRenameOpen}" Background="#55000000">
             <Border MaxWidth="630" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                     Padding="20" CornerRadius="14" Background="{DynamicResource HelixHomeCardBrush}"

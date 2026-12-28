@@ -195,6 +195,19 @@ public sealed class ArchivePathTests
     }
 
     [Theory]
+    [InlineData(@"archive://C:\outer.zip!docs/notes.txt", "outer.zip")]
+    [InlineData(@"archive://\\server\share\outer.zip!docs/notes.txt", "outer.zip")]
+    [InlineData("archive:///tmp/outer.zip!docs/notes.txt", "outer.zip")]
+    public void GetBreadcrumbs_shouldUseArchiveFileName_whenHostUsesWindowsOrUnixSeparators(
+        string virtualPath,
+        string expectedDisplayName)
+    {
+        var crumbs = ArchivePath.GetBreadcrumbs(virtualPath);
+
+        crumbs[0].DisplayName.Must().Be(expectedDisplayName);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("../escape.txt")]

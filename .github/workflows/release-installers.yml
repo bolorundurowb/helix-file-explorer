@@ -209,7 +209,7 @@ jobs:
         run: |
           $files = Get-ChildItem -Path dist -File -Recurse
           $names = $files.Name
-          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
+          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-windows-x64-portable.zip.sha256', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
             if (@($names -like $pattern).Count -ne 1) {
               throw "Expected exactly one release artefact matching $pattern."
             }
@@ -280,7 +280,7 @@ jobs:
           if ($release.isDraft) {
             throw 'The release is still a draft.'
           }
-          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
+          foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-windows-x64-portable.zip.sha256', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
             if (@($names -like $pattern).Count -ne 1) {
               throw "Published release must contain exactly one asset matching $pattern."
             }

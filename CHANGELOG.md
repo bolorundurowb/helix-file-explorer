@@ -4,6 +4,10 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+### Added
+
+- Run the Windows portable ZIP from an extracted folder without changing an installed Helix Explorer profile. Settings, session, database and logs stay beside the application, and a read-only folder is reported instead of writing elsewhere.
+
 ## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
 
 ### Added

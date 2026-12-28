@@ -1264,4 +1264,5 @@
   <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>Navegación y edición</value></data>
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Edición de texto</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparando contenidos… {0} de {1} archivo</value></data>
+  <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer no puede guardar su perfil</value></data>
 </root>

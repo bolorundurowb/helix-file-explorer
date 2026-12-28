@@ -761,4 +761,5 @@ public static class UiStrings
     public static string ExtractionCancelled => Get(nameof(ExtractionCancelled));
     public static string ExtractSelectedItemsTo => Get(nameof(ExtractSelectedItemsTo));
     public static string StatusCentre => Get(nameof(StatusCentre));
+    public static string CannotSaveProfileTitle => Get(nameof(CannotSaveProfileTitle));
 }

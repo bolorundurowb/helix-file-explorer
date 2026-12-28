@@ -102,8 +102,7 @@ public sealed class SharpCompressArchiveProvider(ILogger<SharpCompressArchivePro
     {
         try
         {
-            if (Directory.Exists(ExtractionRoot))
-                Directory.Delete(ExtractionRoot, recursive: true);
+            AppPaths.CleanupScratch();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

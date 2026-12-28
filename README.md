@@ -58,7 +58,7 @@ Switch between Details, List, Grid and Miller columns. Choose a light, dark or s
 
 1. Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest). Download the Windows x64 installer under **Assets**.
 2. Run the installer, then open **Helix Explorer** from the Start menu.
-3. You can also download the asset ending in `windows-x64-portable.zip`, extract the entire archive and run `HelixExplorer.exe` directly.
+3. You can also download the asset ending in `windows-x64-portable.zip` and the matching `.sha256` file. Extract the entire archive to a writable folder, including a path that contains spaces, then run `HelixExplorer.exe`. Portable settings, session, database and logs stay in `data` and `logs` beside the executable, so an installed Helix Explorer profile is left unchanged. Keep those folders when you extract an update, and delete the extracted folder to remove the portable copy. `PORTABLE.txt` in the archive repeats these steps. If the folder is read-only, Helix Explorer reports that it cannot save the profile.
 4. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
 
 ### macOS (Apple Silicon)
@@ -67,7 +67,7 @@ macOS support requires macOS 15 or later.
 
 Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest). Download the asset ending in `osx-arm64.dmg`, open it and drag **Helix Explorer.app** into Applications. Alternatively, extract the asset ending in `osx-arm64-portable.zip` and run the app from the extracted folder. macOS builds are ad-hoc signed and have not been notarised by Apple, so Gatekeeper may require approval for this application before first launch. The app uses Cmd for common shortcuts, such as **Cmd+T** and **Cmd+D**. Use **Ctrl+Tab** to switch tabs.
 
-Both portable downloads are self-contained and can run without installation. Settings, sessions and application data continue to use the normal per-user profile on each platform.
+Both portable downloads are self-contained and can run without installation. The Windows portable archive keeps settings, sessions, the database and logs beside the extracted application. The macOS portable archive continues to use the normal per-user profile.
 
 macOS settings and sessions use `~/Library/Application Support/HelixExplorer`, with a separate `HelixExplorer.Dev` development profile. Grant individual folder permissions through the normal macOS prompts if access is restricted. Trash restoration requires a known original path or an explicit destination. Native integration and distribution limitations are recorded in the [macOS platform notes](src/HelixExplorer.MacOS/README.md).
 

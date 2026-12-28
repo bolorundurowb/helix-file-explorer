@@ -255,4 +255,5 @@
   <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} не поддерживает этот уровень сжатия.</value></data>
   <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>Архив содержит слишком глубоко вложенные папки.</value></data>
   <data name="IndexedRootUnavailable" xml:space="preserve"><value>Индексированный корень недоступен.</value></data>
+  <data name="ProfileLocationIsNotWritable" xml:space="preserve"><value>Helix Explorer не может записывать данные в {0}. Переместите приложение в папку с правом записи и повторите попытку.</value></data>
 </root>

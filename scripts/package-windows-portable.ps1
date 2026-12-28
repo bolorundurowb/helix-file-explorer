@@ -12,8 +12,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $publishPath 'HelixExplorer.exe') -P
 
 $distPath = (New-Item -ItemType Directory -Path $DistDirectory -Force).FullName
 $zipPath = Join-Path $distPath "Helix-Explorer-$Version-windows-x64-portable.zip"
-if (Test-Path -LiteralPath $zipPath) {
-    Remove-Item -LiteralPath $zipPath
+$checksumPath = "$zipPath.sha256"
+foreach ($existing in @($zipPath, $checksumPath)) {
+    if (Test-Path -LiteralPath $existing) {
+        Remove-Item -LiteralPath $existing
+    }
 }
 
 # Include the entire self-contained publish output, with the executable at the archive root.
@@ -24,7 +27,25 @@ try {
         $license = Join-Path $PSScriptRoot '../LICENSE'
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $license, 'LICENSE') | Out-Null
     }
-    foreach ($file in @('HelixExplorer.exe', 'HelixExplorer.dll', 'HelixExplorer.runtimeconfig.json', 'coreclr.dll')) {
+
+    # The marker is added only to the portable archive so an installed copy keeps the per-user profile.
+    if (-not $archive.GetEntry('helix.portable')) {
+        $marker = $archive.CreateEntry('helix.portable')
+        $writer = New-Object System.IO.StreamWriter($marker.Open())
+        try {
+            $writer.WriteLine('portable')
+        }
+        finally {
+            $writer.Dispose()
+        }
+    }
+
+    if (-not $archive.GetEntry('PORTABLE.txt')) {
+        $portableReadme = Join-Path $PSScriptRoot '../docs/windows-portable.txt'
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $portableReadme, 'PORTABLE.txt') | Out-Null
+    }
+
+    foreach ($file in @('HelixExplorer.exe', 'HelixExplorer.dll', 'HelixExplorer.runtimeconfig.json', 'coreclr.dll', 'helix.portable', 'PORTABLE.txt')) {
         if (-not $archive.GetEntry($file)) {
             throw "Portable archive is missing $file."
         }
@@ -33,3 +54,7 @@ try {
 finally {
     $archive.Dispose()
 }
+
+$hash = Get-FileHash -LiteralPath $zipPath -Algorithm SHA256
+$zipName = Split-Path -Leaf $zipPath
+[System.IO.File]::WriteAllText($checksumPath, "$($hash.Hash.ToLowerInvariant())  $zipName`n")

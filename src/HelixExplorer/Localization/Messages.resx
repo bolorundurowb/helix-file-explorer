@@ -1264,4 +1264,5 @@
   <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>Navigation and editing</value></data>
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Text editing</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparing contents… {0} of {1} file</value></data>
+  <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer cannot save its profile</value></data>
 </root>

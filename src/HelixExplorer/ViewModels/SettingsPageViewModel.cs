@@ -264,25 +264,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             if (generation != _updateGeneration || found is null)
                 return;
 
-            var (latest, _, downloads, body) = found.Value;
-            if (latest > current)
-            {
-                var notes = await FindReleaseNotesAsync(latest, body);
-                if (generation != _updateGeneration)
-                    return;
-
-                Changelog = notes ?? string.Empty;
-                ReleasePage = $"https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v{latest}";
-                UpdateStatus = UiStrings.Format("UpdateAvailableVCurrentV", latest, current);
-                AvailableDownloads = downloads;
-                SelectedDownload = downloads.Count == 1 ? downloads[0] : null;
-                if (!HasUpdate)
-                    UpdateStatus += UiStrings.Get("NoCompatibleDownloadFound");
-            }
-            else
-            {
-                UpdateStatus = UiStrings.Format("YouAreUpToDateV", current);
-            }
+            await ApplyReleaseResultAsync(current, found.Value, generation);
         }
         catch (TaskCanceledException)
         {
@@ -298,6 +280,29 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         {
             IsCheckingForUpdates = false;
         }
+    }
+
+    private async Task ApplyReleaseResultAsync(HelixVersion current,
+        (HelixVersion Version, string? Url, IReadOnlyList<ReleaseDownload> Downloads, string? Body) release, int generation)
+    {
+        var (latest, _, downloads, body) = release;
+        if (latest <= current)
+        {
+            UpdateStatus = UiStrings.Format("YouAreUpToDateV", current);
+            return;
+        }
+
+        var notes = await FindReleaseNotesAsync(latest, body);
+        if (generation != _updateGeneration)
+            return;
+
+        Changelog = notes ?? string.Empty;
+        ReleasePage = $"https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v{latest}";
+        UpdateStatus = UiStrings.Format("UpdateAvailableVCurrentV", latest, current);
+        AvailableDownloads = downloads;
+        SelectedDownload = downloads.Count == 1 ? downloads[0] : null;
+        if (!HasUpdate)
+            UpdateStatus += UiStrings.Get("NoCompatibleDownloadFound");
     }
 
     /// <summary>

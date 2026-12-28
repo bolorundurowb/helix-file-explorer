@@ -74,6 +74,9 @@ public partial class MainWindowViewModel
         if (!value)
             PreviewedTab = null;
 
+        foreach (var tab in Tabs)
+            tab.SetHoverToolTipSuppressed(value);
+
         _settingsCoordinator.ScheduleSave(settings => settings.ShowTabPreviews = value);
     }
 

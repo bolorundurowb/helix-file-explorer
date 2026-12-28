@@ -69,8 +69,8 @@ public sealed class PaneRefreshCoordinator(
     : IDisposable
 {
     private readonly Func<DateTimeOffset> _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
-    private CancellationTokenSource? _refreshCts;
-    private CancellationTokenSource? _gitCts;
+    private readonly CancellationTokenScope _refreshScope = new();
+    private readonly CancellationTokenScope _gitScope = new();
     private int _refreshGeneration;
     private bool _watcherRefreshPending;
     private bool _refreshInFlight;
@@ -94,12 +94,8 @@ public sealed class PaneRefreshCoordinator(
         var generation = Interlocked.Increment(ref _refreshGeneration);
         CancelGitRefresh();
 
-        var previous = _refreshCts;
-        var cts = new CancellationTokenSource();
-        _refreshCts = cts;
-        try { previous?.Cancel(); } catch (ObjectDisposedException) { }
-
-        var token = cts.Token;
+        // Renew cancels the previous listing so a fast navigation cannot publish an older folder.
+        var token = _refreshScope.Renew();
         _refreshInFlight = true;
         var loadingCleared = !showLoading;
         var accessDenied = false;
@@ -239,7 +235,6 @@ public sealed class PaneRefreshCoordinator(
 
             if (generation == _refreshGeneration)
             {
-                _refreshCts = null;
                 _refreshInFlight = false;
 
                 var shown = loadingSignal is { WasShown: true };
@@ -272,7 +267,6 @@ public sealed class PaneRefreshCoordinator(
             }
 
             loadingSignal?.Dispose();
-            cts.Dispose();
         }
     }
 
@@ -356,24 +350,10 @@ public sealed class PaneRefreshCoordinator(
     }
 
     public void CancelRefresh()
-    {
-        var previous = Interlocked.Exchange(ref _refreshCts, null);
-        if (previous is null)
-            return;
-
-        // Cancel only; the owning RefreshAsync finally disposes the CTS.
-        try { previous.Cancel(); } catch (ObjectDisposedException) { }
-    }
+        => _refreshScope.Cancel();
 
     public void CancelGitRefresh()
-    {
-        if (_gitCts is null)
-            return;
-
-        try { _gitCts.Cancel(); } catch (ObjectDisposedException) { }
-        _gitCts.Dispose();
-        _gitCts = null;
-    }
+        => _gitScope.Cancel();
 
     private void StartGitStatusRefresh(IPaneRefreshHost host, int generation, string path)
     {
@@ -391,14 +371,12 @@ public sealed class PaneRefreshCoordinator(
             return;
         }
 
-        var cts = new CancellationTokenSource();
-        _gitCts = cts;
-        _ = RefreshGitStatusAsync(host, generation, path, cts);
+        var token = _gitScope.Renew();
+        _ = RefreshGitStatusAsync(host, generation, path, token);
     }
 
-    private async Task RefreshGitStatusAsync(IPaneRefreshHost host, int generation, string path, CancellationTokenSource cts)
+    private async Task RefreshGitStatusAsync(IPaneRefreshHost host, int generation, string path, CancellationToken token)
     {
-        var token = cts.Token;
         try
         {
             var snapshot = await git.GetStatusAsync(path, token).ConfigureAwait(false);
@@ -420,14 +398,6 @@ public sealed class PaneRefreshCoordinator(
         {
             logger.LogError(ex, "Git status refresh failed for '{Path}'", path);
         }
-        finally
-        {
-            if (ReferenceEquals(_gitCts, cts))
-            {
-                _gitCts = null;
-                cts.Dispose();
-            }
-        }
     }
 
     private static bool PathsEqual(string a, string b)
@@ -447,5 +417,7 @@ public sealed class PaneRefreshCoordinator(
 
         CancelRefresh();
         CancelGitRefresh();
+        _refreshScope.Dispose();
+        _gitScope.Dispose();
     }
 }

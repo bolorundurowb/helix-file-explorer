@@ -56,6 +56,7 @@ public sealed partial class PaneViewModel :
     private readonly ISearchLibraryStore? _searchLibrary;
     private readonly INetworkConnectionService? _networkConnections;
     private readonly CancellationTokenScope _networkNavigationScope = new();
+    private readonly CancellationTokenScope _millerScope = new();
     private readonly PaneSelectionModel _selection = new();
     private readonly PaneNavigationController _navigation;
     private readonly PaneListingCoordinator _listing = new();
@@ -476,6 +477,8 @@ public sealed partial class PaneViewModel :
         // the previous folder's entries under the new CurrentPath.
         ClearListingState();
         _listing.ClearEntryPool();
+        _millerScope.Cancel();
+        _thumbnails.UpdateVisibleViewport(this, []);
 
         if (!isHomeRoute && !_suppressFolderPrefPersist)
             ApplyFolderViewPreferences(value);
@@ -706,7 +709,7 @@ public sealed partial class PaneViewModel :
         var clamped = _thumbnails.ApplySizeChange(new PaneThumbnailSizeChange(
             value,
             IsGridView,
-            () => RequestEntryVisuals(),
+            () => RequestEntryVisuals(reloadExisting: true),
             () => LayoutChanged?.Invoke(this, EventArgs.Empty),
             SchedulePersistFolderViewPreferences));
         if (Math.Abs(clamped - value) > double.Epsilon)
@@ -716,7 +719,7 @@ public sealed partial class PaneViewModel :
     partial void OnViewModeChanged(LayoutMode value)
         => _thumbnails.ApplyViewModeChange(new PaneThumbnailViewModeChange(
             value == LayoutMode.Grid,
-            () => RequestEntryVisuals(),
+            () => RequestEntryVisuals(reloadExisting: true),
             RebuildGridItems,
             NotifyGroupOptionProperties,
             () => LayoutChanged?.Invoke(this, EventArgs.Empty),
@@ -1454,11 +1457,13 @@ public sealed partial class PaneViewModel :
     private void SyncEntriesCollection(IReadOnlyList<EntryItemViewModel> nextEntries)
         => ObservableCollectionDiff.Apply(Entries, nextEntries);
 
-    private void RequestEntryVisuals(IReadOnlyList<EntryItemViewModel>? targets = null)
-        => _thumbnails.RequestEntryVisuals(this, targets);
+    private void RequestEntryVisuals(
+        IReadOnlyList<EntryItemViewModel>? targets = null,
+        bool reloadExisting = false)
+        => _thumbnails.RequestEntryVisuals(this, targets, reloadExisting);
 
-    internal void UpdateGridViewport(IReadOnlyList<EntryItemViewModel> visibleEntries)
-        => _dispatcher.Post(() => _thumbnails.UpdateGridViewport(this, visibleEntries));
+    internal void UpdateVisibleViewport(IReadOnlyList<EntryItemViewModel> visibleEntries)
+        => _dispatcher.Post(() => _thumbnails.UpdateVisibleViewport(this, visibleEntries));
 
     private void UpdateStatusText()
     {
@@ -1516,17 +1521,22 @@ public sealed partial class PaneViewModel :
 
     public async Task<IReadOnlyList<EntryItemViewModel>> EnumerateMillerChildrenAsync(string path)
     {
+        var token = _millerScope.Renew();
         IReadOnlyList<FileSystemEntry> entries;
         try
         {
             if (ArchivePath.IsVirtual(path))
-                entries = await _archive.EnumerateAsync(path).ConfigureAwait(true);
+                entries = await _archive.EnumerateAsync(path, token).ConfigureAwait(true);
             else
-                entries = (await _fileSystem.GetDirectoryContentsAsync(path).ConfigureAwait(true)).Entries;
+                entries = (await _fileSystem.GetDirectoryContentsAsync(path, token).ConfigureAwait(true)).Entries;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return [];
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"EnumerateMillerChildrenAsync failed for '{path}': {ex.Message}");
+            _logger.LogError(ex, "Miller column listing failed for '{Path}'", path);
             entries = Array.Empty<FileSystemEntry>();
         }
 
@@ -3064,6 +3074,11 @@ public sealed partial class PaneViewModel :
             return;
         CancelSearch();
         _networkNavigationScope.Dispose();
+        _millerScope.Dispose();
+        StopWatching();
+        _thumbnails.ReleaseVisuals(this);
+        ClearListingState();
+        _listing.ClearEntryPool();
         _thumbnails.Dispose();
         try { _folderPrefPersistCts?.Cancel(); } catch (ObjectDisposedException) { }
         _folderPrefPersistCts?.Dispose();

@@ -4,6 +4,8 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 ## Unreleased
 
+- Keep browsing responsive by loading icons for visible items first, cancelling outdated folder and Git work, and releasing a closed tab's watchers and images.
+
 ## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
 
 ### Added

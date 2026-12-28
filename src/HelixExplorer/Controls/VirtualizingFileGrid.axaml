@@ -2,6 +2,9 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
        xmlns:controls="using:HelixExplorer.Controls"
        Selector="controls|VirtualizingFileGrid">
+    <!-- TemplatedControl is not focusable by default. The inner ListBox and its rows are not
+         either, so without this the listing cannot receive Shift+Arrow after a tile click. -->
+    <Setter Property="Focusable" Value="True" />
     <Setter Property="Template">
         <ControlTemplate>
             <!--

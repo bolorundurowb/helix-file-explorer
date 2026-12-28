@@ -1264,6 +1264,7 @@
   <data name="ShortcutScopeNavigationAndEditing" xml:space="preserve"><value>Navigation and editing</value></data>
   <data name="ShortcutScopeTextEditing" xml:space="preserve"><value>Text editing</value></data>
   <data name="DuplicateComparingContentsOne" xml:space="preserve"><value>Comparing contents… {0} of {1} file</value></data>
+  <data name="CannotSaveProfileTitle" xml:space="preserve"><value>Helix Explorer cannot save its profile</value></data>
   <data name="UpdateReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
   <data name="UpdateViewRelease" xml:space="preserve"><value>View release page</value></data>
   <data name="UpdateDistributionUnknown" xml:space="preserve"><value>Distribution type is unknown. Choose the package that matches your copy.</value></data>
@@ -1275,4 +1276,5 @@
   <data name="UpdateTransferDetails" xml:space="preserve"><value>{0}% · {1} · {2}</value></data>
   <data name="UpdateEstimatingSpeed" xml:space="preserve"><value>Estimating speed…</value></data>
   <data name="UpdateReview" xml:space="preserve"><value>Review update</value></data>
+
 </root>

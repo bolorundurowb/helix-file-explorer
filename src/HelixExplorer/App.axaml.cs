@@ -1,11 +1,15 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using HelixExplorer.Core.Archives;
 using HelixExplorer.Core.Infrastructure;
 using HelixExplorer.Core.Logging;
 using HelixExplorer.Core.Persistence;
 using HelixExplorer.Core.Settings;
+using HelixExplorer.Localization;
 using HelixExplorer.Services;
 using HelixExplorer.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +39,13 @@ public partial class App : Application
             return;
         }
 
-        AppPaths.EnsureDirectoriesExist();
+        if (!AppPaths.TryPrepareStorage(out var storageError))
+        {
+            CrashLogger.Report("AppPaths.TryPrepareStorage", new IOException(storageError), storageError, fatal: false);
+            ShowStorageFailure(desktop, storageError ?? UiStrings.CannotSaveProfileTitle);
+            base.OnFrameworkInitializationCompleted();
+            return;
+        }
 
         _fileLoggerProvider = new RollingFileLoggerProvider(new RollingFileLoggerOptions
         {
@@ -108,6 +118,40 @@ public partial class App : Application
         }
 
         return null;
+    }
+
+    private static void ShowStorageFailure(IClassicDesktopStyleApplicationLifetime desktop, string message)
+    {
+        var closeButton = new Button
+        {
+            Content = UiStrings.Close,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            MinWidth = 88
+        };
+        var window = new Window
+        {
+            Title = UiStrings.CannotSaveProfileTitle,
+            Width = 520,
+            Height = 220,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(24),
+                Spacing = 16,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    closeButton
+                }
+            }
+        };
+        closeButton.Click += (_, _) => window.Close();
+        desktop.MainWindow = window;
     }
 
     private void OnShutdownRequested(object? sender, ShutdownRequestedEventArgs e)

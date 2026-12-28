@@ -1,0 +1,31 @@
+Helix Explorer portable for Windows
+
+Extract the entire archive to a writable folder, then run HelixExplorer.exe.
+Paths that contain spaces are supported.
+
+Profile location
+Settings, session, the application database and logs stay beside the
+executable:
+  data\settings.json
+  data\session.json
+  data\helix.db
+  logs\
+
+This portable copy does not read or write an installed Helix Explorer profile
+in %AppData%\HelixExplorer. Scratch files used while browsing archives live in
+scratch\ and are removed when Helix Explorer closes.
+
+If the extracted folder is read-only, Helix Explorer reports that it cannot
+save the profile and exits without changing an installed profile.
+
+Updates
+Close Helix Explorer. Extract the new portable archive. Keep the existing
+data and logs folders so settings and history remain. You can also extract
+the new archive to a new folder and copy data and logs into it.
+
+Verify the download against the matching .sha256 file or the release
+SHA256SUMS file.
+
+Removal
+Delete the extracted folder. That removes the application and its portable
+profile. An installed copy of Helix Explorer is left unchanged.

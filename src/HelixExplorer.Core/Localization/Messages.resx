@@ -255,4 +255,5 @@
   <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} does not support this compression level.</value></data>
   <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>The archive contains folders that are nested too deeply.</value></data>
   <data name="IndexedRootUnavailable" xml:space="preserve"><value>Indexed root is unavailable.</value></data>
+  <data name="ProfileLocationIsNotWritable" xml:space="preserve"><value>Helix Explorer cannot write to {0}. Move the application to a writable folder and try again.</value></data>
 </root>

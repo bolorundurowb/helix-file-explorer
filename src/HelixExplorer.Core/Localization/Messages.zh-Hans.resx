@@ -255,4 +255,5 @@
   <data name="ArchiveUnsupportedCompressionLevel" xml:space="preserve"><value>{0} 不支持此压缩级别。</value></data>
   <data name="ArchiveFoldersNestedTooDeeply" xml:space="preserve"><value>压缩包中的文件夹嵌套过深。</value></data>
   <data name="IndexedRootUnavailable" xml:space="preserve"><value>索引根目录不可用。</value></data>
+  <data name="ProfileLocationIsNotWritable" xml:space="preserve"><value>Helix Explorer 无法写入 {0}。请将应用程序移到可写文件夹后重试。</value></data>
 </root>

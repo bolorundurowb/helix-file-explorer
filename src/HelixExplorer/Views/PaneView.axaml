@@ -822,6 +822,7 @@
                  ItemSize="{Binding ThumbnailSize}"
                  Background="Transparent"
                  BorderThickness="0"
+                 Focusable="True"
                  KeyDown="OnGridKeyDown"
                  PointerWheelChanged="OnGridPointerWheel"
                  PointerPressed="OnListPointerPressed"

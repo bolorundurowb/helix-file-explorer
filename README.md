@@ -58,7 +58,7 @@ Switch between Details, List, Grid and Miller columns. Choose a light, dark or s
 
 1. Open the [latest stable release](https://github.com/bolorundurowb/helix-file-explorer/releases/latest). Download the Windows x64 installer under **Assets**.
 2. Run the installer, then open **Helix Explorer** from the Start menu.
-3. You can also download the asset ending in `windows-x64-portable.zip` and the matching `.sha256` file. Extract the entire archive to a writable folder, including a path that contains spaces, then run `HelixExplorer.exe`. Portable settings, session, database and logs stay in `data` and `logs` beside the executable, so an installed Helix Explorer profile is left unchanged. Keep those folders when you extract an update, and delete the extracted folder to remove the portable copy. `PORTABLE.txt` in the archive repeats these steps. If the folder is read-only, Helix Explorer reports that it cannot save the profile.
+3. You can also download the asset ending in `windows-x64-portable.zip` and check it against the matching `.sha256` file or the release `SHA256SUMS` file. Extract the entire archive to a writable folder, including a path that contains spaces, then run `HelixExplorer.exe`. Portable settings, session, database and logs stay in `data` and `logs` beside the executable, so an installed Helix Explorer profile is left unchanged. Keep those folders when you extract an update, and delete the extracted folder to remove the portable copy. `PORTABLE.txt` in the archive repeats these steps. If the folder is read-only, Helix Explorer reports that it cannot save the profile.
 4. Try **Ctrl+T** for a new tab, **Ctrl+D** for split view, or **Space** to preview a selected file.
 
 ### macOS (Apple Silicon)

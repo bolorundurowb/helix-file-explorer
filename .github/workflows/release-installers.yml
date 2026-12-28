@@ -220,6 +220,17 @@ jobs:
           }
           exit 0
 
+      - name: Generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path dist -File -Recurse | Sort-Object Name
+          $lines = foreach ($file in $files) {
+            $hash = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLowerInvariant())  $($file.Name)"
+          }
+          # Use LF so Unix checksum tools read the exact release filenames.
+          Set-Content -LiteralPath dist/SHA256SUMS -Value (($lines -join "`n") + "`n") -Encoding utf8NoBOM -NoNewline
+
       - name: Delete leftover draft
         shell: pwsh
         run: |
@@ -279,6 +290,9 @@ jobs:
           $names = $release.assets | ForEach-Object { $_.name }
           if ($release.isDraft) {
             throw 'The release is still a draft.'
+          }
+          if ($names -cnotcontains 'SHA256SUMS') {
+            throw 'The published release is missing SHA256SUMS.'
           }
           foreach ($pattern in @('*-${{ inputs.version }}-windows-x64.exe', '*-${{ inputs.version }}-windows-x64-portable.zip', '*-${{ inputs.version }}-windows-x64-portable.zip.sha256', '*-${{ inputs.version }}-osx-arm64.dmg', '*-${{ inputs.version }}-osx-arm64-portable.zip')) {
             if (@($names -like $pattern).Count -ne 1) {

@@ -8,6 +8,12 @@ User-facing changes to Helix Explorer are recorded here, newest release first.
 
 - Run the Windows portable ZIP from an extracted folder without changing an installed Helix Explorer profile. Settings, session, database and logs stay beside the application, and a read-only folder is reported instead of writing elsewhere.
 
+- Verify Windows and macOS downloads against the SHA-256 checksums in each release’s `SHA256SUMS` file.
+
+### Fixed
+
+- In Grid view, hold Shift and press Left or Right to extend the selection to the neighbouring file or folder. ([#190](https://github.com/bolorundurowb/helix-file-explorer/issues/190))
+
 ## [3.1.0](https://github.com/bolorundurowb/helix-file-explorer/releases/tag/v3.1.0) (2026-12-28)
 
 ### Added

@@ -23,8 +23,8 @@ Close Helix Explorer. Extract the new portable archive. Keep the existing
 data and logs folders so settings and history remain. You can also extract
 the new archive to a new folder and copy data and logs into it.
 
-Verify the download against the matching .sha256 file published with the
-archive.
+Verify the download against the matching .sha256 file or the release
+SHA256SUMS file.
 
 Removal
 Delete the extracted folder. That removes the application and its portable
